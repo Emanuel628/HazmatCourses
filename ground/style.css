@@ -38,7 +38,6 @@
 .copy th{background:var(--pale)}
 .copy dt{font-weight:700;margin-top:.65em}
 .copy dd{margin:0}
-.copy section h2{margin-top:0}
 .copy .explore p[role]{border-left:3px solid var(--ink);padding-left:.8em}
 @media(min-width:48rem){.forms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:26rem){.copy section{padding:.75em}.copy button:not(:disabled){padding:.45em .25em}.copy table{min-width:20em}}
@@ -65,9 +64,6 @@
 #ground :is(.knowledge-assessment,#module1assessment) label{display:flex!important;align-items:flex-start;gap:.6rem;padding:.65rem .8rem;margin:.4rem 0;background:white;border:1px solid var(--line);border-radius:.35rem;cursor:pointer}
 #ground :is(.knowledge-assessment,#module1assessment) label:has(input:checked){border-color:var(--ink);background:#e0edf9}
 #ground :is(.knowledge-assessment,#module1assessment) input[type=radio]{flex:none;margin:.15rem 0 0}
-#ground .exam-feedback:not([hidden]){padding:.8rem;border-radius:.35rem;background:white;border-left:3px solid var(--ink)}
-#ground .exam-feedback[data-result=Correct]{border-color:#218343}
-#ground .exam-feedback[data-result=Incorrect]{border-color:#b45309}
 
 #ground .question-result{font-weight:800;margin-left:.35em;font-size:1.2em}
 #ground fieldset[data-result=Incorrect] .question-result{color:#b42318}
@@ -76,4 +72,5 @@
 #ground :is(.knowledge-assessment,#module1assessment) label[data-answer-result=incorrect]{background:#fce8e6;border:2px solid #b42318;color:#861d16}
 #ground label[data-answer-result=correct]::after{content:"✓ Correct answer";margin-left:auto;font-size:.8em;font-weight:700}
 #ground label[data-answer-result=incorrect]::after{content:"✕ Your answer";margin-left:auto;font-size:.8em;font-weight:700}
-#ground .exam-feedback:not([hidden]){font-size:.92em;margin-top:1rem;padding:.8rem 1rem;background:#fff;border:1px solid var(--line);border-left:4px solid #218343}
+#ground .exam-feedback:not([hidden]){font-size:.92em;margin-top:1rem;padding:.8rem 1rem;background:#fff;border:1px solid var(--line);border-left:4px solid #218343;border-radius:.35rem}
+#ground .exam-feedback[data-result=Incorrect]:not([hidden]){border-left-color:#b45309}

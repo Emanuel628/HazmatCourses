@@ -15,16 +15,29 @@ with sync_playwright() as w:
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
-        for index, route in enumerate(routes):
+        for route in routes:
             p.evaluate("(route) => location.hash = route", route)
-            article = p.locator("#ground article").nth(index)
+            article = p.locator(f'#ground article[data-route="{route}"]')
             article.wait_for(state="visible")
             assert p.locator("#ground article:visible").count() == 1
+            assert p.locator("#ground article").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
             assert p.locator("#courseMenu").is_visible()
             violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")
             assert not violations, (width, route, violations)
     p.set_viewport_size({"width":1360,"height":850})
+    p.evaluate("localStorage.clear()")
+    p.goto(base+"#ground-6")
+    p.reload()
+    assert "Lesson recap" in p.locator("article:visible h1").inner_text()
+    for route in routes[:7]:
+        p.goto(base+"#"+route)
+        p.locator("article:visible nav a").last.click()
+    p.wait_for_url("**/#ground-6")
+    p.locator('article[data-route="ground-6"]').wait_for(state="visible")
+    assert "Lesson Complete!" in p.locator("article:visible h1").inner_text()
+    p.reload()
+    assert "Lesson Complete!" in p.locator("article:visible h1").inner_text()
     p.goto(base+"#ground")
     p.click("#courseMenu")
     assert p.locator("#courseSidebar").is_visible()
@@ -48,6 +61,17 @@ with sync_playwright() as w:
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
+    p.goto(base+"#ground-module1-exam")
+    form = p.locator("article:visible form")
+    for q in form.locator("fieldset").all():
+        correct = q.get_attribute("data-correct")
+        q.locator(f'input[value="{correct}"]').check()
+    form.locator("button[type=submit]").click()
+    assert form.locator("[data-answer-result=incorrect]").count() == 0
+    assert p.evaluate("JSON.parse(localStorage.getItem('49-course-reviewed-v2')).includes('ground-module1-exam')")
+    p.goto(base+"#ground")
+    p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
+    assert p.locator("article:visible img").evaluate_all("(images) => images.every(img => img.complete && img.naturalWidth > 0)")
     assert not errors, errors
     browser.close()
     print("Course browser regression checks passed.")

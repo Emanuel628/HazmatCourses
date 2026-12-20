@@ -8,7 +8,7 @@ function saveOrders(){
   value:form.elements.choice.value,
   checked:!form.querySelector('.answer').hidden
  }))
- try{localStorage.setItem(orderKey,JSON.stringify({order,answers}))}catch{}
+ writeRecord(orderKey,{order,answers})
 }
 function showOrder(index,focus=true){
  order=index
@@ -35,7 +35,7 @@ document.getElementById('skipOrders').onclick=skipOrders
 backOrder.onclick=()=>showOrder(order-1)
 nextOrder.onclick=()=>order===tickets.length-1?finishOrders():showOrder(order+1)
 try{
- const previous=JSON.parse(localStorage.getItem(orderKey))
+ const previous=readRecord(orderKey,null)
  if(previous&&tickets[previous.order]){
   order=previous.order
   previous.answers.forEach(({value,checked},i)=>{
