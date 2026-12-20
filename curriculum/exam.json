@@ -1,0 +1,282 @@
+[
+  [
+    0,
+    "A trained checker starts packing tomorrow. What permits packing before the new training is complete?",
+    "Direct supervision by a knowledgeable trained hazmat employee and completion within 90 days of the change",
+    "An existing checker certificate",
+    "A scheduled review on day 90"
+  ],
+  [
+    1,
+    "Which clue identifies a corrosive transport hazard?",
+    "A Class 8 label",
+    "Any red diamond",
+    "A packing group of II"
+  ],
+  [
+    2,
+    "Liquid is spreading from the order. What comes first?",
+    "Withdraw, warn others from safety and activate the emergency plan",
+    "Read the hidden ID",
+    "Carry the box to the spill station"
+  ],
+  [
+    3,
+    "An unfamiliar driver requests a different destination. What protects the shipment?",
+    "Hold and verify through trusted dispatch contacts",
+    "Accept a matching order number",
+    "Ask the driver to confirm the change personally"
+  ],
+  [
+    4,
+    "A supplier replaces pure acetone with a proprietary blend. What supports classification?",
+    "Verified composition, hazard data and applicable rules",
+    "The old shipment record",
+    "The largest ingredient’s name alone"
+  ],
+  [
+    5,
+    "Where do you verify the ID number and label codes in the table?",
+    "Columns 4 and 6",
+    "Columns 2 and 5",
+    "Columns 7 and 8"
+  ],
+  [
+    6,
+    "Which combination supports use of a specification packaging?",
+    "Applicable authorization, exact approved components and closure instructions",
+    "A UN packaging symbol alone",
+    "A matching box size and weight"
+  ],
+  [
+    7,
+    "The routing pouch hides part of the required ID. What should the checker do?",
+    "Hold for correction and verify visibility again",
+    "Accept if the name is visible",
+    "Rely on the shipping paper alone"
+  ],
+  [
+    8,
+    "Three boxes each contain 4 L. Which excerpt matches the order?",
+    "3 fiberboard boxes | UN1090, Acetone, 3, II | 12 L",
+    "3 fiberboard boxes | UN1090, Acetone, 3, II | 4 L",
+    "3 fiberboard boxes | Acetone, II, UN1090, 3 | 12 L"
+  ],
+  [
+    8,
+    "The required emergency phone routes to voicemail for a callback. What now?",
+    "Hold for a compliant monitored contact",
+    "Accept if the mailbox is checked hourly",
+    "Use the warehouse fax number"
+  ],
+  [
+    9,
+    "An applicable X in the general segregation table has no overriding provision. What is the decision?",
+    "Keep those materials off the same vehicle",
+    "Use opposite ends of the same trailer",
+    "Add a second placard"
+  ],
+  [
+    9,
+    "Only fully regulated non-bulk Class 3 acetone packages, 500 kg gross, no exceptions. Which placards?",
+    "FLAMMABLE on both sides and both ends",
+    "None because each box weighs less than 454 kg",
+    "FLAMMABLE on the rear only"
+  ],
+  [
+    10,
+    "Which condition requires a stop before loading?",
+    "Vehicle movement controls are unconfirmed",
+    "The load plan has been verified",
+    "Orientation arrows point upright"
+  ],
+  [
+    10,
+    "A late carton changes the load. What must the team revisit?",
+    "Compatibility, placards, documents and securement",
+    "Only the total piece count",
+    "Only the pickup appointment"
+  ],
+  [
+    0,
+    "For these warehouse roles, how often must recurrent HMR training occur if nothing changes?",
+    "At least once every three years",
+    "Only after an incident",
+    "Every five years"
+  ],
+  [
+    0,
+    "A worker changes to a permanent non-hazmat role. How long must the employer keep the current training record after hazmat employment ends?",
+    "90 days after the worker stops serving as a hazmat employee",
+    "Only until the last covered shift ends",
+    "Until the new supervisor signs the transfer"
+  ],
+  [
+    3,
+    "The employer implements a revised required security plan during the cycle. When must affected employees receive updated in-depth training?",
+    "Within 90 days of implementation",
+    "At the next three-year renewal only",
+    "Only after a breach"
+  ],
+  [
+    8,
+    "A contracted emergency response service is used. Whose identity must the shipping paper establish under § 172.604(b)(2)?",
+    "The person registered with the service, by name or assigned identifier",
+    "Only the service’s brand",
+    "Only the driver’s name"
+  ],
+  [
+    9,
+    "For eligible non-bulk Table 2 highway freight, which gross weight meets the less-than-454 kg exception, assuming all conditions are met?",
+    "453 kg",
+    "454 kg",
+    "455 kg"
+  ],
+  [
+    0,
+    "After passing this online exam, what must happen before independent work?",
+    "The employer verifies all required instruction and testing for assigned functions and certifies training",
+    "The employee prints the result and begins any warehouse task",
+    "Only an online score is required"
+  ],
+  [
+    0,
+    "Which employee directly performs a regulated pre-transport function?",
+    "The clerk selecting the proper shipping description",
+    "The clerk arranging the break schedule",
+    "The payroll analyst issuing checks"
+  ],
+  [
+    1,
+    "A flame appears above 2 on one package and 3 on another. What is the distinction?",
+    "Flammable gas versus flammable liquid",
+    "The same hazard at two weights",
+    "Two grades of liquid"
+  ],
+  [
+    2,
+    "A covered in-transit incident directly causes a two-hour public evacuation. When is the NRC call due?",
+    "As soon as practical and no later than 12 hours from occurrence",
+    "Within 30 days of discovery only",
+    "At annual review"
+  ],
+  [
+    2,
+    "Which deadline applies to a required DOT F 5800.1 report under § 171.16?",
+    "Within 30 days of discovery",
+    "Within 90 days of employee training",
+    "Two years after carrier acceptance"
+  ],
+  [
+    3,
+    "Which meets the specific § 172.800(b)(6) large bulk quantity test for a PG II Class 3 liquid?",
+    "3,001 L in one tank",
+    "3,000 L in one tank",
+    "3,500 L split between two 1,750 L tanks"
+  ],
+  [
+    4,
+    "Eligible Class 3 liquid with multiple permitted groups and no special rules. Initial boiling point 40 °C, flash point 23 °C. Which group?",
+    "III",
+    "I",
+    "II"
+  ],
+  [
+    4,
+    "How much of a listed constituent is present in a 60 kg mixture at 15 percent by mass?",
+    "9 kg",
+    "4 kg",
+    "15 kg"
+  ],
+  [
+    5,
+    "The table shows G in column 1. What must the clerk check?",
+    "Technical name requirements",
+    "The truck gross weight rating only",
+    "Whether the shipment contains glass"
+  ],
+  [
+    5,
+    "A qualifying non-bulk entry lists N34. What does it restrict?",
+    "Aluminum parts normally in contact with the material",
+    "Use of fiberboard in any layer",
+    "The driver’s license class"
+  ],
+  [
+    6,
+    "Which finding rejects a 4G/Y12/S carton for a PG II order?",
+    "The final gross mass is 12.4 kg",
+    "The box contains approved inner bottles",
+    "The shipper has the matching instructions"
+  ],
+  [
+    6,
+    "A Class 3 PG II acetone order uses two 2 L bottles, each filled to 1 L. What happens under the ordinary § 173.150(b) capacity screen?",
+    "Fails because each bottle has 2 L capacity",
+    "Passes because each contains 1 L",
+    "Passes if the label is red"
+  ],
+  [
+    6,
+    "A small lithium ion return is swollen. Which decision comes first?",
+    "Stop standard processing and evaluate the damaged battery rules",
+    "Approve solely from its Wh rating",
+    "Treat the case as ordinary cardboard"
+  ],
+  [
+    7,
+    "Opaque wrap hides the required marks on two fully regulated specification boxes. Is OVERPACK by itself sufficient?",
+    "No, restore required hazard communication and check orientation too",
+    "Yes, if a driver remembers the contents",
+    "Yes, for all highway pallets"
+  ],
+  [
+    7,
+    "Which panels receive required upright arrows on the example liquid combination package?",
+    "Opposite vertical sides",
+    "Adjacent sides",
+    "Lid and bottom"
+  ],
+  [
+    8,
+    "Which is a permitted way to identify the hazardous entries on a mixed paper?",
+    "Put regulated descriptions first",
+    "Use only a special internal SKU",
+    "Sort by price without other identification"
+  ],
+  [
+    8,
+    "How long must a non-waste offeror ordinarily retain a required shipping paper under § 172.201(e)?",
+    "Two years after initial carrier acceptance",
+    "90 days after packing",
+    "Until delivery"
+  ],
+  [
+    9,
+    "A non-bulk truck carries only 1,100 kg of Class 3 and 120 kg of Class 8 loaded at one facility. Both require placarding. Which statement is correct?",
+    "The specific Class 3 placard is required",
+    "DANGEROUS alone covers the load",
+    "Both categories qualify for the weight exception"
+  ],
+  [
+    9,
+    "Which factor defeats the single-material ID rule under § 172.301(a)(3) for an otherwise qualifying 4,100 kg non-bulk load?",
+    "Ordinary books loaded alongside the hazmat",
+    "All hazmat loaded at one facility",
+    "A single ID on every package"
+  ],
+  [
+    10,
+    "When the driver is away from the controls, where may the required shipping paper be placed under § 177.817(e)?",
+    "On the driver’s seat or in the driver-side door holder",
+    "In the locked freight compartment",
+    "Under a pallet"
+  ],
+  [
+    10,
+    "An eligible Table 2 load drops from 78 to 75 boxes at 6 kg gross each. What must be reconsidered?",
+    "The new 450 kg aggregate can qualify for the weight exception",
+    "The gross weight stays at 468 kg",
+    "A different UN number must be assigned"
+  ]
+]

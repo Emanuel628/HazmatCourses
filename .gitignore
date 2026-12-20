@@ -4,3 +4,5 @@
 !/work/*.svg
 !/work/verify.py
 __pycache__/
+
+!/work/reader.py

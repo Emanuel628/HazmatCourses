@@ -1,0 +1,229 @@
+// Grouped by zero-based module and lesson within the module.
+const dataTables={
+ '0-0':['Which book do you open?',['Question','Start here'],['Who and when?','171 • Definitions, scope, incidents'],['Which entry and displays?','172 • Table, communications, training'],['How do we prepare it?','173 • Classification and packaging'],['How will it travel?','174–177 • Rail, air, vessel, highway'],['What qualifies the equipment?','178–180 • Specifications and maintenance']],
+ '0-3':['Training calendar',['Event','Training control'],['Hire or new function','Direct supervision until complete, 90-day limit'],['Regular recurrence','At least every three years'],['End of hazmat role','Retain current records for 90 more days']],
+ '2-3':['Two clocks for the reporting lead',['Notice','Clock starts','Required action if covered'],['§ 171.15','Occurrence','Call as soon as practical, within 12 h'],['§ 171.16','Discovery','F 5800.1 within 30 days']],
+ '3-1':['Class 3 PG II • One trigger only',['Quantity','Single package above 3,000 L?'],['1 × 3,000 L','No'],['1 × 3,001 L','Yes'],['4 × 800 L','No, assess other triggers']],
+ '4-1':['Ordinary Class 3 group assignment',['Initial boiling point','Flash point','Group'],['≤ 35 °C','Any in scope','I'],['> 35 °C','< 23 °C','II'],['> 35 °C','23–60 °C','III']],
+ '4-2':['Skin corrosion evidence • Simplified',['Exposure','Observation up to','Candidate'],['≤ 3 min','60 min','I'],['> 3 to 60 min','14 days','II'],['> 60 min to 4 h','14 days','III']],
+ '5-0':['Acetone • Table to shipping paper',['Sequence','Table column','Entry'],['1','4','UN1090'],['2','2','Acetone'],['3','3','3'],['4','5','II']],
+ '5-2':['Selected PG II rows • Study excerpts',['Proper name','ID','Class','8B'],['Acetone','UN1090','3','202'],['Isopropanol','UN1219','3','202'],['Sodium hydroxide solution','UN1824','8','202']],
+ '6-1':['UN symbol / 4G / Y12 / S / 26 / USA / DEMO',['Field','Meaning for this box'],['4G','Fiberboard box'],['Y','PG II and III test level'],['12','Maximum gross mass in kg'],['S','Solids or inner packagings'],['26 / USA / DEMO','Year, authorizing country and example identifier']],
+ '6-5':['Lithium ion configuration • Examples',['Configuration','Possible entry'],['Battery shipped separately','UN3480'],['Beside equipment in the package','UN3481 packed with equipment'],['Installed in equipment','UN3481 contained in equipment']],
+ '7-0':['Ordinary liquid package • ID with prefix',['Maximum capacity','Character height'],['≤ 5 L','Appropriate to package'],['> 5 L through 30 L','At least 6 mm'],['> 30 L in this example','At least 12 mm']],
+ '8-1':['Training excerpt • Incomplete shipping paper',['Packages','Basic description','Total'],['2 fiberboard boxes','UN1090, Acetone, 3, II','8 L'],['3 fiberboard boxes','UN1219, Isopropanol, 3, II','12 L']],
+ '8-3':['Retention after carrier acceptance',['Record','Other hazmat','Waste'],['Paper provider','2 years','3 years'],['Highway carrier','1 year','3 years']],
+ '9-3':['General segregation grid • Read the notes',['Cell','Interpretation'],['X','Prohibition under the applicable rule'],['O','Prevent mixing under specified leakage conditions'],['Blank','Check all restrictions outside this cell']],
+ '10-2':['Transportation modes',['Mode','Carriage part'],['Rail','174'],['Air','175'],['Vessel','176'],['Highway','177']]
+}
+const experiments={
+ '4-1':['Try 35 and 36 °C, then change the flash point from 22 to 23 °C. Assume a qualifying multiple-group entry and valid data.',[['Initial boiling point °C',36,30,85],['Flash point °C',22,5,25]],(b,f)=>b<=35?'Group I • Initial boiling point is at most 35 °C.':f<23?'Group II • Above 35 °C boiling point and below 23 °C flash point.':'Group III • Above 35 °C boiling point and at least 23 °C flash point.'],
+ '4-4':['Test a hypothetical 10 kg RQ, one package at a time.',[['Mixture kg',60,1,100],['Mass percent',20,1,100]],(m,p)=>(m*p/100)+' kg of constituent. '+(m*p>=1000?'Mass test met. Check concentration and exclusions.':'Below the hypothetical mass threshold.')],
+ '6-1':['Increase the mass of the illustrative carton until it exceeds Y12. Assume the other design conditions have been independently checked.',[['Gross kg',11.4,10,14,0.1]],v=>v<=12?(12-v).toFixed(1)+' kg of unused mass allowance.':'Hold. Over the marked limit by '+(v-12).toFixed(1)+' kg.'],
+ '6-3':['Same 4 L order. Change the number of identical full containers and the complete package weight. Use only the ordinary ground PG II screen.',[['Number of inners',2,2,8,2],['Gross kg',10,6,35]],(n,g)=>(4/n).toFixed(3)+' L per inner. '+(n<4?'Capacity exceeds 1 L. ': 'Capacity screen met. ')+(g>30?'Over 30 kg.':'Weight screen met. Check all other requirements.')],
+ '8-1':['Reissue the isopropanol line for two 2 L bottles per box.',[['Boxes',3,1,10]],n=>n+' fiberboard '+(n===1?'box':'boxes')+' | UN1219, Isopropanol, 3, II | '+(n*4)+' L'],
+ '9-0':['Assume eligible Table 2 non-bulk packages only. Move the total across 454 kg.',[['Class 3 kg gross',280,100,400],['Class 8 kg gross',190,100,400]],(a,b)=>(a+b)+' kg gross. '+(a+b<454?'Below 454 kg. Verify all remaining conditions.':'The less-than-454 kg exception is unavailable.')],
+ '10-4':['Reconcile the case after removing only acetone boxes. Each box weighs 6 kg gross and contains 4 L.',[['Acetone boxes',50,40,50]],a=>a*4+' L acetone + 120 L isopropanol. '+(a+30)*6+' kg gross. '+((a+30)*6<454?'Check eligibility for weight relief.':'FLAMMABLE required for this example.')]
+}
+function visual(i,j){
+ const code=id(i,j),table=dataTables[code],demo=experiments[code]
+ const faces={'1-0':[2],'1-1':[0,1,2],'1-2':[3,4],'1-3':[5,6,7,8],'7-1':[2]}[code]
+ let html=''
+ if(faces)html+='<figure><div class="diamonds">'+faces.map(n=>'<div><img alt="'+signs[n].split(' •')[0]+'" src="'+images[n]+'">'+signs[n].split(' •')[0]+'</div>').join('')+'</div><figcaption>49 CFR examples • Color omitted • Recognition only</figcaption></figure>'
+ if(table)html+='<table class="ref"><caption>'+table[0]+'</caption>'+table.slice(1).map((row,n)=>'<tr>'+row.map(x=>n?'<td>'+x+'</td>':'<th scope="col">'+x+'</th>').join('')+'</tr>').join('')+'</table>'
+ if(demo)html+='<section id="experiment"><small>Change the numbers</small><p>'+demo[0]+'</p>'+demo[1].map(([name,v,min,max,step=1])=>'<label>'+name+' · <b>'+v+'</b><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" step="'+step+'"></label>').join('')+'<div class="response" role="status"></div></section>'
+ return html
+}
+function activateDemo(i,j){
+ const demo=experiments[id(i,j)]
+ if(!demo)return
+ const target=document.getElementById('experiment')
+ target.oninput=()=>{
+   const values=Array.from(target.querySelectorAll('input'),el=>{
+    el.previousElementSibling.textContent=el.value
+    return Number(el.value)
+   })
+   target.querySelector('.response').textContent=demo[2](...values)
+ }
+ target.oninput()
+}
+const app=document.querySelector('main')
+const key='WH49-v03'
+let state,remember=false,reviewing=false
+const blank=()=>({student:'',company:'',passed:[],labs:[],cases:[],notes:{},attempt:0,miss:[],last:null})
+function readState(){
+ try {return JSON.parse(localStorage.getItem(key))} catch {return null}
+}
+function save(){
+ if(!remember)return
+ try {localStorage.setItem(key,JSON.stringify(state))}
+ catch {remember=false;alert('This browser could not save progress. Keep this tab open.')}
+}
+function clearState(){
+ try{localStorage.removeItem(key)}catch{}
+ remember=false;state=blank();reviewing=false;start()
+}
+function draw(content){
+ app.innerHTML='<article>'+content+'</article>'
+ app.tabIndex=-1;app.focus();scrollTo(0,0)
+}
+function btn(text,fn,cls=''){
+ return '<button type="button" class="'+cls+'" onclick="'+fn+'">'+text+'</button>'
+}
+const primary=(text,fn)=>btn(text,fn,'primary')
+const refs=s=>s.split(' ').map(x=>'<a target="_blank" rel="noopener" href="https://www.ecfr.gov/current/title-49/section-'+x+'">§ '+x+' ↗</a>').join(' · ')
+const cards=()=>units.map(u=>'<details><summary>'+u.title+' · '+u.exercise[0]+' min</summary><ol>'+u.pages.map(p=>'<li>'+p.heading+'</li>').join('')+'</ol><p>Workbook • '+u.exercise[1]+'</p></details>').join('')
+function start(){
+ const saved=readState()
+ draw('<div class="cover"><img class="hero" alt="A trainer and colleague comparing a carton with an order sheet." src="HERO_HERE"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1><p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div>'+
+ '<div class="stats"><b>50 lessons</b><b>11 case files</b><b>40 exam questions</b></div>'+
+ (saved?'<section id="resume"><b>Saved on this device</b><p></p>'+primary('Resume course','resume()')+' '+btn('Delete saved progress','erase()')+'</section>':'')+
+ '<h2>Prepare for the course</h2><p>Plan for about six hours including the workbook and exam. This is a first-run estimate. Work at your own pace. Use the current 49 CFR text or follow the section links online. Keep the printable workbook nearby. Use empty props with a trainer.</p>'+
+ '<p>Practice focuses on domestic highway shipments in non-bulk packaging. Examples involving other modes, specialist materials and bulk operations teach when to refer a job. The employer must complete applicable site instruction, testing and certification.</p>'+
+ '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav>'+btn('Print workbook','printBook()')+'</nav>'+
+ '<h2>Start your training</h2><form><label>Name on certificate<input maxlength="70" name="person" required></label><label>Employer<input maxlength="70" name="org" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. The 40/40 pass mark is course policy. A missed answer requires a full retake. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
+ if(saved) document.querySelector('#resume p').textContent=saved.student+' · '+saved.passed.length+' of 50 lessons'
+ app.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const f=new FormData(e.target)
+  const student=f.get('person').trim(),company=f.get('org').trim()
+  if(!student||!company)return alert('Enter both a name and an employer.')
+  remember=f.has('remember')
+  if(remember&&saved&&!confirm('Replace the saved course on this browser?'))return
+  state={...blank(),student,company};save();page(0,0)
+ }
+}
+function erase(){if(confirm('Delete saved training on this browser?'))clearState()}
+function resume(){state=readState();if(!state)return start();remember=true;state.finished?results(false):menu()}
+const id=(i,j)=>i+'-'+j
+const complete=(i)=>state.cases.includes(i)
+const accessible=i=>!i||complete(i-1)
+const nextPage=i=>units[i].pages.findIndex((_,j)=>!state.passed.includes(id(i,j)))
+function openUnit(i){
+ const j=nextPage(i)
+ if(j!==-1)page(i,j)
+ else if(complete(i))page(i,0)
+ else station(i)
+}
+function exitCourse(){if(remember||confirm('Exit and discard your unsaved work?'))start()}
+function menu(){
+ if(state.finished)return results(false)
+ draw('<small>Warehouse training • '+state.passed.length+' of 50 lessons</small><h1>Course plan</h1><progress value="'+state.passed.length+'" max="50"></progress>'+
+ units.map((u,i)=>'<div class="row"><div><b>'+u.title+'</b><br>'+u.pages.length+' lessons · '+u.exercise[0]+' min planned</div>'+(accessible(i)?btn(complete(i)?'Review':'Continue','openUnit('+i+')',complete(i)?'':'primary'):'Locked')+'</div>').join('')+
+ '<nav>'+(state.cases.length===11?primary('Start final exam','test()'):'')+btn('Print workbook','printBook()')+btn('Exit course','exitCourse()')+'</nav><p>'+(remember?'Progress saved in this browser.':'Session only. Exiting clears unsaved work.')+'</p>')
+}
+function shuffled(items){
+ const out=[...items]
+ for(let k=out.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[out[k],out[j]]=[out[j],out[k]]}
+ return out
+}
+function options(values,handler){
+ const el=document.querySelector('#options')
+ for(const value of shuffled(values)){
+   const b=document.createElement('button');b.className='choice';b.textContent=value
+   b.onclick=()=>handler(value,b);el.append(b)
+ }
+}
+function page(i,j){
+ if(!accessible(i)||j>0&&!state.passed.includes(id(i,j-1)))return
+ const u=units[i],p=u.pages[j],done=state.passed.includes(id(i,j))
+ draw('<div class="row"><small>Module '+(i+1)+' / 11 · Lesson '+(j+1)+' / '+u.pages.length+'</small>'+btn(reviewing?'Back to results':'Course plan',reviewing?'results(false)':'menu()')+'</div>'+
+ '<progress max="50" value="'+state.passed.length+'"></progress><small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
+ '<details><summary>In this module</summary>'+u.pages.map((v,n)=>'<p>'+(n===0||state.passed.includes(id(i,n-1))?btn(v.heading,'page('+i+','+n+')'):v.heading)+'</p>').join('')+'</details>'+
+ p.text.map(t=>t.startsWith('> ')?'<aside><small>Worked example</small><p>'+t.slice(2)+'</p></aside>':'<p>'+t+'</p>').join('')+
+ visual(i,j)+'<footer>Look up the rule in 49 CFR<br>'+refs(p.refs)+'</footer>'+
+ '<section><small>Check your decision</small><h3>'+p.check[0]+'</h3><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
+ activateDemo(i,j)
+ const advance=()=>{
+   if(document.querySelector('#move .primary'))return
+   document.querySelector('#move').insertAdjacentHTML('beforeend',j+1<u.pages.length?primary('Next lesson →','page('+i+','+(j+1)+')'):primary('Open practice →','station('+i+')'))
+ }
+ if(done)advance()
+ options(p.check.slice(1,4),(v,b)=>{
+  const correct=v===p.check[1]
+  b.disabled=true;b.classList.add(correct?'good':'bad')
+  document.querySelector('#feedback').textContent=(correct?'Correct. ':'Try again. ')+p.check[4]
+  if(correct){
+   if(!done){state.passed.push(id(i,j));save()}
+   document.querySelectorAll('.choice').forEach(el=>el.disabled=true)
+   advance()
+  }
+  document.querySelector('#move').scrollIntoView({block:'nearest'})
+ })
+}
+function labPass(i){
+ if(!state.labs.includes(i)){state.labs.push(i);save()}
+ const button=document.querySelector('#work')
+ button.disabled=false;button.textContent='Open workbook case →'
+}
+function station(i){
+ if(nextPage(i)!==-1)return
+ draw('<small>'+units[i].title+'</small><h1>Practice station</h1>'+btn('Review lessons','page('+i+',0)')+' '+btn(reviewing?'Results':'Course plan',reviewing?'results(false)':'menu()')+
+ '<p>'+(i===1?'Open all nine labels. Compare each symbol with its class number.':'Complete the activity to open the case file.')+'</p><section id="studio"></section><button id="work" class="primary" disabled onclick="caseFile('+i+')">Finish practice first</button>')
+ lab(i)
+ if(state.labs.includes(i))labPass(i)
+}
+function caseFile(i){
+ if(!state.labs.includes(i))return
+ const w=units[i].exercise
+ draw('<small>Workbook • Module '+(i+1)+'</small><h1>'+w[1]+'</h1><aside>'+w[2]+'</aside><p>Work on paper or enter your reasoning here. Use fictional data only. The comparison is for self-review. Your employer evaluates your practical work separately.</p>'+
+ w.slice(3,6).map((t,j)=>'<label>'+(j+1)+'. '+t+'<textarea rows="3" maxlength="2000"></textarea></label>').join('')+
+ '<nav>'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
+ document.querySelectorAll('textarea').forEach((el,j)=>{
+   el.value=state.notes[id(i,j)]||''
+   el.oninput=()=>{state.notes[id(i,j)]=el.value;save()}
+ })
+ if(complete(i))compareCase(i)
+}
+function compareCase(i){
+ const r=document.querySelector('#rubric')
+ r.innerHTML='<section><small>Self-review</small><p>'+units[i].exercise[6]+'</p><p>Mark any differences on your worksheet and explain your corrected decision to the trainer.</p></section>'+
+ primary('I reviewed my work →','finishUnit('+i+')')
+ r.scrollIntoView({block:'nearest'})
+}
+function finishUnit(i){
+ if(!complete(i)){state.cases.push(i);save()}
+ if(reviewing)return results(false)
+ menu()
+}
+let order,step
+function test(){
+ if(state.cases.length!==11||state.passed.length!==50||state.labs.length!==11)return
+ reviewing=false;state.finished=false;state.miss=[];state.attempt++
+ order=shuffled(exam.map((_,i)=>i));step=0;save();ask()
+}
+function ask(){
+ const idx=order[step],item=exam[idx]
+ draw('<small>Final exam · '+(step+1)+' of 40 · Attempt '+state.attempt+'</small><progress value="'+(step+1)+'" max="40"></progress><h2>'+item[1]+'</h2><div id="options"></div>')
+ options(item.slice(2),v=>{
+   if(v!==item[2])state.miss.push(idx)
+   if(++step<40)return ask()
+   state.finished=true;state.date=new Date().toLocaleDateString('en-US',{dateStyle:'long'});save();results(true)
+ })
+}
+function results(auto=false){
+ if(!state?.finished||!state.attempt||state.passed.length!==50||state.cases.length!==11||state.labs.length!==11)return
+ if(state.miss.length){
+  reviewing=true
+  draw('<small>Final exam • Attempt '+state.attempt+'</small><h1>'+(40-state.miss.length)+' of 40 correct</h1><p>Certificate locked. Review the missed decisions before retaking the full exam.</p>'+
+   state.miss.map(k=>{const [i,q,ok]=exam[k];return '<section>'+q+'<p><b>'+ok+'</b></p>'+btn('Review module '+(i+1),'page('+i+',0)')+'</section>'}).join('')+primary('Retake exam','test()'))
+  return
+ }
+ draw('<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • 40 / 40 correct (100%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+state.attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav>'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>')
+ document.querySelector('strong').textContent=state.student
+ document.querySelector('#org').textContent=state.company
+ document.querySelector('.certificate').classList.toggle('compact',state.student.length>30||state.company.length>48)
+ if(auto)window.print()
+}
+function printBook(){
+ const sheet=document.createElement('div')
+ sheet.id='book'
+ sheet.innerHTML=units.map(({exercise:w,pages},i)=>'<div class="sheet"><small>WH-49 • Learner workbook • '+(i+1)+' / 11</small><h1>'+w[1]+'</h1><p>Name ________________________________ Date __________________</p><aside>'+w[2]+'</aside>'+w.slice(3,6).map((q,n)=>'<h3>'+(n+1)+'. '+q+'</h3><div class="lines"></div>').join('')+'<footer>49 CFR • '+[...new Set(pages.flatMap(p=>p.refs.split(' ')))].map(x=>'§ '+x).join(' · ')+'<p>Trainer observation _____________________________ Initials __________</p></footer></div>').join('')
+ document.body.append(sheet)
+ const style=document.createElement('style')
+ style.textContent='@page{size:letter portrait;margin:.55in}@media print{main{display:none}#book{display:block}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet h3{font-size:11pt;line-height:1.3}.sheet h1{font-size:21pt}.lines{height:28mm;background:repeating-linear-gradient(white 0,white 8mm,#8aaca8 8mm,#8aaca8 8.25mm)}.sheet footer{font-size:9pt}}'
+ sheet.append(style)
+ window.addEventListener('afterprint',()=>sheet.remove(),{once:true})
+ window.print()
+}
+start()
