@@ -61,6 +61,17 @@ with sync_playwright() as w:
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
+    p.goto(base+"#ground-module1-exam")
+    form = p.locator("article:visible form")
+    for q in form.locator("fieldset").all():
+        correct = q.get_attribute("data-correct")
+        q.locator(f'input[value="{correct}"]').check()
+    form.locator("button[type=submit]").click()
+    assert form.locator("[data-answer-result=incorrect]").count() == 0
+    assert p.evaluate("JSON.parse(localStorage.getItem('49-course-reviewed-v2')).includes('ground-module1-exam')")
+    p.goto(base+"#ground")
+    p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
+    assert p.locator("article:visible img").evaluate_all("(images) => images.every(img => img.complete && img.naturalWidth > 0)")
     assert not errors, errors
     browser.close()
     print("Course browser regression checks passed.")
