@@ -53,29 +53,10 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href=
 </main>
 <footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
 <script>
+${read('src/core/storage.js')}
 ${read('shared/reading.js')}
 const lessonPages=[...document.querySelectorAll('#ground article')]
-const bookmark='49-preview-1.1-v2'
-function savePage(){
- if(!courseRoutes.includes(location.hash.slice(1)))return;
- try{localStorage.setItem(bookmark,JSON.stringify({hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground article button[aria-expanded=true],#ground article button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))}))}catch{}
-}
-function toggle(button,active){
- const panel=document.getElementById(button.getAttribute('aria-controls'))
- if(button.hasAttribute('aria-pressed')){
-  if(active)for(const other of document.querySelectorAll('.explore button'))if(other!==button)toggle(other,false)
-  button.setAttribute('aria-pressed',String(active))
- }else button.setAttribute('aria-expanded',String(active))
- panel.hidden=!active
- panel.setAttribute('role','status')
-}
-for(const b of document.querySelectorAll('#ground article button[aria-controls]')){
- b.onclick=()=>{toggle(b,b.hasAttribute('aria-pressed')||b.getAttribute('aria-expanded')!=='true');savePage()}
-}
-let saved
-try{saved=JSON.parse(localStorage.getItem(bookmark))
- for(const b of document.querySelectorAll('#ground article button[aria-controls]'))if(saved?.open.includes(b.getAttribute('aria-controls')))toggle(b,true)
-}catch{}
+${read('src/core/bookmark.js')}
 ${read('ground/orders.js')}
 const moduleExam=document.getElementById('module1assessment');
 ${read('src/components/assessment.js')}
@@ -83,33 +64,7 @@ const curriculum=${JSON.stringify(curriculum)};
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 if(courseRoutes.length!==lessonPages.length)throw Error('Course page count mismatch');
 ${read('ground/navigation.js')}
-function showRoute(){
- clearTimeout(saveTimer);
- const hash=location.hash.slice(1)
- const main=document.querySelector('main')
- const index=courseRoutes.indexOf(hash)
- const target=index>=0?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
- lessonPages.forEach((page,i)=>page.hidden=i!==index)
- const heading=(lessonPages[index]||target).querySelector('h1')
- for(const page of main.children)page.hidden=page!==target
- for(const a of document.querySelectorAll('nav a')){
-  if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
-  else a.removeAttribute('aria-current')
- }
- updateCourseNav(index);
- document.title=heading.textContent+' | Hazmat Courses'
- if(hash==='courses')document.getElementById('courses').focus()
- else if(hash==='app')main.focus()
- else{window.scrollTo(0,0);if(hash)focusReadingTarget(heading)}
- if(index>=0){
-  if(saved?.hash===location.hash)window.scrollTo(0,saved.scroll)
-  saved=null
-  savePage()
- }
-}
-let saveTimer;window.addEventListener('scroll',()=>{clearTimeout(saveTimer);if(!document.getElementById('ground').hidden)saveTimer=setTimeout(savePage,150)},{passive:true});window.addEventListener('pagehide',()=>{if(!document.getElementById('ground').hidden)savePage()})
-window.addEventListener('hashchange',showRoute)
-showRoute()
+${read('src/core/router.js')}
 </script>
 </body>
 </html>`);
