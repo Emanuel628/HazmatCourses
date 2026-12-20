@@ -41,3 +41,17 @@ test('HEAD and unsupported routes',async()=>{
  assert.equal((await fetch(base+'/package.json')).status,404);
  assert.equal((await fetch(base,{method:'POST'})).status,405);
 });
+
+test('all curriculum fragments are served independently',async()=>{
+ const html=await (await fetch(base)).text();
+ const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
+ const curriculum=JSON.parse(readFileSync('courses/ground/curriculum.json','utf8'));
+ for(const route of curriculum.groups.flatMap(g=>g.pages)){
+  const url=base+'/pages/'+revision+'/'+route+'.html';
+  const response=await fetch(url);assert.equal(response.status,200);
+  const body=await response.text();assert.equal((body.match(/<article\b/g)||[]).length,1);
+  assert.ok(body.includes('id="'+curriculum.headings[route]+'"'));
+ }
+ assert.equal((await fetch(base+'/pages/invalid/ground.html')).status,404);
+ assert.equal((await fetch(base+'/pages/'+revision+'/unknown.html')).status,404);
+});
