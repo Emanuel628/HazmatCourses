@@ -1,7 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
+const revision=createHash('sha256').update(['courses/ground/curriculum.json','ground/1.1-01.html','ground/1.1-02.html','ground/1.1-03.html','ground/1.1-04.html','ground/1.1-05.html','ground/module-1-remaining.html'].map(read).join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
 if(new Set(allRoutes).size!==allRoutes.length)throw Error('Duplicate curriculum route');
 if(new Set(allRoutes.map(route=>curriculum.headings[route])).size!==allRoutes.length||allRoutes.some(route=>!curriculum.headings[route]))throw Error('Invalid curriculum heading metadata');
@@ -62,6 +64,8 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href=
 ${read('src/core/storage.js')}
 ${read('shared/reading.js')}
 const curriculum=${JSON.stringify(curriculum)};
+const courseRevision=${JSON.stringify(revision)};
+const revisionKey=key=>key+':'+courseRevision;
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map(courseRoutes.map(route=>[route,document.getElementById(curriculum.headings[route])?.closest('article')]));
 if(new Set(courseRoutes).size!==courseRoutes.length||[...pagesByRoute.values()].some(page=>!page)||new Set(pagesByRoute.values()).size!==courseRoutes.length||new Set(pagesByRoute.values()).size!==document.querySelectorAll('#ground article').length)throw Error('Invalid curriculum page mapping');
