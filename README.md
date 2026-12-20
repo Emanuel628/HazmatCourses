@@ -2,6 +2,8 @@
 
 ## 49 CFR domestic highway pilot
 
+Select **Review entire course** on the home page to browse every lesson, practice station, workbook solution and exam question without enrollment. Review mode leaves saved progress unchanged. Training also allows free navigation. Complete the activities and pass the graded exam to earn a certificate.
+
 Download [the pilot ZIP](./49%20CFR%20Warehouse%20Pilot.zip), extract it and open **Course.html** in a browser. All 50 lessons in 11 modules, the 40-question exam and the printable course completion certificate run locally. External regulatory references require internet access.
 
 See the [course design and comparison](./Course%20Design.md), [study guide](./49%20CFR%20Study%20Guide.pdf) and [workbook](./Learner%20Workbook.pdf). Six hours is the planning estimate for lessons, workbook practice and exam. Site training and practical evaluation are additional.

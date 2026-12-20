@@ -45,6 +45,11 @@ with sync_playwright() as playwright:
     scan("Instructor 200%")
     open_file("Course.html")
     scan("Enrollment")
+    page.get_by_role('button',name='Review entire course').click()
+    scan('Unlocked course plan')
+    page.get_by_role('button',name='Review final exam').click()
+    scan('Exam preview')
+    open_file("Course.html")
     keyboard("Tab")
     assert js("document.activeElement.matches('.skip')")
     keyboard("Enter")
@@ -81,7 +86,7 @@ with sync_playwright() as playwright:
     page.locator('#options .choice').first.focus()
     keyboard("Space")
     assert js("document.querySelector('#feedback').innerText.length>0")
-    if not page.locator('#move .primary').count():
+    if not js('state.passed.length'):
         page.get_by_role('button',name=js('units[0].pages[0].check[1]'),exact=True).focus()
         keyboard('Enter')
     assert js("document.activeElement.matches('#move .primary')")

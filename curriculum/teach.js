@@ -156,6 +156,7 @@ function teach(p,done){
  let position=0
  practice.hidden=!done
  assessment.hidden=!done
+ transfer.hidden=!done
  function select(n){
   position=n
   seen.add(n)

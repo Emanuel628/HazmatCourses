@@ -26,6 +26,19 @@ with sync_playwright() as w:
  def width():assert p.evaluate('document.documentElement.scrollWidth<=390'),p.inner_text('h1')
  assert not errors,errors
  width()
+ click("Review entire course")
+ assert p.locator('main li button').count()==50
+ p.locator('main li button').last.click()
+ assert p.is_visible('#assessment') and p.is_visible('#entry')
+ click('Open practice →')
+ click('Open workbook case →')
+ assert p.is_visible('#rubric section')
+ click('Course plan')
+ click('Review final exam')
+ assert p.locator('main section').count()==40
+ assert not p.evaluate('ready()')
+ p.locator('main button').first.click()
+ click('Exit review')
  click("Print workbook")
  pdf('Learner Workbook.pdf',11)
  p.evaluate("document.querySelector('#book')?.remove();window.printRequests=0;results()")
@@ -63,10 +76,11 @@ with sync_playwright() as w:
     assert p.is_visible('#assessment')==(val!='incorrect')
    answers=p.evaluate(f'units[{i}].pages[{j}].check')
    p.locator('#options').get_by_role('button',name=answers[2],exact=True).click()
-   assert not p.locator('#move .primary').count()
+   assert p.locator('#move .primary').is_enabled()
+   assert not p.evaluate(f'state.passed.includes(id({i},{j}))')
    p.locator('#options').get_by_role('button',name=answers[1],exact=True).click()
    p.locator('#move .primary').click()
-  assert p.locator('#work').is_disabled()
+  assert p.locator('#work').is_enabled()
   keys=p.evaluate(f'labs[{i}].at(-1)')
   if i==8:
    p.select_option(".math select","5")

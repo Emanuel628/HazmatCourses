@@ -97,15 +97,30 @@ function btn(text,fn,cls=''){
 }
 const primary=(text,fn)=>btn(text,fn,'primary')
 const refs=s=>s.split(' ').map(x=>'<a target="_blank" rel="noopener" href="https://www.ecfr.gov/current/title-49/section-'+x+'">§ '+x+' ↗</a>').join(' · ')
-const cards=()=>units.map(u=>'<details><summary>'+u.title+' · '+u.exercise[0]+' min</summary><ol>'+u.pages.map(p=>'<li>'+p.heading+'</li>').join('')+'</ol><p>Workbook • '+u.exercise[1]+'</p></details>').join('')
+let preview=false
+function browse(){
+ preview=true
+ menu()
+}
+function leavePreview(){
+ preview=false
+ if(state?.student)return menu()
+ start()
+}
+function examPreview(){
+ draw('<small>Course review • Ungraded</small><h1>Final exam questions</h1>'+btn('Course plan','menu()')+
+ exam.map(([module,prompt,...choices],i)=>'<section><small>Question '+(i+1)+' of '+exam.length+' · Module '+(module+1)+'</small><h2>'+prompt+'</h2><ul>'+shuffled(choices).map(c=>'<li>'+c+'</li>').join('')+'</ul><details><summary>Show correct answer</summary><p>'+choices[0]+'</p></details></section>').join('')+btn('Course plan','menu()'))
+}
+const cards=()=>units.map((u,i)=>'<section><h2>'+u.title+'</h2><ol>'+u.pages.map((p,j)=>'<li>'+btn(p.heading,'page('+i+','+j+')')+(!preview&&state.passed.includes(id(i,j))?' ✓':'')+'</li>').join('')+'</ol><nav aria-label="Module '+(i+1)+' activities">'+btn('Practice station','station('+i+')')+btn('Workbook • '+u.exercise[1],'caseFile('+i+')')+'</nav></section>').join('')
 function start(){
+ preview=false;reviewing=false;state=null;remember=false
  const saved=readState()
- draw('<div class="cover"><img class="hero" alt="Tank truck with a Class 8 placard bearing 2582." src="'+media.highway+'"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1><p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div><p class="fine">'+photoCredit()+'</p>'+atlas()+''+
+ draw('<div class="cover"><img class="hero" alt="Tank truck with a Class 8 placard bearing 2582." src="'+media.highway+'"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1>'+primary('Review entire course','browse()')+'<p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div><p class="fine">'+photoCredit()+'</p>'+atlas()+''+
  '<div class="stats"><b>50 lessons</b><b>11 case files</b><b>40 exam questions</b></div>'+
  (saved?'<section id="resume"><b>Saved on this device</b><p></p>'+primary('Resume course','resume()')+' '+btn('Delete saved progress','erase()')+'</section>':'')+
  '<h2>Prepare for the course</h2><p>Follow each demonstration, read the rule and practice on a new example. Work at your own pace.</p><ul><li>Use the current 49 CFR rules. The links in each lesson open in a new tab.</li><li>Answer the workbook questions online or on paper.</li><li>Use empty practice packages with a trainer.</li></ul><p>Open Reading settings above to adjust the text size, spacing or contrast.</p>'+
  '<p>Practice focuses on domestic highway shipments in non-bulk packaging. Examples involving other modes, specialist materials and bulk operations teach when to refer a job. The employer must complete applicable site instruction, testing and certification.</p>'+
- '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav aria-label="Workbook">'+btn('Print workbook','printBook()')+'</nav>'+
+ '<nav aria-label="Workbook">'+btn('Print workbook','printBook()')+'</nav>'+
  '<h2>Start your training</h2><form><label>Name on certificate (required)<input maxlength="70" name="person" autocomplete="name" required></label><label>Employer (required)<input maxlength="70" name="org" autocomplete="organization" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use this option only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. Pass with '+examPolicy.minimum+'% ('+examPolicy.required(exam.length)+' of '+exam.length+'). Review every answer. Below the passing score, retry only missed questions. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
  if(saved) document.querySelector('#resume p').textContent=saved.student+' · '+saved.passed.length+' of 50 lessons'
  app.querySelector('form').onsubmit=e=>{
@@ -128,20 +143,23 @@ function erase(){if(confirm('Delete saved training on this browser?'))clearState
 function resume(){state=readState();if(!state)return start();remember=true;state.finished?results(false):menu()}
 const id=(i,j)=>i+'-'+j
 const complete=(i)=>state.cases.includes(i)
-const accessible=i=>!i||complete(i-1)
+
 const nextPage=i=>units[i].pages.findIndex((_,j)=>!state.passed.includes(id(i,j)))
 function openUnit(i){
  const j=nextPage(i)
  if(j!==-1)page(i,j)
- else if(complete(i))page(i,0)
- else station(i)
+ else if(!state.labs.includes(i))station(i)
+ else if(!complete(i))caseFile(i)
+ else page(i,0)
+
 }
 function exitCourse(){if(remember||confirm('Exit and discard your unsaved work?'))start()}
 function menu(){
+ if(preview)return draw('<small>Review mode</small><h1>Course plan</h1><p>Open any activity in any order. Review work is separate from training progress.</p><nav aria-label="Review actions">'+primary('Review final exam','examPreview()')+btn(state?.student?'Return to training':'Exit review','leavePreview()')+'</nav>'+cards())
  if(state.finished)return results(false)
  draw('<small>Warehouse training • '+state.passed.length+' of 50 lessons</small><h1>Course plan</h1><progress aria-label="Lessons completed out of 50" value="'+state.passed.length+'" max="50"></progress>'+
- units.map((u,i)=>'<div class="row"><div><b>'+u.title+'</b><br>'+u.pages.length+' lessons · '+u.exercise[0]+' min planned</div>'+(accessible(i)?btn(complete(i)?'Review':'Continue','openUnit('+i+')',complete(i)?'':'primary'):'Locked')+'</div>').join('')+
- '<nav aria-label="Course actions">'+(state.cases.length===11?primary('Start final exam','test()'):'')+btn('Print workbook','printBook()')+btn('Exit course','exitCourse()')+'</nav><p>'+(remember?'Progress saved in this browser.':'Session only. Exiting clears unsaved work.')+'</p>')
+ '<nav aria-label="Study options">'+(ready()?primary('Start final exam','test()'):primary('Continue','openUnit('+units.findIndex((_,i)=>nextPage(i)!==-1||!state.labs.includes(i)||!complete(i))+')'))+btn('Review entire course','browse()')+'</nav>'+cards()+
+ '<nav aria-label="Course actions">'+btn('Print workbook','printBook()')+btn('Exit course','exitCourse()')+'</nav><p>'+(remember?'Progress saved in this browser.':'Session only. Exiting clears unsaved work.')+'</p>')
 }
 function shuffled(items){
  const out=[...items]
@@ -156,11 +174,11 @@ function options(values,handler){
  }
 }
 function page(i,j){
- if(!accessible(i)||j>0&&!state.passed.includes(id(i,j-1)))return
- const u=units[i],p=u.pages[j],done=state.passed.includes(id(i,j))
+
+ const u=units[i],p=u.pages[j],done=preview||state.passed.includes(id(i,j))
  draw('<div class="row"><small>Module '+(i+1)+' / 11 · Lesson '+(j+1)+' / '+u.pages.length+'</small>'+btn(reviewing?'Back to results':'Course plan',reviewing?'results(false)':'menu()')+'</div>'+
- '<progress aria-label="Lessons completed out of 50" max="50" value="'+state.passed.length+'"></progress><small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
- '<details><summary>In this module</summary>'+u.pages.map((v,n)=>'<p>'+(n===0||state.passed.includes(id(i,n-1))?btn(v.heading,'page('+i+','+n+')'):v.heading)+'</p>').join('')+'</details>'+
+ (preview?'':'<progress aria-label="Lessons completed out of 50" max="50" value="'+state.passed.length+'"></progress>')+'<small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
+ '<details><summary>In this module</summary>'+u.pages.map((v,n)=>'<p>'+btn(v.heading,'page('+i+','+n+')')+'</p>').join('')+'</details>'+
  lessonStart(p)+'<h2>02 · How it works</h2>'+p.text.map(t=>t.startsWith('> ')?'<aside><small>Worked example</small><p>'+t.slice(2)+'</p></aside>':'<p>'+t+'</p>').join('')+
  visual(i,j)+lessonWalk(p)+'<footer>Look up the rule in 49 CFR<br>'+refs(p.refs)+'</footer>'+
  atlas()+'<section id="assessment" hidden><small>07 · Check your decision</small><h2>'+p.check[0]+'</h2><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move" aria-label="Lesson navigation">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
@@ -170,7 +188,7 @@ function page(i,j){
    if(document.querySelector('#move .primary'))return
    document.querySelector('#move').insertAdjacentHTML('beforeend',j+1<u.pages.length?primary('Next lesson →','page('+i+','+(j+1)+')'):primary('Open practice →','station('+i+')'))
  }
- if(done)advance()
+ advance()
  options(p.check.slice(1,4),(v,b)=>{
   const correct=v===p.check[1]
   b.setAttribute('aria-disabled','true')
@@ -179,8 +197,8 @@ function page(i,j){
   document.querySelector('#feedback').textContent=(correct?'Correct. ':'Try again. ')+p.check[4]
   if(correct){
    if(!done){state.passed.push(id(i,j));save()}
-   document.querySelectorAll('.choice').forEach(el=>el.setAttribute('aria-disabled','true'))
-   document.querySelector('progress').value=state.passed.length
+   document.querySelectorAll('#options .choice').forEach(el=>el.setAttribute('aria-disabled','true'))
+   if(!preview)document.querySelector('progress').value=state.passed.length
    advance()
   }
   if(correct){
@@ -191,38 +209,40 @@ function page(i,j){
  })
 }
 function labPass(i){
- if(!state.labs.includes(i)){state.labs.push(i);save()}
+ if(!preview&&!state.labs.includes(i)){state.labs.push(i);save()}
  const button=document.querySelector('#work')
  button.disabled=false;button.textContent='Open workbook case →'
 }
 function station(i){
- if(nextPage(i)!==-1)return
+
  draw('<small>'+units[i].title+'</small><h1>Practice station</h1>'+btn('Review lessons','page('+i+',0)')+' '+btn(reviewing?'Results':'Course plan',reviewing?'results(false)':'menu()')+
- '<p>'+(i===1?'Open all nine labels. Compare each symbol with its class number.':'Complete the activity to open the case file.')+'</p><section id="studio"></section><button id="work" class="primary" disabled onclick="caseFile('+i+')">Finish practice first</button>')
+ '<p>'+(i===1?'Open all nine labels. Compare each symbol with its class number.':'Practice the decision or go directly to the workbook.')+'</p><section id="studio"></section><button id="work" class="primary" onclick="caseFile('+i+')">Open workbook case →</button>')
  lab(i)
- if(state.labs.includes(i))labPass(i)
+
 }
 function caseFile(i){
- if(!state.labs.includes(i))return
+
  const w=units[i].exercise
  draw('<small>Workbook • Module '+(i+1)+'</small><h1>'+w[1]+'</h1><aside>'+w[2]+'</aside><p>Work on paper or enter your reasoning here. Use fictional data only. The comparison is for self-review. Your employer evaluates your practical work separately.</p>'+
  w.slice(3,6).map((t,j)=>'<label>'+(j+1)+'. '+t+'<textarea rows="3" maxlength="2000"></textarea></label>').join('')+
- (complete(i)?'':caseChecks(i))+'<nav aria-label="Workbook actions">'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
+ (!preview&&complete(i)?'':caseChecks(i))+'<nav aria-label="Workbook actions">'+btn('Course plan','menu()')+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
  document.querySelectorAll('textarea').forEach((el,j)=>{
+   if(preview)return
    el.value=state.notes[id(i,j)]||''
    el.oninput=()=>{state.notes[id(i,j)]=el.value;save()}
  })
- if(complete(i))compareCase(i,false)
+ if(preview||complete(i))compareCase(i,false)
 }
 function compareCase(i,move=true){
- if(!complete(i)&&!verifyCase(i))return
+ if(!preview&&!complete(i)&&!verifyCase(i))return
  const r=document.querySelector('#rubric')
  r.innerHTML='<section><small>Self-review</small><p>'+units[i].exercise[6]+'</p><p>Mark any differences on your worksheet and explain your corrected decision to the trainer.</p></section>'+
  primary('I reviewed my work →','finishUnit('+i+')')
  if(move)focusReadingTarget(r.querySelector('section'))
 }
 function finishUnit(i){
- if(!complete(i)&&!verifyCase(i))return
+ if(preview)return menu()
+ if(!preview&&!complete(i)&&!verifyCase(i))return
  if(!complete(i)){state.cases.push(i);save()}
  if(reviewing)return results(false)
  menu()
@@ -231,7 +251,7 @@ const questions=exam.map(([module,prompt,correct])=>({module,prompt,correct}))
 const answerKey=questions.map(q=>q.correct)
 let order,step,round
 function ready(){
- return state?.cases.length===11&&state.passed.length===50&&state.labs.length===11
+ return !preview&&state?.cases.length===11&&state.passed.length===50&&state.labs.length===11
 }
 function test(){
  if(!ready())return
