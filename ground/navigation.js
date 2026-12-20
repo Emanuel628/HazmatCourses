@@ -10,7 +10,7 @@ courseMenu.onclick=()=>setCourseMenu(courseSidebar.hidden);
 const moduleGroup=document.createElement('details');moduleGroup.open=true;const moduleSummary=document.createElement('summary');moduleSummary.textContent=curriculum.title;moduleGroup.append(moduleSummary);courseSidebar.append(moduleGroup);
 for(const {title,pages} of curriculum.groups){const group=document.createElement('details');group.open=true;const summary=document.createElement('summary');summary.textContent=title;group.append(summary);for(const route of pages){const a=document.createElement('a');a.href='#'+route;const dot=document.createElement('span');dot.className='course-dot';dot.setAttribute('aria-hidden','true');a.append(dot,document.createTextNode(pagesByRoute.get(route).querySelector('h1').textContent));group.append(a);a.addEventListener('click',()=>{if(innerWidth<1100)setCourseMenu(false)})}moduleGroup.append(group)}
 const future=document.createElement('p');future.textContent='Modules 2–16 — not yet available';courseSidebar.append(future);
-const completionRoutes=new Map(curriculum.groups.filter(g=>g.pages.length>1).map(g=>[g.pages.at(-2),g.pages.slice(0,-2)]));
+const completionRoutes=new Map(curriculum.groups.filter(g=>g.completion).map(g=>[g.completion,g.required]));
 const completionTitles=new Map([...completionRoutes.keys()].map(route=>[route,pagesByRoute.get(route).querySelector('h1').textContent]));
 function refreshCompletion(route){
  const required=completionRoutes.get(route);if(!required)return;
