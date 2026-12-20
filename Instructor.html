@@ -1,6 +1,156 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>49 CFR • Warehouse hazmat</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instructor guide • 49 CFR warehouse hazmat</title><style>
 *{box-sizing:border-box}body{margin:0;background:#edf1ef;color:#122e34;font:17px/1.55 system-ui,sans-serif}header{background:#102e35;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;font-size:14px}b.logo{letter-spacing:2px}b.logo:before{content:"";display:inline-block;background:#ffba45;width:14px;height:14px;transform:rotate(45deg);margin-right:14px}main{max-width:930px;margin:34px auto;padding:0 14px}article{background:white;padding:clamp(20px,5vw,55px);border-radius:14px;box-shadow:0 5px 22px #173b3810;margin-bottom:24px}h1,h2,h3{line-height:1.13;letter-spacing:-.03em}h1{font-size:clamp(34px,5vw,56px);margin:16px 0 24px}h2{font-size:28px}small,a{color:#12655e}small{font-size:13px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}button,input,textarea{font:inherit;border:1px solid #9aafab;border-radius:7px;padding:12px 16px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#166961;background:#e2f5ed}button.primary{background:#ffbd54;border-color:#ffbd54;padding:13px 24px}button.primary:hover{background:#ffd48c}button.choice{display:block;width:100%;text-align:left;margin:9px 0}button:disabled{cursor:default;background:white}button.good:disabled,.good{background:#def4e7}button.bad:disabled,.bad{background:#ffebe2}aside,section{border-radius:9px;padding:18px 22px;background:#eff5f4;margin:20px 0}aside{border-left:5px solid #ed9f28;background:#fff6e5}nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}progress{width:100%;accent-color:#147268;height:10px;margin-bottom:20px}label{display:block;font-weight:600;margin-top:12px;font-size:15px}input,textarea{display:block;width:100%;margin-top:4px;font-weight:400}li{margin:8px 0}footer{font-size:14px;color:#486166;margin:24px 0}table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px;text-align:left;border-bottom:1px solid #c0cfcc;vertical-align:top}.certificate{text-align:center;border:7px double #17625c}.certificate strong{display:block;font-size:32px;overflow-wrap:anywhere}.certificate p{overflow-wrap:anywhere} @media print{header,nav,.screen{display:none}body{background:white;font-size:10.5pt}main{margin:0;padding:0}article{padding:0;box-shadow:none;break-after:page}article:last-child{break-after:auto}input,textarea{font:inherit;padding:4px}label,td,th{font-size:10pt}article:first-of-type td{padding:4px;line-height:1.3}article:first-of-type{line-height:1.35}h1{font-size:27pt}h2{font-size:16pt}.certificate{padding:28px}aside,section{padding:9px;margin:10px 0}*{print-color-adjust:exact}}
-</style><header><b class="logo">WAREHOUSE HAZMAT</b><span>49 CFR &nbsp; / &nbsp; Pilot 0.3</span></header><main id="app"><nav><button class="primary" onclick="print()">Print instructor pack</button></nav><article><small>Instructor plan • WH-49 / Pilot 0.3</small><h1>From order to outbound truck</h1><p>Start with one sealed carton. Ask what the learner can see, what they need to verify and when they would stop. Add one decision per lesson. Carry the same order forward so learners see how a mistake affects the next person.</p>
+/* Shared reading and keyboard behavior. Keep print sizing independent. */
+.visually-hidden,.skip:not(:focus){
+ position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap
+}
+@media print{
+ .reading,.skip,.glossary{display:none!important}
+ .scroll-table{overflow:visible}
+}
+@media screen{
+ html{--size:1.125rem;--leading:1.65;scroll-padding:1rem}
+ html[data-size="large"]{--size:1.375rem}
+ html[data-size="largest"]{--size:1.625rem}
+ body{font-size:var(--size);line-height:var(--leading);overflow-wrap:anywhere}
+ article p{line-height:inherit}
+ header{flex-wrap:wrap;gap:.5em;font-size:.875em}
+ main,.reading{max-width:min(80ch,65rem);margin:1.25rem auto;padding-inline:clamp(.5rem,2vw,1.5rem)}
+ .reading{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:0;background:none;border:none}
+ .reading details{flex:1 1 14em;background:white;border:1px solid #637d7c;border-radius:.6rem;margin:0;padding:.25em .75em;min-width:0}
+ .reading details[open]{flex-basis:100%;padding-bottom:.8em}
+ .reading dt{font-weight:700;margin-top:.65em}
+ .reading dd{margin-inline-start:0}
+ .reading .settings{display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center}
+ .settings label{margin:0}
+ .settings select{display:block;margin:.3em 0}
+ .settings button{font-size:.9em}
+ .skip:focus{position:absolute;top:8px;left:8px;padding:.75em;z-index:2;background:white;color:#102e35}
+ summary{min-height:44px;cursor:pointer;font-weight:650;padding:.35em 0}
+ article{padding:clamp(1rem,4vw,3rem)}
+ article :is(h1,h2,h3),.cover h1,.certificate h1{letter-spacing:normal;line-height:1.26}
+ article h1,.cover h1,.certificate h1{font-size:clamp(1.45em,4.5vw,2.25em)}
+ article h2,#studio h2,.certificate h2{font-size:1.35em}
+ article h3,#answerList h3{font-size:1.12em}
+ .certificate strong{font-size:1.5em}
+ small,footer,figcaption,.diamonds div,.stats,.reset{font-size:.9em;letter-spacing:normal}
+ small{color:#0a5851;text-transform:none}
+ footer,figcaption{color:#344d52}
+ a{color:#005b58;text-decoration:underline;text-underline-offset:.18em}
+ a:hover{text-decoration-thickness:.16em}
+ :is(button,select,input,textarea){border:2px solid #577475;min-height:44px;font:inherit;max-width:100%;padding:.56em .8em;border-radius:.45rem}
+ :is(button,.tiles button,.row button,button.primary){font-size:1em;line-height:1.4;font-weight:650;min-height:46px;white-space:normal}
+ button.primary{color:#102e35;border-color:#965000;padding:.65em 1em}
+ button[aria-disabled=true]{cursor:default}
+ label,table,.ref th,.ref td,#experiment b{font-size:1em}
+ label{cursor:pointer}
+ input[type=checkbox]{width:1.4em;height:1.4em;min-height:24px;min-width:24px;vertical-align:middle;accent-color:#00594f;margin:0 .4em .25em 0}
+ input[type=range]{min-height:44px}
+ textarea{min-height:7em}
+ progress{height:1rem;accent-color:#00594f}
+ progress::-webkit-progress-bar{background:#dbe5e3}
+ progress::-webkit-progress-value{background:#086456}
+ .stats{justify-content:space-around}
+ .stats b{max-width:100%}
+ .row>*{min-width:0}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:.65em}
+ .tiles button{padding:.6em}
+ .tiles img,.tiles svg{height:7em}
+ .tiles button[aria-pressed=true],#review button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
+ .tiles button:disabled{color:inherit;opacity:1}
+ .response{margin-top:.9em}
+ .math input,.math select{width:6em}
+ .scroll-table{max-width:100%;overflow:auto;margin:1.2em 0}
+ .scroll-table table{min-width:24em;margin:0}
+ .scroll-table table:not(.ref){min-width:36em}
+ .scroll-table table.ref{min-width:21em}
+ .scroll-table th,.scroll-table td{padding:.5em;overflow-wrap:normal}
+ .scroll-table:focus-visible{outline-offset:2px}
+ .scroll-table caption{text-align:left}
+ .scroll-hint{font-size:.9em;margin-bottom:0}
+ #feedback:not(:empty){margin-top:.8em;padding:.75em;background:white;border-left:5px solid #086456}
+ #feedback:empty{display:none}
+ button[aria-disabled=true].good{background:#def4e7}
+ button[aria-disabled=true].bad{background:#ffebe2}
+ article section,article aside,#studio{padding:clamp(.7rem,2.5vw,1.5rem)}
+ .cover{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+ .cover>*{min-width:0}
+ .cover img{max-height:26rem}
+ html[data-size] .cover,html[data-spaced] .cover{display:block}
+ html[data-size] .cover img,html[data-spaced] .cover img{max-height:18rem;margin-bottom:1em}
+ .station-control{display:block;margin:.6em auto}
+ .tag{display:block;font-weight:700}
+ :focus-visible,button:focus-visible,main:focus-visible,[tabindex="-1"]:focus-visible{
+  outline:3px solid #062f8a;outline-offset:3px;box-shadow:0 0 0 4px white
+ }
+ [tabindex="-1"]:focus-visible{outline-offset:2px}
+ :where(a,button,summary,input,textarea,select,h1,h2){scroll-margin-block:1em}
+ html[data-spaced] body *{line-height:1.85!important;letter-spacing:.12em!important;word-spacing:.16em!important}
+ html[data-spaced] p{margin-block-end:2em}
+ html[data-contrast] body,html[data-contrast] body :is(header,main,article,section,aside,small,footer,table,th,td,caption,div,details,summary,figcaption,label,b,button,input,select,textarea,#feedback){
+  background:#fff!important;color:#000!important;border-color:#000!important
+ }
+ html[data-contrast] body :is(aside,section,.response,.stats){border:2px solid black}
+ html[data-contrast] body a{color:#002689!important;text-decoration:underline}
+ html[data-contrast] body :is(button.primary,button[aria-pressed=true],button:hover){color:white!important;background:black!important}
+ html[data-contrast] body button:hover *{color:inherit!important}
+ html[data-contrast] body button:disabled{border-style:dashed}
+ html[data-contrast] .logo:before{background:black}
+}
+@media screen and (max-width:46rem){
+ .cover{display:block}
+ .cover img{height:auto;max-height:18rem;margin-bottom:1em}
+ .stats{justify-content:flex-start}
+ .reading details{flex-basis:100%}
+ article{padding:1rem}
+ .certificate{padding:.55em}
+ #studio{padding:.7em}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr))}
+ .tiles img,.tiles svg{height:5.5em}
+ .tiles button{padding:.45em .25em}
+ ol,ul{padding-inline-start:1.35em}
+}
+@media (forced-colors:active){
+ :focus-visible,button:focus-visible{outline:3px solid Highlight!important}
+ button[aria-pressed=true]{border:4px double ButtonText}
+ svg[aria-hidden=true]{forced-color-adjust:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style><a class="skip" href="#app">Skip to main content</a><header><b class="logo">WAREHOUSE HAZMAT</b><span>49 CFR &nbsp; / &nbsp; Pilot 0.3</span></header><aside class="reading" aria-label="Reading tools">
+ <details id="displayOptions">
+  <summary>Reading settings</summary>
+  <div class="settings">
+   <label>Text size
+    <select id="textSize">
+     <option value="">Standard</option>
+     <option value="large">Large</option>
+     <option value="largest">Extra large</option>
+    </select>
+   </label>
+   <label><input type="checkbox" id="spaced">More spacing</label>
+   <label><input type="checkbox" id="contrast">High contrast</label>
+   <button type="button" id="resetDisplay">Reset display</button>
+  </div>
+ </details>
+ <details class="glossary">
+  <summary>Common terms</summary>
+  <dl>
+   <dt>49 CFR</dt><dd>Title 49 of the Code of Federal Regulations. It covers transportation in the United States.</dd>
+   <dt>Hazmat</dt><dd>Hazardous materials.</dd>
+   <dt>HMR</dt><dd>Hazardous Materials Regulations. Find them in 49 CFR Parts 171–180.</dd>
+   <dt>DOT and PHMSA</dt><dd>The U.S. Department of Transportation and its Pipeline and Hazardous Materials Safety Administration.</dd>
+   <dt>§ and §§</dt><dd>A single section or multiple sections of a regulation. A section link opens the rule in a new tab.</dd>
+   <dt>UN number</dt><dd>A four-digit United Nations identification number for a material or group of materials.</dd>
+   <dt>PG</dt><dd>Packing group. When assigned, I, II and III indicate great, medium and minor danger respectively.</dd>
+   <dt>RQ</dt><dd>Reportable quantity. Check the substance and applicable rules before using this threshold.</dd>
+   <dt>Net and gross</dt><dd>Net measures the contents. Gross weight includes the packaging.</dd>
+   <dt>PPE</dt><dd>Personal protective equipment for a particular task.</dd>
+  </dl>
+ </details>
+</aside><main id="app"><nav><button class="primary" onclick="print()">Print instructor pack</button></nav><article><small>Instructor plan • WH-49 / Pilot 0.3</small><h1>From order to outbound truck</h1><p>Start with one sealed carton. Ask what the learner can see, what they need to verify and when they would stop. Add one decision per lesson. Carry the same order forward so learners see how a mistake affects the next person.</p>
 <aside><b>Scope</b> • Domestic highway, non-bulk packages. Plan 320 minutes for 50 lessons across 11 modules with workbook practice, then 40 minutes for the exam. Validate times in the pilot. Schedule site demonstrations separately.</aside>
 <table><tr><th>Module</th><th>Learning objective</th><th>Practice and evidence</th></tr><tr><td>1</td><td>Discuss which tasks affect transport safety.</td><td>Sort stock storage and outbound packing. Explain the supervision rule.</td></tr><tr><td>2</td><td>Identify a mark, label and placard.</td><td>Use DOT Chart 17. Identify Class 3 and Class 8 and explain why the number matters.</td></tr><tr><td>3</td><td>Respond to a suspected leak.</td><td>Point out the exit and alarm. Give a mock report from safety.</td></tr><tr><td>4</td><td>Protect a shipment from diversion.</td><td>Role-play a reroute. Verify independently and report the request.</td></tr><tr><td>5</td><td>Decide whether product data support classification.</td><td>Compare a verified pure substance with a blend missing data. Explain the hold.</td></tr><tr><td>6</td><td>Read a basic description.</td><td>Trace the four elements to the table. Identify the label code separately.</td></tr><tr><td>7</td><td>Select and close a training package.</td><td>Find § 173.202 and the approved instructions. Detect a substituted component.</td></tr><tr><td>8</td><td>Inspect the finished carton.</td><td>Find the hidden ID and adjacent arrows. Explain the corrections.</td></tr><tr><td>9</td><td>Reconcile the shipping paper.</td><td>Change the order to three 4 L boxes. Confirm 12 L and check the emergency contact.</td></tr><tr><td>10</td><td>Decide whether cargo can travel together.</td><td>Explain X and O. Determine placards for the 500 kg example.</td></tr><tr><td>11</td><td>Verify securement and authorize a handoff within role limits.</td><td>Identify a sliding pallet. Recheck the load after a change.</td></tr></table>
 <p><b>Teaching method</b> &nbsp; Demonstrate the decision aloud. Guide the first attempt. Give a different example without hints. Ask the learner to explain the evidence and show the action. Correct misunderstandings before advancing.</p>
@@ -17,16 +167,16 @@
 <h2>Run a second case independently</h2>
 <p>Use a different approved site product, with a verified answer key and a planted error. Ask the employee to complete assigned tasks without coaching. Document each error, reteach and retest on a fresh case. Stop an unsafe action immediately. Keep the training exercise separate from live freight.</p></article>
 <article><small>Practical assessment • One copy per learner</small><h1>Observe each assigned task</h1>
-<p>Employee ________________________ &nbsp; Site __________________ &nbsp; Date ___________</p>
+<p>Employee <span aria-hidden="true">________________________</span> &nbsp; Site <span aria-hidden="true">__________________</span> &nbsp; Date <span aria-hidden="true">___________</span></p>
 <p>Record pass, retrain or unassigned for each row. Require every applicable step to be demonstrated correctly. Attach the completed work samples, local criteria, instructor observations and any retest results. Split combined roles by actual duties.</p>
 <table><tr><th>Assignment</th><th>Observable pass criteria</th><th>Result / initials</th></tr>
-<tr><td><b>Everyone</b></td><td>Recognizes markings, labels and placards. Explains direct supervision. Demonstrates local protective measures, safe handling, emergency information access, evacuation and security reporting. Responds safely to the leak and reroute.</td><td>____________</td></tr><tr><td><b>Classification and papers</b></td><td>Verifies product data, hazards and classification basis. Finds the applicable table row, group, special provisions and restrictions. Stops for missing data. Produces a complete practice paper including applicable additional entries, emergency details and certification. Reconciles actual quantities and demonstrates document handling.</td><td>____________</td></tr><tr><td><b>Packing and labeling</b></td><td>Verifies packaging authority, compatibility, limits and components. Demonstrates the exact assembly and closure procedure with props. Applies required marks and labels in the proper size and position. Detects a substitute part.</td><td>____________</td></tr><tr><td><b>Outbound checking</b></td><td>Matches the sealed package to the approved order. Verifies condition, all required marks, labels and orientation. Catches a mismatched ID and obscured label. Holds, reports and rechecks. Responds safely to signs of leakage.</td><td>____________</td></tr><tr><td><b>Loading and securement</b></td><td>Checks the vehicle, movement controls, load compatibility, segregation, placards and orientation. Demonstrates securement on training equipment. Reassesses a late addition and verifies handoff requirements.</td><td>____________</td></tr><tr><td><b>Additional duties</b></td><td>Attach tests for other materials, functions, permits, exceptions, applicable modal rules and the required security plan when relevant. Document the basis for any exclusions.</td><td>____________</td></tr></table>
-<p>Cases and procedures used ___________________________________________________</p><p>Corrections and retest ________________________________________________________</p><p>Evaluator and date __________________________________________________________</p></article><article><small>Employer copy • 49 CFR § 172.704(d)</small><h1>Training and testing record</h1><p>Complete after evaluating all assigned duties. Attach additional pages for multiple providers, dates, tasks or tests. Keep this record with the practical assessment and online result.</p>
-<p>Employee’s full name<br>________________________________________________________________________________</p><p>Employer and site<br>________________________________________________________________________________</p><p>Assigned functions, materials and limits<br>________________________________________________________________________________</p><p>Most recent training completion date and training type<br>________________________________________________________________________________</p><p>Training provider name and full address for each provider, including local trainers<br>________________________________________________________________________________</p><p>Description, copy or location of all training materials, versions and site procedures<br>________________________________________________________________________________</p><p>General awareness, function-specific, safety and security awareness test dates and outcomes<br>________________________________________________________________________________</p><p>In-depth security applicability, training date and outcome or basis for exclusion<br>________________________________________________________________________________</p><p>Additional training, retests, evidence location and next review date<br>________________________________________________________________________________</p>
+<tr><td><b>Everyone</b></td><td>Recognizes markings, labels and placards. Explains direct supervision. Demonstrates local protective measures, safe handling, emergency information access, evacuation and security reporting. Responds safely to the leak and reroute.</td><td><span aria-hidden="true">____________</span></td></tr><tr><td><b>Classification and papers</b></td><td>Verifies product data, hazards and classification basis. Finds the applicable table row, group, special provisions and restrictions. Stops for missing data. Produces a complete practice paper including applicable additional entries, emergency details and certification. Reconciles actual quantities and demonstrates document handling.</td><td><span aria-hidden="true">____________</span></td></tr><tr><td><b>Packing and labeling</b></td><td>Verifies packaging authority, compatibility, limits and components. Demonstrates the exact assembly and closure procedure with props. Applies required marks and labels in the proper size and position. Detects a substitute part.</td><td><span aria-hidden="true">____________</span></td></tr><tr><td><b>Outbound checking</b></td><td>Matches the sealed package to the approved order. Verifies condition, all required marks, labels and orientation. Catches a mismatched ID and obscured label. Holds, reports and rechecks. Responds safely to signs of leakage.</td><td><span aria-hidden="true">____________</span></td></tr><tr><td><b>Loading and securement</b></td><td>Checks the vehicle, movement controls, load compatibility, segregation, placards and orientation. Demonstrates securement on training equipment. Reassesses a late addition and verifies handoff requirements.</td><td><span aria-hidden="true">____________</span></td></tr><tr><td><b>Additional duties</b></td><td>Attach tests for other materials, functions, permits, exceptions, applicable modal rules and the required security plan when relevant. Document the basis for any exclusions.</td><td><span aria-hidden="true">____________</span></td></tr></table>
+<p>Cases and procedures used <span aria-hidden="true">___________________________________________________</span></p><p>Corrections and retest <span aria-hidden="true">________________________________________________________</span></p><p>Evaluator and date <span aria-hidden="true">__________________________________________________________</span></p></article><article><small>Employer copy • 49 CFR § 172.704(d)</small><h1>Training and testing record</h1><p>Complete after evaluating all assigned duties. Attach additional pages for multiple providers, dates, tasks or tests. Keep this record with the practical assessment and online result.</p>
+<p>Employee’s full name<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Employer and site<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Assigned functions, materials and limits<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Most recent training completion date and training type<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Training provider name and full address for each provider, including local trainers<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Description, copy or location of all training materials, versions and site procedures<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>General awareness, function-specific, safety and security awareness test dates and outcomes<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>In-depth security applicability, training date and outcome or basis for exclusion<br><span aria-hidden="true">________________________________________________________________________________</span></p><p>Additional training, retests, evidence location and next review date<br><span aria-hidden="true">________________________________________________________________________________</span></p>
 <h2>Employer certification</h2><p>I certify on behalf of the employer that the employee named above has been trained and tested as required by 49 CFR Part 172, Subpart H for the functions identified in this record.</p>
-<p>Authorized representative and title ______________________________________________</p><p>Signature ________________________________________ &nbsp; Date ____________________</p>
+<p>Authorized representative and title <span aria-hidden="true">______________________________________________</span></p><p>Signature <span aria-hidden="true">________________________________________</span> &nbsp; Date <span aria-hidden="true">____________________</span></p>
 <aside>Keep current records including the preceding three years throughout hazmat employment and for 90 days afterward. Make records available to authorized officials on request at a reasonable time and place.</aside></article>
-<article><div class="certificate"><br><small>Employer-issued &nbsp; / &nbsp; Warehouse hazmat</small><h1>Certificate of training</h1><h2>49 CFR • Domestic highway</h2><p>___________________________________________________<br>Employee name</p><p>___________________________________________________<br>Employer and site</p><p>The employer certifies that this employee has been trained and tested<br>under 49 CFR Part 172, Subpart H for the functions listed below.</p><section>___________________________________________________<br><br>___________________________________________________<br>Functions, materials and limitations</section><p>_________________________ &nbsp; _________________________<br>Completion date &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Employer record ID</p><p>___________________________________________________<br>Authorized representative and title</p><p>___________________________________________________<br>Signature and date</p><footer>Valid only for the documented scope. Retain the supporting training record.<br>This certificate does not represent government approval.</footer></div></article>
+<article><div class="certificate"><br><small>Employer-issued &nbsp; / &nbsp; Warehouse hazmat</small><h1>Certificate of training</h1><h2>49 CFR • Domestic highway</h2><p><span aria-hidden="true">___________________________________________________</span><br>Employee name</p><p><span aria-hidden="true">___________________________________________________</span><br>Employer and site</p><p>The employer certifies that this employee has been trained and tested<br>under 49 CFR Part 172, Subpart H for the functions listed below.</p><section><span aria-hidden="true">___________________________________________________</span><br><br><span aria-hidden="true">___________________________________________________</span><br>Functions, materials and limitations</section><p><span aria-hidden="true">_________________________</span> &nbsp; <span aria-hidden="true">_________________________</span><br>Completion date &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Employer record ID</p><p><span aria-hidden="true">___________________________________________________</span><br>Authorized representative and title</p><p><span aria-hidden="true">___________________________________________________</span><br>Signature and date</p><footer>Valid only for the documented scope. Retain the supporting training record.<br>This certificate does not represent government approval.</footer></div></article>
 <article><small>Program owner • Release review</small><h1>Before selling the course</h1>
 <p>Describe the product as warehouse knowledge instruction with employer-led task assessments. Publish the scope, prerequisites, supported functions, exclusions and employer responsibilities. Avoid promises of universal certification or DOT endorsement.</p>
 <ol><li>Have a qualified hazardous materials specialist verify the current HMR, examples, local materials and answer keys. Record reviewer, date, changes and version. Check for changes before each release and communicate new requirements on their compliance schedule.</li>
@@ -36,4 +186,71 @@
 <h2>References for the instructor</h2>
 <p>Reviewed December 20, 2026. Title 49 displayed through December 17, 2026. Verify effective dates at delivery. Each lesson links to its sections.</p>
 <p><a href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-171">Part 171</a> &nbsp; Scope and definitions • §§ 171.1 and 171.8</p><p><a href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-172">Part 172</a> &nbsp; Hazardous Materials Table, communication, training and security • Subparts B–I</p><p><a href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-173">Part 173</a> &nbsp; Shipper requirements, classification and packaging • §§ 173.2–24a, 120–121, 202</p><p><a href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-177">Part 177</a> &nbsp; Highway papers, loading and segregation • §§ 177.817, 834, 837, 848</p><p><a href="https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-178">Part 178</a> &nbsp; Packaging specifications and instructions • § 178.2</p>
-<p><a href="https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements">PHMSA training guidance</a> &nbsp; • &nbsp; <a href="https://www.phmsa.dot.gov/training/hazmat/dot-chart-17-markings-labeling-and-placarding-guide">DOT Chart 17</a> &nbsp; • &nbsp; <a href="https://www.cdc.gov/training-development/php/qts/indicating-training-quality-to-learners.html">CDC training quality indicators</a></p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>1. Draw the chain of responsibility</h2><small>20 min • Entire module including practice</small><p>Include closing, paperwork, carrier acceptance and the hub while in transit. Identify the offerors by function. Supervise directly and train within 90 days of the change. Without qualified direct supervision, stop untrained covered work. Record employee, date, materials, provider name and address, and employer certification of training and testing.</p><h2>2. Read three package faces</h2><small>20 min • Entire module including practice</small><p>A indicates flammable gas. B indicates flammable liquid and the ID for acetone. 4G is a fiberboard box. C indicates corrosive. Gas divisions include 2.2 and 2.3 as well as 2.1. Verify specific material identities, subsidiary hazards, physical state, restrictions and compatibility.</p><h2>3. Respond and document</h2><small>25 min • Entire module including practice</small><p>Withdraw, alert and report facts safely. Verify identity, health, fire or explosion, immediate precautions, fire response, leak response and first aid. The evacuation exceeds one hour. The person in physical possession gives NRC notice as soon as practical, no later than 21:15 that day. F 5800.1 within 30 days of discovery. Keep two years and check § 171.16(c).</p><h2>4. Verify the pickup</h2><small>20 min • Entire module including practice</small><p>Hold, secure and independently verify driver, destination and seal with approved contacts. Report and resolve all discrepancies. Only the tank meets this single-package trigger. Check other listed categories. Train covered handlers, related function staff and implementers on the actual plan. Retrain within 90 days after implementing a revised plan.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>5. Classify from the evidence</h2><small>35 min • Entire module including practice</small><p>A is II, B is III and the modified A is I. The constituent mass is 12 kg. Check the listing, concentration threshold and exclusions before deciding RQ status. Request formulation, recognized technical names of relevant contributors, hazard data, test basis and current transport determination.</p><h2>6. Create a table lookup record</h2><small>35 min • Entire module including practice</small><p>UN1090 and UN1219 are Class 3 II, label 3. UN1824 in the selected row is Class 8 II, label 8. Each leads to § 173.202 for ordinary non-bulk packaging. Check full codes against the live table. IB2 concerns IBCs, T4 and TP1 portable tanks. N34 excludes aluminum in normal contact. Column 9 is modal, not a truck limit.</p><h2>7. Qualify the proposed box</h2><small>45 min • Entire module including practice</small><p>Y covers II and III. S permits the inner-packaging interpretation. 11.4 passes mass only. 12.2 fails, and any substitution needs authority. The 2 L inners exceed the limit. The 1 L configuration passes this capacity and mass screen only. Trainer verifies the actual design, protection and closure steps.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>8. Inspect an opaque pallet</h2><small>25 min • Entire module including practice</small><p>Check each box first. Restore visible UN1090 and UN1219 with their proper names and required hazard information. For the opaque case reproduce applicable marks and labels, add OVERPACK at least 12 mm high and upright arrows on opposite vertical sides. Reassess visibility under clear wrap. Orientation and package conformity remain essential.</p><h2>9. Prepare a practice shipping paper</h2><small>30 min • Entire module including practice</small><p>List hazmat first. 2 fiberboard boxes, UN1090, Acetone, 3, II, 8 L. 3 fiberboard boxes, UN1219, Isopropanol, 3, II, 12 L. Resolve emergency coverage for the second line. After removal it becomes 2 boxes and 8 L. Retain the actual paper with dates, generally two years for the provider and one for the highway carrier for non-waste.</p><h2>10. Audit four load plans</h2><small>30 min • Entire module including practice</small><p>A totals 470 kg. If otherwise eligible, DANGEROUS can substitute. B totals 1,200 kg and requires the Class 3 placard. DANGEROUS alone fails. C requires FLAMMABLE and a four-digit display under the stated conditions. Adding books defeats this specific single-material ID rule. D is prohibited under the stated assumptions.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>11. Independent final load audit</h2><small>35 min • Entire module including practice</small><p>Initially 192 L acetone and 120 L isopropanol, 468 kg gross. Use UN1090 and UN1219 respectively, 3, II. FLAMMABLE initially. After removing three acetone cartons, 45 boxes hold 180 L and the new gross total is 450 kg. Weight exception can apply. Resolve the paperwork and securement before release. Withdraw and activate emergency procedures for a leak.</p><h2>Observe the handoff</h2><ol><li>Before showing the comparison, request the original and revised papers. Ask the learner to point to the two sources for each number. Reconcile the count against a scaled drawing of the load.</li><li>Request a verbal explanation of the two different weights and the table used. Place a clean training pouch over part of an ID. Ask what must happen before release.</li><li>Add a simulated wet area verbally. Stop the exercise immediately if the learner tries to handle the suspect carton. Rehearse withdrawal and notification using no live calls.</li></ol><h2>Document competence</h2><p>The learner can review written work without automatic grading. Independently observe each assigned task on a different approved site case. Record evidence, assessor, date and corrective action. A successful online score alone does not close a failed practical assessment.</p><p>Test the complete 40-question exam after the workbook. Allow current rule references and review errors before retesting. Show every answer with its result. At 32 correct, the learner passes. Below 32, keep credit for correct responses and retest only the remaining incorrect items. Repeat until the cumulative score reaches 80%. Monitor actual completion times and do not claim verified contact hours based on this plan.</p></article></main></html>
+<p><a href="https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements">PHMSA training guidance</a> &nbsp; • &nbsp; <a href="https://www.phmsa.dot.gov/training/hazmat/dot-chart-17-markings-labeling-and-placarding-guide">DOT Chart 17</a> &nbsp; • &nbsp; <a href="https://www.cdc.gov/training-development/php/qts/indicating-training-quality-to-learners.html">CDC training quality indicators</a></p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>1. Draw the chain of responsibility</h2><small>20 min • Entire module including practice</small><p>Include closing, paperwork, carrier acceptance and the hub while in transit. Identify the offerors by function. Supervise directly and train within 90 days of the change. Without qualified direct supervision, stop untrained covered work. Record employee, date, materials, provider name and address, and employer certification of training and testing.</p><h2>2. Read three package faces</h2><small>20 min • Entire module including practice</small><p>A indicates flammable gas. B indicates flammable liquid and the ID for acetone. 4G is a fiberboard box. C indicates corrosive. Gas divisions include 2.2 and 2.3 as well as 2.1. Verify specific material identities, subsidiary hazards, physical state, restrictions and compatibility.</p><h2>3. Respond and document</h2><small>25 min • Entire module including practice</small><p>Withdraw, alert and report facts safely. Verify identity, health, fire or explosion, immediate precautions, fire response, leak response and first aid. The evacuation exceeds one hour. The person in physical possession gives NRC notice as soon as practical, no later than 21:15 that day. F 5800.1 within 30 days of discovery. Keep two years and check § 171.16(c).</p><h2>4. Verify the pickup</h2><small>20 min • Entire module including practice</small><p>Hold, secure and independently verify driver, destination and seal with approved contacts. Report and resolve all discrepancies. Only the tank meets this single-package trigger. Check other listed categories. Train covered handlers, related function staff and implementers on the actual plan. Retrain within 90 days after implementing a revised plan.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>5. Classify from the evidence</h2><small>35 min • Entire module including practice</small><p>A is II, B is III and the modified A is I. The constituent mass is 12 kg. Check the listing, concentration threshold and exclusions before deciding RQ status. Request formulation, recognized technical names of relevant contributors, hazard data, test basis and current transport determination.</p><h2>6. Create a table lookup record</h2><small>35 min • Entire module including practice</small><p>UN1090 and UN1219 are Class 3 II, label 3. UN1824 in the selected row is Class 8 II, label 8. Each leads to § 173.202 for ordinary non-bulk packaging. Check full codes against the live table. IB2 concerns IBCs, T4 and TP1 portable tanks. N34 excludes aluminum in normal contact. Column 9 is modal, not a truck limit.</p><h2>7. Qualify the proposed box</h2><small>45 min • Entire module including practice</small><p>Y covers II and III. S permits the inner-packaging interpretation. 11.4 passes mass only. 12.2 fails, and any substitution needs authority. The 2 L inners exceed the limit. The 1 L configuration passes this capacity and mass screen only. Trainer verifies the actual design, protection and closure steps.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>8. Inspect an opaque pallet</h2><small>25 min • Entire module including practice</small><p>Check each box first. Restore visible UN1090 and UN1219 with their proper names and required hazard information. For the opaque case reproduce applicable marks and labels, add OVERPACK at least 12 mm high and upright arrows on opposite vertical sides. Reassess visibility under clear wrap. Orientation and package conformity remain essential.</p><h2>9. Prepare a practice shipping paper</h2><small>30 min • Entire module including practice</small><p>List hazmat first. 2 fiberboard boxes, UN1090, Acetone, 3, II, 8 L. 3 fiberboard boxes, UN1219, Isopropanol, 3, II, 12 L. Resolve emergency coverage for the second line. After removal it becomes 2 boxes and 8 L. Retain the actual paper with dates, generally two years for the provider and one for the highway carrier for non-waste.</p><h2>10. Audit four load plans</h2><small>30 min • Entire module including practice</small><p>A totals 470 kg. If otherwise eligible, DANGEROUS can substitute. B totals 1,200 kg and requires the Class 3 placard. DANGEROUS alone fails. C requires FLAMMABLE and a four-digit display under the stated conditions. Adding books defeats this specific single-material ID rule. D is prohibited under the stated assumptions.</p></article><article><small>Instructor • WH-49 / Pilot 0.3</small><h1>Workbook debrief</h1><h2>11. Independent final load audit</h2><small>35 min • Entire module including practice</small><p>Initially 192 L acetone and 120 L isopropanol, 468 kg gross. Use UN1090 and UN1219 respectively, 3, II. FLAMMABLE initially. After removing three acetone cartons, 45 boxes hold 180 L and the new gross total is 450 kg. Weight exception can apply. Resolve the paperwork and securement before release. Withdraw and activate emergency procedures for a leak.</p><h2>Observe the handoff</h2><ol><li>Before showing the comparison, request the original and revised papers. Ask the learner to point to the two sources for each number. Reconcile the count against a scaled drawing of the load.</li><li>Request a verbal explanation of the two different weights and the table used. Place a clean training pouch over part of an ID. Ask what must happen before release.</li><li>Add a simulated wet area verbally. Stop the exercise immediately if the learner tries to handle the suspect carton. Rehearse withdrawal and notification using no live calls.</li></ol><h2>Document competence</h2><p>The learner can review written work without automatic grading. Independently observe each assigned task on a different approved site case. Record evidence, assessor, date and corrective action. A successful online score alone does not close a failed practical assessment.</p><p>Test the complete 40-question exam after the workbook. Allow current rule references and review errors before retesting. Show every answer with its result. At 32 correct, the learner passes. Below 32, keep credit for correct responses and retest only the remaining incorrect items. Repeat until the cumulative score reaches 80%. Monitor actual completion times and do not claim verified contact hours based on this plan.</p></article></main><script>// The same controls run in the hosted site and self-contained HTML copies.
+function focusReadingTarget(element){
+ element.tabIndex=-1
+ element.focus({preventScroll:true})
+ element.scrollIntoView({block:'nearest'})
+}
+function prepareTables(root){
+ for(const table of root.querySelectorAll('table')){
+  if(table.closest('.scroll-table'))continue
+  const wrapper=document.createElement('div')
+  wrapper.className='scroll-table'
+  wrapper.setAttribute('role','region')
+  const label=table.caption?.textContent || table.closest('article').querySelector('h1').textContent
+  wrapper.setAttribute('aria-label',label+' table')
+  for(const th of table.querySelectorAll('th'))th.scope='col'
+  const hint=document.createElement('p')
+  hint.className='scroll-hint screen'
+  hint.textContent='Scroll sideways or focus the table and use the left and right arrow keys to see more.'
+  table.before(hint,wrapper)
+  wrapper.append(table)
+  function update(){
+   const overflow=wrapper.scrollWidth>Math.ceil(wrapper.clientWidth)+1
+   wrapper.tabIndex=overflow?0:-1
+   hint.hidden=!overflow
+   if(!wrapper.isConnected)observer.disconnect()
+  }
+  const observer=new ResizeObserver(update)
+  update()
+  observer.observe(wrapper)
+  observer.observe(table)
+ }
+}
+function setupReading(){
+ const root=document.documentElement
+ const size=document.querySelector('#textSize')
+ const spacing=document.querySelector('#spaced')
+ const contrast=document.querySelector('#contrast')
+ const storageKey='warehouse-reading-settings'
+ function apply(){
+  if(size.value)root.dataset.size=size.value
+  else delete root.dataset.size
+  root.toggleAttribute('data-spaced',spacing.checked)
+  root.toggleAttribute('data-contrast',contrast.checked)
+ }
+ function load(v){
+  size.value=['large','largest'].includes(v.size)?v.size:''
+  spacing.checked=!!v.spacing
+  contrast.checked=!!v.contrast
+  apply()
+ }
+ try{load(JSON.parse(localStorage.getItem(storageKey))||{})}catch{load({})}
+ document.querySelector('#displayOptions').onchange=()=>{
+  apply()
+  try{localStorage.setItem(storageKey,JSON.stringify({size:size.value,spacing:spacing.checked,contrast:contrast.checked}))}catch{}
+ }
+ document.querySelector('#resetDisplay').onclick=()=>{
+  load({})
+  try{localStorage.removeItem(storageKey)}catch{}
+ }
+ document.querySelector('.skip').onclick=e=>{
+  e.preventDefault()
+  focusReadingTarget(document.getElementById('app'))
+  document.getElementById('app').scrollIntoView()
+ }
+ prepareTables(document)
+}
+setupReading()
+</script></html>

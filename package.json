@@ -2,9 +2,15 @@
   "name": "hazmat-courses",
   "private": true,
   "version": "0.3.0",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "build": "node build.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test:accessibility": "node build.mjs && python work/accessibility.py"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }

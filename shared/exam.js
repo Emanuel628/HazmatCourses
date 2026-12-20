@@ -32,13 +32,17 @@ function renderReview(container, questions, attempts, onStudy) {
   const controls = document.createElement('nav')
   const list = document.createElement('div')
   list.id = 'answerList'
-  container.append(controls, list)
+  const status=document.createElement('p')
+  status.setAttribute('role','status')
+  controls.setAttribute('aria-label','Filter answers')
+  container.append(controls, status, list)
   const filters = [
     ['All', result.total, () => true],
     ['Incorrect', result.missed.length, correct => !correct],
     ['Correct', result.correct, correct => correct]
   ]
   function show(filter) {
+    status.textContent=filter[1] ? 'Showing '+filter[1]+' of '+result.total+' questions.' : 'No questions match this filter.'
     list.replaceChildren()
     for (const button of controls.children) {
       button.setAttribute('aria-pressed', String(button.dataset.filter === filter[0]))

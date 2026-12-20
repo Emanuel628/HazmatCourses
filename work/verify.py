@@ -32,7 +32,7 @@ with sync_playwright() as w:
  assert not p.locator('.certificate').count()
  p.fill('input[name=person]','Sample Learner')
  p.fill('input[name=org]','Training Site')
- p.check('input[type=checkbox]')
+ p.check('input[name=remember]')
  click('Start course →')
  for i in range(11):
   if i:click('Continue')
@@ -53,7 +53,7 @@ with sync_playwright() as w:
   assert p.locator('#work').is_disabled()
   keys=p.evaluate(f'labs[{i}].at(-1)')
   if i==8:
-   p.select_option("select","5")
+   p.select_option(".math select","5")
    p.fill(".math input","20")
    p.click(".math button")
   else:

@@ -20,11 +20,19 @@ For local preview use Node.js 24, run `npm run build` and then `npm start`. Open
 
 Use `shared/exam.js` for the 49 CFR, IATA/ICAO and IMDG courses. Each course supplies its own questions and answer key. Only 49 CFR is currently implemented. Score against the full bank after each completed round. Review includes all responses and the correct answer. No retest is offered after passing.
 
+## Accessibility and readability
+
+Open **Reading settings** above the course or instructor materials to change text size, line and word spacing, or contrast. Preferences stay in this browser if storage is available. Reset display restores the defaults. **Common terms** explains regulatory abbreviations. Press Tab after opening a page for a link to skip to the main content. Wide tables support keyboard scrolling.
+
+Use the shared reading controls, styles and navigation behavior in `shared/reading.*` for every course. Keep the learner's instructions in plain language, define new terms, describe instructional images and explain decisions in words even when color or an icon is present. Target WCAG 2.2 AA.
+
+Before publishing changes, install Node development dependencies with `npm ci`, install Python Playwright and Chrome, and run `npm run test:accessibility`. This rebuilds both HTML files and checks the pages with axe-core and keyboard, zoom and layout tests. Run the course flow test below as well. Check with screen readers and real users before claiming conformance. Printed PDFs need separate accessibility review.
+
 ## Development
 
 Run from the repository root using Node.js 24 and Python 3.
 
-- Edit the numbered lesson files in `curriculum/`. The app, exam and workbook live there too. `work/template.html` contains the shell and practice stations. Run `npm run build` to embed all content and images into `Course.html`.
+- Edit the numbered lesson files in `curriculum/`. The app, exam and workbook live there too. `work/template.html` contains the shell and practice stations. Edit the instructor guide in `work/instructor-template.html`. Run `npm run build` to generate `Course.html` and `Instructor.html`.
 - For the offline browser test, install Google Chrome and run `python -m pip install playwright pymupdf` followed by `python work/verify.py`. Run `python work/reader.py` for the study guide. The test regenerates the other three PDFs and checks the lessons, exam retake and certificate printing.
 - Rebuild the distribution ZIP from the two HTML files, four PDFs and Course Design.md after changes.
 

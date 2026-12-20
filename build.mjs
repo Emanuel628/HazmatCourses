@@ -17,7 +17,17 @@ const units = workbook.map((exercise,i)=>{
   return {title:title.trim().slice(2),exercise,pages};
 });
 if(units.length!==11 || units.flatMap(u=>u.pages).length!==50 || exam.length!==40) throw Error('Check course counts');
-const course = read('work/template.html')
+function readingTools(source) {
+  return source
+    .replace('</style>',()=>read('shared/reading.css')+'</style><a class="skip" href="#app">Skip to main content</a>')
+    .replace('</header>',()=>'</header>'+read('shared/reading.html'))
+    .replace('</main>',()=>'</main><script>'+read('shared/reading.js')+'</script>');
+}
+const instructor=readingTools(read('work/instructor-template.html'))
+ .replace('<title>49 CFR • Warehouse hazmat</title>', '<title>Instructor guide • 49 CFR warehouse hazmat</title>')
+ .replace(/_{3,}/g, line=>'<span aria-hidden="true">'+line+'</span>');
+writeFileSync('Instructor.html',instructor);
+const course = readingTools(read('work/template.html'))
  .replace('LEARNING_APP',()=>read('shared/exam.js')+'\n'+read('curriculum/app.js'))
  .replace('IMAGES_HERE',()=>JSON.stringify(labels))
  .replace('HERO_HERE',()=>image('warehouse.png','png'))

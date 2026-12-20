@@ -6,3 +6,6 @@
 __pycache__/
 
 !/work/reader.py
+!/work/instructor-template.html
+!/work/accessibility.py
+node_modules/

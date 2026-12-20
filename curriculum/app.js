@@ -29,7 +29,7 @@ function visual(i,j){
  const code=id(i,j),table=dataTables[code],demo=experiments[code]
  const faces={'1-0':[2],'1-1':[0,1,2],'1-2':[3,4],'1-3':[5,6,7,8],'7-1':[2]}[code]
  let html=''
- if(faces)html+='<figure><div class="diamonds">'+faces.map(n=>'<div><img alt="'+signs[n].split(' •')[0]+'" src="'+images[n]+'">'+signs[n].split(' •')[0]+'</div>').join('')+'</div><figcaption>49 CFR examples • Color omitted • Recognition only</figcaption></figure>'
+ if(faces)html+='<figure><div class="diamonds">'+faces.map(n=>'<div><img alt="'+diagramAlt[n]+'" src="'+images[n]+'">'+signs[n].split(' •')[0]+'</div>').join('')+'</div><figcaption>49 CFR examples • Color omitted • Recognition only</figcaption></figure>'
  if(table)html+='<table class="ref"><caption>'+table[0]+'</caption>'+table.slice(1).map((row,n)=>'<tr>'+row.map(x=>n?'<td>'+x+'</td>':'<th scope="col">'+x+'</th>').join('')+'</tr>').join('')+'</table>'
  if(demo)html+='<section id="experiment"><small>Change the numbers</small><p>'+demo[0]+'</p>'+demo[1].map(([name,v,min,max,step=1])=>'<label>'+name+' · <b>'+v+'</b><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" step="'+step+'"></label>').join('')+'<div class="response" role="status"></div></section>'
  return html
@@ -38,6 +38,9 @@ function activateDemo(i,j){
  const demo=experiments[id(i,j)]
  if(!demo)return
  const target=document.getElementById('experiment')
+ target.querySelectorAll('input').forEach((input,index)=>{
+   input.setAttribute('aria-label',demo[1][index][0])
+  })
  target.oninput=()=>{
    const values=Array.from(target.querySelectorAll('input'),el=>{
     el.previousElementSibling.textContent=el.value
@@ -73,7 +76,21 @@ function clearState(){
 }
 function draw(content){
  app.innerHTML='<article>'+content+'</article>'
- app.tabIndex=-1;app.focus();scrollTo(0,0)
+ prepareTables(app)
+ const heading=app.querySelector('h1')
+ if(app.querySelector('#options')&&app.querySelector('progress[aria-label="Exam question"]')){
+   heading.setAttribute('aria-describedby','examStep')
+   app.querySelector('small').id='examStep'
+ }
+ document.title=heading.textContent+' • 49 CFR warehouse hazmat'
+ if(app.querySelector('.cover')){
+  if(state)focusReadingTarget(heading)
+  scrollTo(0,0)
+ }else{
+  focusReadingTarget(heading)
+  app.scrollIntoView({block:'start'})
+  if(heading.getBoundingClientRect().bottom>innerHeight)heading.scrollIntoView()
+ }
 }
 function btn(text,fn,cls=''){
  return '<button type="button" class="'+cls+'" onclick="'+fn+'">'+text+'</button>'
@@ -86,16 +103,22 @@ function start(){
  draw('<div class="cover"><img class="hero" alt="A trainer and colleague comparing a carton with an order sheet." src="HERO_HERE"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1><p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div>'+
  '<div class="stats"><b>50 lessons</b><b>11 case files</b><b>40 exam questions</b></div>'+
  (saved?'<section id="resume"><b>Saved on this device</b><p></p>'+primary('Resume course','resume()')+' '+btn('Delete saved progress','erase()')+'</section>':'')+
- '<h2>Prepare for the course</h2><p>Plan for about six hours including the workbook and exam. This is a first-run estimate. Work at your own pace. Use the current 49 CFR text or follow the section links online. Keep the printable workbook nearby. Use empty props with a trainer.</p>'+
+ '<h2>Prepare for the course</h2><p>Allow about six hours for the lessons, workbook and exam. Work at your own pace.</p><ul><li>Use the current 49 CFR rules. The links in each lesson open in a new tab.</li><li>Answer the workbook questions online or on paper.</li><li>Use empty practice packages with a trainer.</li></ul><p>Open Reading settings above to adjust the text size, spacing or contrast.</p>'+
  '<p>Practice focuses on domestic highway shipments in non-bulk packaging. Examples involving other modes, specialist materials and bulk operations teach when to refer a job. The employer must complete applicable site instruction, testing and certification.</p>'+
- '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav>'+btn('Print workbook','printBook()')+'</nav>'+
- '<h2>Start your training</h2><form><label>Name on certificate<input maxlength="70" name="person" required></label><label>Employer<input maxlength="70" name="org" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. Pass with '+examPolicy.minimum+'% ('+examPolicy.required(exam.length)+' of '+exam.length+'). Review every answer. Below the passing score, retry only missed questions. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
+ '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav aria-label="Workbook">'+btn('Print workbook','printBook()')+'</nav>'+
+ '<h2>Start your training</h2><form><label>Name on certificate (required)<input maxlength="70" name="person" autocomplete="name" required></label><label>Employer (required)<input maxlength="70" name="org" autocomplete="organization" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use this option only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. Pass with '+examPolicy.minimum+'% ('+examPolicy.required(exam.length)+' of '+exam.length+'). Review every answer. Below the passing score, retry only missed questions. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
  if(saved) document.querySelector('#resume p').textContent=saved.student+' · '+saved.passed.length+' of 50 lessons'
  app.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   const f=new FormData(e.target)
   const student=f.get('person').trim(),company=f.get('org').trim()
-  if(!student||!company)return alert('Enter both a name and an employer.')
+  if(!student||!company){
+   const field=e.target.elements[student?'org':'person']
+   field.setCustomValidity('Please enter text, not just spaces.')
+   field.oninput=()=>field.setCustomValidity('')
+   field.reportValidity()
+   return
+  }
   remember=f.has('remember')
   if(remember&&saved&&!confirm('Replace the saved course on this browser?'))return
   reviewing=false;state={...blank(),student,company};save();page(0,0)
@@ -116,9 +139,9 @@ function openUnit(i){
 function exitCourse(){if(remember||confirm('Exit and discard your unsaved work?'))start()}
 function menu(){
  if(state.finished)return results(false)
- draw('<small>Warehouse training • '+state.passed.length+' of 50 lessons</small><h1>Course plan</h1><progress value="'+state.passed.length+'" max="50"></progress>'+
+ draw('<small>Warehouse training • '+state.passed.length+' of 50 lessons</small><h1>Course plan</h1><progress aria-label="Lessons completed out of 50" value="'+state.passed.length+'" max="50"></progress>'+
  units.map((u,i)=>'<div class="row"><div><b>'+u.title+'</b><br>'+u.pages.length+' lessons · '+u.exercise[0]+' min planned</div>'+(accessible(i)?btn(complete(i)?'Review':'Continue','openUnit('+i+')',complete(i)?'':'primary'):'Locked')+'</div>').join('')+
- '<nav>'+(state.cases.length===11?primary('Start final exam','test()'):'')+btn('Print workbook','printBook()')+btn('Exit course','exitCourse()')+'</nav><p>'+(remember?'Progress saved in this browser.':'Session only. Exiting clears unsaved work.')+'</p>')
+ '<nav aria-label="Course actions">'+(state.cases.length===11?primary('Start final exam','test()'):'')+btn('Print workbook','printBook()')+btn('Exit course','exitCourse()')+'</nav><p>'+(remember?'Progress saved in this browser.':'Session only. Exiting clears unsaved work.')+'</p>')
 }
 function shuffled(items){
  const out=[...items]
@@ -129,18 +152,18 @@ function options(values,handler){
  const el=document.querySelector('#options')
  for(const value of shuffled(values)){
    const b=document.createElement('button');b.className='choice';b.textContent=value
-   b.onclick=()=>handler(value,b);el.append(b)
+   b.onclick=()=>{if(!b.hasAttribute('aria-disabled'))handler(value,b)};el.append(b)
  }
 }
 function page(i,j){
  if(!accessible(i)||j>0&&!state.passed.includes(id(i,j-1)))return
  const u=units[i],p=u.pages[j],done=state.passed.includes(id(i,j))
  draw('<div class="row"><small>Module '+(i+1)+' / 11 · Lesson '+(j+1)+' / '+u.pages.length+'</small>'+btn(reviewing?'Back to results':'Course plan',reviewing?'results(false)':'menu()')+'</div>'+
- '<progress max="50" value="'+state.passed.length+'"></progress><small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
+ '<progress aria-label="Lessons completed out of 50" max="50" value="'+state.passed.length+'"></progress><small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
  '<details><summary>In this module</summary>'+u.pages.map((v,n)=>'<p>'+(n===0||state.passed.includes(id(i,n-1))?btn(v.heading,'page('+i+','+n+')'):v.heading)+'</p>').join('')+'</details>'+
  p.text.map(t=>t.startsWith('> ')?'<aside><small>Worked example</small><p>'+t.slice(2)+'</p></aside>':'<p>'+t+'</p>').join('')+
  visual(i,j)+'<footer>Look up the rule in 49 CFR<br>'+refs(p.refs)+'</footer>'+
- '<section><small>Check your decision</small><h3>'+p.check[0]+'</h3><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
+ '<section><small>Check your decision</small><h2>'+p.check[0]+'</h2><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move" aria-label="Lesson navigation">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
  activateDemo(i,j)
  const advance=()=>{
    if(document.querySelector('#move .primary'))return
@@ -149,14 +172,21 @@ function page(i,j){
  if(done)advance()
  options(p.check.slice(1,4),(v,b)=>{
   const correct=v===p.check[1]
-  b.disabled=true;b.classList.add(correct?'good':'bad')
+  b.setAttribute('aria-disabled','true')
+  b.classList.add(correct?'good':'bad')
+  b.textContent=v+(correct?' — Correct':' — Incorrect')
   document.querySelector('#feedback').textContent=(correct?'Correct. ':'Try again. ')+p.check[4]
   if(correct){
    if(!done){state.passed.push(id(i,j));save()}
-   document.querySelectorAll('.choice').forEach(el=>el.disabled=true)
+   document.querySelectorAll('.choice').forEach(el=>el.setAttribute('aria-disabled','true'))
+   document.querySelector('progress').value=state.passed.length
    advance()
   }
-  document.querySelector('#move').scrollIntoView({block:'nearest'})
+  if(correct){
+   const next=document.querySelector('#move .primary')
+   next.setAttribute('aria-describedby','feedback')
+   next.focus()
+  }
  })
 }
 function labPass(i){
@@ -176,18 +206,18 @@ function caseFile(i){
  const w=units[i].exercise
  draw('<small>Workbook • Module '+(i+1)+'</small><h1>'+w[1]+'</h1><aside>'+w[2]+'</aside><p>Work on paper or enter your reasoning here. Use fictional data only. The comparison is for self-review. Your employer evaluates your practical work separately.</p>'+
  w.slice(3,6).map((t,j)=>'<label>'+(j+1)+'. '+t+'<textarea rows="3" maxlength="2000"></textarea></label>').join('')+
- '<nav>'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
+ '<nav aria-label="Workbook actions">'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
  document.querySelectorAll('textarea').forEach((el,j)=>{
    el.value=state.notes[id(i,j)]||''
    el.oninput=()=>{state.notes[id(i,j)]=el.value;save()}
  })
- if(complete(i))compareCase(i)
+ if(complete(i))compareCase(i,false)
 }
-function compareCase(i){
+function compareCase(i,move=true){
  const r=document.querySelector('#rubric')
  r.innerHTML='<section><small>Self-review</small><p>'+units[i].exercise[6]+'</p><p>Mark any differences on your worksheet and explain your corrected decision to the trainer.</p></section>'+
  primary('I reviewed my work →','finishUnit('+i+')')
- r.scrollIntoView({block:'nearest'})
+ if(move)focusReadingTarget(r.querySelector('section'))
 }
 function finishUnit(i){
  if(!complete(i)){state.cases.push(i);save()}
@@ -214,7 +244,7 @@ function test(){
 function ask(){
  const idx=order[step],item=exam[idx]
  const stage=state.attempts.length?'Missed questions':'Final exam'
- draw('<small>'+stage+' · '+(step+1)+' of '+order.length+' · Attempt '+(state.attempts.length+1+(state.legacyAttempts||0))+'</small><progress value="'+(step+1)+'" max="'+order.length+'"></progress><h2>'+item[1]+'</h2><div id="options"></div>')
+ draw('<small>'+stage+' · '+(step+1)+' of '+order.length+' · Attempt '+(state.attempts.length+1+(state.legacyAttempts||0))+'</small><progress aria-label="Exam question" value="'+(step+1)+'" max="'+order.length+'"></progress><h1>'+item[1]+'</h1><div id="options"></div>')
  options(item.slice(2),v=>{
    round.push([idx,v])
    if(++step<order.length)return ask()
@@ -225,7 +255,7 @@ function ask(){
    results(true)
  })
 }
-function showReview(){document.getElementById("review").scrollIntoView()}
+function showReview(){focusReadingTarget(document.querySelector('#review h2'))}
 function results(auto=false){
  if(!ready()||!state.finished)return
  const score=examPolicy.score(answerKey,state.attempts)
@@ -236,11 +266,11 @@ function results(auto=false){
  const summary='<div class="screen"><small>Final exam • Attempt '+attempt+'</small>'+
   '<h1>'+(score.passed?'Passed':'Below passing score')+' · '+score.percent+'%</h1>'+
   '<p>'+score.correct+' of '+score.total+' correct overall. Passing score is '+examPolicy.minimum+'%.</p>'+
-  (score.passed?'<p>Your certificate is ready. You can review all answers below.</p>':
-  '<p>Your correct answers carry forward. Retry only the questions you missed. You need '+(examPolicy.required(score.total)-score.correct)+' more correct to pass.</p><nav>'+retry+'</nav>')+
-  '<nav>'+btn('Review answers','showReview()')+'</nav></div>'
- const review='<div class="screen" id="review"><h2>Answer review</h2><p>Questions are shown in their original order. Filters use your latest answers.</p><div id="reviewBody"></div><nav>'+(score.passed?'':retry)+btn('Back to score','scrollTo(0,0)')+'</nav></div>'
- const certificate='<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • '+score.correct+' / '+score.total+' correct ('+score.percent+'%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav>'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>'
+  (score.passed?'<p>Your certificate is ready. Review all answers below.</p>':
+  '<p>Your correct answers carry forward. Retry only the questions you missed. You need '+(examPolicy.required(score.total)-score.correct)+' more correct to pass.</p><nav aria-label="Exam retest">'+retry+'</nav>')+
+  '<nav aria-label="Answer review shortcut">'+btn('Review answers','showReview()')+'</nav></div>'
+ const review='<div class="screen" id="review"><h2>Answer review</h2><p>Questions are shown in their original order. Filters use your latest answers.</p><div id="reviewBody"></div><nav aria-label="Review actions">'+(score.passed?'':retry)+btn('Back to score','focusReadingTarget(app.querySelector(&quot;h1&quot;))')+'</nav></div>'
+ const certificate='<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • '+score.correct+' / '+score.total+' correct ('+score.percent+'%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav aria-label="Certificate actions">'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>'
  draw(summary+(score.passed?certificate:'')+review)
  renderReview(document.querySelector('#reviewBody'),questions,state.attempts,i=>page(i,0))
  if(!score.passed)return

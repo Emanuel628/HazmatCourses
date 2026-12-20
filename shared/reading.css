@@ -1,0 +1,119 @@
+/* Shared reading and keyboard behavior. Keep print sizing independent. */
+.visually-hidden,.skip:not(:focus){
+ position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap
+}
+@media print{
+ .reading,.skip,.glossary{display:none!important}
+ .scroll-table{overflow:visible}
+}
+@media screen{
+ html{--size:1.125rem;--leading:1.65;scroll-padding:1rem}
+ html[data-size="large"]{--size:1.375rem}
+ html[data-size="largest"]{--size:1.625rem}
+ body{font-size:var(--size);line-height:var(--leading);overflow-wrap:anywhere}
+ article p{line-height:inherit}
+ header{flex-wrap:wrap;gap:.5em;font-size:.875em}
+ main,.reading{max-width:min(80ch,65rem);margin:1.25rem auto;padding-inline:clamp(.5rem,2vw,1.5rem)}
+ .reading{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:0;background:none;border:none}
+ .reading details{flex:1 1 14em;background:white;border:1px solid #637d7c;border-radius:.6rem;margin:0;padding:.25em .75em;min-width:0}
+ .reading details[open]{flex-basis:100%;padding-bottom:.8em}
+ .reading dt{font-weight:700;margin-top:.65em}
+ .reading dd{margin-inline-start:0}
+ .reading .settings{display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center}
+ .settings label{margin:0}
+ .settings select{display:block;margin:.3em 0}
+ .settings button{font-size:.9em}
+ .skip:focus{position:absolute;top:8px;left:8px;padding:.75em;z-index:2;background:white;color:#102e35}
+ summary{min-height:44px;cursor:pointer;font-weight:650;padding:.35em 0}
+ article{padding:clamp(1rem,4vw,3rem)}
+ article :is(h1,h2,h3),.cover h1,.certificate h1{letter-spacing:normal;line-height:1.26}
+ article h1,.cover h1,.certificate h1{font-size:clamp(1.45em,4.5vw,2.25em)}
+ article h2,#studio h2,.certificate h2{font-size:1.35em}
+ article h3,#answerList h3{font-size:1.12em}
+ .certificate strong{font-size:1.5em}
+ small,footer,figcaption,.diamonds div,.stats,.reset{font-size:.9em;letter-spacing:normal}
+ small{color:#0a5851;text-transform:none}
+ footer,figcaption{color:#344d52}
+ a{color:#005b58;text-decoration:underline;text-underline-offset:.18em}
+ a:hover{text-decoration-thickness:.16em}
+ :is(button,select,input,textarea){border:2px solid #577475;min-height:44px;font:inherit;max-width:100%;padding:.56em .8em;border-radius:.45rem}
+ :is(button,.tiles button,.row button,button.primary){font-size:1em;line-height:1.4;font-weight:650;min-height:46px;white-space:normal}
+ button.primary{color:#102e35;border-color:#965000;padding:.65em 1em}
+ button[aria-disabled=true]{cursor:default}
+ label,table,.ref th,.ref td,#experiment b{font-size:1em}
+ label{cursor:pointer}
+ input[type=checkbox]{width:1.4em;height:1.4em;min-height:24px;min-width:24px;vertical-align:middle;accent-color:#00594f;margin:0 .4em .25em 0}
+ input[type=range]{min-height:44px}
+ textarea{min-height:7em}
+ progress{height:1rem;accent-color:#00594f}
+ progress::-webkit-progress-bar{background:#dbe5e3}
+ progress::-webkit-progress-value{background:#086456}
+ .stats{justify-content:space-around}
+ .stats b{max-width:100%}
+ .row>*{min-width:0}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:.65em}
+ .tiles button{padding:.6em}
+ .tiles img,.tiles svg{height:7em}
+ .tiles button[aria-pressed=true],#review button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
+ .tiles button:disabled{color:inherit;opacity:1}
+ .response{margin-top:.9em}
+ .math input,.math select{width:6em}
+ .scroll-table{max-width:100%;overflow:auto;margin:1.2em 0}
+ .scroll-table table{min-width:24em;margin:0}
+ .scroll-table table:not(.ref){min-width:36em}
+ .scroll-table table.ref{min-width:21em}
+ .scroll-table th,.scroll-table td{padding:.5em;overflow-wrap:normal}
+ .scroll-table:focus-visible{outline-offset:2px}
+ .scroll-table caption{text-align:left}
+ .scroll-hint{font-size:.9em;margin-bottom:0}
+ #feedback:not(:empty){margin-top:.8em;padding:.75em;background:white;border-left:5px solid #086456}
+ #feedback:empty{display:none}
+ button[aria-disabled=true].good{background:#def4e7}
+ button[aria-disabled=true].bad{background:#ffebe2}
+ article section,article aside,#studio{padding:clamp(.7rem,2.5vw,1.5rem)}
+ .cover{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+ .cover>*{min-width:0}
+ .cover img{max-height:26rem}
+ html[data-size] .cover,html[data-spaced] .cover{display:block}
+ html[data-size] .cover img,html[data-spaced] .cover img{max-height:18rem;margin-bottom:1em}
+ .station-control{display:block;margin:.6em auto}
+ .tag{display:block;font-weight:700}
+ :focus-visible,button:focus-visible,main:focus-visible,[tabindex="-1"]:focus-visible{
+  outline:3px solid #062f8a;outline-offset:3px;box-shadow:0 0 0 4px white
+ }
+ [tabindex="-1"]:focus-visible{outline-offset:2px}
+ :where(a,button,summary,input,textarea,select,h1,h2){scroll-margin-block:1em}
+ html[data-spaced] body *{line-height:1.85!important;letter-spacing:.12em!important;word-spacing:.16em!important}
+ html[data-spaced] p{margin-block-end:2em}
+ html[data-contrast] body,html[data-contrast] body :is(header,main,article,section,aside,small,footer,table,th,td,caption,div,details,summary,figcaption,label,b,button,input,select,textarea,#feedback){
+  background:#fff!important;color:#000!important;border-color:#000!important
+ }
+ html[data-contrast] body :is(aside,section,.response,.stats){border:2px solid black}
+ html[data-contrast] body a{color:#002689!important;text-decoration:underline}
+ html[data-contrast] body :is(button.primary,button[aria-pressed=true],button:hover){color:white!important;background:black!important}
+ html[data-contrast] body button:hover *{color:inherit!important}
+ html[data-contrast] body button:disabled{border-style:dashed}
+ html[data-contrast] .logo:before{background:black}
+}
+@media screen and (max-width:46rem){
+ .cover{display:block}
+ .cover img{height:auto;max-height:18rem;margin-bottom:1em}
+ .stats{justify-content:flex-start}
+ .reading details{flex-basis:100%}
+ article{padding:1rem}
+ .certificate{padding:.55em}
+ #studio{padding:.7em}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr))}
+ .tiles img,.tiles svg{height:5.5em}
+ .tiles button{padding:.45em .25em}
+ ol,ul{padding-inline-start:1.35em}
+}
+@media (forced-colors:active){
+ :focus-visible,button:focus-visible{outline:3px solid Highlight!important}
+ button[aria-pressed=true]{border:4px double ButtonText}
+ svg[aria-hidden=true]{forced-color-adjust:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
