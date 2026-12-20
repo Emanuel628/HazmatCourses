@@ -6,7 +6,7 @@ async function showRoute(){
  const main=document.querySelector('main')
  let activePage;
  if(courseRoutes.includes(hash)){
-  try{activePage=await loadPage(hash)}catch(error){if(sequence!==routeSequence)return;const ground=document.getElementById('ground');for(const child of main.children)child.hidden=child!==ground;for(const page of pagesByRoute.values())page.remove();let notice=document.getElementById('loadError');if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}notice.textContent='Unable to load this lesson. Reload the page to retry.';updateCourseNav(hash);return;}
+  try{activePage=await loadPage(hash)}catch(error){if(sequence!==routeSequence)return;const ground=document.getElementById('ground');for(const child of main.children)child.hidden=child!==ground;for(const page of pagesByRoute.values())page.remove();let notice=document.getElementById('loadError');if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}notice.textContent='Unable to load this lesson. Reload the page to retry.';updateCourseNav(null);return;}
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
