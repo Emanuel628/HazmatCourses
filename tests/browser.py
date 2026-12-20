@@ -17,6 +17,13 @@ with sync_playwright() as w:
     assert not any('/pages/' in url for url in requests)
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
+        p.set_viewport_size({"width":width,"height":850})
+        for route in ("home","courses","ground-overview","air","sea","student-login","employer-login","employers","contact"):
+            p.evaluate("(route) => location.hash = route", route)
+            p.locator("#"+route).wait_for(state="visible")
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
+            assert not p.evaluate("async () => (await axe.run()).violations.map(v => v.id)"), (width,route)
+    for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
         for route in routes:
             p.evaluate("(route) => location.hash = route", route)
