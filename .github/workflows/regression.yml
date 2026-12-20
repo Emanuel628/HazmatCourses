@@ -2,7 +2,7 @@ name: Course regression
 on:
   pull_request:
   push:
-    branches: [main, refactor/course-engine]
+    branches: [main, 'refactor/**']
 permissions:
   contents: read
 jobs:
