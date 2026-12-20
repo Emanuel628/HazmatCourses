@@ -1,23 +1,55 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
-const course = readFileSync(new URL('./Course.html', import.meta.url));
+const load = (file, type, compress = false) => {
+  const body = readFileSync(new URL(file, import.meta.url));
+  const variants = { identity: body };
+  if (compress) {
+    variants.gzip = gzipSync(body);
+    variants.br = brotliCompressSync(body, {params:{[constants.BROTLI_PARAM_QUALITY]:4}});
+  }
+  return {type, variants};
+};
+const course = load('./Course.html', 'text/html; charset=utf-8', true);
+const assets = new Map(['conditions.png','orders.png','forms.png','everyday-products.png'].map(name =>
+  ['/media/'+name, load('./media/'+name, 'image/png')]));
 const port = Number(process.env.PORT || 3000);
 
-createServer((req, res) => {
-  const path = req.url.split('?')[0];
-  if (!['GET', 'HEAD'].includes(req.method)) {
-    return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+function encoding(header, variants) {
+  const weights = new Map();
+  for (const part of (header || '').split(',')) {
+    const [name,...params] = part.trim().toLowerCase().split(';');
+    const q = params.map(p=>p.trim()).find(p=>p.startsWith('q='));
+    const weight = q ? Number(q.slice(2)) : 1;
+    weights.set(name, Number.isFinite(weight) && weight>=0 && weight<=1 ? weight : 0);
   }
-  if (path === '/health') return res.writeHead(200).end('ok');
-  if (path !== '/' && path !== '/Course.html') {
-    return res.writeHead(404).end('Not found');
-  }
-  res.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Content-Length': course.length,
-    'Cache-Control': 'no-cache',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  res.end(course);
-}).listen(port, '0.0.0.0', () => console.log('Course listening on port ' + port));
+  const weight = name => weights.get(name) ?? (name==='identity' ? (weights.get('*')===0?0:1) : weights.get('*') ?? 0);
+  return ['br','gzip','identity'].filter(name=>variants[name] && weight(name)>0).sort((a,b)=>weight(b)-weight(a))[0];
+}
+for (const resource of [course,...assets.values()]) {
+  resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
+}
+createServer((req,res)=>{
+  const path=req.url.split('?')[0];
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
+  if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
+  const resource=path==='/'||path==='/Course.html'?course:assets.get(path);
+  if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
+  const selected=encoding(req.headers['accept-encoding'],resource.variants);
+  res.setHeader('Vary','Accept-Encoding');
+  if(!selected)return res.writeHead(406).end();
+  const body=resource.variants[selected],etag=resource.tags[selected];
+  res.setHeader('ETag',etag);
+  res.setHeader('Cache-Control',resource===course?'no-cache':'public, max-age=3600');
+  if(req.headers['if-none-match']?.split(',').some(tag=>tag.trim()==='*'||tag.trim().replace(/^W\//,'')===etag))return res.writeHead(304).end();
+  res.setHeader('Content-Type',resource.type);
+  res.setHeader('Content-Length',body.length);
+  if(selected!=='identity')res.setHeader('Content-Encoding',selected);
+  res.writeHead(200).end(req.method==='HEAD'?undefined:body);
+}).listen(port,'0.0.0.0',()=>console.log('Course listening on port '+port));
