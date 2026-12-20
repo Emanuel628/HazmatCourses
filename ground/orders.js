@@ -1,7 +1,7 @@
 const tickets = [...document.querySelectorAll('.pick')]
 const backOrder = document.getElementById('backOrder')
 const nextOrder = document.getElementById('nextOrder')
-const orderKey = 'lesson-1.1-orders-v1'
+const orderKey = revisionKey('lesson-1.1-orders-v1')
 let order = 0
 function saveOrders(){
  const answers=tickets.map(form=>({
