@@ -15,9 +15,9 @@ with sync_playwright() as w:
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
-        for index, route in enumerate(routes):
+        for route in routes:
             p.evaluate("(route) => location.hash = route", route)
-            article = p.locator("#ground article").nth(index)
+            article = p.locator(f\'#ground article[data-route="{route}"]\')
             article.wait_for(state="visible")
             assert p.locator("#ground article:visible").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
