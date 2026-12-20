@@ -59,7 +59,6 @@ const curriculum=${JSON.stringify(curriculum)};
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map(courseRoutes.map(route=>[route,document.getElementById(curriculum.headings[route])?.closest('article')]));
 if(new Set(courseRoutes).size!==courseRoutes.length||[...pagesByRoute.values()].some(page=>!page)||new Set(pagesByRoute.values()).size!==document.querySelectorAll('#ground article').length)throw Error('Invalid curriculum page mapping');
-const lessonPages=courseRoutes.map(route=>pagesByRoute.get(route));
 for(const [route,page] of pagesByRoute)page.dataset.route=route;
 ${read('src/core/bookmark.js')}
 ${read('ground/orders.js')}
