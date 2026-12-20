@@ -1,12 +1,19 @@
-function showRoute(){
+let routeSequence=0;
+async function showRoute(){
+ const sequence=++routeSequence;
  clearTimeout(saveTimer);
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
- const activePage=pagesByRoute.get(hash)
+ let activePage;
+ if(courseRoutes.includes(hash)){
+  try{activePage=await loadPage(hash)}catch(error){if(sequence!==routeSequence)return;const ground=document.getElementById('ground');for(const child of main.children)child.hidden=child!==ground;for(const page of pagesByRoute.values())page.remove();let notice=document.getElementById('loadError');if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}notice.textContent='Unable to load this lesson. Reload the page to retry.';updateCourseNav(hash);return;}
+ }
+ if(sequence!==routeSequence)return;
+ document.getElementById('loadError')?.remove();
  const target=activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  // Keep initialized page objects in memory, but mount only the active lesson.
  for(const page of pagesByRoute.values())if(page!==activePage)page.remove()
- if(activePage){activePage.hidden=false;target.append(activePage)}
+ if(activePage){activePage.hidden=false;target.append(activePage);if(!activePage.dataset.initialized){setupCoursePage(activePage,hash);activePage.dataset.initialized='true'}}
  const heading=(activePage||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
