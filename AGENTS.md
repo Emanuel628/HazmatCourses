@@ -1,13 +1,10 @@
-# Course authoring and implementation
+# Implementation workflow
 
-Follow LESSON_PLAN.md for initial 49 CFR training. Keep planning drafts separate from published training.
+The user and their writing partner are the course authors. Codex implements only the page they supply. Preserve their exact student-facing wording, references, images, layout requirements and interactive specifications. Wait for explicit page approval and the next page brief before proceeding. LESSON_PLAN.md lists proposals only. Never populate future pages or questions from the outline or retired curriculum.
 
-## Teaching
-- Teach as an instructor guiding a beginner through an interactive textbook. Aim for eighth-grade English. Spell out every abbreviation on first appearance in each lesson, including diagrams. Define terms before use. Preserve legal wording in clearly identified excerpts with a plain explanation.
-- In every lesson cover What, Why, Terminology, Regulation, Explanation, Demonstration, Examples, Practice, Assessment and Recap in order. Teach before asking. Use real warehouse situations, authentic images, verified color signs and accessible text equivalents. Include cumulative practice.
-- Link each assessed skill to the exact instructional page and example that teach it. Give reasons for every correct and incorrect choice. Check current primary rules and exceptions before publishing.
+Page-specific instructions take precedence. The introduction is reading only. Keep the shared header, footer accessibility controls, manual navigation and readable responsive layouts. Run the site build and accessibility tests for each page.
 
-## Navigation and progress
+## Navigation and progress for future applicable pages
 - Give each page one manageable instructional purpose. Split long material into more pages. Never shrink or crowd content to meet a page or time target.
 - Keep module, lesson, section and page numbers with totals continuously visible, including on completion and optional checks. Use a compact progress header that reflows without covering content or keyboard focus. Retain the site's footer accessibility settings.
 - Provide Previous and Next on every applicable page. Never advance automatically, including after answering, saving or finishing a video. Support keyboard, touch and screen readers. Keep all pages available for review without locks.
