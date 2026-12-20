@@ -1,13 +1,13 @@
-#ground{max-width:58rem;padding:clamp(1.25rem,3vw,2.5rem) 0}
+#ground{max-width:72rem;padding:clamp(1rem,2vw,1.75rem) 0}
 /* Shared lesson shell: every page uses the same reading axis. */
-#ground article{max-width:76ch;margin-inline:auto;min-width:0}
+#ground article{width:100%;max-width:none;margin-inline:auto;min-width:0}
 #ground article[hidden]{display:none}
 #ground article>.kicker{margin-bottom:.65rem}
 #ground article>p:not(.kicker){color:var(--muted);margin-block:.25rem}
 #ground article>h1{margin-block:.65rem .75rem}
 #ground article>h1+p{margin-bottom:1rem}
 #ground article>.copy>h2:first-child{margin-top:1rem}
-#ground h1{max-width:none;font-size:clamp(2rem,4.3vw,3.25rem)}
+#ground h1{max-width:none;font-size:clamp(1.8rem,3vw,2.6rem);text-wrap:wrap}
 #ground figure{margin:1.25rem 0}
 #ground img{display:block;width:100%;height:auto;border-radius:.75rem}
 #ground figcaption{font-size:.95rem;color:var(--muted);margin-top:.65rem}
@@ -54,3 +54,7 @@
 #simulation .action{color:white;background:var(--ink)}
 #simulation h2{margin:1em 0}
 .copy h3{display:block;font-size:1.2em;margin-top:1.6em}
+
+/* Keep comparison imagery manageable in the wider lesson shell. */
+#ground .photos.pair{max-width:48rem;margin-inline:auto}
+#ground .conditions-grid{max-width:56rem;margin-inline:auto}
