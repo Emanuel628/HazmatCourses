@@ -65,6 +65,7 @@ with sync_playwright() as w:
         assert form.locator("[data-answer-result=correct]").count() == form.locator("fieldset").count()
         assert form.locator("[data-answer-result=incorrect]").count() == form.locator("fieldset").count()
         p.reload()
+        form.wait_for(state="visible")
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
