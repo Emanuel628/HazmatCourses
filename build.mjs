@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -14,6 +14,12 @@ const offline=process.argv.includes('--offline');
 const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
 const banner=asset('everyday-products.png')
 const introduction=read('ground/1.1-01.html').replace('PRODUCT_BANNER',banner)
+const markup=introduction+read('ground/1.1-02.html')+read('ground/1.1-03.html')+read('ground/1.1-04.html')+read('ground/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')+read('ground/module-1-remaining.html');
+const articles=[...markup.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
+const titles={}, fragments={};
+for(const route of allRoutes){const id=curriculum.headings[route];const matches=articles.filter(a=>a.includes('id="'+id+'"'));if(matches.length!==1)throw Error('Invalid article '+route);const article=matches[0];titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];fragments[route]=article;}
+if(articles.length!==allRoutes.length)throw Error('Article count mismatch');
+if(!offline){mkdirSync('generated/pages',{recursive:true});for(const route of allRoutes)writeFileSync('generated/pages/'+route+'.html',fragments[route]);}
 const email = process.env.CONTACT_EMAIL?.trim();
 if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
@@ -57,7 +63,7 @@ ${read('shared/depot.svg')}
 <div class="grid">${routes.map(([id,name,mode,status,,path])=>`<a class="card" href="#${id}"><span class="mode">${icon(path,34)}<span class="status">${status}</span></span><h3>${name} ${icon('M3 12h17m-7-7 7 7-7 7')}</h3><span>${mode}</span></a>`).join('')}</div>
 </section></div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${routes.some(r=>r[0]===id)?'courses':'home'}">← ${routes.some(r=>r[0]===id)?'Course catalog':'Home'}</a><h1>${name}</h1>${body}</div>`).join('')}
-<div class="wrap" id="ground" hidden><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}${read('ground/1.1-04.html')}${read('ground/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')}${read('ground/module-1-remaining.html')}</div>
+<div class="wrap" id="ground" hidden><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
 </main>
 <footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
 <script>
@@ -67,12 +73,21 @@ const curriculum=${JSON.stringify(curriculum)};
 const courseRevision=${JSON.stringify(revision)};
 const revisionKey=key=>key+':'+courseRevision;
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
-const pagesByRoute=new Map(courseRoutes.map(route=>[route,document.getElementById(curriculum.headings[route])?.closest('article')]));
-if(new Set(courseRoutes).size!==courseRoutes.length||[...pagesByRoute.values()].some(page=>!page)||new Set(pagesByRoute.values()).size!==courseRoutes.length||new Set(pagesByRoute.values()).size!==document.querySelectorAll('#ground article').length)throw Error('Invalid curriculum page mapping');
-for(const [route,page] of pagesByRoute)page.dataset.route=route;
+const pagesByRoute=new Map();
+const pageTitles=${JSON.stringify(titles)};
+async function loadPage(route){
+ if(pagesByRoute.has(route))return pagesByRoute.get(route);
+ const template=document.getElementById('fragment-'+route);
+ let page;
+ if(template)page=template.content.firstElementChild.cloneNode(true);
+ else{const response=await fetch('/pages/'+courseRevision+'/'+route+'.html');if(!response.ok)throw Error('Lesson unavailable');const fragment=document.createElement('template');fragment.innerHTML=await response.text();page=fragment.content.firstElementChild;}
+ if(page?.tagName!=='ARTICLE'||page.getAttribute('aria-labelledby')!==curriculum.headings[route])throw Error('Invalid lesson fragment');
+ if(pagesByRoute.has(route))return pagesByRoute.get(route);
+ page.dataset.route=route;pagesByRoute.set(route,page);return page;
+}
 ${read('src/core/bookmark.js')}
 ${read('ground/orders.js')}
-const moduleExam=document.getElementById('module1assessment');
+
 ${read('src/components/assessment.js')}
 
 ${read('ground/navigation.js')}

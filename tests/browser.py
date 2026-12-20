@@ -11,7 +11,10 @@ with sync_playwright() as w:
     p = browser.new_page()
     errors = []
     p.on("pageerror", lambda error: errors.append(str(error)))
+    requests = []
+    p.on('request', lambda req: requests.append(req.url))
     p.goto(base)
+    assert not any('/pages/' in url for url in requests)
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
@@ -28,10 +31,12 @@ with sync_playwright() as w:
     p.set_viewport_size({"width":1360,"height":850})
     p.evaluate("localStorage.clear()")
     p.goto(base+"#ground-6")
+    p.locator('article[data-route="ground-6"]').wait_for(state="visible")
     p.reload()
     assert "Lesson recap" in p.locator("article:visible h1").inner_text()
     for route in routes[:7]:
         p.goto(base+"#"+route)
+        p.locator(f'article[data-route="{route}"]').wait_for(state="visible")
         p.locator("article:visible nav a").last.click()
     p.wait_for_url("**/#ground-6")
     p.locator('article[data-route="ground-6"]').wait_for(state="visible")
@@ -39,6 +44,7 @@ with sync_playwright() as w:
     p.reload()
     assert "Lesson Complete!" in p.locator("article:visible h1").inner_text()
     p.goto(base+"#ground")
+    p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.click("#courseMenu")
     assert p.locator("#courseSidebar").is_visible()
     assert p.locator("#courseSidebar a").count() == len(routes)
@@ -46,6 +52,7 @@ with sync_playwright() as w:
     assert not p.locator("#courseSidebar").is_visible()
     for route in ("ground-1-check","ground-2-check","ground-3-check","ground-module1-exam"):
         p.goto(base+"#"+route)
+        p.locator(f'article[data-route="{route}"]').wait_for(state="visible")
         form = p.locator("article:visible form")
         for q in form.locator("fieldset").all():
             correct = q.get_attribute("data-correct")
@@ -58,10 +65,12 @@ with sync_playwright() as w:
         assert form.locator("[data-answer-result=correct]").count() == form.locator("fieldset").count()
         assert form.locator("[data-answer-result=incorrect]").count() == form.locator("fieldset").count()
         p.reload()
+        form.wait_for(state="visible")
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
     p.goto(base+"#ground-module1-exam")
+    p.locator('article[data-route="ground-module1-exam"]').wait_for(state="visible")
     form = p.locator("article:visible form")
     for q in form.locator("fieldset").all():
         correct = q.get_attribute("data-correct")
@@ -70,6 +79,7 @@ with sync_playwright() as w:
     assert form.locator("[data-answer-result=incorrect]").count() == 0
     assert p.evaluate("JSON.parse(localStorage.getItem(revisionKey('49-course-reviewed-v2'))).includes('ground-module1-exam')")
     p.goto(base+"#ground")
+    p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
     assert p.locator("article:visible img").evaluate_all("(images) => images.every(img => img.complete && img.naturalWidth > 0)")
     assert not errors, errors

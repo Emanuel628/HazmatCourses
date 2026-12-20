@@ -1,6 +1,9 @@
-const tickets = [...document.querySelectorAll('.pick')]
-const backOrder = document.getElementById('backOrder')
-const nextOrder = document.getElementById('nextOrder')
+function setupOrders(page){
+ const get=id=>page.querySelector('#'+id);
+ if(!get('backOrder'))return;
+const tickets = [...page.querySelectorAll('.pick')]
+const backOrder = get('backOrder')
+const nextOrder = get('nextOrder')
 const orderKey = revisionKey('lesson-1.1-orders-v1')
 let order = 0
 function saveOrders(){
@@ -29,9 +32,9 @@ for(const form of tickets){
  form.onchange=()=>{form.querySelector('.answer').hidden=true;saveOrders()}
  form.onsubmit=e=>{e.preventDefault();showAnswer(form);saveOrders()}
 }
-function finishOrders(){const nav=document.getElementById('uncertain').closest('article').querySelector('nav');focusReadingTarget(nav);window.scrollTo(0,document.documentElement.scrollHeight);saveOrders()}
-function skipOrders(){focusReadingTarget(document.getElementById('uncertain'))}
-document.getElementById('skipOrders').onclick=skipOrders
+function finishOrders(){const nav=get('uncertain').closest('article').querySelector('nav');focusReadingTarget(nav);window.scrollTo(0,document.documentElement.scrollHeight);saveOrders()}
+function skipOrders(){focusReadingTarget(get('uncertain'))}
+get('skipOrders').onclick=skipOrders
 backOrder.onclick=()=>showOrder(order-1)
 nextOrder.onclick=()=>order===tickets.length-1?finishOrders():showOrder(order+1)
 try{
@@ -45,3 +48,5 @@ try{
  }
 }catch{}
 showOrder(order,false)
+
+}
