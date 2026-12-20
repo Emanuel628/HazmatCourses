@@ -6,7 +6,7 @@ function savePage(){
 function toggle(button,active){
  const panel=document.getElementById(button.getAttribute('aria-controls'))
  if(button.hasAttribute('aria-pressed')){
-  if(active)for(const other of document.querySelectorAll('.explore button'))if(other!==button)toggle(other,false)
+  if(active)for(const other of (button.closest('.explore')?.querySelectorAll('button[aria-controls]')||[]))if(other!==button)toggle(other,false)
   button.setAttribute('aria-pressed',String(active))
  }else button.setAttribute('aria-expanded',String(active))
  panel.hidden=!active
