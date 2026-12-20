@@ -13,6 +13,16 @@
         "ground-5b",
         "ground-6",
         "ground-1-check"
+      ],
+      "completion": "ground-6",
+      "required": [
+        "ground",
+        "ground-2",
+        "ground-3",
+        "ground-4",
+        "ground-4b",
+        "ground-5",
+        "ground-5b"
       ]
     },
     {
@@ -23,6 +33,12 @@
         "ground-12-3",
         "ground-12-4",
         "ground-2-check"
+      ],
+      "completion": "ground-12-4",
+      "required": [
+        "ground-12-1",
+        "ground-12-2",
+        "ground-12-3"
       ]
     },
     {
@@ -33,6 +49,12 @@
         "ground-13-3",
         "ground-13-4",
         "ground-3-check"
+      ],
+      "completion": "ground-13-4",
+      "required": [
+        "ground-13-1",
+        "ground-13-2",
+        "ground-13-3"
       ]
     },
     {
