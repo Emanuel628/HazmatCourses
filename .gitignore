@@ -1,0 +1,6 @@
+/work/*
+!/work/template.html
+!/work/warehouse.png
+!/work/*.svg
+!/work/verify.py
+__pycache__/
