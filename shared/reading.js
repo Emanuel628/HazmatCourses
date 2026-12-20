@@ -22,7 +22,7 @@ function prepareTables(root){
    const overflow=wrapper.scrollWidth>wrapper.clientWidth
    wrapper.tabIndex=0
    hint.hidden=!overflow
-   if(!wrapper.isConnected)observer.disconnect()
+   // Lesson pages can be temporarily detached and mounted again.
   }
   const observer=new ResizeObserver(update)
   update()
