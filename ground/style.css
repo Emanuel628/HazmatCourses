@@ -68,3 +68,12 @@
 #ground .exam-feedback:not([hidden]){padding:.8rem;border-radius:.35rem;background:white;border-left:3px solid var(--ink)}
 #ground .exam-feedback[data-result=Correct]{border-color:#218343}
 #ground .exam-feedback[data-result=Incorrect]{border-color:#b45309}
+
+#ground .question-result{font-weight:800;margin-left:.35em;font-size:1.2em}
+#ground fieldset[data-result=Incorrect] .question-result{color:#b42318}
+#ground fieldset[data-result=Correct] .question-result{color:#166534}
+#ground :is(.knowledge-assessment,#module1assessment) label[data-answer-result=correct]{background:#e5f5e9;border:2px solid #218343;color:#14532d}
+#ground :is(.knowledge-assessment,#module1assessment) label[data-answer-result=incorrect]{background:#fce8e6;border:2px solid #b42318;color:#861d16}
+#ground label[data-answer-result=correct]::after{content:"✓ Correct answer";margin-left:auto;font-size:.8em;font-weight:700}
+#ground label[data-answer-result=incorrect]::after{content:"✕ Your answer";margin-left:auto;font-size:.8em;font-weight:700}
+#ground .exam-feedback:not([hidden]){font-size:.92em;margin-top:1rem;padding:.8rem 1rem;background:#fff;border:1px solid var(--line);border-left:4px solid #218343}
