@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
-const revision=createHash('sha256').update(['courses/ground/curriculum.json','courses/ground/module-01/1.1-01.html','courses/ground/module-01/1.1-02.html','courses/ground/module-01/1.1-03.html','courses/ground/module-01/1.1-04.html','courses/ground/module-01/1.1-05.html','courses/ground/module-01/module-1-remaining.html'].map(read).join('\n')).digest('hex').slice(0,16);
+const lessonFiles=['1.1-01.html','1.1-02.html','1.1-03.html','1.1-04.html','1.1-05.html','module-1-remaining.html'].map(name=>'courses/ground/module-01/'+name);
+const lessonSources=lessonFiles.map(read);
+const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
 if(new Set(allRoutes).size!==allRoutes.length)throw Error('Duplicate curriculum route');
 if(new Set(allRoutes.map(route=>curriculum.headings[route])).size!==allRoutes.length||allRoutes.some(route=>!curriculum.headings[route]))throw Error('Invalid curriculum heading metadata');
@@ -13,8 +15,7 @@ for(const group of curriculum.groups){
 const offline=process.argv.includes('--offline');
 const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
 const banner=asset('everyday-products.png')
-const introduction=read('courses/ground/module-01/1.1-01.html').replace('PRODUCT_BANNER',banner)
-const markup=introduction+read('courses/ground/module-01/1.1-02.html')+read('courses/ground/module-01/1.1-03.html')+read('courses/ground/module-01/1.1-04.html')+read('courses/ground/module-01/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')+read('courses/ground/module-01/module-1-remaining.html');
+const markup=lessonSources.map((source,index)=>index===0?source.replace('PRODUCT_BANNER',banner):index===4?source.replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>'):source).join('');
 const articles=[...markup.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
 const titles={}, fragments={};
 for(const route of allRoutes){const id=curriculum.headings[route];const matches=articles.filter(a=>a.includes('id="'+id+'"'));if(matches.length!==1)throw Error('Invalid article '+route);const article=matches[0];titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];fragments[route]=article;}
