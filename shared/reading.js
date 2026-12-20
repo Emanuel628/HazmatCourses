@@ -48,14 +48,14 @@ function setupReading(){
   contrast.checked=!!v.contrast
   apply()
  }
- try{load(JSON.parse(localStorage.getItem(storageKey))||{})}catch{load({})}
+ load(readRecord(storageKey,{}))
  document.querySelector('#displayOptions').onchange=()=>{
   apply()
-  try{localStorage.setItem(storageKey,JSON.stringify({size:size.value,spacing:spacing.checked,contrast:contrast.checked}))}catch{}
+  writeRecord(storageKey,{size:size.value,spacing:spacing.checked,contrast:contrast.checked})
  }
  document.querySelector('#resetDisplay').onclick=()=>{
   load({})
-  try{localStorage.removeItem(storageKey)}catch{}
+  writeRecord(storageKey,{})
  }
  document.querySelector('.skip').onclick=e=>{
   e.preventDefault()
