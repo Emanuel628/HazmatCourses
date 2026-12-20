@@ -2,6 +2,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
+const allRoutes=curriculum.groups.flatMap(group=>group.pages);
+if(new Set(allRoutes).size!==allRoutes.length)throw Error('Duplicate curriculum route');
+if(new Set(allRoutes.map(route=>curriculum.headings[route])).size!==allRoutes.length||allRoutes.some(route=>!curriculum.headings[route]))throw Error('Invalid curriculum heading metadata');
+for(const group of curriculum.groups){
+ if(group.completion&&(!group.pages.includes(group.completion)||!Array.isArray(group.required)||!group.required.length||group.required.some(route=>route===group.completion||!group.pages.includes(route))))throw Error('Invalid completion prerequisites: '+group.title);
+}
 const offline=process.argv.includes('--offline');
 const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
 const banner=asset('everyday-products.png')
@@ -58,7 +64,7 @@ ${read('shared/reading.js')}
 const curriculum=${JSON.stringify(curriculum)};
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map(courseRoutes.map(route=>[route,document.getElementById(curriculum.headings[route])?.closest('article')]));
-if(new Set(courseRoutes).size!==courseRoutes.length||[...pagesByRoute.values()].some(page=>!page)||new Set(pagesByRoute.values()).size!==document.querySelectorAll('#ground article').length)throw Error('Invalid curriculum page mapping');
+if(new Set(courseRoutes).size!==courseRoutes.length||[...pagesByRoute.values()].some(page=>!page)||new Set(pagesByRoute.values()).size!==courseRoutes.length||new Set(pagesByRoute.values()).size!==document.querySelectorAll('#ground article').length)throw Error('Invalid curriculum page mapping');
 for(const [route,page] of pagesByRoute)page.dataset.route=route;
 ${read('src/core/bookmark.js')}
 ${read('ground/orders.js')}
