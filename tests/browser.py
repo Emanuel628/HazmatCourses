@@ -22,7 +22,7 @@ with sync_playwright() as w:
             assert p.locator("#ground article:visible").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
             assert p.locator("#courseMenu").is_visible()
-            violations = p.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+            violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")
             assert not violations, (width, route, violations)
     p.set_viewport_size({"width":1360,"height":850})
     p.goto(base+"#ground")
