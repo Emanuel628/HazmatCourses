@@ -19,7 +19,7 @@ function prepareTables(root){
   table.before(hint,wrapper)
   wrapper.append(table)
   function update(){
-   const overflow=wrapper.scrollWidth>Math.ceil(wrapper.clientWidth)+1
+   const overflow=wrapper.scrollWidth>wrapper.clientWidth
    wrapper.tabIndex=overflow?0:-1
    hint.hidden=!overflow
    if(!wrapper.isConnected)observer.disconnect()

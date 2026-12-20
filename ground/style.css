@@ -42,3 +42,15 @@
 .copy .explore p[role]{border-left:3px solid var(--ink);padding-left:.8em}
 @media(min-width:48rem){.forms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:26rem){.copy section{padding:.75em}.copy button:not(:disabled){padding:.45em .25em}.copy table{min-width:20em}}
+.shot{display:block;aspect-ratio:1;background-size:300% 200%;border-radius:.5rem;margin-bottom:.5em}
+.conditions-grid button{width:100%;margin:0}
+.copy>.shot{max-width:20rem;margin:1rem auto}
+.copy blockquote,.answer{margin:1.5em 0;padding:.3em 1em;border-left:4px solid #b35e00;background:var(--pale)}
+.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1em;align-items:center}
+.pick fieldset{border:none;margin:1rem 0;padding:0;min-width:0}
+.pick label{display:inline-flex;align-items:center;gap:.4rem;margin-right:1em}
+.pick input{width:1.4em;height:1.4em}
+.orderNav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6em;margin-top:1.2em}
+#simulation .action{color:white;background:var(--ink)}
+#simulation h2{margin:1em 0}
+.copy h3{display:block;font-size:1.2em;margin-top:1.6em}

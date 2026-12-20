@@ -12,14 +12,14 @@ Estimated duration is 30 minutes.
 
 [Page 1 — Introduction](ground/1.1-01.html) is ready for author review. It introduces the subject, its relevance and the learning goals. No interactive components.
 
-Pages 2 and 3 are implemented for author review. Pages 4–6 remain proposals only.
+Pages 1–5 are implemented. Page 6 and the optional knowledge check are pending.
 
 | Page | Subject |
 |---|---|
 | 2 | [The Federal Definition of a Hazardous Material](ground/1.1-02.html) |
 | 3 | [Understanding the Federal Definition](ground/1.1-03.html) |
-| 4 | How hazardous materials can cause harm during transportation |
-| 5 | Real-world examples and guided application |
+| 4 | [How Hazardous Materials Can Cause Harm During Transportation](ground/1.1-04.html) |
+| 5 | [Applying What You Have Learned](ground/1.1-05.html) |
 | 6 | Lesson summary and completion |
 
 An optional three-question Test Your Knowledge follows completion.

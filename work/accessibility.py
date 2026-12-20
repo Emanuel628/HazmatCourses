@@ -22,7 +22,7 @@ with sync_playwright() as w:
                 p.select_option("#textSize","largest")
                 p.check("#spaced")
                 p.check("#contrast")
-            for route in ['contact','account','home','courses','ground','ground-2','ground-3','air','sea']:
+            for route in ['contact','account','home','courses','ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','air','sea']:
                 if route in ['air','sea']:
                     p.locator('nav a[href="#home"]').click()
                     p.wait_for_selector('#home:visible')
@@ -30,7 +30,7 @@ with sync_playwright() as w:
                     p.evaluate("location.hash='courses'")
                 else: p.locator(f'a[href="#{route}"]:visible').first.click()
                 if route.startswith('ground-'):
-                    p.wait_for_selector('#title'+route[-1],state='visible')
+                    p.wait_for_selector('#title'+{'4':'4A','5':'5A'}.get(route[7:],route[7:].upper()),state='visible')
                     for button in p.locator('article:visible button[aria-controls]').all():
                         if button.get_attribute('aria-expanded')=='true':button.click()
                         button.click()
@@ -41,6 +41,21 @@ with sync_playwright() as w:
                 if issues:errors.append((width,mode,route,issues))
         p.click("#resetDisplay")
         p.click("footer summary")
+    p.goto(Path('Course.html').resolve().as_uri()+'#ground-5b')
+    for i,correct in enumerate(['No','Yes','No']):
+        form=p.locator('.pick:visible')
+        assert not form.locator('.answer').is_visible()
+        for value in ['Yes' if correct=='No' else 'No',correct]:
+            form.get_by_label(value,exact=True).check()
+            assert not form.locator('.answer').is_visible()
+            form.get_by_text('Check Answer').click()
+            assert form.locator('.answer strong').inner_text().startswith('Correct' if value==correct else 'Incorrect')
+        if i<2:p.click('#nextOrder')
+    p.click('#backOrder')
+    p.reload()
+    assert p.locator('.pick:visible input:checked').input_value()=='Yes'
+    p.click('#skipOrders')
+    assert p.evaluate("document.activeElement.id==='uncertain'")
     browser.close()
     assert not errors, errors[:4]
-    print("54 accessibility and layout checks passed.")
+    print("78 accessibility and layout checks passed.")
