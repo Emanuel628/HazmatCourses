@@ -41,5 +41,27 @@
         "ground-module1-exam"
       ]
     }
-  ]
+  ],
+  "headings": {
+    "ground": "lesson-title",
+    "ground-2": "title2",
+    "ground-3": "title3",
+    "ground-4": "title4A",
+    "ground-4b": "title4B",
+    "ground-5": "title5A",
+    "ground-5b": "title5B",
+    "ground-6": "title6",
+    "ground-1-check": "title1check",
+    "ground-12-1": "title121",
+    "ground-12-2": "title122",
+    "ground-12-3": "title123",
+    "ground-12-4": "title124",
+    "ground-2-check": "title2check",
+    "ground-13-1": "title131",
+    "ground-13-2": "title132",
+    "ground-13-3": "title133",
+    "ground-13-4": "title134",
+    "ground-3-check": "title3check",
+    "ground-module1-exam": "module1exam"
+  }
 }
