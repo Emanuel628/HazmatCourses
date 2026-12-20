@@ -1,7 +1,7 @@
 const bookmark='49-preview-1.1-v2'
 function savePage(){
  if(!courseRoutes.includes(location.hash.slice(1)))return;
- writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground article button[aria-expanded=true],#ground article button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))})
+ writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...pagesByRoute.values()].flatMap(page=>[...page.querySelectorAll('button[aria-expanded=true],button[aria-pressed=true]')]).map(b=>b.getAttribute('aria-controls'))})
 }
 function toggle(button,active){
  const panel=document.getElementById(button.getAttribute('aria-controls'))
