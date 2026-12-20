@@ -8,9 +8,10 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
-    "test:accessibility": "node build.mjs && python work/accessibility.py",
+    "test:accessibility": "python tests/browser.py",
     "build:offline": "node build.mjs --offline",
-    "test": "node build.mjs && node --test tests/server.test.mjs"
+    "test": "node build.mjs && node --test tests/server.test.mjs",
+    "test:browser": "python tests/browser.py"
   },
   "devDependencies": {
     "axe-core": "^4.14.1"
