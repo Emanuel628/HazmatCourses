@@ -23,7 +23,7 @@ writeFileSync('Course.html', `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hazmat Courses</title>
-<style>${read('shared/reading.css')}${read('ground/style.css')}
+<style>${read('shared/reading.css')}${read('ground/style.css')}${read('ground/navigation.css')}
 .conditions{background-image:url(data:image/png;base64,${readFileSync('media/conditions.png','base64')})}
 .orders{background-image:url(data:image/png;base64,${readFileSync('media/orders.png','base64')})}
 .product{background-image:url(data:image/png;base64,${readFileSync('media/forms.png','base64')})}</style>
@@ -31,9 +31,9 @@ writeFileSync('Course.html', `<!doctype html>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
 <header><div class="wrap bar">${brand}
-<nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account">${icon('M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Account</a></nav>
+<button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button><nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account">${icon('M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Account</a></nav>
 </div></header>
-<main id="app" tabindex="-1">
+<aside id="courseSidebar" aria-label="Course navigation" hidden></aside><main id="app" tabindex="-1">
 <div id="home">
 <section class="hero"><div class="wrap split">
 <div><p class="kicker">Warehouse safety</p>
@@ -76,10 +76,12 @@ ${read('ground/orders.js')}
 const moduleExam=document.getElementById('module1assessment');
 moduleExam.addEventListener('submit',e=>{e.preventDefault();let score=0;const questions=[...moduleExam.querySelectorAll('fieldset')];for(const q of questions){const correct=q.querySelector('input:checked').value===q.dataset.correct;score+=Number(correct);const feedback=q.querySelector('.exam-feedback');feedback.hidden=false;}document.getElementById('module1score').textContent='Score: '+score+' of '+questions.length+' ('+Math.round(score/questions.length*100)+'%).';});
 moduleExam.addEventListener('reset',()=>{for(const p of moduleExam.querySelectorAll('.exam-feedback'))p.hidden=true;document.getElementById('module1score').textContent='';});
+const courseRoutes=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check','ground-module1-exam'];
+${read('ground/navigation.js')}
 function showRoute(){
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
- const index=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check','ground-module1-exam'].indexOf(hash)
+ const index=courseRoutes.indexOf(hash)
  const target=index>=0?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  lessonPages.forEach((page,i)=>page.hidden=i!==index)
  const heading=(lessonPages[index]||target).querySelector('h1')
@@ -88,6 +90,7 @@ function showRoute(){
   if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
+ updateCourseNav(index);
  document.title=heading.textContent+' | Hazmat Courses'
  if(hash==='courses')document.getElementById('courses').focus()
  else if(hash==='app')main.focus()
