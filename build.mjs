@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
 const banner='data:image/png;base64,'+readFileSync('media/everyday-products.png','base64')
 const introduction=read('ground/1.1-01.html').replace('PRODUCT_BANNER',banner)
 const email = process.env.CONTACT_EMAIL?.trim();
@@ -54,6 +55,7 @@ ${read('shared/reading.js')}
 const lessonPages=[...document.querySelectorAll('#ground article')]
 const bookmark='49-preview-1.1-v2'
 function savePage(){
+ if(!courseRoutes.includes(location.hash.slice(1)))return;
  try{localStorage.setItem(bookmark,JSON.stringify({hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground article button[aria-expanded=true],#ground article button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))}))}catch{}
 }
 function toggle(button,active){
@@ -75,9 +77,12 @@ try{saved=JSON.parse(localStorage.getItem(bookmark))
 ${read('ground/orders.js')}
 const moduleExam=document.getElementById('module1assessment');
 ${read('src/components/assessment.js')}
-const courseRoutes=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check','ground-module1-exam'];
+const curriculum=${JSON.stringify(curriculum)};
+const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
+if(courseRoutes.length!==lessonPages.length)throw Error('Course page count mismatch');
 ${read('ground/navigation.js')}
 function showRoute(){
+ clearTimeout(saveTimer);
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
  const index=courseRoutes.indexOf(hash)
