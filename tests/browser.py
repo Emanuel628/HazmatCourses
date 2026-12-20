@@ -68,7 +68,7 @@ with sync_playwright() as w:
         q.locator(f'input[value="{correct}"]').check()
     form.locator("button[type=submit]").click()
     assert form.locator("[data-answer-result=incorrect]").count() == 0
-    assert p.evaluate("JSON.parse(localStorage.getItem('49-course-reviewed-v2')).includes('ground-module1-exam')")
+    assert p.evaluate("JSON.parse(localStorage.getItem(revisionKey('49-course-reviewed-v2'))).includes('ground-module1-exam')")
     p.goto(base+"#ground")
     p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
     assert p.locator("article:visible img").evaluate_all("(images) => images.every(img => img.complete && img.naturalWidth > 0)")
