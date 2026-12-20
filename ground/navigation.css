@@ -1,6 +1,6 @@
 :root{--course-sidebar-width:clamp(12rem,10vw,15rem);--course-menu-top:5rem}
-#courseMenu{position:sticky;top:.5rem;left:.5rem;z-index:110;display:block;margin:0 0 .75rem calc((100% - 100vw)/2 + .75rem);font-size:1.5rem;line-height:1;padding:.5rem .75rem;min-width:44px;min-height:44px;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:.4rem}
-#courseSidebar{position:fixed;top:var(--course-menu-top);bottom:0;left:0;z-index:100;width:var(--course-sidebar-width);overflow:auto;background:Canvas;color:CanvasText;border-right:1px solid currentColor;padding:3.75rem .65rem .75rem;box-shadow:0 0 .5rem #0002;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+#courseMenu{position:fixed;top:var(--course-menu-top);left:.75rem;z-index:110;display:block;margin:0;font-size:1.5rem;line-height:1;padding:.5rem .75rem;min-width:44px;min-height:44px;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:.4rem}
+#courseSidebar{position:fixed;top:calc(var(--course-menu-top) + 3.5rem);bottom:0;left:0;z-index:100;width:var(--course-sidebar-width);overflow:auto;background:Canvas;color:CanvasText;border-right:1px solid currentColor;padding: .75rem .65rem;box-shadow:0 0 .5rem #0002;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
 #courseSidebar[hidden],#courseMenu[hidden]{display:none}
 #courseSidebar details{margin:.45rem 0}
 #courseSidebar summary{cursor:pointer;font-weight:600;padding:.4rem 0}
@@ -9,6 +9,9 @@
 .course-dot{display:inline-flex;flex:none;width:1rem;height:1rem;border:1px solid currentColor;border-radius:50%;align-items:center;justify-content:center;font-size:.75rem}
 .course-dot.done{background:#53c76c;color:#000;border-color:#53c76c}
 #courseSidebar button{margin-bottom:.5rem}
-@media(min-width:1100px){body.course-nav-open #app,body.course-nav-open footer{margin-left:var(--course-sidebar-width)}body.course-nav-open #courseMenu{margin-left:calc((100% - 100vw + var(--course-sidebar-width))/2 + .75rem);transform:translateX(calc(-1 * var(--course-sidebar-width)))}}
+@media(min-width:1100px){body.course-nav-open #app,body.course-nav-open footer{margin-left:var(--course-sidebar-width)}}
 @media(max-width:1099px){#courseSidebar{width:min(13rem,85vw)}}
 @media print{#courseMenu,#courseSidebar{display:none!important}body.course-nav-open #app,body.course-nav-open footer{margin-left:0}}
+
+#ground{padding-top:4.5rem}
+@media(max-width:800px){#ground{padding-left:2rem}}
