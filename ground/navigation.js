@@ -1,6 +1,6 @@
 const courseMenu=document.getElementById('courseMenu'),courseSidebar=document.getElementById('courseSidebar');
-const progressKey='49-course-reviewed-v2';
-const prior=readRecord(progressKey,readRecord('49-course-reviewed-v1',[]));
+const progressKey=revisionKey('49-course-reviewed-v2');
+const prior=readRecord(progressKey,[]);
 const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)&&route!=='ground-module1-exam'):[]);
 if(Array.isArray(prior)&&readRecord(progressKey,null)?.includes('ground-module1-exam'))reviewed.add('ground-module1-exam');
 function alignCourseSidebar(){const header=document.querySelector('body > header');document.documentElement.style.setProperty('--course-menu-top',((header?.offsetHeight||0)+12)+'px')}
