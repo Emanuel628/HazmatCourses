@@ -11,7 +11,11 @@ These are provider estimates from publicly available course descriptions. The co
 | [Lion Technology](https://www.lion.com/training/courses/hazmat-ground-shipper-certification-%28dot%29-initial) | 12.5 hours online | Initial shipper training including bulk and excepted packaging, filling, closures, load segregation, reporting and regulatory exercises |
 | [DGI Training](https://dgitraining.com/online-ground-shipping-initial-recurrent-49cfr-2026/) | 12–20 hours for beginners, 8–12 for regular users | Table navigation, papers, marks, labels, placards and packaging with a workbook, current regulations and final exam |
 
-## Why plan six hours?
+## How the lessons build
+
+Each lesson introduces a term, explains the rule in context, demonstrates three decisions, and locates the relevant eCFR passage. A guided selection provides feedback. Learners then enter a result for another case before the knowledge check opens. Module 6 uses four table entries to connect column numbers, packaging references and shipping descriptions. Each workbook case checks two or three results before showing a model solution. Trainers evaluate the explanation and observed work.
+
+## Initial schedule for pilot testing
 
 The first product serves a non-bulk warehouse team. Its job is to prepare and check a domestic highway consignment. It uses a duration near the upper end of the two closer non-bulk comparisons. The longer courses informed the use of source lookups, progressively harder cases and a separate workbook. Their advertised hours are not interchangeable across specialties.
 
@@ -37,7 +41,7 @@ A planning allowance of 320 minutes includes reading, source lookups, 50 lesson 
 
 Recruit first-time and experienced learners from outbound checking, packing, shipping documentation and dock operations. Time each module including the workbook. Record breaks, exam attempts, coaching and site assessment separately. For each role, report median and range, repeated errors and any unsafe decisions. Observe transfer on a new site-approved shipment. Require correction of unsafe errors, update the lesson or answer explanation, and retest with a different case. Set the advertised duration only after collecting results.
 
-The 80% online threshold is a course policy. Learners review all responses. Below 80%, only missed questions are retested, with credit retained for correct answers. The HMR requires training and testing suited to actual work. The workbook is self-reviewed and instructors must independently verify assigned functions. See [PHMSA training guidance](https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements), [§ 172.702](https://www.ecfr.gov/current/title-49/section-172.702) and [§ 172.704](https://www.ecfr.gov/current/title-49/section-172.704).
+The 80% online threshold is a course policy. Learners review all responses. Below 80%, only missed questions are retested, with credit retained for correct answers. The HMR requires training and testing suited to actual work. The written reasoning is self-reviewed and instructors must independently verify assigned functions. See [PHMSA training guidance](https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements), [§ 172.702](https://www.ecfr.gov/current/title-49/section-172.702) and [§ 172.704](https://www.ecfr.gov/current/title-49/section-172.704).
 
 ## Release limits
 

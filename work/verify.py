@@ -45,10 +45,26 @@ with sync_playwright() as w:
     p.locator('#experiment input').first.press('Home')
     if before==p.inner_text('#experiment .response'):p.locator('#experiment input').first.press('End')
     assert before!=p.inner_text('#experiment .response')
+   assert not p.is_visible('#assessment')
+   p.click('#walkNext')
+   p.click('#walkNext')
+   d=p.evaluate(f'units[{i}].pages[{j}].demo')
+   if i==5 and j==0:
+    assert p.locator('#cells button:visible').count()==6
+    p.click('#columns')
+    assert p.locator('#cells button:visible').count()==14
+    p.select_option('#chemical','1')
+    p.locator('#cells button').nth(3).click()
+    assert 'UN1219' in p.inner_text('#paperLine')
+   p.locator('#guided button').nth(d['pick']).click()
+   for val in ['incorrect',d['answer'].split('|')[0]]:
+    p.fill('#entry',val)
+    p.click('#transfer .primary')
+    assert p.is_visible('#assessment')==(val!='incorrect')
    answers=p.evaluate(f'units[{i}].pages[{j}].check')
-   click(answers[2])
+   p.locator('#options').get_by_role('button',name=answers[2],exact=True).click()
    assert not p.locator('#move .primary').count()
-   click(answers[1])
+   p.locator('#options').get_by_role('button',name=answers[1],exact=True).click()
    p.locator('#move .primary').click()
   assert p.locator('#work').is_disabled()
   keys=p.evaluate(f'labs[{i}].at(-1)')
@@ -65,6 +81,10 @@ with sync_playwright() as w:
   p.click('#work')
   width()
   p.locator('textarea').first.fill('Test note')
+  click('Compare my work')
+  assert not p.locator('#rubric button').count()
+  for k,answer in enumerate(p.evaluate(f'gates[{i}].map(x=>x[1])')):
+   p.locator('#caseChecks input').nth(k).fill(answer)
   click('Compare my work')
   click('I reviewed my work →')
   if i==1:

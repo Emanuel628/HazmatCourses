@@ -6,6 +6,7 @@
 __pycache__/
 
 !/work/reader.py
+!/work/render_chart.py
 !/work/instructor-template.html
 !/work/accessibility.py
 node_modules/

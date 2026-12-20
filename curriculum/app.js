@@ -29,7 +29,7 @@ function visual(i,j){
  const code=id(i,j),table=dataTables[code],demo=experiments[code]
  const faces={'1-0':[2],'1-1':[0,1,2],'1-2':[3,4],'1-3':[5,6,7,8],'7-1':[2]}[code]
  let html=''
- if(faces)html+='<figure><div class="diamonds">'+faces.map(n=>'<div><img alt="'+diagramAlt[n]+'" src="'+images[n]+'">'+signs[n].split(' •')[0]+'</div>').join('')+'</div><figcaption>49 CFR examples • Color omitted • Recognition only</figcaption></figure>'
+ if(faces)html+='<figure><div class="diamonds">'+faces.map(n=>'<div><img alt="'+diagramAlt[n]+'" src="'+images[n]+'">'+signs[n].split(' •')[0]+'</div>').join('')+'</div><figcaption>'+chartCredit+'</figcaption></figure>'
  if(table)html+='<table class="ref"><caption>'+table[0]+'</caption>'+table.slice(1).map((row,n)=>'<tr>'+row.map(x=>n?'<td>'+x+'</td>':'<th scope="col">'+x+'</th>').join('')+'</tr>').join('')+'</table>'
  if(demo)html+='<section id="experiment"><small>Change the numbers</small><p>'+demo[0]+'</p>'+demo[1].map(([name,v,min,max,step=1])=>'<label>'+name+' · <b>'+v+'</b><input type="range" min="'+min+'" max="'+max+'" value="'+v+'" step="'+step+'"></label>').join('')+'<div class="response" role="status"></div></section>'
  return html
@@ -51,7 +51,7 @@ function activateDemo(i,j){
  target.oninput()
 }
 const app=document.querySelector('main')
-const key='WH49-v03'
+const key='WH49-v04'
 let state,remember=false,reviewing=false
 const blank=()=>({student:'',company:'',passed:[],labs:[],cases:[],notes:{},attempts:[]})
 function readState(){
@@ -100,10 +100,10 @@ const refs=s=>s.split(' ').map(x=>'<a target="_blank" rel="noopener" href="https
 const cards=()=>units.map(u=>'<details><summary>'+u.title+' · '+u.exercise[0]+' min</summary><ol>'+u.pages.map(p=>'<li>'+p.heading+'</li>').join('')+'</ol><p>Workbook • '+u.exercise[1]+'</p></details>').join('')
 function start(){
  const saved=readState()
- draw('<div class="cover"><img class="hero" alt="A trainer and colleague comparing a carton with an order sheet." src="HERO_HERE"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1><p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div>'+
+ draw('<div class="cover"><img class="hero" alt="Tank truck with a Class 8 placard bearing 2582." src="'+media.highway+'"><div><small>49 CFR • Initial warehouse course</small><h1>From order to outbound truck</h1><p>Classify an order, choose its packaging, prepare the paperwork and decide whether the truck can leave.</p></div></div><p class="fine">'+photoCredit()+'</p>'+atlas()+''+
  '<div class="stats"><b>50 lessons</b><b>11 case files</b><b>40 exam questions</b></div>'+
  (saved?'<section id="resume"><b>Saved on this device</b><p></p>'+primary('Resume course','resume()')+' '+btn('Delete saved progress','erase()')+'</section>':'')+
- '<h2>Prepare for the course</h2><p>Allow about six hours for the lessons, workbook and exam. Work at your own pace.</p><ul><li>Use the current 49 CFR rules. The links in each lesson open in a new tab.</li><li>Answer the workbook questions online or on paper.</li><li>Use empty practice packages with a trainer.</li></ul><p>Open Reading settings above to adjust the text size, spacing or contrast.</p>'+
+ '<h2>Prepare for the course</h2><p>Follow each demonstration, read the rule and practice on a new example. Work at your own pace.</p><ul><li>Use the current 49 CFR rules. The links in each lesson open in a new tab.</li><li>Answer the workbook questions online or on paper.</li><li>Use empty practice packages with a trainer.</li></ul><p>Open Reading settings above to adjust the text size, spacing or contrast.</p>'+
  '<p>Practice focuses on domestic highway shipments in non-bulk packaging. Examples involving other modes, specialist materials and bulk operations teach when to refer a job. The employer must complete applicable site instruction, testing and certification.</p>'+
  '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav aria-label="Workbook">'+btn('Print workbook','printBook()')+'</nav>'+
  '<h2>Start your training</h2><form><label>Name on certificate (required)<input maxlength="70" name="person" autocomplete="name" required></label><label>Employer (required)<input maxlength="70" name="org" autocomplete="organization" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use this option only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. Pass with '+examPolicy.minimum+'% ('+examPolicy.required(exam.length)+' of '+exam.length+'). Review every answer. Below the passing score, retry only missed questions. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
@@ -161,10 +161,11 @@ function page(i,j){
  draw('<div class="row"><small>Module '+(i+1)+' / 11 · Lesson '+(j+1)+' / '+u.pages.length+'</small>'+btn(reviewing?'Back to results':'Course plan',reviewing?'results(false)':'menu()')+'</div>'+
  '<progress aria-label="Lessons completed out of 50" max="50" value="'+state.passed.length+'"></progress><small>'+u.title+'</small><h1>'+p.heading+'</h1>'+
  '<details><summary>In this module</summary>'+u.pages.map((v,n)=>'<p>'+(n===0||state.passed.includes(id(i,n-1))?btn(v.heading,'page('+i+','+n+')'):v.heading)+'</p>').join('')+'</details>'+
- p.text.map(t=>t.startsWith('> ')?'<aside><small>Worked example</small><p>'+t.slice(2)+'</p></aside>':'<p>'+t+'</p>').join('')+
- visual(i,j)+'<footer>Look up the rule in 49 CFR<br>'+refs(p.refs)+'</footer>'+
- '<section><small>Check your decision</small><h2>'+p.check[0]+'</h2><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move" aria-label="Lesson navigation">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
+ lessonStart(p)+'<h2>02 · How it works</h2>'+p.text.map(t=>t.startsWith('> ')?'<aside><small>Worked example</small><p>'+t.slice(2)+'</p></aside>':'<p>'+t+'</p>').join('')+
+ visual(i,j)+lessonWalk(p)+'<footer>Look up the rule in 49 CFR<br>'+refs(p.refs)+'</footer>'+
+ atlas()+'<section id="assessment" hidden><small>07 · Check your decision</small><h2>'+p.check[0]+'</h2><div id="options"></div><div id="feedback" role="status"></div></section><nav id="move" aria-label="Lesson navigation">'+(j?btn('← Previous','page('+i+','+(j-1)+')'):'')+'</nav>')
  activateDemo(i,j)
+ teach(p,done)
  const advance=()=>{
    if(document.querySelector('#move .primary'))return
    document.querySelector('#move').insertAdjacentHTML('beforeend',j+1<u.pages.length?primary('Next lesson →','page('+i+','+(j+1)+')'):primary('Open practice →','station('+i+')'))
@@ -206,7 +207,7 @@ function caseFile(i){
  const w=units[i].exercise
  draw('<small>Workbook • Module '+(i+1)+'</small><h1>'+w[1]+'</h1><aside>'+w[2]+'</aside><p>Work on paper or enter your reasoning here. Use fictional data only. The comparison is for self-review. Your employer evaluates your practical work separately.</p>'+
  w.slice(3,6).map((t,j)=>'<label>'+(j+1)+'. '+t+'<textarea rows="3" maxlength="2000"></textarea></label>').join('')+
- '<nav aria-label="Workbook actions">'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
+ (complete(i)?'':caseChecks(i))+'<nav aria-label="Workbook actions">'+btn('Review lessons','page('+i+',0)')+primary('Compare my work','compareCase('+i+')')+'</nav><div id="rubric"></div>')
  document.querySelectorAll('textarea').forEach((el,j)=>{
    el.value=state.notes[id(i,j)]||''
    el.oninput=()=>{state.notes[id(i,j)]=el.value;save()}
@@ -214,12 +215,14 @@ function caseFile(i){
  if(complete(i))compareCase(i,false)
 }
 function compareCase(i,move=true){
+ if(!complete(i)&&!verifyCase(i))return
  const r=document.querySelector('#rubric')
  r.innerHTML='<section><small>Self-review</small><p>'+units[i].exercise[6]+'</p><p>Mark any differences on your worksheet and explain your corrected decision to the trainer.</p></section>'+
  primary('I reviewed my work →','finishUnit('+i+')')
  if(move)focusReadingTarget(r.querySelector('section'))
 }
 function finishUnit(i){
+ if(!complete(i)&&!verifyCase(i))return
  if(!complete(i)){state.cases.push(i);save()}
  if(reviewing)return results(false)
  menu()
@@ -270,7 +273,7 @@ function results(auto=false){
   '<p>Your correct answers carry forward. Retry only the questions you missed. You need '+(examPolicy.required(score.total)-score.correct)+' more correct to pass.</p><nav aria-label="Exam retest">'+retry+'</nav>')+
   '<nav aria-label="Answer review shortcut">'+btn('Review answers','showReview()')+'</nav></div>'
  const review='<div class="screen" id="review"><h2>Answer review</h2><p>Questions are shown in their original order. Filters use your latest answers.</p><div id="reviewBody"></div><nav aria-label="Review actions">'+(score.passed?'':retry)+btn('Back to score','focusReadingTarget(app.querySelector(&quot;h1&quot;))')+'</nav></div>'
- const certificate='<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • '+score.correct+' / '+score.total+' correct ('+score.percent+'%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav aria-label="Certificate actions">'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>'
+ const certificate='<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • '+score.correct+' / '+score.total+' correct ('+score.percent+'%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.4 • Attempt '+attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav aria-label="Certificate actions">'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>'
  draw(summary+(score.passed?certificate:'')+review)
  renderReview(document.querySelector('#reviewBody'),questions,state.attempts,i=>page(i,0))
  if(!score.passed)return

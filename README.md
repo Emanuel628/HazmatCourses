@@ -36,4 +36,8 @@ Run from the repository root using Node.js 24 and Python 3.
 - For the offline browser test, install Google Chrome and run `python -m pip install playwright pymupdf` followed by `python work/verify.py`. Run `python work/reader.py` for the study guide. The test regenerates the other three PDFs and checks the lessons, exam retake and certificate printing.
 - Rebuild the distribution ZIP from the two HTML files, four PDFs and Course Design.md after changes.
 
-The monochrome training drawings come from [49 CFR Part 172, Subpart E](https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C/part-172/subpart-E) via Cornell LII. Each SVG filename identifies its section in Part 172. Use them only for recognition practice.
+## Pilot 0.4 sources and delivery
+
+The 50 demonstrations and exercises live in `curriculum/demonstrations.json`. Review the short excerpts against the linked [current HMR](https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C) before each release. The table explorer uses selected [§ 172.101](https://www.ecfr.gov/current/title-49/section-172.101) rows with abbreviated headings. The release uses a separate progress key to ensure learners complete the new exercises. Finish or print prior records using the previous release on the original browser and origin.
+
+Color training illustrations are regions of [U.S. DOT Chart 17, 2021 edition](https://www.oregon.gov/odot/MCT/Roadside_Inspector_Documents/DOT-Hazmat-Chart17.pdf). To reproduce them, save the source as `work/dot17.pdf` and run `python work/render_chart.py`. Refer to current regulations for display requirements. The photos [Ferric chloride Tanker](https://commons.wikimedia.org/wiki/File:Ferric_chloride_Tanker.jpg) and [Ferric chloride Tanker 2](https://commons.wikimedia.org/wiki/File:Ferric_chloride_Tanker_2.jpg) by Epolk are reproduced under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
