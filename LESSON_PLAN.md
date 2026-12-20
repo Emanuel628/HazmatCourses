@@ -12,12 +12,12 @@ Estimated duration is 30 minutes.
 
 [Page 1 — Introduction](ground/1.1-01.html) is ready for author review. It introduces the subject, its relevance and the learning goals. No interactive components.
 
-The following page titles are proposals only.
+Pages 2 and 3 are implemented for author review. Pages 4–6 remain proposals only.
 
 | Page | Subject |
 |---|---|
-| 2 | The federal definition of a hazardous material under [49 CFR § 171.8](https://www.law.cornell.edu/cfr/text/49/171.8) |
-| 3 | Breaking down the federal definition |
+| 2 | [The Federal Definition of a Hazardous Material](ground/1.1-02.html) |
+| 3 | [Understanding the Federal Definition](ground/1.1-03.html) |
 | 4 | How hazardous materials can cause harm during transportation |
 | 5 | Real-world examples and guided application |
 | 6 | Lesson summary and completion |

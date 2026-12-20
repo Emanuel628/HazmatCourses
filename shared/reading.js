@@ -10,7 +10,7 @@ function prepareTables(root){
   const wrapper=document.createElement('div')
   wrapper.className='scroll-table'
   wrapper.setAttribute('role','region')
-  const label=table.caption?.textContent || table.closest('article').querySelector('h1').textContent
+  const label=table.caption?.textContent || table.querySelector('th')?.textContent || table.closest('article').querySelector('h1').textContent
   wrapper.setAttribute('aria-label',label+' table')
   for(const th of table.querySelectorAll('th'))th.scope='col'
   const hint=document.createElement('p')

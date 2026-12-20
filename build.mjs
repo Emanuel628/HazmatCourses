@@ -8,7 +8,7 @@ if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const brand = `<a class="brand" href="#home"><svg aria-hidden="true" width="38" height="40" viewBox="0 0 38 40"><path fill="#ffad26" d="M19 0 37 10 19 20 1 10z"/><path fill="currentColor" d="M1 13 17.5 22v18L1 31zm36 0L20.5 22v18L37 31z"/></svg>Hazmat Courses</a>`;
 const routes = [
- ['ground','49 CFR','Ground transportation','Page 1 preview','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
+ ['ground','49 CFR','Ground transportation','Pages 1–3 preview','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
  ['air','IATA / ICAO','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
  ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
 ];
@@ -23,7 +23,8 @@ writeFileSync('Course.html', `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hazmat Courses</title>
-<style>${read('shared/reading.css')}${read('ground/style.css')}</style>
+<style>${read('shared/reading.css')}${read('ground/style.css')}
+.product{background-image:url(data:image/png;base64,${readFileSync('media/forms.png','base64')})}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
@@ -43,25 +44,55 @@ ${read('shared/depot.svg')}
 <div class="grid">${routes.map(([id,name,mode,status,,path])=>`<a class="card" href="#${id}"><span class="mode">${icon(path,34)}<span class="status">${status}</span></span><h3>${name} ${icon('M3 12h17m-7-7 7 7-7 7')}</h3><span>${mode}</span></a>`).join('')}</div>
 </section></div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${routes.some(r=>r[0]===id)?'courses':'home'}">← ${routes.some(r=>r[0]===id)?'Course catalog':'Home'}</a><h1>${name}</h1>${body}</div>`).join('')}
-<div class="wrap" id="ground" hidden>${introduction}</div>
+<div class="wrap" id="ground" hidden>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}</div>
 </main>
 <footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
 <script>
 ${read('shared/reading.js')}
+const lessonPages=[...document.querySelectorAll('#ground article')]
+const bookmark='49-preview-1.1-v2'
+function savePage(){
+ try{localStorage.setItem(bookmark,JSON.stringify({hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground button[aria-expanded=true],#ground button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))}))}catch{}
+}
+function toggle(button,active){
+ const panel=document.getElementById(button.getAttribute('aria-controls'))
+ if(button.hasAttribute('aria-pressed')){
+  if(active)for(const other of document.querySelectorAll('.explore button'))if(other!==button)toggle(other,false)
+  button.setAttribute('aria-pressed',String(active))
+ }else button.setAttribute('aria-expanded',String(active))
+ panel.hidden=!active
+ panel.setAttribute('role','status')
+}
+for(const b of document.querySelectorAll('#ground button[aria-controls]')){
+ b.onclick=()=>{toggle(b,b.hasAttribute('aria-pressed')||b.getAttribute('aria-expanded')!=='true');savePage()}
+}
+let saved
+try{saved=JSON.parse(localStorage.getItem(bookmark))
+ for(const b of document.querySelectorAll('#ground button[aria-controls]'))if(saved?.open.includes(b.getAttribute('aria-controls')))toggle(b,true)
+}catch{}
 function showRoute(){
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
- const target=Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ const index=['ground','ground-2','ground-3'].indexOf(hash)
+ const target=index>=0?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ lessonPages.forEach((page,i)=>page.hidden=i!==index)
+ const heading=(lessonPages[index]||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
   if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
- document.title=target.querySelector('h1').textContent+' | Hazmat Courses'
+ document.title=heading.textContent+' | Hazmat Courses'
  if(hash==='courses')document.getElementById('courses').focus()
  else if(hash==='app')main.focus()
- else{window.scrollTo(0,0);if(hash)focusReadingTarget(target.querySelector('h1'))}
+ else{window.scrollTo(0,0);if(hash)focusReadingTarget(heading)}
+ if(index>=0){
+  if(saved?.hash===location.hash)window.scrollTo(0,saved.scroll)
+  saved=null
+  savePage()
+ }
 }
+window.addEventListener('scroll',()=>{if(!document.getElementById('ground').hidden)savePage()},{passive:true})
 window.addEventListener('hashchange',showRoute)
 showRoute()
 </script>
