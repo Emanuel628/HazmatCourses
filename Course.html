@@ -2,139 +2,159 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warehouse hazmat training</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#f3f7f6;color:#153738;margin:1rem}
-main{border-top:4px solid #16665f}
-h1{font-size:1.8em;line-height:1.2}
-/* Shared reading and keyboard behavior. Keep print sizing independent. */
-.visually-hidden,.skip:not(:focus){
- position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
- clip-path:inset(50%);white-space:nowrap
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hazmat Courses</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#132d49;--muted:#475e76;--pale:#edf5fc;--line:#ccd9e5;--accent:#ffb334;scroll-padding:1rem}
+html[data-size=large]{font-size:125%}
+html[data-size=largest]{font-size:150%}
+html[data-spaced] body{letter-spacing:.12em;word-spacing:.16em;line-height:1.8}
+html[data-spaced] :is(h1,h2,h3){letter-spacing:.08em;line-height:1.4}
+html[data-spaced] p{margin-bottom:2em}
+html[data-contrast]{--ink:black;--muted:black;--pale:white;--line:black;--accent:white}
+html[data-contrast] a{text-decoration:underline}
+html[data-contrast] .action{border-color:black}
+body{margin:0;color:var(--ink);background:white;font:1rem/1.55 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #1663cc;outline-offset:4px;box-shadow:0 0 0 4px white}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.skip:focus{position:absolute;top:.8rem;left:.8rem;background:white;padding:1rem;z-index:1}
+.wrap{width:min(88%,72rem);margin:auto}
+.bar,nav,.account,.brand,.action,.mode,h3,.settings{display:flex;align-items:center;gap:.6rem}
+.bar,.mode,h3{justify-content:space-between}
+.bar,nav,.settings{flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+header .bar{min-height:5rem;padding-block:.9rem}
+.brand,nav a,.card,.action{text-decoration:none;font-weight:650}
+.brand{font-weight:750;font-size:1.36rem;letter-spacing:-.035em}
+svg{flex:none}
+nav{gap:clamp(.9rem,3vw,2.6rem)}
+nav a{display:flex;min-height:44px;align-items:center}
+nav a[aria-current],nav a:hover{text-decoration:underline;text-decoration-color:#ce7800;text-underline-offset:.6rem;text-decoration-thickness:3px}
+.account,.action{background:var(--ink);color:white;padding:.62rem 1.15rem;border-radius:.5rem;justify-content:center}
+.account:hover,.account[aria-current]{text-decoration-color:white;text-underline-offset:.2rem}
+.hero{background:var(--pale)}
+.split{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;padding-block:clamp(2rem,4vw,4rem);gap:1rem}
+.split>svg{width:100%;height:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.4rem,4.4vw,3.8rem);line-height:1.06;letter-spacing:-.045em;max-width:17ch;text-wrap:balance}
+.kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.kicker:before{content:"";height:3px;width:2rem;background:#db8000}
+.hero h1+p,.page p{font-size:1.17rem;color:var(--muted);max-width:42ch;margin:1.2rem 0 1.6rem}
+.action{background:var(--accent);color:var(--ink);display:inline-flex;gap:1.1rem;border:1px solid transparent;padding:.8rem 1.3rem;max-width:100%}
+.action:hover{border-color:currentColor}
+#courses,.page{padding-block:clamp(2rem,4vw,3.6rem)}
+h2{font-size:1.85rem;letter-spacing:-.035em;line-height:1.25}
+.page h1,.page h2{margin-top:2rem}
+.page h2{font-size:1.35rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.25rem;margin-top:1.5rem}
+.card{border:1px solid var(--line);border-radius:.8rem;padding:1.45rem;box-shadow:0 3px 9px #16355408;color:var(--muted);font-weight:400}
+.card:hover,.card:focus-visible{border-color:var(--ink);background:var(--pale)}
+.mode,h3{color:var(--ink)}
+.mode{flex-wrap:wrap}
+.status{font-size:.83rem;font-weight:600;background:var(--pale);border-radius:.35rem;padding:.25rem .65rem}
+html:not([data-contrast]) .card:first-child .status{color:#754100;background:#fff1cf}
+h3{font-size:1.45rem;letter-spacing:-.025em;margin:1.1rem 0 .2rem}
+footer{border-top:1px solid var(--line);color:var(--muted)}
+footer .bar{padding-block:1rem;font-size:.95rem}
+.reading:has([open]){flex-basis:100%}
+summary,label,button,select{cursor:pointer;min-height:44px;padding-block:.65rem}
+summary{color:var(--ink);font-weight:bold}
+.settings{gap:1.5rem;padding-block:1rem}
+.settings label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+input{width:1.4rem;height:1.4rem;accent-color:var(--ink)}
+button,select{font:inherit;border:1px solid currentColor;color:var(--ink);background:white;border-radius:.4rem;max-width:100%;padding:.6rem}
+@media(max-width:51rem){
+ .split{grid-template-columns:1fr}
+ .split>svg{max-width:26rem;margin:auto}
+ .grid{grid-template-columns:1fr}
+ nav{width:100%;justify-content:space-between;gap:.5rem}
+ .account{padding:.5rem .7rem}
+ .wrap{width:90%}
 }
-@media print{
- .reading,.skip,.glossary{display:none!important}
- .scroll-table{overflow:visible}
-}
-@media screen{
- html{--size:1.125rem;--leading:1.65;scroll-padding:1rem}
- html[data-size="large"]{--size:1.375rem}
- html[data-size="largest"]{--size:1.625rem}
- body{font-size:var(--size);line-height:var(--leading);overflow-wrap:anywhere}
- article p{line-height:inherit}
- header{flex-wrap:wrap;gap:.5em;font-size:.875em}
- main,.reading{max-width:min(80ch,65rem);margin:1.25rem auto;padding-inline:clamp(.5rem,2vw,1.5rem)}
- .reading{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:0;background:none;border:none}
- .reading details{flex:1 1 14em;background:white;border:1px solid #637d7c;border-radius:.6rem;margin:0;padding:.25em .75em;min-width:0}
- .reading details[open]{flex-basis:100%;padding-bottom:.8em}
- .reading dt{font-weight:700;margin-top:.65em}
- .reading dd{margin-inline-start:0}
- .reading .settings{display:flex;flex-wrap:wrap;gap:.5em 1em;align-items:center}
- .settings label{margin:0}
- .settings select{display:block;margin:.3em 0}
- .settings button{font-size:.9em}
- .skip:focus{position:absolute;top:8px;left:8px;padding:.75em;z-index:2;background:white;color:#102e35}
- summary{min-height:44px;cursor:pointer;font-weight:650;padding:.35em 0}
- article{padding:clamp(1rem,4vw,3rem)}
- article :is(h1,h2,h3),.cover h1,.certificate h1{letter-spacing:normal;line-height:1.26}
- article h1,.cover h1,.certificate h1{font-size:clamp(1.45em,4.5vw,2.25em)}
- article h2,#studio h2,.certificate h2{font-size:1.35em}
- article h3,#answerList h3{font-size:1.12em}
- .certificate strong{font-size:1.5em}
- small,footer,figcaption,.diamonds div,.stats,.reset{font-size:.9em;letter-spacing:normal}
- small{color:#0a5851;text-transform:none}
- footer,figcaption{color:#344d52}
- a{color:#005b58;text-decoration:underline;text-underline-offset:.18em}
- a:hover{text-decoration-thickness:.16em}
- :is(button,select,input,textarea){border:2px solid #577475;min-height:44px;font:inherit;max-width:100%;padding:.56em .8em;border-radius:.45rem}
- :is(button,.tiles button,.row button,button.primary){font-size:1em;line-height:1.4;font-weight:650;min-height:46px;white-space:normal}
- button.primary{color:#102e35;border-color:#965000;padding:.65em 1em}
- button[aria-disabled=true]{cursor:default}
- label,table,.ref th,.ref td,#experiment b{font-size:1em}
- label{cursor:pointer}
- input[type=checkbox]{width:1.4em;height:1.4em;min-height:24px;min-width:24px;vertical-align:middle;accent-color:#00594f;margin:0 .4em .25em 0}
- input[type=range]{min-height:44px}
- textarea{min-height:7em}
- progress{height:1rem;accent-color:#00594f}
- progress::-webkit-progress-bar{background:#dbe5e3}
- progress::-webkit-progress-value{background:#086456}
- .stats{justify-content:space-around}
- .stats b{max-width:100%}
- .row>*{min-width:0}
- .tiles{grid-template-columns:repeat(auto-fit,minmax(min(9em,100%),1fr));gap:.65em}
- .tiles button{padding:.6em}
- .tiles img,.tiles svg{height:7em}
- .tiles button[aria-pressed=true],#review button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.2em}
- .tiles button:disabled{color:inherit;opacity:1}
- .response{margin-top:.9em}
- .math input,.math select{width:6em}
- .scroll-table{max-width:100%;overflow:auto;margin:1.2em 0}
- .scroll-table table{min-width:24em;margin:0}
- .scroll-table table:not(.ref){min-width:36em}
- .scroll-table table.ref{min-width:21em}
- .scroll-table th,.scroll-table td{padding:.5em;overflow-wrap:normal}
- .scroll-table:focus-visible{outline-offset:2px}
- .scroll-table caption{text-align:left}
- .scroll-hint{font-size:.9em;margin-bottom:0}
- #feedback:not(:empty){margin-top:.8em;padding:.75em;background:white;border-left:5px solid #086456}
- #feedback:empty{display:none}
- button[aria-disabled=true].good{background:#def4e7}
- button[aria-disabled=true].bad{background:#ffebe2}
- article section,article aside,#studio{padding:clamp(.7rem,2.5vw,1.5rem)}
- .cover{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
- .cover>*{min-width:0}
- .cover img{max-height:26rem}
- html[data-size] .cover,html[data-spaced] .cover{display:block}
- html[data-size] .cover img,html[data-spaced] .cover img{max-height:18rem;margin-bottom:1em}
- .station-control{display:block;margin:.6em auto}
- .tag{display:block;font-weight:700}
- :focus-visible,button:focus-visible,main:focus-visible,[tabindex="-1"]:focus-visible{
-  outline:3px solid #062f8a;outline-offset:3px;box-shadow:0 0 0 4px white
- }
- [tabindex="-1"]:focus-visible{outline-offset:2px}
- :where(a,button,summary,input,textarea,select,h1,h2){scroll-margin-block:1em}
- html[data-spaced] body *{line-height:1.85!important;letter-spacing:.12em!important;word-spacing:.16em!important}
- html[data-spaced] p{margin-block-end:2em}
- html[data-contrast] body,html[data-contrast] body :is(header,main,article,section,aside,small,footer,table,th,td,caption,div,details,summary,figcaption,label,b,button,input,select,textarea,#feedback){
-  background:#fff!important;color:#000!important;border-color:#000!important
- }
- html[data-contrast] body :is(aside,section,.response,.stats){border:2px solid black}
- html[data-contrast] body a{color:#002689!important;text-decoration:underline}
- html[data-contrast] body :is(button.primary,button[aria-pressed=true],button:hover){color:white!important;background:black!important}
- html[data-contrast] body button:hover *{color:inherit!important}
- html[data-contrast] body button:disabled{border-style:dashed}
- html[data-contrast] .logo:before{background:black}
-}
-@media screen and (max-width:46rem){
- .cover{display:block}
- .cover img{height:auto;max-height:18rem;margin-bottom:1em}
- .stats{justify-content:flex-start}
- .reading details{flex-basis:100%}
- article{padding:1rem}
- .certificate{padding:.55em}
- #studio{padding:.7em}
- .tiles{grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr))}
- .tiles img,.tiles svg{height:5.5em}
- .tiles button{padding:.45em .25em}
- ol,ul{padding-inline-start:1.35em}
-}
-@media (forced-colors:active){
- :focus-visible,button:focus-visible{outline:3px solid Highlight!important}
- button[aria-pressed=true]{border:4px double ButtonText}
- svg[aria-hidden=true]{forced-color-adjust:none}
-}
-@media (prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
-}
-
+@media print{header,footer,.skip{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
-<aside class="reading" aria-label="Reading tools">
+<header><div class="wrap bar"><a class="brand" href="#home"><svg aria-hidden="true" width="38" height="40" viewBox="0 0 38 40"><path fill="#ffad26" d="M19 0 37 10 19 20 1 10z"/><path fill="currentColor" d="M1 13 17.5 22v18L1 31zm36 0L20.5 22v18L37 31z"/></svg>Hazmat Courses</a>
+<nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Account</a></nav>
+</div></header>
+<main id="app" tabindex="-1">
+<div id="home">
+<section class="hero"><div class="wrap split">
+<div><p class="kicker">Warehouse safety</p>
+<h1>Hazmat training for warehouse teams</h1>
+<p>Explore hazardous materials courses by how your team ships goods.</p>
+<a class="action" href="#courses">Explore courses <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 430" aria-hidden="true">
+<defs>
+ <pattern id="rib" width="9" height="8" patternUnits="userSpaceOnUse"><path stroke="#bacddf" d="M1 0v8"/></pattern>
+ <pattern id="shutter" width="60" height="7" patternUnits="userSpaceOnUse"><path stroke="#6987a2" d="M0 1h60"/></pattern>
+ <g id="bay">
+ <path fill="#243e59" d="M0 0h66v92H0z"/><path fill="#89a2b9" d="M5 5h56v82H5z"/><path fill="url(#shutter)" d="M5 5h56v82H5z"/>
+ <path fill="#17334e" d="M9 32h13v9H9zm17 0h14v9H26zm18 0h13v9H44z"/>
+ <path fill="#132a45" d="M-4 86h74v8H-4z"/><path stroke="#ffad27" stroke-width="5" d="M-7 73v24m80-24v24"/>
+ <path fill="white" d="M-4 -8h74v6H-4z"/>
+ </g>
+ <g id="box">
+ <path fill="#fbc27d" d="M0 0l27-12 27 12-27 12z"/><path fill="#e79247" d="M0 0l27 12v27L0 27z"/><path fill="#bd6329" d="M27 12L54 0v27L27 39z"/>
+ <path fill="#ffe1ac" d="M11 -5l6-3 27 12-7 3z"/><path fill="#eeb477" d="M37 7l7-3v9l-7 3z"/><path fill="#fff" d="M4 13l11 5v9L4 22z"/>
+ </g>
+ <g id="wheel"><ellipse fill="#112842" rx="15" ry="20"/><ellipse cx="4" fill="#334f69" rx="12" ry="19"/><ellipse cx="5" fill="#a9bdcf" rx="7" ry="11"/><ellipse cx="6" fill="#536e88" rx="4" ry="6"/></g>
+</defs>
+<path fill="#dce9f4" d="M10 265L323 121l331 143-320 152z"/>
+<path fill="#cbddec" d="M25 285l136-70 233 100 193-84 31 20-225 105-99-42-152 70z"/>
+<path stroke="#fff" stroke-width="4" d="M150 334l177-81m-91 126 167-78m-76 105 296-137"/>
+<path fill="#fefefe" d="M80 91l186-80 325 133-185 87z"/>
+<path fill="#d2e0ec" d="M96 91l170-73 308 126-168 78z"/>
+<g fill="#a9bfd3"><path d="M219 59l47-20 218 90-46 20zM169 82l38-17 220 90-39 18z"/></g>
+<g fill="#fff"><path d="M219 54l47-20 218 90-46 20zM169 77l38-17 220 90-39 18z"/></g>
+<g transform="matrix(1 .43 0 1 80 91)">
+ <path fill="#e9f1f9" d="M0 0h326v150H0z"/><path fill="url(#rib)" d="M0 0h326v150H0z"/>
+ <path fill="#233f5c" d="M0 0h326v16H0zM0 134h326v16H0z"/>
+ <path fill="#ffad27" d="M0 16h326v6H0z"/>
+ <use href="#bay" x="32" y="56"/><use href="#bay" x="128" y="56"/><use href="#bay" x="224" y="56"/>
+ <g font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#264560"><text x="54" y="44">01</text><text x="150" y="44">02</text><text x="246" y="44">03</text></g>
+</g>
+<g transform="matrix(1 -.47 0 1 406 231)">
+ <path fill="#99b2cb" d="M0 0h185v150H0z"/><path fill="url(#rib)" d="M0 0h185v150H0z"/>
+ <path fill="#162f4a" d="M0 0h185v16H0zM0 134h185v16H0zM26 52h132v24H26z"/>
+ <path fill="#e58818" d="M0 16h185v6H0z"/>
+ <path stroke="#93b1cd" stroke-width="3" d="M48 52v24m22-24v24m22-24v24m22-24v24m22-24v24"/>
+ <path fill="#32516c" d="M133 91h25v56h-25z"/>
+</g>
+<path fill="#a9c2d8" d="M52 330l144-65 96 44-150 71z"/>
+<path fill="#19334c" d="M122 308l156-71v45l-156 71z"/>
+<use href="#wheel" x="253" y="288"/><use href="#wheel" x="224" y="301"/><use href="#wheel" x="144" y="340"/>
+<path fill="#fff" d="M58 226l140-63 87 37-143 66z"/>
+<path fill="#c1d4e6" d="M142 266l143-66v73l-143 66z"/><path fill="#e3edf7" d="M58 226l84 40v73l-84-40z"/>
+<path stroke="#fff" stroke-width="3" d="M145 269l137-63v64l-137 63z" fill="none"/>
+<path fill="#254561" d="M145 311l138-64v15l-138 64z"/><path fill="#ffac24" d="M145 305l138-64v6l-138 64z"/>
+<path fill="#e27612" d="M102 372v-87l40-19v75l-13 6q0-26-15-18-11 6-11 32z"/>
+<path fill="#ffae2c" d="M24 338v-40l12-43 70 31v88z"/>
+<path fill="#ffc660" d="M36 255l33-15 73 26-36 20z"/>
+<path fill="#173753" d="M30 295l10-33 61 27-4 35zM110 288l25-13v32l-25 13z"/>
+<path fill="#41637f" d="M40 264l40 18-37 19-12-6zM110 288l24-12-24 37z"/>
+<path fill="#1a314b" d="M22 332l84 36v10l-84-36zM41 314l47 20v22l-47-20z"/>
+<path stroke="#88a2ba" stroke-width="2" d="M45 321l39 17m-39-11 39 17"/>
+<path fill="white" d="M26 318l11 5v10l-11-5zM91 346l12 5v10l-12-5z"/>
+<use href="#wheel" x="121" y="353"/>
+<path fill="#6f899e" d="M425 368l86-40 74 34-89 40z"/>
+<use href="#box" x="476" y="323"/><use href="#box" x="446" y="337"/><use href="#box" x="504" y="337"/><use href="#box" x="475" y="351"/><use href="#box" x="475" y="321"/>
+<g fill="#acc5db"><path d="M460 43l12-4 18 6 39-13-35-22 10-3 48 17 32-10q28-4 10 8l-39 14-22 39-11 3 10-35-46 13z" transform="translate(0 20)"/></g>
+</svg>
+
+</div></section>
+<section id="courses" class="wrap" tabindex="-1"><h2>Course catalog</h2>
+<div class="grid"><a class="card" href="#ground"><span class="mode"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg><span class="status">In development</span></span><h3>49 CFR <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></h3><span>Ground transportation</span></a><a class="card" href="#air"><span class="mode"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z"/></svg><span class="status">Planned</span></span><h3>IATA / ICAO <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></h3><span>Air transportation</span></a><a class="card" href="#sea"><span class="mode"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1"/></svg><span class="status">Planned</span></span><h3>IMDG <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></h3><span>Sea transportation</span></a></div>
+</section></div>
+<div class="wrap page" id="contact" hidden><a href="#home">← Home</a><h1>Contact</h1><p>Our contact address is not available yet. You can check course availability on the home page.</p></div><div class="wrap page" id="account" hidden><a href="#home">← Home</a><h1>Account</h1><p>Registration and sign-in will be available when enrollment opens. You can browse the course catalog without an account.</p></div><div class="wrap page" id="ground" hidden><a href="#courses">← Course catalog</a><h1>49 CFR</h1><h2>Ground transportation</h2><p><strong>In development.</strong> Enrollment is closed.</p><h2>Who this course is for</h2><p>U.S. warehouse teams preparing hazardous materials for shipment by highway.</p></div><div class="wrap page" id="air" hidden><a href="#courses">← Course catalog</a><h1>IATA / ICAO</h1><h2>Air transportation</h2><p><strong>Planned.</strong> Enrollment is closed.</p><h2>Who this course is for</h2><p>Teams preparing dangerous goods for shipment by air.</p></div><div class="wrap page" id="sea" hidden><a href="#courses">← Course catalog</a><h1>IMDG</h1><h2>Sea transportation</h2><p><strong>Planned.</strong> Enrollment is closed.</p><h2>Who this course is for</h2><p>Teams preparing packaged dangerous goods for transport by sea.</p></div>
+</main>
+<footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span><aside class="reading" aria-label="Reading tools">
  <details id="displayOptions">
-  <summary>Reading settings</summary>
+  <summary>Accessibility</summary>
   <div class="settings">
    <label>Text size
     <select id="textSize">
@@ -149,12 +169,9 @@ h1{font-size:1.8em;line-height:1.2}
   </div>
  </details>
 </aside>
-
-<main id="app" tabindex="-1">
-<h1>Warehouse hazmat training</h1>
-<p>The 49 CFR course is being rebuilt. Training is currently unavailable.</p>
-</main>
-<script>// The same controls run in the hosted site and self-contained HTML copies.
+</div></footer>
+<script>
+// The same controls run in the hosted site and self-contained HTML copies.
 function focusReadingTarget(element){
  element.tabIndex=-1
  element.focus({preventScroll:true})
@@ -221,6 +238,23 @@ function setupReading(){
  prepareTables(document)
 }
 setupReading()
+
+function showRoute(){
+ const hash=location.hash.slice(1)
+ const main=document.querySelector('main')
+ const target=Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ for(const page of main.children)page.hidden=page!==target
+ for(const a of document.querySelectorAll('nav a')){
+  if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ document.title=target.querySelector('h1').textContent+' | Hazmat Courses'
+ if(hash==='courses')document.getElementById('courses').focus()
+ else if(hash==='app')main.focus()
+ else{window.scrollTo(0,0);if(hash)focusReadingTarget(target.querySelector('h1'))}
+}
+window.addEventListener('hashchange',showRoute)
+showRoute()
 </script>
 </body>
 </html>

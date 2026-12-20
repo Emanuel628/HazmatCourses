@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 430" aria-hidden="true">
+<defs>
+ <pattern id="rib" width="9" height="8" patternUnits="userSpaceOnUse"><path stroke="#bacddf" d="M1 0v8"/></pattern>
+ <pattern id="shutter" width="60" height="7" patternUnits="userSpaceOnUse"><path stroke="#6987a2" d="M0 1h60"/></pattern>
+ <g id="bay">
+ <path fill="#243e59" d="M0 0h66v92H0z"/><path fill="#89a2b9" d="M5 5h56v82H5z"/><path fill="url(#shutter)" d="M5 5h56v82H5z"/>
+ <path fill="#17334e" d="M9 32h13v9H9zm17 0h14v9H26zm18 0h13v9H44z"/>
+ <path fill="#132a45" d="M-4 86h74v8H-4z"/><path stroke="#ffad27" stroke-width="5" d="M-7 73v24m80-24v24"/>
+ <path fill="white" d="M-4 -8h74v6H-4z"/>
+ </g>
+ <g id="box">
+ <path fill="#fbc27d" d="M0 0l27-12 27 12-27 12z"/><path fill="#e79247" d="M0 0l27 12v27L0 27z"/><path fill="#bd6329" d="M27 12L54 0v27L27 39z"/>
+ <path fill="#ffe1ac" d="M11 -5l6-3 27 12-7 3z"/><path fill="#eeb477" d="M37 7l7-3v9l-7 3z"/><path fill="#fff" d="M4 13l11 5v9L4 22z"/>
+ </g>
+ <g id="wheel"><ellipse fill="#112842" rx="15" ry="20"/><ellipse cx="4" fill="#334f69" rx="12" ry="19"/><ellipse cx="5" fill="#a9bdcf" rx="7" ry="11"/><ellipse cx="6" fill="#536e88" rx="4" ry="6"/></g>
+</defs>
+<path fill="#dce9f4" d="M10 265L323 121l331 143-320 152z"/>
+<path fill="#cbddec" d="M25 285l136-70 233 100 193-84 31 20-225 105-99-42-152 70z"/>
+<path stroke="#fff" stroke-width="4" d="M150 334l177-81m-91 126 167-78m-76 105 296-137"/>
+<path fill="#fefefe" d="M80 91l186-80 325 133-185 87z"/>
+<path fill="#d2e0ec" d="M96 91l170-73 308 126-168 78z"/>
+<g fill="#a9bfd3"><path d="M219 59l47-20 218 90-46 20zM169 82l38-17 220 90-39 18z"/></g>
+<g fill="#fff"><path d="M219 54l47-20 218 90-46 20zM169 77l38-17 220 90-39 18z"/></g>
+<g transform="matrix(1 .43 0 1 80 91)">
+ <path fill="#e9f1f9" d="M0 0h326v150H0z"/><path fill="url(#rib)" d="M0 0h326v150H0z"/>
+ <path fill="#233f5c" d="M0 0h326v16H0zM0 134h326v16H0z"/>
+ <path fill="#ffad27" d="M0 16h326v6H0z"/>
+ <use href="#bay" x="32" y="56"/><use href="#bay" x="128" y="56"/><use href="#bay" x="224" y="56"/>
+ <g font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#264560"><text x="54" y="44">01</text><text x="150" y="44">02</text><text x="246" y="44">03</text></g>
+</g>
+<g transform="matrix(1 -.47 0 1 406 231)">
+ <path fill="#99b2cb" d="M0 0h185v150H0z"/><path fill="url(#rib)" d="M0 0h185v150H0z"/>
+ <path fill="#162f4a" d="M0 0h185v16H0zM0 134h185v16H0zM26 52h132v24H26z"/>
+ <path fill="#e58818" d="M0 16h185v6H0z"/>
+ <path stroke="#93b1cd" stroke-width="3" d="M48 52v24m22-24v24m22-24v24m22-24v24m22-24v24"/>
+ <path fill="#32516c" d="M133 91h25v56h-25z"/>
+</g>
+<path fill="#a9c2d8" d="M52 330l144-65 96 44-150 71z"/>
+<path fill="#19334c" d="M122 308l156-71v45l-156 71z"/>
+<use href="#wheel" x="253" y="288"/><use href="#wheel" x="224" y="301"/><use href="#wheel" x="144" y="340"/>
+<path fill="#fff" d="M58 226l140-63 87 37-143 66z"/>
+<path fill="#c1d4e6" d="M142 266l143-66v73l-143 66z"/><path fill="#e3edf7" d="M58 226l84 40v73l-84-40z"/>
+<path stroke="#fff" stroke-width="3" d="M145 269l137-63v64l-137 63z" fill="none"/>
+<path fill="#254561" d="M145 311l138-64v15l-138 64z"/><path fill="#ffac24" d="M145 305l138-64v6l-138 64z"/>
+<path fill="#e27612" d="M102 372v-87l40-19v75l-13 6q0-26-15-18-11 6-11 32z"/>
+<path fill="#ffae2c" d="M24 338v-40l12-43 70 31v88z"/>
+<path fill="#ffc660" d="M36 255l33-15 73 26-36 20z"/>
+<path fill="#173753" d="M30 295l10-33 61 27-4 35zM110 288l25-13v32l-25 13z"/>
+<path fill="#41637f" d="M40 264l40 18-37 19-12-6zM110 288l24-12-24 37z"/>
+<path fill="#1a314b" d="M22 332l84 36v10l-84-36zM41 314l47 20v22l-47-20z"/>
+<path stroke="#88a2ba" stroke-width="2" d="M45 321l39 17m-39-11 39 17"/>
+<path fill="white" d="M26 318l11 5v10l-11-5zM91 346l12 5v10l-12-5z"/>
+<use href="#wheel" x="121" y="353"/>
+<path fill="#6f899e" d="M425 368l86-40 74 34-89 40z"/>
+<use href="#box" x="476" y="323"/><use href="#box" x="446" y="337"/><use href="#box" x="504" y="337"/><use href="#box" x="475" y="351"/><use href="#box" x="475" y="321"/>
+<g fill="#acc5db"><path d="M460 43l12-4 18 6 39-13-35-22 10-3 48 17 32-10q28-4 10 8l-39 14-22 39-11 3 10-35-46 13z" transform="translate(0 20)"/></g>
+</svg>

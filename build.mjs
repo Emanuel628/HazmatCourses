@@ -1,27 +1,66 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
+const email = process.env.CONTACT_EMAIL?.trim();
+if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
+const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const brand = `<a class="brand" href="#home"><svg aria-hidden="true" width="38" height="40" viewBox="0 0 38 40"><path fill="#ffad26" d="M19 0 37 10 19 20 1 10z"/><path fill="currentColor" d="M1 13 17.5 22v18L1 31zm36 0L20.5 22v18L37 31z"/></svg>Hazmat Courses</a>`;
+const routes = [
+ ['ground','49 CFR','Ground transportation','In development','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
+ ['air','IATA / ICAO','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
+ ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
+];
+const pages = [
+ ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>Our contact address is not available yet. You can check course availability on the home page.</p>'],
+ ['account','Account','<p>Registration and sign-in will be available when enrollment opens. You can browse the course catalog without an account.</p>'],
+ ...routes.map(([id,name,mode,status,who])=>[id,name,`<h2>${mode}</h2><p><strong>${status}.</strong> Enrollment is closed.</p><h2>Who this course is for</h2><p>${who}</p>`])
+];
 writeFileSync('Course.html', `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Warehouse hazmat training</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#f3f7f6;color:#153738;margin:1rem}
-main{border-top:4px solid #16665f}
-h1{font-size:1.8em;line-height:1.2}
-${read('shared/reading.css')}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hazmat Courses</title>
+<style>${read('shared/reading.css')}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
-${read('shared/reading.html')}
+<header><div class="wrap bar">${brand}
+<nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account">${icon('M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Account</a></nav>
+</div></header>
 <main id="app" tabindex="-1">
-<h1>Warehouse hazmat training</h1>
-<p>The 49 CFR course is being rebuilt. Training is currently unavailable.</p>
+<div id="home">
+<section class="hero"><div class="wrap split">
+<div><p class="kicker">Warehouse safety</p>
+<h1>Hazmat training for warehouse teams</h1>
+<p>Explore hazardous materials courses by how your team ships goods.</p>
+<a class="action" href="#courses">Explore courses ${icon('M12 4v16m-7-7 7 7 7-7')}</a></div>
+${read('shared/depot.svg')}
+</div></section>
+<section id="courses" class="wrap" tabindex="-1"><h2>Course catalog</h2>
+<div class="grid">${routes.map(([id,name,mode,status,,path])=>`<a class="card" href="#${id}"><span class="mode">${icon(path,34)}<span class="status">${status}</span></span><h3>${name} ${icon('M3 12h17m-7-7 7 7-7 7')}</h3><span>${mode}</span></a>`).join('')}</div>
+</section></div>
+${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${routes.some(r=>r[0]===id)?'courses':'home'}">← ${routes.some(r=>r[0]===id)?'Course catalog':'Home'}</a><h1>${name}</h1>${body}</div>`).join('')}
 </main>
-<script>${read('shared/reading.js')}</script>
+<footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
+<script>
+${read('shared/reading.js')}
+function showRoute(){
+ const hash=location.hash.slice(1)
+ const main=document.querySelector('main')
+ const target=Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ for(const page of main.children)page.hidden=page!==target
+ for(const a of document.querySelectorAll('nav a')){
+  if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ document.title=target.querySelector('h1').textContent+' | Hazmat Courses'
+ if(hash==='courses')document.getElementById('courses').focus()
+ else if(hash==='app')main.focus()
+ else{window.scrollTo(0,0);if(hash)focusReadingTarget(target.querySelector('h1'))}
+}
+window.addEventListener('hashchange',showRoute)
+showRoute()
+</script>
 </body>
-</html>
-`);
+</html>`);
