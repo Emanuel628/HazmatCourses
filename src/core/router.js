@@ -1,12 +1,13 @@
-let routeSequence=0;
+let routeSequence=0,activeRoute=null;
 async function showRoute(){
  const sequence=++routeSequence;
  clearTimeout(saveTimer);
+ activeRoute=null;
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
  let activePage;
  if(courseRoutes.includes(hash)){
-  try{activePage=await loadPage(hash)}catch(error){if(sequence!==routeSequence)return;const ground=document.getElementById('ground');for(const child of main.children)child.hidden=child!==ground;for(const page of pagesByRoute.values())page.remove();let notice=document.getElementById('loadError');if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}notice.textContent='Unable to load this lesson. Reload the page to retry.';updateCourseNav(null);return;}
+  try{activePage=await loadPage(hash)}catch(error){if(sequence!==routeSequence)return;const ground=document.getElementById('ground');for(const child of main.children)child.hidden=child!==ground;for(const page of pagesByRoute.values())page.remove();let notice=document.getElementById('loadError');if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}notice.textContent='Unable to load this lesson. ';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry lesson';retry.onclick=showRoute;notice.append(retry);updateCourseNav(hash,false);retry.focus();return;}
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
@@ -26,8 +27,8 @@ async function showRoute(){
  else if(hash==='app')main.focus()
  else{window.scrollTo(0,0);if(hash)focusReadingTarget(heading)}
  if(activePage){
-  if(saved?.hash===location.hash)window.scrollTo(0,saved.scroll)
-  saved=null
+  activeRoute=hash;
+  window.scrollTo(0,positions.get(hash)||0);
   savePage()
  }
 }
