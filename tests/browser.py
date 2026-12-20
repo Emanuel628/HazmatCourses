@@ -17,7 +17,7 @@ with sync_playwright() as w:
         p.set_viewport_size({"width": width, "height": 850})
         for route in routes:
             p.evaluate("(route) => location.hash = route", route)
-            article = p.locator(f\'#ground article[data-route="{route}"]\')
+            article = p.locator(f'#ground article[data-route="{route}"]')
             article.wait_for(state="visible")
             assert p.locator("#ground article:visible").count() == 1
             assert p.locator("#ground article").count() == 1
@@ -34,6 +34,7 @@ with sync_playwright() as w:
         p.goto(base+"#"+route)
         p.locator("article:visible nav a").last.click()
     p.wait_for_url("**/#ground-6")
+    p.locator('article[data-route="ground-6"]').wait_for(state="visible")
     assert "Lesson Complete!" in p.locator("article:visible h1").inner_text()
     p.reload()
     assert "Lesson Complete!" in p.locator("article:visible h1").inner_text()
