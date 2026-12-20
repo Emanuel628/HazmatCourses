@@ -1,0 +1,53 @@
+import json
+import os
+from playwright.sync_api import sync_playwright
+
+base = os.environ.get("COURSE_URL", "http://127.0.0.1:3000")
+with open("courses/ground/curriculum.json", encoding="utf-8") as f:
+    routes = [route for group in json.load(f)["groups"] for route in group["pages"]]
+
+with sync_playwright() as w:
+    browser = w.chromium.launch()
+    p = browser.new_page()
+    errors = []
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.goto(base)
+    p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    for width in (1360, 390, 320):
+        p.set_viewport_size({"width": width, "height": 850})
+        for index, route in enumerate(routes):
+            p.evaluate("(route) => location.hash = route", route)
+            article = p.locator("#ground article").nth(index)
+            article.wait_for(state="visible")
+            assert p.locator("#ground article:visible").count() == 1
+            assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
+            assert p.locator("#courseMenu").is_visible()
+            violations = p.evaluate("async () => (await axe.run()).violations.map(v => v.id)")
+            assert not violations, (width, route, violations)
+    p.set_viewport_size({"width":1360,"height":850})
+    p.goto(base+"#ground")
+    p.click("#courseMenu")
+    assert p.locator("#courseSidebar").is_visible()
+    assert p.locator("#courseSidebar a").count() == len(routes)
+    p.click("#courseMenu")
+    assert not p.locator("#courseSidebar").is_visible()
+    for route in ("ground-1-check","ground-2-check","ground-3-check","ground-module1-exam"):
+        p.goto(base+"#"+route)
+        form = p.locator("article:visible form")
+        for q in form.locator("fieldset").all():
+            correct = q.get_attribute("data-correct")
+            assert q.locator("input[type=radio]").count() == 4
+            q.locator("input[type=radio]").first.check()
+            if q.locator("input:checked").input_value() == correct:
+                q.locator("input[type=radio]").nth(1).check()
+        form.locator("button[type=submit]").click()
+        assert form.locator(".question-result").count() == form.locator("fieldset").count()
+        assert form.locator("[data-answer-result=correct]").count() == form.locator("fieldset").count()
+        assert form.locator("[data-answer-result=incorrect]").count() == form.locator("fieldset").count()
+        p.reload()
+        assert form.locator(".question-result").count() == form.locator("fieldset").count()
+        form.locator("button[type=reset]").click()
+        assert form.locator(".question-result").count() == 0
+    assert not errors, errors
+    browser.close()
+    print("Course browser regression checks passed.")
