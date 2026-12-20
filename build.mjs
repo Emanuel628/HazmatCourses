@@ -73,10 +73,13 @@ try{saved=JSON.parse(localStorage.getItem(bookmark))
  for(const b of document.querySelectorAll('#ground button[aria-controls]'))if(saved?.open.includes(b.getAttribute('aria-controls')))toggle(b,true)
 }catch{}
 ${read('ground/orders.js')}
+const moduleExam=document.getElementById('module1assessment');
+moduleExam.addEventListener('submit',e=>{e.preventDefault();let score=0;const questions=[...moduleExam.querySelectorAll('fieldset')];for(const q of questions){const correct=q.querySelector('input:checked').value===q.dataset.correct;score+=Number(correct);const feedback=q.querySelector('.exam-feedback');feedback.hidden=false;}document.getElementById('module1score').textContent='Score: '+score+' of '+questions.length+' ('+Math.round(score/questions.length*100)+'%).';});
+moduleExam.addEventListener('reset',()=>{for(const p of moduleExam.querySelectorAll('.exam-feedback'))p.hidden=true;document.getElementById('module1score').textContent='';});
 function showRoute(){
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
- const index=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check'].indexOf(hash)
+ const index=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check','ground-module1-exam'].indexOf(hash)
  const target=index>=0?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  lessonPages.forEach((page,i)=>page.hidden=i!==index)
  const heading=(lessonPages[index]||target).querySelector('h1')
