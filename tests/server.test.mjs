@@ -15,11 +15,11 @@ before(async()=>{
 after(()=>child?.kill());
 test('hosted HTML references external images',async()=>{
  const html=await (await fetch(base)).text();
- assert.doesNotMatch(html,/<article\\b/);
+ assert.doesNotMatch(html,/<article\b/);
  const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
  const page=await (await fetch(base+'/pages/'+revision+'/ground.html')).text();
- assert.match(page,/media\\/everyday-products\\.png/);
- assert.match(page,/<article\\b/);
+ assert.match(page,/media\/everyday-products\.png/);
+ assert.match(page,/<article\b/);
  assert.doesNotMatch(html,/data:image\/png;base64,/);
  assert.equal(html,readFileSync('Course.html','utf8'));
 });
