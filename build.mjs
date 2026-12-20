@@ -31,7 +31,7 @@ writeFileSync('Course.html', `<!doctype html>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
 <header><div class="wrap bar">${brand}
-<button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button><nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account">${icon('M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Account</a></nav>
+<nav aria-label="Main"><a href="#home" aria-current="page">Home</a><a href="#contact">Contact</a><a class="account" href="#account">${icon('M20 21v-2a8 6 0 0 0-16 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Account</a></nav>
 </div></header>
 <aside id="courseSidebar" aria-label="Course navigation" hidden></aside><main id="app" tabindex="-1">
 <div id="home">
@@ -46,7 +46,7 @@ ${read('shared/depot.svg')}
 <div class="grid">${routes.map(([id,name,mode,status,,path])=>`<a class="card" href="#${id}"><span class="mode">${icon(path,34)}<span class="status">${status}</span></span><h3>${name} ${icon('M3 12h17m-7-7 7 7-7 7')}</h3><span>${mode}</span></a>`).join('')}</div>
 </section></div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${routes.some(r=>r[0]===id)?'courses':'home'}">← ${routes.some(r=>r[0]===id)?'Course catalog':'Home'}</a><h1>${name}</h1>${body}</div>`).join('')}
-<div class="wrap" id="ground" hidden>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}${read('ground/1.1-04.html')}${read('ground/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')}${read('ground/module-1-remaining.html')}</div>
+<div class="wrap" id="ground" hidden><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}${read('ground/1.1-04.html')}${read('ground/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')}${read('ground/module-1-remaining.html')}</div>
 </main>
 <footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
 <script>
