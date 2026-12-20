@@ -20,6 +20,7 @@ with sync_playwright() as w:
             article = p.locator(f\'#ground article[data-route="{route}"]\')
             article.wait_for(state="visible")
             assert p.locator("#ground article:visible").count() == 1
+            assert p.locator("#ground article").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
             assert p.locator("#courseMenu").is_visible()
             violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")
