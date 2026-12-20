@@ -1,0 +1,2085 @@
+[
+ {
+  "id": "1.1",
+  "title": "Start with a shipment",
+  "term": "Shipment",
+  "def": "Goods being sent from one place to another",
+  "q": "A store promises delivery. Has the carrier taken the cartons yet?",
+  "y": "Only a promise is recorded",
+  "no": "Delivery is complete",
+  "why": "A sales promise tells us the plan. We need evidence of a handoff to know the goods moved.",
+  "section": "171.1",
+  "purpose": "A closed box can travel through several hands. Every handoff depends on the last person leaving usable information.",
+  "steps": [
+   [
+    "Order 671",
+    "Sales promises Tuesday delivery of two cartons. The promise starts the work. There is no physical transfer yet."
+   ],
+   [
+    "Shelf A12",
+    "The picker finds two cartons and checks the full product code against the order. An identical-looking third carton has a different code and stays behind."
+   ],
+   [
+    "Dock 4",
+    "The packer prepares the two cartons. The carrier accepts them. Receiving will check two cartons against the same order."
+   ]
+  ],
+  "excerpt": "(2) Selecting a hazardous materials packaging.",
+  "quiz": [
+   "Who takes the goods for delivery?",
+   "Carrier",
+   "Picker"
+  ],
+  "read": [
+   "A warehouse receives, stores and sends goods. A carton is a box. A carrier is the person or company transporting the goods. A hazardous material, often called hazmat, is a substance or item covered by transport rules because of the risk it may pose. You do not have to know the chemical names yet.",
+   "Order 671: two cartons of cleaner. A picker matches the product code to the order.",
+   "Packing bench: the packer prepares the cartons for transport. Choosing and closing the package can affect safety before a truck arrives.",
+   "Dock: the carrier takes the cartons for delivery. The receiving clerk checks what actually arrived."
+  ],
+  "example": "A warehouse packs two boxes at noon. At one they are still beside the loading door. At two the driver accepts them. Packing and carrier acceptance are two different events."
+ },
+ {
+  "id": "1.2",
+  "title": "What makes a material hazardous?",
+  "term": "Hazard",
+  "def": "Something that can cause harm",
+  "q": "A sealed bottle of flammable liquid is put inside a box. What changed?",
+  "y": "The chance of exposure",
+  "no": "The liquid lost its ability to burn",
+  "why": "Containment blocks a path. The same liquid can still burn if released.",
+  "section": "171.8",
+  "purpose": "A liquid that burns can injure a worker if it escapes and reaches a spark. Knowing how harm happens lets you break that chain.",
+  "steps": [
+   [
+    "Sealed bottle",
+    "Imagine a closed bottle of a liquid that can catch fire. The liquid is still hazardous while sealed."
+   ],
+   [
+    "Damaged closure",
+    "The cap cracks in transit. Vapor can now reach someone breathing nearby. This creates an exposure path."
+   ],
+   [
+    "Ignition source",
+    "A spark could ignite the vapor. The original liquid did not need to change for the risk to increase."
+   ]
+  ],
+  "excerpt": "Hazardous material means a substance or material that the Secretary of Transportation has determined is capable of posing an unreasonable risk to health, safety, and property when transported in commerce, and has designated as hazardous under section 5103 of Federal hazardous materials transportation law (49 U.S.C. 5103).",
+  "quiz": [
+   "What does exposure involve?",
+   "Contact",
+   "Containment"
+  ],
+  "read": [
+   "Source: a paint contains a solvent that gives off vapor. Vapor is the gas that leaves the liquid.",
+   "Path: a bad seal lets vapor reach the air around a worker. Exposure means contact, including breathing something in.",
+   "Result: a nearby spark could set the vapor on fire. A sound closure reduces the chance of escape but does not change the liquid itself."
+  ],
+  "example": "Imagine a closed bottle of a liquid that can catch fire. The liquid is still hazardous while sealed. A spark could ignite the vapor. The original liquid did not need to change for the risk to increase."
+ },
+ {
+  "id": "1.3",
+  "title": "Recognize a reason to pause",
+  "term": "Hazardous material",
+  "def": "A substance or item designated under transport rules because of the risk it can pose",
+  "q": "Two strengths share a brand. Only one has a verified file. What about the other?",
+  "y": "Refer for review",
+  "no": "Copy the first file",
+  "why": "Strength may change the transport decision. A common brand cannot establish that the evidence applies.",
+  "section": "171.8",
+  "purpose": "The word cleaner covers many formulas. A name customers recognize can hide different transport hazards.",
+  "steps": [
+   [
+    "Front panel",
+    "Two containers both say floor cleaner. These words tell you the intended use."
+   ],
+   [
+    "Product code",
+    "One shows 204-A and the other 204-B. Check the suffix. The second is a concentrate."
+   ],
+   [
+    "Release file",
+    "The file covers 204-A only. Separate the unverified order from the release process and refer it to the designated person."
+   ]
+  ],
+  "excerpt": "Hazardous material means a substance or material that the Secretary of Transportation has determined is capable of posing an unreasonable risk to health, safety, and property when transported in commerce, and has designated as hazardous under section 5103 of Federal hazardous materials transportation law (49 U.S.C. 5103).",
+  "quiz": [
+   "What must match before a product file can be used?",
+   "Product identity",
+   "Brand alone"
+  ],
+  "read": [
+   "Order: “shop cleaner” tells us the use. It gives no exact formula or strength.",
+   "Record: the approved transport file names cleaner A at one strength. The carton says cleaner B. Do not open a container to guess.",
+   "Decision: hold the order and ask the designated shipping specialist for the correct product record. A hazard clue alone cannot establish the legal entry."
+  ],
+  "example": "Two containers both say floor cleaner. These words tell you the intended use. The file covers 204-A only. Separate the unverified order from the release process and refer it to the designated person."
+ },
+ {
+  "id": "2.1",
+  "title": "One shipment, many people",
+  "term": "Handoff",
+  "def": "The point at which another worker takes responsibility for a task",
+  "q": "When should a substitute closure be checked?",
+  "y": "Before shipment",
+  "no": "After delivery only",
+  "why": "The hazard reaches the driver before delivery. Waiting puts the check after the risk.",
+  "section": "171.2",
+  "purpose": "A missed step at the bench may first become visible miles away. Rules connect the preparation of freight to the people who carry and receive it.",
+  "steps": [
+   [
+    "Before pickup",
+    "A substitute lid appears to fit. The packer pauses and compares its part number with the approved instruction."
+   ],
+   [
+    "On the road",
+    "Imagine the mismatch went unnoticed. Vibration could loosen that lid long before the driver could see a leak."
+   ],
+   [
+    "At delivery",
+    "A clerk opens the trailer to find stained freight. A decision at the first handoff could have prevented exposure at the last one."
+   ]
+  ],
+  "excerpt": "(b) Each person who offers a hazardous material for transportation in commerce must comply with all applicable requirements of this subchapter, or an exemption or special permit, approval, or registration issued under this subchapter or under subchapter A of this chapter. There may be more than one offeror of a shipment of hazardous materials.",
+  "quiz": [
+   "What is the goal of checking a cap before departure?",
+   "Prevention",
+   "Cleanup after delivery"
+  ],
+  "read": [
+   "At packing, a worker substitutes a cap because it appears to fit.",
+   "During the ride, vibration loosens the cap. Liquid reaches a second carton.",
+   "At receiving, the next person faces a possible exposure. Checking the specified closure before release could have interrupted the chain."
+  ],
+  "example": "A substitute lid appears to fit. The packer pauses and compares its part number with the approved instruction. A clerk opens the trailer to find stained freight. A decision at the first handoff could have prevented exposure at the last one."
+ },
+ {
+  "id": "2.2",
+  "title": "Shared information",
+  "term": "Mark",
+  "def": "Printed information such as the shipping name or material number on a package",
+  "q": "Two boxes carry identical flames but different names. What distinguishes the products?",
+  "y": "Their identity marks",
+  "no": "The flame alone",
+  "why": "A flame warns of a hazard shared by many products. The marks provide the identity clues.",
+  "section": "172.301",
+  "purpose": "The carrier needs to know what was offered without opening a box. Three separate displays help different people.",
+  "steps": [
+   [
+    "Box face",
+    "Look for the printed product identity. Write it down exactly, including any numbers."
+   ],
+   [
+    "Package diamond",
+    "Compare two products with the same hazard symbol. Their common danger does not make them the same chemical."
+   ],
+   [
+    "Carrier paper",
+    "Line up each name with its entry. If one differs, stop the handoff until the discrepancy is resolved."
+   ]
+  ],
+  "excerpt": "(a) Proper shipping name and identification number. (1) Except as otherwise provided by this subchapter, each person who offers a hazardous material for transportation in a non-bulk packaging must mark the package with the proper shipping name and identification number (preceded by “UN”, “NA” or “ID,” as appropriate), as shown in the § 172.101 Hazardous Materials Table.",
+  "quiz": [
+   "Which display shows a hazard on a package?",
+   "Label",
+   "Product name"
+  ],
+  "read": [
+   "Carton: a printed name or number identifies the material. This is a mark.",
+   "Diamond: the package label shows a type of danger with a symbol and number. Different products can carry the same label.",
+   "Shipping paper: a document describes the load for the carrier. Compare its identity with the carton and stop on a conflict."
+  ],
+  "example": "Look for the printed product identity. Write it down exactly, including any numbers. Line up each name with its entry. If one differs, stop the handoff until the discrepancy is resolved."
+ },
+ {
+  "id": "3.1",
+  "title": "The Department of Transportation",
+  "term": "Department of Transportation (DOT)",
+  "def": "The United States federal department concerned with transportation",
+  "q": "A warehouse changes its pickup hours. Who made that local decision?",
+  "y": "The warehouse",
+  "no": "The federal department",
+  "why": "Pickup hours are a local operating choice. A department's national role does not make it the local scheduler.",
+  "section": "171.8",
+  "purpose": "Warehouse work can affect the public once a truck leaves. A national department helps provide common rules across a route.",
+  "steps": [
+   [
+    "National level",
+    "Follow a truck from one state to another. The vehicle crosses a boundary while the carton retains the same hazard."
+   ],
+   [
+    "Department",
+    "Locate transportation among federal responsibilities. The federal department addresses shared transportation safety needs."
+   ],
+   [
+    "Warehouse level",
+    "The dock manager assigns a pickup lane. Local instructions apply national requirements to the actual workplace."
+   ]
+  ],
+  "excerpt": "DOT or Department means U.S. Department of Transportation.",
+  "quiz": [
+   "Who controls local pickup hours?",
+   "Warehouse",
+   "Federal department"
+  ],
+  "read": [
+   "Map: start with the United States federal government.",
+   "Department: find the Department of Transportation under the government. Its work includes transportation safety.",
+   "Local level: your warehouse applies requirements to the work it does. It does not issue national transport regulations."
+  ],
+  "example": "Follow a truck from one state to another. The vehicle crosses a boundary while the carton retains the same hazard. The dock manager assigns a pickup lane. Local instructions apply national requirements to the actual workplace."
+ },
+ {
+  "id": "3.2",
+  "title": "Understanding PHMSA",
+  "term": "Pipeline and Hazardous Materials Safety Administration (PHMSA)",
+  "def": "The agency within the Department of Transportation (DOT) responsible for hazardous materials transport safety rules and guidance",
+  "q": "Where would you find the location of your warehouse meeting point?",
+  "y": "The employer’s site plan",
+  "no": "National agency guidance",
+  "why": "A site plan reflects this building. National guidance cannot identify the meeting point at your dock.",
+  "section": "171.8",
+  "purpose": "A rule guide and a dock evacuation map may both address safety. Knowing who wrote them helps you choose the right one.",
+  "steps": [
+   [
+    "United States government",
+    "Start with the federal department that oversees transportation. This is the broader organization."
+   ],
+   [
+    "Department of Transportation",
+    "Follow the branch to the administration that works on pipelines and hazardous materials safety."
+   ],
+   [
+    "PHMSA",
+    "Read the publisher on a federal training guide. The name matches the agency. The employer still supplies local instructions."
+   ]
+  ],
+  "excerpt": "PHMSA means the Pipeline and Hazardous Materials Safety Administration, U.S. Department of Transportation, Washington, DC 20590.",
+  "quiz": [
+   "Who prepares the site plan?",
+   "Employer",
+   "Federal agency"
+  ],
+  "read": [
+   "Department: picture DOT at the top of an organization chart. It covers several areas of transportation.",
+   "Agency: follow the branch down to PHMSA. It develops hazardous materials transport rules and publishes guidance on using them.",
+   "Workplace: follow a separate branch to your employer for local directions, such as the meeting point after an alarm."
+  ],
+  "example": "A clerk needs federal training requirements and the meeting point for an alarm. For the first, use the agency guide and the rule it cites. For the second, open the employer’s site plan."
+ },
+ {
+  "id": "3.3",
+  "title": "Where the rules live",
+  "term": "Code of Federal Regulations (CFR)",
+  "def": "The organized collection of federal regulations",
+  "q": "A guide leaves out an exception. Where should you confirm the condition?",
+  "y": "Applicable regulatory text",
+  "no": "The headline on the guide",
+  "why": "A headline lacks the operative conditions. The section and relevant cross-references give the requirements.",
+  "section": "171.1",
+  "purpose": "A summary may omit a condition that changes what you must do. Trace an instruction to the rule itself.",
+  "steps": [
+   [
+    "Title 49",
+    "Find Transportation in the list of titles. The number identifies the subject rather than a specific action."
+   ],
+   [
+    "Part 172",
+    "Within that title, look for this part covering hazard communication and training."
+   ],
+   [
+    "Section 172.704",
+    "Open the training section. Its wording gives the legal requirements that a shorter employee handout summarizes."
+   ]
+  ],
+  "excerpt": "Federal hazardous materials transportation law (49 U.S.C. 5101 et seq.) directs the Secretary of Transportation to establish regulations for the safe and secure transportation of hazardous materials in commerce, as the Secretary considers appropriate. The Secretary is authorized to apply these regulations to persons who transport hazardous materials in commerce.",
+  "quiz": [
+   "What helps explain the rule?",
+   "Guidance",
+   "A packing slip"
+  ],
+  "read": [
+   "Title 49: the title number identifies transportation. A title groups rules on a broad subject.",
+   "Parts 171 through 180: these contain the Hazardous Materials Regulations (HMR). Part numbers narrow the subject.",
+   "Source: compare a training handout to the actual section and applicable changes. Guidance helps explain how a rule works. Read the rule before applying it."
+  ],
+  "example": "Find Transportation in the list of titles. The number identifies the subject rather than a specific action. Open the training section. Its wording gives the legal requirements that a shorter employee handout summarizes."
+ },
+ {
+  "id": "4.1",
+  "title": "Who performs a covered function?",
+  "term": "Offeror",
+  "def": "A person who performs or is responsible for a required preparation function or tenders material to a carrier, subject to the definition",
+  "q": "Which task calls for a function-specific training review?",
+  "y": "Closing a shipping carton of regulated material",
+  "no": "Ordering office pencils",
+  "why": "The closure affects containment during transport. Ordinary office purchasing in this example has no transport safety function.",
+  "section": "171.8",
+  "purpose": "A job title can hide a safety duty. Follow the work, including work done by temporary staff.",
+  "steps": [
+   [
+    "Temporary packer",
+    "Alex closes a carton. A bad closure can let material escape in transit. Include the closing task in the training review."
+   ],
+   [
+    "Shipping clerk",
+    "Jo prepares the required description. A wrong number could misidentify the load. Include that task too."
+   ],
+   [
+    "Office buyer",
+    "Lee orders pencils for the office. This task has no direct effect on the shipment. Check other assigned duties separately."
+   ]
+  ],
+  "excerpt": "Hazmat employee means: (1) A person who is: (i) Employed on a full-time, part time, or temporary basis by a hazmat employer and who in the course of such full time, part time or temporary employment directly affects hazardous materials transportation safety; (ii) Self-employed (including an owner-operator of a motor vehicle, vessel, or aircraft) transporting hazardous materials in commerce who in the course of such self-employment directly affects hazardous materials transportation…",
+  "quiz": [
+   "Who transports the shipment?",
+   "Carrier",
+   "Office buyer"
+  ],
+  "read": [
+   "Preparation: a packer closes the package. A clerk prepares a required paper. Both tasks affect transport safety.",
+   "Transfer: the shipper offers the freight. The carrier transports it. One organization can perform more than one role.",
+   "Employer: identify who uses workers for covered functions. A temporary worker performing a covered task needs training for that task."
+  ],
+  "example": "Alex closes a carton. A bad closure can let material escape in transit. Include the closing task in the training review. Lee orders pencils for the office. This task has no direct effect on the shipment. Check other assigned duties separately."
+ },
+ {
+  "id": "4.2",
+  "title": "Training before independent work",
+  "term": "Direct supervision",
+  "def": "A properly trained and knowledgeable worker directly oversees the covered work",
+  "q": "On day 12 a trainee’s supervisor leaves and training is incomplete. What now?",
+  "y": "Stop the covered work",
+  "no": "Work alone until day 90",
+  "why": "The time limit and direct supervision apply together. Day 12 meets only the time condition.",
+  "section": "172.704",
+  "purpose": "A new worker cannot use a training deadline as permission to work alone.",
+  "steps": [
+   [
+    "Day 1",
+    "Pair the new packer with a trained, knowledgeable worker who directly supervises the task."
+   ],
+   [
+    "Day 30",
+    "The supervisor leaves for another building. Unless a qualified replacement takes over, defer the unfinished trainee’s covered duties."
+   ],
+   [
+    "By day 90",
+    "Complete required training and testing within the deadline. The calendar cannot replace training or supervision."
+   ]
+  ],
+  "excerpt": "(i) The employee performs those functions under the direct supervision of a properly trained and knowledgeable hazmat employee; and",
+  "quiz": [
+   "What repeats at least every three years?",
+   "Recurrent training",
+   "A single initial session"
+  ],
+  "read": [
+   "Topics: cover general awareness, job functions, safety, security awareness and applicable in-depth security plan training. The employer must ensure training and testing.",
+   "Day 1: new or changed work may start before training ends only under the qualifying direct supervision condition. Complete training within 90 days of employment or the change.",
+   "Later: repeat training at least once every three years. Handle new duties and applicable rule changes when they arise."
+  ],
+  "example": "Pair the new packer with a trained, knowledgeable worker who directly supervises the task. Complete required training and testing within the deadline. The calendar cannot replace training or supervision."
+ },
+ {
+  "id": "4.3",
+  "title": "Records and responsibility",
+  "term": "Training record",
+  "def": "The employer’s evidence of an employee’s current training and testing",
+  "q": "A file contains a name, date, materials and provider details only. What is missing?",
+  "y": "Certification of training and testing",
+  "no": "The truck registration",
+  "why": "The certification documents both training and testing. Truck registration concerns the vehicle.",
+  "section": "172.704",
+  "purpose": "A certificate from one course cannot describe all site tasks. A complete file lets the employer show what was covered.",
+  "steps": [
+   [
+    "Worker file",
+    "Match the employee’s name and most recent training date. A roster with names alone leaves the date unclear."
+   ],
+   [
+    "Training evidence",
+    "Record where the materials are kept and the provider’s name and address. Confirm that a reviewer can find the correct revision."
+   ],
+   [
+    "Certification",
+    "Check for the employer’s certification of training and testing. Keep the required history available for inspection."
+   ]
+  ],
+  "excerpt": "(d) Recordkeeping. Each hazmat employer must create and retain a record of current training of each hazmat employee, inclusive of the preceding three years, in accordance with this section for as long as that employee is employed by that employer as a hazmat employee and for 90 days thereafter.",
+  "quiz": [
+   "What describes how long records must be kept?",
+   "Retention",
+   "Identity"
+  ],
+  "read": [
+   "Name and date: record the employee’s name and latest training completion date.",
+   "Evidence: include a description, copy or location of the materials, plus the trainer’s name and address. Add certification of training and testing.",
+   "Retention: keep current records including the preceding three years while employed as a hazmat employee and for 90 days afterward. Make them available for authorized inspection."
+  ],
+  "example": "Match the employee’s name and most recent training date. A roster with names alone leaves the date unclear. Check for the employer’s certification of training and testing. Keep the required history available for inspection."
+ },
+ {
+  "id": "5.1",
+  "title": "Read a citation",
+  "term": "Citation",
+  "def": "An address that leads to a particular rule",
+  "q": "Which part contains § 172.704(d)?",
+  "y": "172",
+  "no": "704",
+  "why": "The part comes before the decimal. The remaining digits locate the section within it.",
+  "section": "172.704",
+  "purpose": "Two nearby paragraphs may apply to different people. Read the address from the largest unit to the smallest.",
+  "steps": [
+   [
+    "Part 172",
+    "Think of a part as a chapter in a very large book. Begin with the number before the decimal."
+   ],
+   [
+    "Section 172.704",
+    "Keep both numbers together to open the training requirements. Ignore a neighboring section with a similar heading."
+   ],
+   [
+    "Paragraph (a)(3)",
+    "Open (a), then (3). Read the heading and its parent paragraph together so you know whose training is covered."
+   ]
+  ],
+  "excerpt": "(3) Safety training. Each hazmat employee shall receive safety training concerning— (i) Emergency response information required by subpart G of part 172; (ii) Measures to protect the employee from the hazards associated with hazardous materials to which they may be exposed in the work place, including specific measures the hazmat employer has implemented to protect employees from exposure; and (iii) Methods and procedures for avoiding accidents, such as the proper procedures for…",
+  "quiz": [
+   "What does (a) identify inside a section?",
+   "Paragraph",
+   "Title"
+  ],
+  "read": [
+   "49 CFR means Title 49 of the Code of Federal Regulations. The symbol § means section.",
+   "In § 172.704, 172 identifies the part. The full number identifies the training section.",
+   "In § 172.704(a)(3), open paragraph (a), then item (3). Its heading concerns safety training. Keep the opening language of (a) in view."
+  ],
+  "example": "Think of a part as a chapter in a very large book. Begin with the number before the decimal. Open (a), then (3). Read the heading and its parent paragraph together so you know whose training is covered."
+ },
+ {
+  "id": "5.2",
+  "title": "Find the right part",
+  "term": "Cross-reference",
+  "def": "A direction to another provision that supplies part of the rule",
+  "q": "Where should you start looking for shipping paper rules?",
+  "y": "Part 172",
+  "no": "Part 178",
+  "why": "A paper communicates the shipment. Part 178 addresses packaging specifications.",
+  "section": "172.200",
+  "purpose": "Requirements are spread across several parts. Stopping after the first reference can leave out a condition.",
+  "steps": [
+   [
+    "Shipping desk",
+    "A question about preparing a shipping paper starts in Part 172. Record the section before following another link."
+   ],
+   [
+    "Packing bench",
+    "The packaging reference points into Part 173. If the question concerns design specifications, check Part 178 too."
+   ],
+   [
+    "Trailer",
+    "Move to Part 177 for the highway loading rules. The index changes because the job has changed."
+   ]
+  ],
+  "excerpt": "(a) Description of hazardous materials required. Except as otherwise provided in this subpart, each person who offers a hazardous material for transportation shall describe the hazardous material on the shipping paper in the manner required by this subpart.",
+  "quiz": [
+   "Where are highway carriage rules?",
+   "Part 177",
+   "Part 178"
+  ],
+  "read": [
+   "Start in the electronic Code of Federal Regulations (eCFR). Use Part 171 for scope and definitions, then Part 172 for communication and training.",
+   "Follow a packaging reference into Part 173 for shipper duties. Use Part 178 for specifications on how a packaging design is built and tested.",
+   "Turn to Part 177 for highway carriage. Record the section you used at each step so another worker can retrace it."
+  ],
+  "example": "A question about preparing a shipping paper starts in Part 172. Record the section before following another link. Move to Part 177 for the highway loading rules. The index changes because the job has changed."
+ },
+ {
+  "id": "5.3",
+  "title": "Read the whole condition",
+  "term": "Condition",
+  "def": "A fact that must be true for a rule or permission to apply",
+  "q": "Training is scheduled on day 45. Nobody can supervise today. May the new task begin today?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Scheduling meets neither the need for direct oversight today nor proof of actual completion. Both conditions matter.",
+  "section": "172.704",
+  "purpose": "May allows a choice under stated conditions. Must imposes a duty. Reading just the first line can reverse a decision.",
+  "steps": [
+   [
+    "Permission",
+    "Highlight the language that lets a new employee perform a function early. Stop before deciding."
+   ],
+   [
+    "First condition",
+    "Underline the direct supervision requirement. Being able to telephone a distant trainer does not establish direct supervision."
+   ],
+   [
+    "Second condition",
+    "Mark the completion deadline. Keep both marks visible. If one is missing, the early-work permission fails."
+   ]
+  ],
+  "excerpt": "(ii) The training is completed within 90 days after employment or a change in job function.",
+  "quiz": [
+   "What does “may” express?",
+   "Permission",
+   "Duty without choice"
+  ],
+  "read": [
+   "Source check: record the displayed date, effective amendments, section and person responsible.",
+   "Highlight the permission in § 172.704(c)(1). Mark both direct supervision and completion within 90 days. Read the numbered items as a pair.",
+   "Case A: a worker changes duties today. Schedule training and identify a qualified person to supervise. Without that person the early-work permission fails."
+  ],
+  "example": "Highlight the language that lets a new employee perform a function early. Stop before deciding. Mark the completion deadline. Keep both marks visible. If one is missing, the early-work permission fails."
+ },
+ {
+  "id": "6.1",
+  "title": "Read a hazard diamond",
+  "term": "Hazard class",
+  "def": "A category that groups materials by the kind of danger they present",
+  "q": "A red diamond shows a flame above 2. What separates it from the flame over 3?",
+  "y": "The number",
+  "no": "Red alone",
+  "why": "Both can be red. The 2 identifies gas and 3 identifies flammable liquid.",
+  "section": "172.400",
+  "excerpt": "(a) Except as specified in § 172.400a, each person who offers for transportation or transports a hazardous material in any of the following packages or containment devices, shall label the package or containment device with labels specified for the material in the § 172.101 table and in this subpart: (1) A non-bulk package;",
+  "steps": [
+   [
+    "UN1090",
+    "The letters are part of the transport ID. Match all four digits to column 4. The same carton should also show the applicable proper name, here Acetone."
+   ],
+   [
+    "Red diamond · 3",
+    "Read the flame and the bottom number together. This package warns of a flammable liquid. The same label can appear on isopropanol. The diamond cannot distinguish those liquids on its own."
+   ],
+   [
+    "4G",
+    "Read the first packaging type code after the UN packaging symbol. The 4 means box, G means fiberboard. Record that in the packaging field, separate from the product identity."
+   ]
+  ],
+  "purpose": "A marking tells you an identity or instruction. A hazard label describes danger. A UN packaging code identifies a tested design.",
+  "read": [
+   "UN stands for United Nations. The letters before a four-digit number are part of the material identifier. On a different part of the carton a United Nations packaging symbol can introduce a design code. Read the whole marking.",
+   "A class describes the kind of danger. A division narrows that class. The numbers do not rank how dangerous the load is. A flame above 2 means a flammable gas. A flame above 3 means a flammable liquid.",
+   "Imagine you are at receiving. An intact carton carries UN1090, a diamond with a flame and a 3, a trade logo, and a code beginning with a UN packaging symbol and 4G. Copy each into a separate field. They answer different questions.",
+   "UN1090 is a transport identification number for a material. Acetone is its proper shipping name. The Class 3 label communicates a flammable liquid hazard. A packaging specification marking beginning with 4G describes a fiberboard box design, and its remaining characters give performance and production information. It cannot identify the liquid. A placard is a larger hazard sign used on transport vehicles, freight containers and some other units. The vehicle sign can represent many packages.",
+   "Read the entire display. A package may also bear subsidiary hazard labels, orientation arrows, a limited quantity mark or special handling marks. Workplace red-bordered pictograms may coexist with transport labels. A consumer product, return or sample can still present a transportation hazard. An unmarked package can be excepted or improperly prepared. Resolve the identity from authorized records."
+  ],
+  "example": "A scanner captures the digits in the packaging code instead of the material ID. Compare the scan field with column 4 of the approved material entry. Preserve the original package and correct the data mapping before processing more boxes.",
+  "quiz": [
+   "What narrows a hazard class?",
+   "Division",
+   "Order number"
+  ]
+ },
+ {
+  "id": "6.2",
+  "title": "Classes 1 and 2",
+  "term": "Division",
+  "def": "A more specific hazard within a class",
+  "q": "A gas package bears a skull above 2. Which division should you investigate?",
+  "y": "2.3",
+  "no": "2.1",
+  "why": "The skull indicates poisonous gas. Division 2.1 has a flame for flammable gas.",
+  "section": "173.115",
+  "excerpt": "(c) Division 2.3 (Gas poisonous by inhalation). For the purpose of this subchapter, a gas poisonous by inhalation (Division 2.3) means a material which is a gas at 20 °C (68 °F) or less and a pressure of 101.3 kPa (14.7 psia) (a material which has a boiling point of 20 °C (68 °F) or less at 101.3 kPa (14.7 psia)) and which— (1) Is known to be so toxic to humans as to pose a hazard to health during transportation, or (2) In the absence of adequate data on human toxicity, is presumed to…",
+  "steps": [
+   [
+    "Class 1",
+    "On the orange label, the burst and division represent explosive behavior. The compatibility letter for an actual explosive matters independently of the division. The chart’s stars are placeholders."
+   ],
+   [
+    "Class 2",
+    "The gas example uses a flame above 2. Other gases use different symbols. A cylinder can remain a pressure hazard without a flame. Stop if a valve appears damaged."
+   ],
+   [
+    "Class 3",
+    "The liquid example uses a flame above 3. If a drop breaks the inner bottle, vapor can spread beyond the visible liquid. The bottom number keeps the gas and liquid procedures separate."
+   ]
+  ],
+  "purpose": "A hazard class names a family of dangers. A division identifies a smaller group inside that family.",
+  "read": [
+   "Class 1 divisions distinguish effects. Division 1.1 has a mass explosion hazard, 1.2 primarily a projection hazard without mass explosion, 1.3 fire with limited blast or projection, and 1.4 a minor explosion hazard. Divisions 1.5 and 1.6 cover very insensitive substances with mass explosion hazard and extremely insensitive articles without mass explosion hazard respectively. A compatibility letter is separate. Refer Class 1 to personnel trained on its approvals and compatibility rules.",
+   "Class 2 includes 2.1 flammable gases, 2.2 nonflammable nonpoisonous compressed gases and 2.3 poisonous gases. A green nonflammable gas label does not remove pressure or oxygen displacement risks. Treat damaged valves and unusual venting as warning signs. Follow the site emergency plan instead of testing a valve.",
+   "For Class 3 flammable liquids, vapors can form ignitable mixtures. A closed carton does not prove containment after an impact. A flame appears across several classes. Look below the symbol for the number and read the approved description.",
+   "For a Division 2.3 package, look for the skull and crossbones above the 2. The 2 separates a poisonous gas from a poison label showing 6."
+  ],
+  "example": "Compare the flame on a flammable gas label with the flame on the acetone label. Circle the bottom numbers 2 and 3. A worker selecting by symbol alone could put a gas into a liquid packaging workflow.",
+  "quiz": [
+   "What extra symbol identifies an explosives compatibility group?",
+   "Compatibility letter",
+   "Gross mass"
+  ]
+ },
+ {
+  "id": "6.3",
+  "title": "Classes 3 and 4",
+  "term": "Dangerous when wet",
+  "def": "Division 4.3 materials that can react with water to produce dangerous gases or ignite",
+  "q": "Which clue distinguishes Division 4.3 from a flammable liquid?",
+  "y": "Blue field and 4",
+  "no": "Red field and 3",
+  "why": "The 4 belongs to Class 4. A red flame with 3 identifies a flammable liquid.",
+  "section": "173.124",
+  "excerpt": "(c) Division 4.3 (Dangerous when wet material). For the purposes of this chapter, dangerous when wet material (Division 4.3) means a material that, by contact with water, is liable to become spontaneously flammable or to give off flammable or toxic gas at a rate greater than 1 L per kilogram of the material, per hour, when tested in accordance with UN Manual of Tests and Criteria.",
+  "steps": [
+   [
+    "4.1 · Stripes",
+    "The red vertical stripes frame the flammable solid example. The shipment may need a separate self-reactive or desensitized explosive review depending on its actual entry."
+   ],
+   [
+    "4.3 · Blue",
+    "Water contact can make the hazard worse. A blue DANGEROUS WHEN WET placard on a vehicle communicates this danger. In a release, move away and report the information to responders."
+   ],
+   [
+    "5.1 · Circle",
+    "The flame sits over a circle. An oxidizer can intensify burning of other cargo. Keep the subsidiary hazard information in the load review even if the primary label belongs to another class."
+   ]
+  ],
+  "purpose": "The flame alone cannot tell you whether fuel, water contact or support for combustion is the main issue.",
+  "read": [
+   "Class 3 covers flammable liquids such as acetone. A red flame label with a 3 separates this hazard from several flame labels that carry a 4.",
+   "Division 4.1 includes readily combustible solids and certain self-reactive materials and desensitized explosives. Division 4.2 covers materials liable to spontaneous combustion, including self-heating materials. Division 4.3 covers dangerous-when-wet materials that can react with water to produce dangerous gas or become spontaneously flammable. Recognize the striped, split red and white, and blue backgrounds respectively. Refer any wet or compromised suspect shipment to the emergency team.",
+   "A Division 5.1 oxidizer can support combustion of other material. The flame over a circle distinguishes this example from a plain flame. Division 5.2 organic peroxides can undergo hazardous decomposition. Some shipments have strict temperature controls. A dock delay or refrigeration alarm may therefore matter even when the package looks intact.",
+   "When building a load, capture both primary and subsidiary labels. Check the segregation table, its notes, additional material rules and the product-specific compatibility information. An empty table cell only answers the table question. It cannot predict every chemical reaction."
+  ],
+  "example": "The manifest lists a flammable liquid and an oxidizer. A coworker proposes loading by order of arrival. First check exact classifications, restrictions and separation criteria against the load plan. Do not improvise an aisle width.",
+  "quiz": [
+   "Which class covers flammable liquids?",
+   "Class 3",
+   "Class 4"
+  ]
+ },
+ {
+  "id": "6.4",
+  "title": "Classes 5 and 6",
+  "term": "Oxidizer",
+  "def": "A material that can cause or intensify burning of other materials, often by releasing oxygen",
+  "q": "Which diamond indicates an oxidizer in Division 5.1?",
+  "y": "Flame over a circle",
+  "no": "Skull over 6",
+  "why": "The circle under the flame signals an oxidizer. The skull warns of a poison.",
+  "section": "173.127",
+  "excerpt": "(a) Definition. For the purpose of this subchapter, oxidizer (Division 5.1) means a material that may, generally by yielding oxygen, cause or enhance the combustion of other materials.",
+  "steps": [
+   [
+    "5.1",
+    "The circle under the flame identifies an oxidizer. Check what may be stored or loaded near it."
+   ],
+   [
+    "5.2",
+    "A temperature control instruction for an organic peroxide needs attention before a delay."
+   ],
+   [
+    "6.1 and 6.2",
+    "Look for the poison or infectious substance warning. Stop and refer unfamiliar packages."
+   ]
+  ],
+  "purpose": "A package can support a fire without being the first thing to catch fire. A poison poses a different risk to the person handling it.",
+  "read": [
+   "A Division 5.1 oxidizer can support combustion of other material. The flame over a circle distinguishes this example from a plain flame. Division 5.2 organic peroxides can undergo hazardous decomposition. Some shipments have strict temperature controls. A dock delay or refrigeration alarm may therefore matter even when the package looks intact.",
+   "Division 6.1 covers poisonous materials other than gases. Exposure routes matter. A toxic inhalation hazard can change markings, segregation and emergency decisions. Division 6.2 covers infectious substances. Recognition and referral are the limits of this warehouse exercise. A Class 7 package involves controlled radioactive material. Category, activity and transport index where applicable need specialist interpretation. Leave suspect or compromised packages to authorized personnel."
+  ],
+  "example": "The manifest lists a flammable liquid and an oxidizer. A coworker proposes loading by order of arrival. First check exact classifications, restrictions and separation criteria against the load plan. Do not improvise an aisle width.",
+  "quiz": [
+   "Which division concerns infectious substances?",
+   "Division 6.2",
+   "Division 5.1"
+  ]
+ },
+ {
+  "id": "6.5",
+  "title": "Classes 7, 8 and 9",
+  "term": "Corrosive material",
+  "def": "A Class 8 material that meets the skin destruction or metal corrosion criteria",
+  "q": "A diamond shows liquid damaging a hand and metal. What does it establish?",
+  "y": "A corrosive hazard",
+  "no": "The exact product name",
+  "why": "The Class 8 symbol covers many materials. Check the name and number separately.",
+  "section": "173.136",
+  "excerpt": "(a) For the purpose of this subchapter, “corrosive material” (Class 8) means a liquid or solid that causes irreversible damage to human skin at the site of contact within a specified period of time. A liquid, or a solid which may become liquid during transportation, that has a severe corrosion rate on steel or aluminum based on the criteria in § 173.137(c)(2) is also a corrosive material.",
+  "steps": [
+   [
+    "8218",
+    "This number is on the tank body. Its position gives no basis for treating it as the hazardous material identification. A large number can be a fleet identifier."
+   ],
+   [
+    "2582",
+    "Look at the lower left of the tank. The four digits across the diamond correspond to UN2582 in the table. Following that row gives Ferric chloride, solution. Use the shipping document for verification."
+   ],
+   [
+    "8 · Corrosive",
+    "The hand and metal symbol and the number at the bottom give the hazard family. The 8 does not tell you the concentration or the right protective glove. The row assigns III to the identified entry."
+   ]
+  ],
+  "purpose": "On the photographed tanker, the number on the tank body and the number inside the diamond have different jobs.",
+  "read": [
+   "Division 6.1 covers poisonous materials other than gases. Exposure routes matter. A toxic inhalation hazard can change markings, segregation and emergency decisions. Division 6.2 covers infectious substances. Recognition and referral are the limits of this warehouse exercise. A Class 7 package involves controlled radioactive material. Category, activity and transport index where applicable need specialist interpretation. Leave suspect or compromised packages to authorized personnel.",
+   "Class 8 covers corrosives that can cause irreversible skin damage or meet specified metal corrosion criteria. The label shows damage to a hand and metal. Acids and bases can both fall in this class. Storing or loading every Class 8 package together by number alone ignores possible reactions.",
+   "Class 9 covers miscellaneous regulated hazards, including many lithium battery shipments. The striped upper half and underlined 9 distinguish the general label. Specific lithium battery labels and marks may apply instead. Treat heat, smoke or swelling as warning signs. A domestic placarding exception does not cancel packaging obligations."
+  ],
+  "example": "A pallet is described only as “maintenance supplies.” The pick list includes an aerosol, a solvent and a spare battery. Split the review by product. Request each current classification and package status before deciding what the pallet needs.",
+  "quiz": [
+   "Which class covers radioactive materials?",
+   "Class 7",
+   "Class 8"
+  ]
+ },
+ {
+  "id": "7.1",
+  "title": "Prevent exposure",
+  "term": "Exposure",
+  "def": "Contact with a harmful substance through a route such as breathing or skin contact",
+  "q": "Do ordinary packing gloves establish permission to handle a leak?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Gloves protect only against specified hazards. Handling a release requires the right role, plan and protection.",
+  "section": "172.704",
+  "excerpt": "(ii) Measures to protect the employee from the hazards associated with hazardous materials to which they may be exposed in the work place, including specific measures the hazmat employer has implemented to protect employees from exposure; and",
+  "steps": [
+   [
+    "Source",
+    "A protruding nail on a pallet could penetrate a carton. Reject that pallet before the next carton is set down. This action prevents the release itself."
+   ],
+   [
+    "Path",
+    "If an inner bottle breaks, vapor can travel outside the package. An apparently dry surface does not establish that the atmosphere is safe. The worker withdraws and reports the condition."
+   ],
+   [
+    "Person",
+    "The employer specifies protection for the routine task and trains the worker to use it. Ordinary packing gloves and glasses do not authorize anyone to enter a suspected release area."
+   ]
+  ],
+  "purpose": "Exposure requires a way for material to reach a person. Interrupting the path early prevents contact.",
+  "read": [
+   "Start your shift with the actual product list. Ask what could be released, how a person could be exposed and which control interrupts that path. For a solvent, a broken inner bottle can create a vapor and ignition hazard even before liquid is visible. For a corrosive, splash and contaminated surfaces may be key concerns. Match each risk to the site procedure, safety data sheet and task-specific training.",
+   "Walk from the workbench to the exit and assembly area before an incident. Locate the alarm, reporting method, emergency information and any site-required emergency equipment. Have the trainer demonstrate the protective equipment assigned to the task, its limitations, inspection, removal and replacement. A glove approved for one product is not automatically suitable for another. Routine packing PPE does not qualify an employee to enter a release area.",
+   "Prevent damage at the source. Check the work surface, remove protrusions, keep packages away from edges and protect them from traffic. Use the approved lifting equipment and trained operators. Stop when a required control fails."
+  ],
+  "example": "A trainee notices a screw protruding through a pallet board. Reject the defective pallet before bringing cartons to it. A last-minute wrap inspection would come too late to prevent puncture.",
+  "quiz": [
+   "What is the purpose of controlling an exposure path?",
+   "Protection",
+   "Product identification"
+  ]
+ },
+ {
+  "id": "7.2",
+  "title": "Recognize and report danger",
+  "term": "Emergency response information",
+  "def": "Information used to help people deal safely with a transport incident",
+  "q": "A stain spreads under a carton. What should an untrained checker do?",
+  "y": "Withdraw and activate the site plan",
+  "no": "Move closer to read the label",
+  "why": "Approaching can cause exposure. Report only what can be seen safely.",
+  "section": "172.602",
+  "excerpt": "(2) Immediate hazards to health;",
+  "steps": [
+   [
+    "Location",
+    "Start with the site address and exact area, such as north outbound door 4, plus a safe callback. Use emergency services for immediate danger. Follow the facility alarm process without delay."
+   ],
+   [
+    "Observation",
+    "Say that a wet patch is spreading and state any known exposures. If you cannot see whether someone was hurt, report that as unknown. Do not approach to gather more facts."
+   ],
+   [
+    "Record",
+    "Say the order lists acetone and that the source is unconfirmed. Give responders access to the matching emergency information from a safe location. A delivery record is evidence about the order, not proof of what leaked."
+   ]
+  ],
+  "purpose": "Separate observations from inferences. A report should be useful even when the material cannot be confirmed.",
+  "read": [
+   "In this scenario your role is to recognize the release, withdraw and notify. You are not assigned containment, rescue, firefighting or cleanup. A damaged package, unexpected odor, hissing, heat or spreading stain is enough to stop routine handling. Do not deliberately smell a material or approach to identify it.",
+   "Move to safety following the site emergency plan, alert others without entering danger and activate the emergency process immediately. For immediate danger contact emergency services from a safe location. Follow instructions for evacuation or other protective actions, report to the assigned assembly location and account for coworkers. Remain out until authorized personnel give clearance.",
+   "Use a short report. Give your location and safe callback, the event and time, injuries or exposures already known, visible conditions and any material identity available from a safe source. Clearly distinguish what you observed from what the order suggests. Do not delay an alarm while searching for paperwork.",
+   "For shipments subject to Subpart G, responders need a usable link from the shipping paper to the correct emergency information. Trace the identification number and name to the record. Check the basic description and any required technical name, immediate health hazards, fire or explosion risks, immediate precautions, initial fire measures, initial spill or leak measures in the absence of fire and preliminary first aid.",
+   "The information must be available in English and immediately accessible as required. It can be on the shipping paper, in a suitable separate document or in a cross-referenced guidance document meeting § 172.602. An emergency response guidebook can help when properly matched. A safety data sheet is useful only if the required information and association are present. A phone number alone omits the written information.",
+   "At a facility where the rule applies, demonstrate access while freight is present, including on the night shift. Identify an authorized backup if a computer, network or locked office becomes unavailable. Never reenter an unsafe area to retrieve a document."
+  ],
+  "example": "Practice saying “Dock 4, north outbound door. A wet area is spreading beneath a carton. I am outside at the assembly point. The order lists acetone. I cannot confirm which carton leaked.” This gives responders useful uncertainty.",
+  "quiz": [
+   "What should be reported separately from a guess?",
+   "Observation",
+   "A rumor"
+  ]
+ },
+ {
+  "id": "7.3",
+  "title": "Who reports an incident?",
+  "term": "Immediate notice",
+  "def": "Prompt notification to the National Response Center for a qualifying transport incident",
+  "q": "A covered event occurs at 07:10. What is the outside limit for the immediate call?",
+  "y": "19:10 the same day",
+  "no": "Thirty days later",
+  "why": "Call as soon as practical. Twelve hours ends at 19:10. The separate written report has its own deadline.",
+  "section": "171.15",
+  "excerpt": "(a) General. As soon as practical but no later than 12 hours after the occurrence of any incident described in paragraph (b) of this section, each person in physical possession of the hazardous material must provide notice by telephone to the National Response Center (NRC) on 800-424-8802 (toll free) or 202-267-2675 (toll call).",
+  "steps": [
+   [
+    "07:20 · Occurrence",
+    "For a covered immediate-report event during transportation, the person in physical possession must notify the National Response Center as soon as practical. Counting 12 hours gives an outer limit of 19:20. Start emergency action immediately."
+   ],
+   [
+    "08:05 · Discovery",
+    "For a required written report the 30-day clock begins here. Count from the date of discovery. The earlier telephone notice does not submit DOT Form F 5800.1."
+   ],
+   [
+    "After submission",
+    "Keep a copy for two years. Review the update triggers under paragraph (c) separately and track the one-year period measured from occurrence."
+   ]
+  ],
+  "purpose": "Occurrence is when the event happened. Discovery is when it became known. Keep the two timestamps in different fields.",
+  "read": [
+   "Emergency assistance, internal notification and federal reporting are different actions. Escalate immediately to the designated reporting lead. For incidents covered during transportation, including relevant loading, unloading and temporary storage, identify the person in physical possession. Document the time of occurrence and the time of discovery separately.",
+   "Under § 171.15, qualifying events require telephone notice to the National Response Center as soon as practical and within 12 hours of occurrence. Examples include a direct hazmat-related death, injury requiring hospital admission, public evacuation for at least an hour or closure of a major transportation artery or facility for at least an hour. Other triggers include certain radioactive, infectious, marine pollutant and aircraft events and continuing danger. Read the full list. The reporting number is 800-424-8802. This call does not replace emergency services.",
+   "Section 171.16 separately requires DOT Form F 5800.1 within 30 days of discovery for covered events. Screen immediate-report incidents, unintentional releases, hazardous waste discharges, certain cargo tank damage, undeclared hazmat and specified battery events. Apply paragraph (d) exceptions individually. Retain the report for two years at the reporting person’s principal place of business. Check paragraph (c) for updates required within one year of occurrence."
+  ],
+  "example": "A carrier discovers undeclared hazmat in transit without a release. A lack of injuries does not settle the written report question. Document circumstances, screen § 171.16(a)(4) and check the exceptions separately from § 171.15.",
+  "quiz": [
+   "Which report generally has a 30-day deadline from discovery?",
+   "Written report",
+   "Immediate call"
+  ]
+ },
+ {
+  "id": "8.1",
+  "title": "Recognize suspicious activity",
+  "term": "Security threat",
+  "def": "A sign someone may try to steal, misuse or divert freight",
+  "q": "A text changes the delivery point. What should you do first?",
+  "y": "Hold the change and verify independently",
+  "no": "Follow the text immediately",
+  "why": "A false message can divert a real order. The message cannot authenticate itself.",
+  "section": "172.704",
+  "excerpt": "(4) Security awareness training. Each hazmat employee must receive training that provides an awareness of security risks associated with hazardous materials transportation and methods designed to enhance transportation security. This training must also include a component covering how to recognize and respond to possible security threats. New hazmat employees must receive the security awareness training required by this paragraph within 90 days after employment.",
+  "steps": [
+   [
+    "Requested change",
+    "A caller quotes the correct order number and sends a new dock address. Pause the release and record the precise change. The order number proves only that the person knows it."
+   ],
+   [
+    "Trusted record",
+    "Retrieve the approved dispatch directory without using the caller’s link. Call the known contact, identify the shipment using approved procedures and ask that contact to confirm the change."
+   ],
+   [
+    "Release authority",
+    "Document who verified the information. Reopen any route or paperwork checks affected by the new destination. Keep the hold until the designated person authorizes transfer."
+   ]
+  ],
+  "purpose": "An independent channel comes from a record you trusted before the unexpected request.",
+  "read": [
+   "Consider the information available to a legitimate carrier. Order numbers and customer names may have passed through multiple companies. Someone who knows a shipment number might still lack authority to collect the freight. Compare the appointment, approved carrier, driver credentials, vehicle details and destination with the controls your site uses. Limit cargo information to people with a verified need.",
+   "A security concern can arise from behavior or a break in custody. Look for attempts to bypass check-in, an unplanned escort, a mismatched trailer, a broken seal or pressure to use an unverified phone number. Focus on observable events. A schedule change is a reason to verify, not evidence that a person has committed a crime.",
+   "Hold the handoff under the site procedure. Verify independently using an established company directory, protect the shipment from unauthorized access and notify the designated lead. Avoid confrontation. If a threat becomes immediate, follow the emergency plan."
+  ],
+  "example": "A caller provides the real order number but changes the destination and requests a picture of the entire manifest. Record the request without sharing other orders. Call the established dispatcher. Resume only after the authorized correction is documented.",
+  "quiz": [
+   "What should precede accepting a changed destination?",
+   "Verification",
+   "Release"
+  ]
+ },
+ {
+  "id": "8.2",
+  "title": "Verify custody",
+  "term": "Custody",
+  "def": "Control of freight as it moves between people",
+  "q": "A seal differs by a single digit. What belongs in the record?",
+  "y": "Both observed and expected numbers",
+  "no": "Only the expected number",
+  "why": "Record the discrepancy as found. Copying the expected number alone hides evidence needed to resolve it.",
+  "section": "172.802",
+  "excerpt": "(2) Unauthorized access. Measures to address the assessed risk that unauthorized persons may gain access to the hazardous materials covered by the security plan or transport conveyances being prepared for transportation of the hazardous materials covered by the security plan.",
+  "steps": [
+   [
+    "Dispatch log · 7216",
+    "Read the number from the approved handoff record. Record the trailer and timestamp so you can distinguish adjacent loads."
+   ],
+   [
+    "Observed · 7261",
+    "The last two digits have traded places. Keep the hold, preserve the record and notify security. Do not correct the log just to make it match."
+   ],
+   [
+    "Driver verified",
+    "Dispatch confirms an authorized substitute driver. This resolves only the driver issue. The seal discrepancy still requires a documented resolution under the plan."
+   ]
+  ],
+  "purpose": "A seal number connects a recorded handoff to a physical unit. Verify it separately from the identity of the driver.",
+  "read": [
+   "A seal is one element of a chain of custody. Compare the recorded number with the physical observation from a safe position. Look for a documented authorized replacement and a matching trailer. If the numbers differ, pause release. A matching number alone cannot settle an unexplained access event.",
+   "The security lead needs facts that can be checked. Record time, location, the expected and observed identifiers, the last verified handoff and the contact you notified in the controlled incident system. Preserve relevant dispatch records. Never post the manifest, security plan or personal identification on an open group channel.",
+   "If there is damage, heat, an unknown substance or a credible threat, prioritize withdrawal and the site emergency plan. Do not open a trailer to investigate. After an authorized review, reconcile the actual cargo, documents and security record before release."
+  ],
+  "example": "A seal mismatch comes with an unexplained replacement driver. Treat these as two unresolved issues. Dispatch can validate the driver while the cargo discrepancy remains open. Keep the hold until each issue has a disposition.",
+  "quiz": [
+   "What is a mismatch in seal numbers?",
+   "Discrepancy",
+   "A verified match"
+  ]
+ },
+ {
+  "id": "8.3",
+  "title": "When a plan applies",
+  "term": "Security plan",
+  "def": "A written risk assessment and protective measures required for certain operations",
+  "q": "A required site plan assigns you a dispatch duty. Is general awareness enough?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Covered staff need in-depth training on their actual plan duties. Awareness covers broad threats.",
+  "section": "172.800",
+  "excerpt": "(b) Applicability. Each person who offers for transportation in commerce or transports in commerce one or more of the following hazardous materials must develop and adhere to a transportation security plan for hazardous materials that conforms to the requirements of this subpart.",
+  "steps": [
+   [
+    "3,200 L total",
+    "Start by writing the volume by individual packaging. The vehicle total alone cannot answer the single-packaging question."
+   ],
+   [
+    "2 × 1,600 L",
+    "Each package contains less than 3,000 L. The sum is large but this particular trigger does not apply. Continue the remaining § 172.800 checks."
+   ],
+   [
+    "1 × 3,200 L",
+    "A single quantity above 3,000 L of this Class 3 PG II liquid meets the example trigger. Record the applicable paragraph and refer the plan review to the responsible person."
+   ]
+  ],
+  "purpose": "The special security-plan term large bulk quantity has its own definition. For this Class 3 example we assume PG II and no other trigger.",
+  "read": [
+   "Every warehouse role in this course needs security awareness. The written transportation security plan requirement is a separate screen. List materials offered or transported, including divisions, subsidiary hazards, packing groups, quantities per packaging and whether placarding is required. Compare each with § 172.800(b). Check exceptions in paragraph (c).",
+   "Some categories use any quantity, others depend on placarding, and some depend on a large bulk quantity. For this section large bulk means more than 3,000 kg of solids or more than 3,000 L of liquids or gases in one packaging. Do not add the capacities of separate cartons to reach that particular threshold. This definition is distinct from the ordinary bulk definition in § 171.8.",
+   "For Class 3 under paragraph (b)(6), look for packing group I or II and a large bulk quantity. Check other applicable categories independently. A positive or negative placarding decision cannot stand in for the whole screen.",
+   "When a plan is required, begin with a written assessment of transportation risks for the covered materials and operations, including relevant facilities. Identify realistic exposure points from pickup scheduling through en route custody. The plan addresses personnel security, unauthorized access and en route security. Define responsibilities, resources, escalation procedures, training and the senior management official responsible.",
+   "Teach affected employees the actual security objectives, organizational structure, assigned duties, procedures and specific breach actions. Include employees who handle covered materials, perform related regulated functions or implement the plan. Restrict sensitive details to authorized people. A generic online case cannot teach the location of your restricted areas or the authorized call tree.",
+   "Review the written plan at least annually and revise as necessary. Keep the current version accessible to authorized employees and communicate changes. For affected employees, repeat in-depth training at least every three years and within 90 days after implementation of a revised required plan during the cycle."
+  ],
+  "example": "Compare 3,200 L of PG II liquid in one tank with the same total in separate small packages. Only the tank meets that single-packaging trigger. A tank also requires separate equipment and function training outside this practice order.",
+  "quiz": [
+   "Which training covers broad security threats?",
+   "Awareness",
+   "In-depth plan duties only"
+  ]
+ },
+ {
+  "id": "9.1",
+  "title": "Follow a single row",
+  "term": "Identification number",
+  "def": "A material identifier with a prefix and four digits in the transport table",
+  "q": "Which column supplies UN1090 for acetone?",
+  "y": "Column 4",
+  "no": "Column 3",
+  "why": "Column 4 supplies the identifier. Column 3 supplies the hazard class.",
+  "section": "172.101",
+  "excerpt": "(e) Column 4: Identification number. Column 4 lists the identification number assigned to each proper shipping name. Those preceded by the letters “UN” are associated with proper shipping names considered appropriate for international transportation as well as domestic transportation. Those preceded by the letters “NA” are associated with proper shipping names not recognized for transportation outside of the United States.",
+  "steps": [
+   [
+    "Locate Acetone",
+    "Begin with the verified product. Match its name in column 2, then keep your place all the way across. The blank symbol cell does not mean unregulated."
+   ],
+   [
+    "Find UN1090",
+    "Column 4 identifies the material. The 3 on either side of the group information has another purpose. One 3 describes the hazard and the other selects the label."
+   ],
+   [
+    "Build the line",
+    "Take column 4 first. Follow with 2, 3 and 5. The result is UN1090, Acetone, 3, II. Keep the label code, packaging references and mode limits on the preparation worksheet."
+   ]
+  ],
+  "purpose": "Read across one row to gather facts. Then rearrange selected facts for the shipping paper. Row order and document order differ.",
+  "read": [
+   "A packing group describes the degree of danger for materials assigned one. Roman numerals I, II and III represent great, medium and minor danger respectively. Use the verified group for the product. A blank group cell does not mean safe.",
+   "Open the current § 172.101 table. Find Acetone alphabetically and confirm the spelling against the verified product file. Keep your place across the row with a straightedge on paper or a selected row on screen. Check the column heading after scrolling. A number copied from the neighboring column may look plausible while sending the packer to the wrong rule.",
+   "For Acetone, column 1 is blank. Column 2 is the proper shipping name. Column 3 gives class 3. Column 4 gives UN1090. Column 5 gives II. Column 6 gives label code 3. Column 7 lists IB2, T4 and TP1. Columns 8A, 8B and 8C show 150, 202 and 242 respectively. These are references into Part 173. Column 9 lists 5 L and 60 L for passenger aircraft or passenger rail and cargo aircraft respectively. Column 10A gives vessel stowage category B. Column 10B has no additional code for this row.",
+   "Read the shipping description back in a different order from the table. Start with column 4, then 2, then 3 and any required subsidiary class, then 5 if assigned. Check separate shipping paper rules for additional entries."
+  ],
+  "example": "A clerk copies 5 L from column 9A as a highway box limit. That column addresses passenger aircraft or passenger rail as specified by its heading. Return to 8B and the applicable package design for the domestic truck.",
+  "quiz": [
+   "Which field gives the primary hazard class?",
+   "Column 3",
+   "Column 4"
+  ]
+ },
+ {
+  "id": "9.2",
+  "title": "Read symbols and names",
+  "term": "Proper shipping name",
+  "def": "The authorized transport name selected from the table",
+  "q": "Which part of a table row supplies the shipping name?",
+  "y": "Column 2",
+  "no": "Column 6",
+  "why": "Column 2 gives the name and qualifiers. Column 6 gives label codes.",
+  "section": "172.101",
+  "excerpt": "(c) Column 2: Hazardous materials descriptions and proper shipping names. Column 2 lists the hazardous materials descriptions and proper shipping names of materials designated as hazardous materials. Modification of a proper shipping name may otherwise be required or authorized by this section. Proper shipping names are limited to those shown in Roman type (not italics).",
+  "steps": [
+   [
+    "UN1219",
+    "The identification number holds your place. The row offers the names Isopropanol or Isopropyl alcohol for the material in this exercise."
+   ],
+   [
+    "Isopropanol",
+    "Choose one authorized name consistently. The paper can read UN1219, Isopropanol, 3, II. An invoice nickname does not replace the proper name."
+   ],
+   [
+    "UN3481",
+    "The same number can lead to more than one row. Establish whether a lithium ion battery is installed or packed alongside equipment before selecting the corresponding description."
+   ]
+  ],
+  "purpose": "When one row contains two authorized names, the word “or” separates alternatives. Read the qualifiers before copying a name.",
+  "read": [
+   "Column 1 is a set of instructions. A plus sign fixes the proper shipping name, class and group for that entry under the stated rule. A means aircraft-specific and W means vessel-specific applicability with important hazardous substance and hazardous waste qualifications. Check what the symbol permits for other modes before disregarding an entry. D identifies a domestic name that may be unsuitable internationally. I identifies an international name. G signals technical naming requirements.",
+   "In column 2, distinguish roman type used for proper shipping names from italic explanatory text. When alternative names are authorized, select the applicable one and carry it consistently to documents and marks. Read qualifiers such as physical state, concentration and hazard. Do not automatically print every word in the cell.",
+   "An identification number can correspond to multiple descriptions. Both lithium ion batteries packed with equipment and lithium ion batteries contained in equipment can use UN3481. Determine whether the battery is installed or packed alongside the equipment before choosing the entry."
+  ],
+  "example": "The row for UN1219 allows Isopropanol or Isopropyl alcohol. For a verified pure product, use one authorized name consistently. The two alternatives do not describe two separate ingredients.",
+  "quiz": [
+   "Which field gives label codes?",
+   "Column 6",
+   "Column 2"
+  ]
+ },
+ {
+  "id": "9.3",
+  "title": "Follow special provisions",
+  "term": "Special provision",
+  "def": "An additional instruction linked by a code in column 7",
+  "q": "Provision N34 applies. May aluminum contact this material in normal transport?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The provision restricts aluminum in normal contact. A general packaging listing cannot override that restriction.",
+  "section": "172.102",
+  "excerpt": "N34 Aluminum construction materials are not authorized for any part of a packaging which is normally in contact with the hazardous material.",
+  "steps": [
+   [
+    "UN1824 · II",
+    "The verified sodium hydroxide solution in the selected group has Class 8 and label code 8. Stay on the group II line. A different group would require another check."
+   ],
+   [
+    "N34",
+    "Go to § 172.102 and locate N34 under the non-bulk provisions. Aluminum may not be used in parts normally in contact with this material. Trace the liquid contact path through the receptacle and closure."
+   ],
+   [
+    "Component decision",
+    "A proposed aluminum surface normally touching this liquid fails. Reject that component. Absence of aluminum would clear only this restriction. The replacement still needs design and compatibility evidence."
+   ]
+  ],
+  "purpose": "Column 7 is an index. Every applicable entry can change what may be used, even if the general packaging section lists the design.",
+  "read": [
+   "Treat each code as a separate question. Read the opening applicability paragraphs of § 172.102. Numeric provisions may affect several modes or functions. A provisions concern air, B provisions bulk packaging, IB provisions intermediate bulk containers, N provisions non-bulk packaging, T and TP provisions portable tank instructions and special provisions. Check other code families and all qualifications in the actual section.",
+   "For acetone, record why IB2, T4 and TP1 do not authorize a fiberboard box. The shipment is a non-bulk combination package. The authorization path is column 8B to § 173.202, followed by applicable general requirements, performance provisions and design instructions. A provision that applies in addition to the normal rules still matters even when a table reference looks complete.",
+   "A blank cell, a reference to None and a Forbidden entry are different. Read § 172.101 for what each column controls. For instance, a Forbidden entry for one aircraft category does not itself prohibit a highway shipment. A material forbidden for transportation under the general rules cannot be rescued by selecting a strong box."
+  ],
+  "example": "Record four fields for each provision. Write the code, its subject, the facts that make it apply or not apply, and the resulting instruction. A reviewer should be able to reproduce your reasoning.",
+  "quiz": [
+   "Where are the provision codes listed?",
+   "Column 7",
+   "Column 3"
+  ]
+ },
+ {
+  "id": "9.4",
+  "title": "Find packaging references",
+  "term": "Non-bulk packaging",
+  "def": "For an ordinary liquid container, one with maximum capacity no greater than 450 liters",
+  "q": "Which column starts an ordinary fully regulated non-bulk packaging lookup?",
+  "y": "8B",
+  "no": "8C",
+  "why": "Column 8B points to non-bulk instructions. Column 8C concerns bulk packaging.",
+  "section": "172.101",
+  "excerpt": "(i) Column 8: Packaging authorizations. Columns 8A, 8B and 8C specify the applicable sections for exceptions, non-bulk packaging requirements and bulk packaging requirements, respectively, in part 173 of this subchapter. Columns 8A, 8B and 8C are completed in a manner which indicates that “§ 173.” precedes the designated numerical entry.",
+  "steps": [
+   [
+    "1,000 L tote",
+    "Liquid is in direct contact with the receptacle. The maximum capacity exceeds 450 L. For this ordinary design the bulk path applies even at a lower fill."
+   ],
+   [
+    "100 L today",
+    "This is a shipment fact. It does not change the design of the 1,000 L tote. Record both values rather than writing 100 L in the capacity field."
+   ],
+   [
+    "Small boxes",
+    "Individually completed small packages grouped on a pallet are separate packages. Identify the enclosing overpack separately. Read the special Large Packaging language before generalizing."
+   ]
+  ],
+  "purpose": "Capacity describes what a receptacle was designed to hold. Fill quantity describes what it contains today. Compare the right measurement with the right definition.",
+  "read": [
+   "Packaging is the containment system. A package is the packaging plus contents prepared for transportation. A single packaging may directly contain the liquid. A combination packaging uses inner packagings secured within an outer packaging. A composite package has components designed to work as an integral unit. An overpack groups completed packages for handling. A shrink-wrapped pallet cannot supply a missing required outer box.",
+   "Read both the construction and threshold language of § 171.8. For ordinary direct containment without intermediate containment, liquid bulk packaging has a maximum capacity greater than 450 L. For a solid, both maximum net mass greater than 400 kg and maximum capacity greater than 450 L matter. For gas, look at water capacity greater than 454 kg. Check the complete definition for large packagings and special cases. Volume, maximum net mass and actual loaded mass are different measurements.",
+   "For Acetone, column 1 is blank. Column 2 is the proper shipping name. Column 3 gives class 3. Column 4 gives UN1090. Column 5 gives II. Column 6 gives label code 3. Column 7 lists IB2, T4 and TP1. Columns 8A, 8B and 8C show 150, 202 and 242 respectively. These are references into Part 173. Column 9 lists 5 L and 60 L for passenger aircraft or passenger rail and cargo aircraft respectively. Column 10A gives vessel stowage category B. Column 10B has no additional code for this row."
+  ],
+  "example": "A liquid tote designed for direct containment holds at most 1,000 L but today contains only 100 L. Its maximum capacity still exceeds 450 L. The same 100 L spread across completed small boxes on a pallet does not turn the pallet into a liquid tank.",
+  "quiz": [
+   "Which packaging column covers bulk?",
+   "8C",
+   "8B"
+  ]
+ },
+ {
+  "id": "9.5",
+  "title": "Separate transport modes",
+  "term": "Transport mode",
+  "def": "The way freight travels, such as highway, air or vessel",
+  "q": "Does the passenger aircraft limit in 9A set the highway box limit?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Column 9 addresses air and passenger rail as specified. Check the highway packaging route separately.",
+  "section": "172.101",
+  "excerpt": "(j) Column 9: Quantity limitations. Columns 9A and 9B specify the maximum quantities that may be offered for transportation in one package by passenger-carrying aircraft or passenger-carrying rail car (Column 9A) or by cargo aircraft only (Column 9B), subject to the following:",
+  "steps": [
+   [
+    "Truck only",
+    "For the original domestic movement, use the applicable column 8 authorization and highway rules. A column 9 aircraft limit cannot grant a truck packaging authorization."
+   ],
+   [
+    "Air connection",
+    "For acetone, 9A shows 5 L and 9B shows 60 L. A 6 L package exceeds the passenger aircraft cell but being below 60 L does not authorize cargo air. Assign a complete air review."
+   ],
+   [
+    "Vessel segment",
+    "Column 10A gives a stowage category. Read 10B for additional codes, then consult the applicable vessel rules. These instructions address where cargo may travel on a vessel."
+   ]
+  ],
+  "purpose": "The intended journey includes every mode. A carrier’s truck collecting the package does not prove that the rest of the movement is by highway.",
+  "read": [
+   "A customer requests overnight service after a ground shipment has been packed. Ask the carrier which modes are actually used. A truck pickup does not prove the next leg will stay on a highway. Freeze the original release and identify the full route, including air transfers, vessel legs or international delivery.",
+   "Subpart C of Part 171 authorizes specified international standards under conditions. Confirm the applicable standard, edition, US additions, restrictions, hazard communication, packaging and training for the intended movement. An air quantity cell in the HMR table cannot establish compliance with the airline’s acceptance rules. A vessel stowage code cannot by itself resolve segregation at sea.",
+   "In the domestic case record the ground-only assumption. If the route changes, return to material eligibility and packaging before editing the shipping paper. A package may need a different configuration, closure method, mark, quantity, document or trained signer. Assign the review to personnel trained for that mode."
+  ],
+  "example": "A salesperson promises a same-day airport drop. The box has already passed a truck-only review. Place a mode-change hold. Preserve the original package record and ask for the exact carrier itinerary before preparing the new instructions.",
+  "quiz": [
+   "Which column includes the passenger aircraft limit?",
+   "9A",
+   "8A"
+  ]
+ },
+ {
+  "id": "10.1",
+  "title": "Establish the product facts",
+  "term": "Classification",
+  "def": "Determining how a material as offered fits the transport rules",
+  "q": "A supplier changes the formula. Can you assume the old determination still applies?",
+  "y": "Reassess the evidence",
+  "no": "Reuse it automatically",
+  "why": "The old test may describe a different product. Confirm formulation and physical state.",
+  "section": "173.22",
+  "excerpt": "(1) The person shall class and describe the hazardous material in accordance with parts 172 and 173 of this subchapter, and",
+  "steps": [
+   [
+    "Revision A",
+    "The old purchasing file refers to pure acetone. Link it to the exact stock code and formulation date before relying on it. A printed brand can survive a change in ingredients."
+   ],
+   [
+    "Revision B",
+    "The replacement is a formulated cleaner with another solvent. Reopen classification. Obtain current composition, test data, physical form and transport information from a qualified source."
+   ],
+   [
+    "Approved record",
+    "Record why the selected entry fits and which competing hazards, restrictions and required approvals were considered. Release the product record to packing only after those decisions are complete."
+   ]
+  ],
+  "purpose": "A product file is the evidence connecting a physical item with the regulatory description used for this shipment.",
+  "read": [
+   "Start with the substance or article as it will actually be offered. Record its manufacturer, exact product code, formulation revision, concentration, physical state, temperature, transport mode and whether it is a product, return, residue or waste. A shipping system may preserve the old classification after purchasing changes the formulation. Compare revisions every time a change appears.",
+   "Read the safety data sheet as a set of clues. Compare product identity, hazard information, composition, physical properties, stability, toxicology and transport information. A workplace hazard category and a transport class use different criteria. Check the reference mode, applicable tests and whether the stated classification applies to this concentration. Request missing evidence from a qualified source. Do not perform improvised tests at the dock.",
+   "Screen forbidden materials under § 173.21 and the table. Identify applicable Part 173 hazard definitions, any required approvals and a specifically named entry. Confirm the name, class, subsidiary hazards, packing group and provisions as one decision. Record why alternatives were rejected. The offeror remains responsible for correct classification."
+  ],
+  "example": "A supplier sends an updated sheet for a water-based cleaner under the same brand as a solvent cleaner. The clerk notices different physical properties and no verified US transport determination. Place the new product on hold. Keep the old record tied to its own product only.",
+  "quiz": [
+   "What can change when a supplier alters ingredients?",
+   "Formulation",
+   "Truck number"
+  ]
+ },
+ {
+  "id": "10.2",
+  "title": "Determine a liquid group",
+  "term": "Flash point",
+  "def": "The lowest temperature under specified test conditions at which vapor can ignite momentarily",
+  "q": "For an ordinary Class 3 liquid with initial boiling point 60 °C and flash point 25 °C, which group applies?",
+  "y": "III",
+  "no": "II",
+  "why": "Above 35 °C initial boiling point, a flash point from 23 °C through 60 °C fits III under the stated ordinary criteria. II requires below 23 °C.",
+  "section": "173.121",
+  "excerpt": "(a)(1) The packing group of a Class 3 material is as assigned in column 5 of the § 172.101 Table.",
+  "steps": [
+   [
+    "Column 5",
+    "Confirm that more than one group is possible for the qualifying Class 3 entry. When one is assigned, do not use the exercise to override it."
+   ],
+   [
+    "36 °C boiling",
+    "Compare 36 with 35. The result is above 35, so the ordinary group I branch is eliminated. A value exactly equal to 35 belongs in that first branch."
+   ],
+   [
+    "22 °C flash",
+    "Now compare the closed-cup flash point with 23. Below 23 gives group II here. Change only the flash point to 23 and the answer becomes III under the exercise assumptions."
+   ]
+  ],
+  "purpose": "Flash point describes formation of ignitable vapor under test conditions. Initial boiling point controls the first split in this packing group decision.",
+  "read": [
+   "A flash point describes the temperature at which sufficient vapor can form an ignitable mixture under specified test conditions. Initial boiling point describes when boiling begins under the specified conditions. These measurements serve different purposes. Class 3 generally covers liquids with flash points at or below 60 °C, subject to exceptions and special cases such as certain heated bulk liquids. Read § 173.120 before using the group table.",
+   "When column 5 fixes a single packing group, use the assigned group for the correct entry. When multiple groups are available for a qualifying Class 3 material, apply § 173.121. For this exercise assume valid closed-cup data, no special alternatives, no competing hazards and a row permitting the result. Start with initial boiling point. At or below 35 °C the group is I. Above 35 °C, a flash point below 23 °C gives II. From 23 °C through 60 °C inclusive gives III."
+  ],
+  "example": "Liquid A has a boiling point of 82 °C and a flash point of 22 °C. It falls in II. Change only its flash point to 23 °C. It moves to III. Now take a different liquid with an initial boiling point of 34 °C and a flash point of 5 °C. The first test places it in I.",
+  "quiz": [
+   "Which measurement determines the first split in the ordinary liquid group decision?",
+   "Initial boiling point",
+   "Label color"
+  ]
+ },
+ {
+  "id": "10.3",
+  "title": "Different hazards, different tests",
+  "term": "Precedence",
+  "def": "The rule that determines which of several hazards is primary",
+  "q": "Can a flash point alone establish a corrosive packing group?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Flash point describes ignition. Corrosivity relies on tissue or metal evidence under its own criteria.",
+  "section": "173.137",
+  "excerpt": "The packing group of a Class 8 material is indicated in Column 5 of the table to § 172.101 (of this subchapter). When the table to § 172.101 provides more than one packing group for a Class 8 material, the packing group must be determined using data obtained from tests conducted in accordance with the OECD Guidelines for the Testing of Chemicals, Test No. 435, “In Vitro Membrane Barrier Test Method for Skin Corrosion” (IBR, see § 171.7 of this subchapter); or Test No.",
+  "steps": [
+   [
+    "Contact · 20 min",
+    "Place 20 on the exposure scale. It is above three minutes and at most sixty. That puts this case in the second interval provided group I has been excluded."
+   ],
+   [
+    "Finding · next day",
+    "The report states irreversible damage within the relevant observation period. The next day falls inside fourteen days. With the stated assumptions this supports group II."
+   ],
+   [
+    "Second hazard",
+    "A flammability result is also present. Keep the Class 8 analysis but check the specific entry and precedence rules before assigning the primary hazard. The exposure scale alone cannot do that."
+   ]
+  ],
+  "purpose": "Exposure time describes how long contact lasted. Observation time describes when damage was assessed. Use existing qualified data.",
+  "read": [
+   "For a Class 8 candidate, establish whether it meets the skin corrosion or metal corrosion criteria. Review qualified classification data rather than guessing from a product’s pH or the word “acid.” In a skin corrosion assessment, exposure time and observation time are two different measures. The following thresholds are for interpreting existing evidence only.",
+   "Under § 173.137, irreversible damage after no more than three minutes of exposure and within the specified observation period up to 60 minutes supports group I. Beyond three through 60 minutes of exposure with damage observed within 14 days supports II when I does not apply. Beyond 60 minutes through four hours with damage within 14 days supports III when the higher groups do not apply. Examine the separate metal-corrosion route as applicable.",
+   "For more than one hazard, first determine whether a specific listed entry resolves the classification. For unlisted multiple-hazard candidates, check § 173.2a including exceptions, listed priority categories and the precedence table. Read its headings and footnotes for the specific hazards and groups. Carry applicable subsidiary hazards into the required communication and segregation checks."
+  ],
+  "example": "An approved report shows irreversible damage after a 20-minute exposure, observed the next day. With group I excluded, the skin evidence supports II. A separate flammability result means you still need to determine the primary entry and additional hazards.",
+  "quiz": [
+   "What does a precedence check identify?",
+   "Primary hazard",
+   "Package weight"
+  ]
+ },
+ {
+  "id": "10.4",
+  "title": "Confirm the entry",
+  "term": "Reportable quantity",
+  "def": "A listed threshold used in deciding whether a substance meets the hazardous substance definition",
+  "q": "A single 50 kilogram mixture contains 20 percent by mass of a substance. How much is present?",
+  "y": "10 kilograms",
+  "no": "20 kilograms",
+  "why": "Multiply 50 by 0.20. The number 20 is a percentage, not the mass. Other legal checks still apply.",
+  "section": "171.8",
+  "excerpt": "(2) Is in a quantity, in one package, which equals or exceeds the reportable quantity (RQ) listed in the 40 CFR 302.4 as referenced in appendix A to § 172.101 of this subchapter; and",
+  "steps": [
+   [
+    "60 kg net",
+    "Use the product mass in one package. Leave the pallet, box and cushioning out of this calculation. A gross load figure would overstate the chemical mass."
+   ],
+   [
+    "20 percent",
+    "Divide 20 by 100 to get 0.20. Multiply 60 kg by 0.20 to get 12 kg of the constituent. Keep the units in the calculation."
+   ],
+   [
+    "10 kg hypothetical RQ",
+    "Twelve exceeds ten. Confirm the listing, concentration and exclusions. If the definition applies, reconcile the package RQ marking and paper entry. This screen alone cannot determine incident reporting."
+   ]
+  ],
+  "purpose": "A percentage by mass is a fraction of the product’s net mass. An RQ is a threshold for the named substance in the applicable package.",
+  "read": [
+   "A material can carry a Class 3 or Class 8 description and additional environmental obligations. For a hazardous substance, locate the exact substance in Appendix A to § 172.101 and the applicable reportable quantity (RQ). Determine the mass of that constituent per package. Apply the definition in § 171.8 including concentration thresholds, exclusions and special criteria. Avoid comparing a whole truck’s gross weight with a per-package constituent threshold.",
+   "For a hypothetical listed constituent with an RQ of 10 kg, a 60 kg mixture containing 20 percent by mass has 12 kg of that constituent. That meets the mass test. Check the remaining definition. If the definition applies, address the RQ entry and substance identification on the paper and applicable package marks.",
+   "Check Appendix B and the marine pollutant definition separately. Section 171.4 provides relief for certain non-bulk movements without a vessel leg. Revisit the route before relying on it. For waste, determine whether the material meets the HMR hazardous waste definition tied to manifest requirements. Review the waste name rule, manifest and retention duties with a qualified waste specialist.",
+   "Check the exact product against specific listings, including mixture and solution names. If the material is a mixture with one predominant listed hazardous material and other components, read § 172.101(c)(10) and its conditions. A change in hazard class, group, physical state or emergency response characteristics can defeat the proposed use of the predominant material’s name. A name that works for a pure substance may fail for the diluted product.",
+   "If no specific name fits, select the most appropriate available generic or not otherwise specified entry under the naming rules. The abbreviation n.o.s. means not otherwise specified. For a G entry, identify the relevant technical names in parentheses with the basic description unless an exception applies. When two or more components predominantly contribute to the hazards, examine § 172.203(k) for the two-component rule and the subsidiary hazard requirement. Check package marking separately under § 172.301."
+  ],
+  "example": "Two packages each contain 6 kg of the hypothetical constituent. Their combined 12 kg does not make either individual package reach the 10 kg threshold. Other hazardous material requirements can still apply.",
+  "quiz": [
+   "What does a percentage by mass express?",
+   "Concentration",
+   "Total box count"
+  ]
+ },
+ {
+  "id": "11.1",
+  "title": "Identify the parts",
+  "term": "Combination packaging",
+  "def": "Inner packagings secured inside an outer packaging for transport",
+  "q": "A bottle sits inside a fiberboard box. Which directly holds the liquid?",
+  "y": "The inner bottle",
+  "no": "The outer box",
+  "why": "The bottle contains the liquid. The box supports and protects the inner packaging.",
+  "section": "173.24",
+  "excerpt": "(1) Except as otherwise provided in this subchapter, there will be no identifiable (without the use of instruments) release of hazardous materials to the environment;",
+  "steps": [
+   [
+    "Bottle",
+    "The inner packaging holds liquid. Check its material and closure."
+   ],
+   [
+    "Insert",
+    "The specified insert keeps bottles from striking one another."
+   ],
+   [
+    "Box",
+    "The outer packaging supports the assembled unit. The filled unit is the package."
+   ]
+  ],
+  "purpose": "Capacity describes what a receptacle was designed to hold. Fill quantity describes what it contains today. Compare the right measurement with the right definition.",
+  "read": [
+   "A single packaging holds the product without inner packaging. A combination uses separate inner containers secured in an outer packaging. Check that every surface touching the contents is compatible and that closures prevent escape.",
+   "Packaging is the containment system. A package is the packaging plus contents prepared for transportation. A single packaging may directly contain the liquid. A combination packaging uses inner packagings secured within an outer packaging. A composite package has components designed to work as an integral unit. An overpack groups completed packages for handling. A shrink-wrapped pallet cannot supply a missing required outer box.",
+   "Read both the construction and threshold language of § 171.8. For ordinary direct containment without intermediate containment, liquid bulk packaging has a maximum capacity greater than 450 L. For a solid, both maximum net mass greater than 400 kg and maximum capacity greater than 450 L matter. For gas, look at water capacity greater than 454 kg. Check the complete definition for large packagings and special cases. Volume, maximum net mass and actual loaded mass are different measurements."
+  ],
+  "example": "A liquid tote designed for direct containment holds at most 1,000 L but today contains only 100 L. Its maximum capacity still exceeds 450 L. The same 100 L spread across completed small boxes on a pallet does not turn the pallet into a liquid tank.",
+  "quiz": [
+   "What protects inner bottles in a combination box?",
+   "Outer packaging",
+   "Inner bottle"
+  ]
+ },
+ {
+  "id": "11.2",
+  "title": "Select an authorized design",
+  "term": "Authorization",
+  "def": "A regulatory route allowing a packaging type under stated conditions",
+  "q": "The row points to 202 in column 8B. Where do you go?",
+  "y": "Section 173.202",
+  "no": "Section 172.202",
+  "why": "Packaging references in column 8 lead to Part 173. Section 172.202 addresses shipping descriptions.",
+  "section": "173.202",
+  "excerpt": "(a) When § 172.101 of this subchapter specifies that a liquid hazardous material be packaged under this section, only non-bulk packagings prescribed in this section may be used for its transportation.",
+  "steps": [
+   [
+    "8A · 150",
+    "This leads to possible exceptions in § 173.150. Our fully regulated training order contains pure acetone in two 2 L inner bottles. Those bottles exceed the ordinary PG II limited quantity capacity."
+   ],
+   [
+    "8B · 202",
+    "Use § 173.202 for the ordinary fully regulated non-bulk case. Paragraph (a) states the performance requirement. Paragraph (b) lists combination packaging options. Locate the 4G fiberboard box entry."
+   ],
+   [
+    "8C · 242",
+    "This branch addresses bulk packaging. A pallet of separate completed boxes cannot use this reference simply because the pallet looks large."
+   ]
+  ],
+  "purpose": "A number in column 8 is a section reference in Part 173. Read it by placing 173 and a decimal before the number.",
+  "read": [
+   "Prepare three rows on your worksheet. For each record the name, ID, class, group, label codes and non-bulk reference. Assume the exact product and group have been independently established for these practice cases. Read continuation rows carefully. A blank repeated name can carry forward from the row above while the packing group and packaging references change.",
+   "Acetone gives UN1090, Class 3, II, label 3 and 202. Isopropanol gives UN1219, Class 3, II, label 3 and 202. Sodium hydroxide solution in the selected group II row gives UN1824, Class 8, II, label 8 and 202. Both a corrosive and flammable liquid can lead to the same general non-bulk packaging section. That coincidence does not prove they can use the same inner bottle.",
+   "Read all of column 7. For the selected sodium hydroxide solution row, investigate B2, IB2, N34, T7 and TP2. Identify which apply to the intended packaging. A non-bulk restriction such as N34 must be checked against the proposed materials of construction. N34 excludes aluminum from parts normally in contact with the material."
+  ],
+  "example": "A clerk substitutes UN1219 for UN1090 because the class, label, group and packaging reference match. Check the name and ID as a pair. The receiving responder could otherwise look up the wrong substance.",
+  "quiz": [
+   "Which part contains the table sending you to Part 173?",
+   "Part 172",
+   "Part 178"
+  ]
+ },
+ {
+  "id": "11.3",
+  "title": "Read the performance mark",
+  "term": "Gross mass",
+  "def": "The mass of the filled package including every component",
+  "q": "A combination box marked 4G/Y12/S weighs 12.2 kilograms packed. Is it within the marked mass?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The 12 here is a maximum gross mass in kilograms. Even a small excess fails.",
+  "section": "178.503",
+  "excerpt": "(ii) For packagings intended to contain solids or inner packagings, the designation shall be the maximum gross mass in kilograms;",
+  "steps": [
+   [
+    "4G",
+    "The 4 identifies a box and G identifies fiberboard. Reconcile the manufacturer, design and production details against the instructions for this exact box."
+   ],
+   [
+    "Y12",
+    "Y means tested at the level for groups II and III. In this combination example 12 is the maximum gross mass in kilograms. Count the box, inners, liquid, inserts and closures."
+   ],
+   [
+    "S",
+    "This field covers solids or inner packagings. The inner bottles can contain liquid. On a direct liquid drum the pressure and density fields require a different interpretation."
+   ]
+  ],
+  "purpose": "The performance mark is a compact test record. It tells you about a design and its limits. The chemical name comes from another source.",
+  "read": [
+   "For the acetone exercise, § 173.202 allows specified combination packagings including a 4G fiberboard box at an appropriate performance level. Read the exact design alongside its instructions. A UN performance mark means the design meets specified test requirements under stated conditions. It cannot certify compatibility with every proposed chemical.",
+   "Decode this fictional training fragment. UN symbol / 4G / Y12 / S / 26 / USA / DEMO. The 4G identifies the fiberboard box. X identifies testing for I, II and III, Y for II and III, Z for III only. For this box containing inner packagings, 12 is maximum gross mass in kilograms and S indicates solids or inner packagings. Here S can appear even though the bottles contain liquid. The remaining fields identify year, authorizing state and manufacturer or recognized identification under the rule. Never use DEMO as a real mark.",
+   "A single packaging designed to contain liquid directly uses different fields including relative density where required and hydraulic test pressure. Never read a liquid drum’s density as kilograms or treat the pressure number as a closure torque."
+  ],
+  "example": "Our sealed carton weighs 11.4 kg. It passes the 12 kg mass screen with 0.6 kg remaining. An extra 0.8 kg would bring it to 12.2 kg. Even if the inner configuration were permitted, that weight exceeds the design limit.",
+  "quiz": [
+   "Which amount leaves out the packaging?",
+   "Net amount",
+   "Gross mass"
+  ]
+ },
+ {
+  "id": "11.4",
+  "title": "Assemble and close",
+  "term": "Closure instruction",
+  "def": "The manufacturer's directions for reproducing the tested package assembly",
+  "q": "An unlisted cap fits the thread. What should the packer do?",
+  "y": "Hold for authorized parts or instructions",
+  "no": "Use the cap because it fits",
+  "why": "Thread fit alone cannot establish that the complete design was tested that way.",
+  "section": "178.2",
+  "excerpt": "(B) With information specifying the type(s) and dimensions of the closures, including gaskets and any other components needed to ensure that the packaging is capable of successfully passing the applicable performance tests. This information must include any procedures to be followed, including closure instructions for inner packagings and receptacles, to effectively assemble and close the packaging for the purpose of preventing leakage in transportation.",
+  "steps": [
+   [
+    "Match the kit",
+    "Use the manufacturer’s design identifier and revision. Lay out the exact training box, two empty inner props, specified inserts and closures. Compare part numbers before assembling."
+   ],
+   [
+    "Follow the sequence",
+    "The liquid closures face upward. Use the actual instruction to identify the closure method, tools, required torque if any, and tape pattern. Do not infer a torque from the packaging mark."
+   ],
+   [
+    "Verify evidence",
+    "Compare the finished prop with the referenced instructions. Record the revision and result. Stop on any mismatch. Keep required closure instructions available with the other packaging evidence."
+   ]
+  ],
+  "purpose": "An approved combination package is a system. Changing one component can change how the whole package behaves in a drop or during vibration.",
+  "read": [
+   "Begin with clean empty training components. Obtain the notification and closure instructions for the exact design from the manufacturer or distributor. Compare the design code, revision, number and type of inner containers, capacity, cap, gasket, inserts, cushioning, tape or closure hardware and the outer box. Record mismatches before assembly.",
+   "Check chemical compatibility of contact materials and sealing surfaces. Confirm the allowed fill and expansion space for the material and conditions of transport. Use the required orientation, separation and cushioning to prevent damage and movement. A cushion that reacts dangerously with a leak or loses its protective effect may defeat the design.",
+   "Use the specified closure sequence, equipment, torque and tape pattern when prescribed. There is no universal cap torque or strip count. Demonstrate on empty props how to locate the instruction, select the authorized tool and verify closure without guessing. For the non-bulk box, retain the manufacturer’s notification including closure instructions and make it available for inspection for at least 90 days once offered to the initial carrier as required by § 173.22."
+  ],
+  "example": "The carton instruction specifies a particular reinforced tape. A substitute is wider but has no documented authorization. Width alone cannot establish equivalent performance. Pause, obtain the required component or verify an authorized alternative, and repeat the inspection.",
+  "quiz": [
+   "What is a different cap proposed in place of the listed one?",
+   "Substitute",
+   "Specified part"
+  ]
+ },
+ {
+  "id": "11.5",
+  "title": "Check an exception",
+  "term": "Limited quantity",
+  "def": "An exception route with specific limits on inner quantities, packaging and other conditions",
+  "q": "For the ordinary highway acetone exception, does a single two-liter inner qualify?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The inner limit here is one liter. A small total shipment cannot cure an oversized inner.",
+  "section": "173.150",
+  "excerpt": "(2) For flammable liquids in Packing Group II, inner packagings not over 1.0 L (0.3 gallons) net capacity each, packed in a strong outer packaging.",
+  "steps": [
+   [
+    "Box A · 2 × 2 L",
+    "Each inner bottle has twice the permitted 1 L capacity for this ordinary PG II route. The box fails even though its total volume is only 4 L."
+   ],
+   [
+    "Box B · 4 × 1 L",
+    "Each bottle is within the capacity limit. A 10 kg complete box also passes the ordinary gross mass screen. Verify the strong outer packaging, general requirements and applicable exceptions before claiming relief."
+   ],
+   [
+    "Box C · 4 × 1 L",
+    "A different completed package weighs 31 kg. Its bottles pass but its gross mass exceeds the ordinary 30 kg limit. The mark on an old box cannot cure that failure."
+   ]
+  ],
+  "purpose": "Check each inner receptacle before calculating the finished package’s gross weight. The sum of the liters cannot substitute for either check.",
+  "read": [
+   "Read column 8A as a possible route to relief. For the ordinary domestic highway Class 3 PG II example under § 173.150(b), use a strong outer packaging and check that each inner packaging has a net capacity no greater than 1 L. Check the completed package against the 30 kg gross limit, applicable general packaging requirements and any additional restrictions.",
+   "Compare two boxes with identical 4 L totals. Box A uses two 2 L inner bottles. Each bottle exceeds the 1 L capacity limit. Box B uses four 1 L bottles. It passes the inner-capacity test. Verify all remaining conditions before applying relief. Filling a 2 L bottle halfway does not change its capacity.",
+   "For a qualifying ordinary ground shipment under this paragraph, relief can include specification packaging, hazard labels, shipping papers and placarding. Check the precise conditions, including hazardous substance, waste, marine pollutant and mode exceptions. Apply the correct limited quantity mark and any surviving requirements. Excepted quantities under § 173.4a have different eligibility, limits, package tests and marks. Never transfer the rules between exceptions.",
+   "A return is a new offer for transportation. Ask what is inside now, whether the package is intact, what has changed since sale and which mode will be used. An empty container with hazardous residue generally travels under the same requirements as when fuller unless a specific provision applies. A drained drum may retain hazardous vapor. Do not simply cover its labels or attempt unapproved cleaning.",
+   "Review the conditions of § 173.29 for removal of hazards and marking treatment. For reuse verify the permitted use, integrity, closures, cushioning, compatibility and applicable testing or reconditioning under § 173.28. Visual inspection alone cannot establish every reuse condition. A damaged return may need specialist review and authorized salvage provisions.",
+   "A technician carrying a small amount for use in a qualifying business activity may ask about materials of trade. Check the definition, private motor carrier context, allowed materials, individual limits, packaging, securing, markings, operator information and aggregate weight in § 173.6. Ordinary customer distribution is not automatically covered. Reverse logistics under § 173.157 is a different, limited highway provision with its own parties, materials and conditions.",
+   "Identify the chemistry, whether it is a cell or battery, its energy rating or lithium content, configuration, condition and reason for shipment. A stand-alone lithium ion battery generally points to UN3480. A lithium ion battery installed in equipment and one packed alongside equipment have distinct descriptions under UN3481. Special articles such as vehicles may require another entry.",
+   "Under the usual smaller lithium ion screen in § 173.185(c), compare 20 Wh per cell and 100 Wh per battery with verified ratings. An 18 V battery rated 4 Ah gives 72 Wh by multiplication. Confirm the marked rating, applicable design testing and test summary availability, short-circuit protection, damage prevention, quantity, packaging and marking conditions. Passing a watt-hour screen alone grants no release. Check exceptions and mode limitations in full.",
+   "For damaged, defective or safety-related returns, evaluate § 173.185(f). Batteries meeting that paragraph’s dangerous heat, fire or short-circuit potential criteria face special packaging and marking requirements and may not travel by air under that provision. Refer to qualified battery staff. For smoke, heating or an active hazard, withdraw and initiate the emergency plan."
+  ],
+  "example": "A 31 kg box of otherwise eligible 1 L bottles fails the ordinary 30 kg test in this exercise. Do not round it down. Reconfigure under a verified authorization or prepare the shipment under the applicable fully regulated rules.",
+  "quiz": [
+   "Which limit applies to each bottle separately?",
+   "Inner limit",
+   "Total gross mass"
+  ]
+ },
+ {
+  "id": "12.1",
+  "title": "Separate the displays",
+  "term": "Label",
+  "def": "A hazard warning display used on a package",
+  "q": "Which display gives the package hazard using a symbol and class number?",
+  "y": "Label",
+  "no": "Printed shipping name",
+  "why": "A label conveys the hazard. The printed name is a mark used for identity.",
+  "section": "172.400",
+  "excerpt": "(a) Except as specified in § 172.400a, each person who offers for transportation or transports a hazardous material in any of the following packages or containment devices, shall label the package or containment device with labels specified for the material in the § 172.101 table and in this subpart: (1) A non-bulk package;",
+  "steps": [
+   [
+    "UN1090",
+    "The letters are part of the transport ID. Match all four digits to column 4. The same carton should also show the applicable proper name, here Acetone."
+   ],
+   [
+    "Red diamond · 3",
+    "Read the flame and the bottom number together. This package warns of a flammable liquid. The same label can appear on isopropanol. The diamond cannot distinguish those liquids on its own. A vehicle placard communicates the transport hazard at a larger scale."
+   ],
+   [
+    "4G",
+    "Read the first packaging type code after the UN packaging symbol. The 4 means box, G means fiberboard. Record that in the packaging field, separate from the product identity."
+   ]
+  ],
+  "purpose": "A marking tells you an identity or instruction. A hazard label describes danger. A UN packaging code identifies a tested design.",
+  "read": [
+   "Imagine you are at receiving. An intact carton carries UN1090, a diamond with a flame and a 3, a trade logo, and a code beginning with a UN packaging symbol and 4G. Copy each into a separate field. They answer different questions.",
+   "UN1090 is a transport identification number for a material. Acetone is its proper shipping name. The Class 3 label communicates a flammable liquid hazard. A packaging specification marking beginning with 4G describes a fiberboard box design, and its remaining characters give performance and production information. It cannot identify the liquid. A placard is a larger hazard sign used on transport vehicles, freight containers and some other units. The vehicle sign can represent many packages.",
+   "Read the entire display. A package may also bear subsidiary hazard labels, orientation arrows, a limited quantity mark or special handling marks. Workplace red-bordered pictograms may coexist with transport labels. A consumer product, return or sample can still present a transportation hazard. An unmarked package can be excepted or improperly prepared. Resolve the identity from authorized records."
+  ],
+  "example": "A scanner captures the digits in the packaging code instead of the material ID. Compare the scan field with column 4 of the approved material entry. Preserve the original package and correct the data mapping before processing more boxes.",
+  "quiz": [
+   "What is the printed shipping name on a carton?",
+   "Mark",
+   "Placard"
+  ]
+ },
+ {
+  "id": "12.2",
+  "title": "Mark the package",
+  "term": "Orientation arrows",
+  "def": "Paired arrows showing the upright direction on applicable liquid packages",
+  "q": "Where do required arrows belong on a rectangular combination box?",
+  "y": "Two opposite vertical sides",
+  "no": "The top only",
+  "why": "Opposite vertical sides show handlers the upright direction from either side. A top marking alone fails.",
+  "section": "172.312",
+  "excerpt": "(2) Legibly marked with package orientation markings that are similar to the illustration shown in this paragraph, on two opposite vertical sides of the package with the arrows pointing in the correct upright direction. The arrows must be either black or red on white or other suitable contrasting background and commensurate with the size of the package. Depicting a rectangular border around the arrows is optional.",
+  "steps": [
+   [
+    "Inside",
+    "Position the closures upward according to the liquid combination requirements and the approved instructions. Inspect before closing. An arrow cannot turn an inverted inner container upright."
+   ],
+   [
+    "Outside",
+    "Number four vertical faces around a carton clockwise from 1 to 4. Sides 1 and 3 face opposite directions. Place upright markings on these opposite panels in our required case."
+   ],
+   [
+    "Handoff",
+    "The loader preserves that orientation during movement. A limited quantity mark has a different purpose. Review applicable exceptions before deciding an arrow can be omitted."
+   ]
+  ],
+  "purpose": "The outside arrows tell the next handler which way the closures must remain. The direction is established while the inner containers are still visible.",
+  "read": [
+   "Put the verified product description and the authorized packaging record side by side. For our ordinary fully regulated non-bulk carton, mark the proper shipping name Acetone and the identification number UN1090. Check the consignor or consignee name and address requirement and its exceptions. Add applicable technical names, special permit information, RQ or other required text only after reviewing the relevant provisions.",
+   "For the identification number with prefix, begin with a 12 mm character height. For the smaller packages described in § 172.301(a)(1), including a liquid package with maximum capacity above 5 L and at most 30 L, check the 6 mm rule. At no more than 5 L capacity, use size appropriate to the package under that provision. Check mass and cylinder criteria separately. The amount left in a partly filled container does not change its design capacity.",
+   "Mark durably, on a sharply contrasting background, away from competing text or advertisements that substantially reduce effectiveness. Check visibility after adding address labels and pouches. Refer irrelevant or conflicting marks for authorized correction under the prohibited marking provisions.",
+   "Our two 2 L inner containers are upright inside each combination package. For this case, mark two opposite vertical sides with arrows pointing in the correct upright direction. Picture the carton from above. Front and back are opposite. Front and right are adjacent. Check the physical closures before sealing because arrows printed on the outside cannot correct an inverted bottle.",
+   "Section 172.312 covers specified non-bulk liquid combinations, vented singles and certain cryogenic receptacles. Read the exceptions. For example, eligible flammable liquid packages with inners of 1 L or less prepared under § 173.150(b) or (c) and not offered or intended for aircraft may meet an orientation marking exception. That does not erase the packaging instructions.",
+   "For eligible ground limited quantities use the prescribed square-on-point mark with black upper and lower portions and a contrasting center. The ordinary mark has 100 mm sides and at least a 2 mm border. Check § 172.315 for permitted reductions, including the distinct shipping-label option and its exclusions. An air Y mark carries different conditions. Do not choose it merely because a template offers it."
+  ],
+  "example": "A 20 L capacity liquid package contains only 4 L today. For the ordinary size rule it remains a 20 L package. Measure actual printed characters, not the software’s font setting.",
+  "quiz": [
+   "Which kind of face carries required orientation arrows?",
+   "Vertical side",
+   "Top face"
+  ]
+ },
+ {
+  "id": "12.3",
+  "title": "Select and place labels",
+  "term": "Subsidiary hazard",
+  "def": "An additional hazard accompanying the primary hazard",
+  "q": "Required primary and subsidiary labels are 165 millimeters apart. Is that within 150 millimeters?",
+  "y": "No",
+  "no": "Yes",
+  "why": "165 exceeds 150. Check the required relative positions as well.",
+  "section": "172.406",
+  "excerpt": "(c) Placement of multiple labels. When primary and subsidiary hazard labels are required, they must be displayed next to each other. Placement conforms to this requirement if labels are within 150 mm (6 inches) of one another.",
+  "steps": [
+   [
+    "Required set",
+    "Use column 6 and § 172.402 to establish which labels apply. Use approved label stock. A screen image in this course cannot be used to make shipping labels."
+   ],
+   [
+    "Placement",
+    "On a carton with adequate room use the same surface near the proper name. For the multiple-label provision, 120 mm between primary and subsidiary labels is within 150 mm."
+   ],
+   [
+    "Final check",
+    "A barcode now covers a tip of the diamond. The original placement decision cannot save an obscured label. Have authorized personnel correct the layout and inspect again."
+   ]
+  ],
+  "purpose": "Primary and subsidiary hazards communicate different risks. Both required labels must remain legible and visible after the routing labels are applied.",
+  "read": [
+   "Start with column 6. Match the label codes to the § 172.400 table and the design section for each required label. Check subsidiary hazards under § 172.402, exceptions and any class-specific additions. The colored Class 3 flammable liquid label normally uses a red background, flame and number 3. The black-and-white drawings in this course teach recognition only.",
+   "Ordinary labels have sides at least 100 mm long and a solid inner border approximately 5 mm inside the edge. A package-size reduction requires a basis under § 172.407 and recognizable features. Use prescribed colors and symbols. Review durability and contrast. Use the same surface near the proper shipping name when the package has adequate space. Keep every required label clearly visible.",
+   "Place required primary and subsidiary labels next to one another. Section 172.406(c) recognizes placement within 150 mm as meeting that requirement. A routing label must not cover a hazard symbol or part of the diamond. Review duplicate-label rules for particular packages and capacities."
+  ],
+  "example": "A 4 × 6 inch shipping label covers the tip of the hazard diamond. Removing a small corner of the hazard label damages the required display. Reposition the routing label through the approved correction process and recheck visibility.",
+  "quiz": [
+   "Which label accompanies the subsidiary label?",
+   "Primary label",
+   "Truck placard"
+  ]
+ },
+ {
+  "id": "12.4",
+  "title": "Inspect an overpack",
+  "term": "Overpack",
+  "def": "An enclosure used by one consignor to group packages for easier handling or stowage",
+  "q": "Opaque wrap hides required markings. Can the worker rely on what is underneath?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Hidden information cannot be read. Reproduce applicable marks and labels and check the overpack marking rule.",
+  "section": "173.25",
+  "excerpt": "(a) Authorized packages containing hazardous materials may be offered for transportation in an overpack as defined in § 171.8 of this subchapter, if all of the following conditions are met: (1) The package meets the requirements of §§ 173.21 and 173.24 of this subchapter.",
+  "steps": [
+   [
+    "Before wrapping",
+    "Inventory each regulated product separately. Our two names are Acetone and Isopropanol. Note both IDs and the required labels and orientation before grouping."
+   ],
+   [
+    "Opaque wrap",
+    "The class is the same but two distinct IDs have disappeared. Reproduce the required outside information for each material. Apply OVERPACK where the specification packaging condition applies."
+   ],
+   [
+    "Last walk-around",
+    "Check required opposite orientation markings and visibility after the last shipping sticker. Reinspect any newly covered ID. An extra OVERPACK word alone cannot supply a missing product identity."
+   ]
+  ],
+  "purpose": "An overpack brings completed packages together. Plan the exterior communication by comparing what is inside with what remains visible outside.",
+  "read": [
+   "An overpack consolidates prepared packages for convenience or protection. Verify every inner package before grouping it. Check condition, authorization, compatibility, orientation and visibility. A wrapped pallet can hide the information required on a box even if it is perfectly legible underneath.",
+   "When representative marks and labels are not visible, reproduce the applicable proper names, identification numbers and required labels outside under § 173.25. Check separate mark requirements such as limited quantity displays. Where the specification packaging condition applies and representative required markings are hidden, mark OVERPACK in letters at least 12 mm high. Special Class 7 provisions require separate review. A single word cannot replace the hazard information.",
+   "For packages subject to orientation markings, maintain filling openings up and mark the overpack on opposite vertical sides with correct arrows. Assess whether materials could react dangerously together. Inspect again after stretch wrap, corner boards and dispatch labels are applied."
+  ],
+  "example": "An opaque wrap hides two acetone cartons and one approved isopropanol carton. A single visible Class 3 label cannot identify both names and numbers. Map each required visible detail back to the package types inside before releasing the overpack.",
+  "quiz": [
+   "What can opaque wrap remove?",
+   "Visibility",
+   "Chemical identity"
+  ]
+ },
+ {
+  "id": "13.1",
+  "title": "Build a basic description",
+  "term": "Basic description",
+  "def": "The core identification fields on a hazardous materials shipping paper",
+  "q": "Which field starts the ordinary basic description?",
+  "y": "Identification number",
+  "no": "Packing group",
+  "why": "Read columns 4, 2, 3 and then 5 when assigned. The packing group normally comes last.",
+  "section": "172.202",
+  "excerpt": "(1) The identification number prescribed for the material as shown in Column (4) of the § 172.101 table;",
+  "steps": [
+   [
+    "Column 4",
+    "Start with UN1090, the identification number for this verified product."
+   ],
+   [
+    "Columns 2 and 3",
+    "Copy Acetone and class 3. Include any required subsidiary hazard in parentheses for materials with one."
+   ],
+   [
+    "Build the line",
+    "Take column 4 first. Follow with 2, 3 and 5. The result is UN1090, Acetone, 3, II. Keep the label code, packaging references and mode limits on the preparation worksheet."
+   ]
+  ],
+  "purpose": "Read across one row to gather facts. Then rearrange selected facts for the shipping paper. Row order and document order differ.",
+  "read": [
+   "Write the identification number with prefix, proper shipping name, primary class or division with required subsidiary hazards in parentheses, and packing group in Roman numerals when assigned. Keep this sequence together. Do not insert a purchase order, warehouse code or carton count between elements. Check authorized additional information and any exceptions for the entry.",
+   "For the training order, each box contains two 2 L bottles. Two boxes contain 2 × 2 × 2 L = 8 L. Count the completed outer packages and identify the type. Record the total hazardous material quantity with units for each description. Preserve the difference between net product volume on this paper and the gross package weights used in the placarding exercise.",
+   "A late cancellation removes one isopropanol box. Recount both package types. The acetone line stays at 8 L. The second line becomes two boxes and 8 L. Do not combine the two descriptions into one 16 L entry merely because their class and group match."
+  ],
+  "example": "Practice excerpt only. 2 fiberboard boxes | UN1090, Acetone, 3, II | 8 L. A second line for 3 boxes with two 2 L bottles each of verified isopropanol reads 3 fiberboard boxes | UN1219, Isopropanol, 3, II | 12 L. These excerpts omit the remaining document elements.",
+  "quiz": [
+   "What field follows the hazard class in the ordinary acetone description?",
+   "Packing group",
+   "Shipment price"
+  ]
+ },
+ {
+  "id": "13.2",
+  "title": "Complete the paper",
+  "term": "Net quantity",
+  "def": "The amount of product excluding the packaging",
+  "q": "Four boxes each hold three one-liter bottles. What volume belongs on the line?",
+  "y": "12 liters",
+  "no": "4 liters",
+  "why": "Multiply four by three by one. Four counts boxes, not liters.",
+  "section": "172.202",
+  "excerpt": "(5) Except for transportation by aircraft, the total quantity of hazardous materials covered by the description must be indicated (by mass or volume, or by activity for Class 7 materials) and must include an indication of the applicable unit of measurement, for example, “200 kg” (440 pounds) or “50 L” (13 gallons).",
+  "steps": [
+   [
+    "Count packages",
+    "Three fiberboard boxes are on the pallet. Each contains two 2 L bottles. Record three boxes as the package count and type. The six bottles are inside those boxes."
+   ],
+   [
+    "Calculate net liters",
+    "Each box contains 2 × 2 L = 4 L. Multiply by three boxes to obtain 12 L. Keep kilograms of gross package weight on the loading worksheet."
+   ],
+   [
+    "Write the line",
+    "Use 3 fiberboard boxes, then UN1219, Isopropanol, 3, II, followed by 12 L. This excerpt omits the other required document information. Recount after any change."
+   ]
+  ],
+  "purpose": "There are two counts. Outer packages describe what the carrier receives. Inner quantities establish how much regulated product those packages contain.",
+  "read": [
+   "Start with a shipment that requires a shipping paper. The document might be a bill of lading or another accepted form. A title on a form proves nothing about the required contents. Confirm whether an exception applies to this exact material, packaging, route and status. A small quantity, parcel label or low invoice value is not by itself an exception. A regulated hazardous waste shipment has separate manifest requirements.",
+   "Prepare the required description legibly in English and avoid unauthorized shorthand. On a mixed freight paper, distinguish regulated entries by listing them first, using the permitted contrasting-color method, or putting an X in a column headed HM before the basic description. RQ may replace the X when appropriate. Review the specific highlighting allowance for reproductions. Number continuation pages consecutively and show the total count on the first page.",
+   "Records should connect the order number, packages, paperwork version and carrier pickup. Check for a second page after a late change. A driver who receives only the first page may have an incomplete description even when the page looks correct.",
+   "Write the identification number with prefix, proper shipping name, primary class or division with required subsidiary hazards in parentheses, and packing group in Roman numerals when assigned. Keep this sequence together. Do not insert a purchase order, warehouse code or carton count between elements. Check authorized additional information and any exceptions for the entry.",
+   "For the training order, each box contains two 2 L bottles. Two boxes contain 2 × 2 × 2 L = 8 L. Count the completed outer packages and identify the type. Record the total hazardous material quantity with units for each description. Preserve the difference between net product volume on this paper and the gross package weights used in the placarding exercise.",
+   "A late cancellation removes one isopropanol box. Recount both package types. The acetone line stays at 8 L. The second line becomes two boxes and 8 L. Do not combine the two descriptions into one 16 L entry merely because their class and group match."
+  ],
+  "example": "A single-page order grows to three pages. Mark the first as page 1 of 3 and number the next two consecutively. Scan the final printout for all regulated entries. Replace superseded copies through the site process.",
+  "quiz": [
+   "What does four boxes describe?",
+   "Package count",
+   "Net liters"
+  ]
+ },
+ {
+  "id": "13.3",
+  "title": "Verify emergency information",
+  "term": "Emergency contact",
+  "def": "A monitored telephone connection to someone with the required emergency information or immediate access to it",
+  "q": "A provider covers only the first of two required products. Is the paper ready?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The second product needs coverage too. A printed number alone cannot establish it.",
+  "section": "172.604",
+  "excerpt": "(1) Monitored at all times the hazardous material is in transportation, including storage incidental to transportation;",
+  "steps": [
+   [
+    "Scope",
+    "The agreement covers acetone. The new paper adds isopropanol. Obtain confirmation of coverage before using a single telephone entry for both descriptions."
+   ],
+   [
+    "Availability",
+    "The shipment passes through a terminal at 03:00. The number must still provide the required immediate assistance. A recorded promise to return a call later is inadequate."
+   ],
+   [
+    "Association",
+    "Identify the registered person by the appropriate name or assigned identifier and place the information in accordance with § 172.604. Associate different numbers with the descriptions to which they apply."
+   ]
+  ],
+  "purpose": "An answering service and a qualified emergency response service may both answer promptly. The difference is access to material-specific information without waiting for a callback.",
+  "read": [
+   "After building the basic description, apply the extra-entry rules. Screen technical names for G entries, RQ and hazardous substance identification, applicable waste or residue descriptions, inhalation hazard entries, applicable marine pollutant provisions and permits. Check what must also appear on the packages. Avoid inserting extra information in a way that disrupts the required sequence.",
+   "When required, the emergency response phone number must include the area code and be monitored throughout transportation, including incidental storage. A knowledgeable person with comprehensive response and mitigation information must be available directly or immediately through the answering person. A callback service is inadequate. For numbers outside the United States include access and other codes required to complete the call.",
+   "Associate the number with the applicable description. A prominent, readily identifiable single entry can serve the whole paper when it applies to all covered material. With a contracted service, identify the registered person by name, contract number or assigned identifier using the placement rules. Verify current coverage for each product and provide the provider current information as required."
+  ],
+  "example": "Two divisions of a company use different emergency service contracts. A combined paper lists one provider at the top. Confirm that it actually covers both products before consolidating. Otherwise associate the right number and identifier with each line.",
+  "quiz": [
+   "What keeps an emergency line available during transport?",
+   "Monitoring",
+   "A printed number alone"
+  ]
+ },
+ {
+  "id": "13.4",
+  "title": "Certify and retain",
+  "term": "Shipper certification",
+  "def": "A signed statement by an authorized person that the shipment meets the applicable requirements",
+  "q": "For an ordinary non-waste shipment how long does the person providing the paper generally keep it?",
+  "y": "Two years",
+  "no": "One year",
+  "why": "The provider generally keeps it for two years from acceptance by the initial carrier. One year is the ordinary highway carrier period.",
+  "section": "172.201",
+  "excerpt": "(e) Retention and Recordkeeping. Each person who provides a shipping paper must retain a copy of the shipping paper required by § 172.200(a), or an electronic image thereof, that is accessible at or through its principal place of business and must make the shipping paper available, upon request, to an authorized official of a Federal, State, or local government agency at reasonable times and locations. For a hazardous waste, the shipping paper copy must be retained for three years after the material is accepted by the initial carrier. For all other hazardous materials, the shipping paper must be retained for two years after the material is accepted by the initial carrier. Each shipping paper copy must include the date of acceptance by the initial carrier, except that, for rail, vessel, or air shipments, the date on the shipment waybill, airbill, or bill of lading may be used in place of the date of acceptance by the initial carrier. A motor carrier (as defined in § 390.5 of subchapter B of chapter III of subtitle B) using a shipping paper without change for multiple shipments of one or more hazardous materials having the same shipping name and identification number may retain a single copy of the shipping paper, instead of a copy for each shipment made, if the carrier also retains a record of each shipment made, to include shipping name, identification number, quantity transported, and date of shipment.",
+  "steps": [
+   [
+    "Draft 01",
+    "The worksheet lists three boxes. Before pickup, the customer cancels one. Mark the old draft superseded and check what has physically been removed."
+   ],
+   [
+    "Final 02",
+    "Reconcile the remaining two boxes with the new quantity and package evidence. The trained authorized signer uses the exact applicable certification language after resolving the changes."
+   ],
+   [
+    "Acceptance record",
+    "Archive the actual transport paper and required date. In the ordinary non-waste case the provider keeps the record two years after initial carrier acceptance. A highway carrier uses its own retention requirement."
+   ]
+  ],
+  "purpose": "The signer represents that the actual consignment meets the applicable requirements. The signature belongs to the shipment transaction, separate from employee training.",
+  "read": [
+   "For a required shipper’s certification, use the exact authorized statement from § 172.204 through a controlled form. Read the exceptions for the actual mode and circumstance. Confirm the signer is authorized and trained for the functions being certified. The certification addresses matters including classification, description, packaging, marking, labeling and condition for transport. A training certificate has a different purpose.",
+   "Before signing, compare the product file, package design evidence, completed carton, actual quantity, paper, emergency information and route. If one item conflicts, stop and resolve it. A signed paper should never be used to pressure a packer to ignore a discrepancy. Withdraw a superseded copy and ensure the carrier receives the corrected version.",
+   "For the person providing a shipping paper, § 172.201(e) generally requires a copy or accessible electronic image for two years after initial carrier acceptance, or three years for hazardous waste. For a highway carrier, check the separate one-year rule for other materials and three years for hazardous waste under § 177.817(f). Capture the required acceptance dates. Keep employee training records on their own retention schedule."
+  ],
+  "example": "A shipping clerk archives a draft before a pickup cancellation. The final signed document has different quantities. Archive the actual document used, with the acceptance date, in a retrievable system.",
+  "quiz": [
+   "Which ordinary non-waste record has the one-year carrier period?",
+   "Carrier copy",
+   "Provider copy"
+  ]
+ },
+ {
+  "id": "14.1",
+  "title": "Choose the right table",
+  "term": "Placard",
+  "def": "A large hazard display on a vehicle, freight container or certain packagings",
+  "q": "Can a Table 1 placard be waived just because the shipment weighs under 454 kilograms?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The cited weight exception concerns eligible Table 2 loads. It cannot waive a Table 1 duty.",
+  "section": "172.504",
+  "excerpt": "(a) General. Except as otherwise provided in this subchapter, each bulk packaging, freight container, unit load device, transport vehicle or rail car containing any quantity of a hazardous material must be placarded on each side and each end with the type of placards specified in tables 1 and 2 of this section and in accordance with other placarding requirements of this subpart, including the specifications for the placards named in the tables and described in detail in §§ 172.519…",
+  "steps": [
+   [
+    "280 kg · Class 3",
+    "Use the gross mass of eligible regulated packages already aboard. Do not substitute their net liquid volume. First check that no separate Table 1 or subsidiary requirement changes the case."
+   ],
+   [
+    "190 kg · Class 8",
+    "Add the new eligible packages to the same vehicle total. Both lines individually fall below the boundary. The exception does not reset for each order or supplier."
+   ],
+   [
+    "470 kg combined",
+    "The sum exceeds 454 kg. The ordinary weight exception fails. Now select the required placards for the categories and check the separate rules for cargo compatibility."
+   ]
+  ],
+  "purpose": "The vehicle is the unit of analysis for this ordinary Table 2 example. Check existing freight as well as the pickup being added.",
+  "read": [
+   "Start with the entire planned load. For each line, record the exact description, primary and subsidiary hazards, group, hazard zone when applicable, packaging type, gross package weight, regulatory status and loading facility. Include earlier pickups. Separate shipment quantity in liters from the gross mass of the packages. A liter of liquid does not necessarily weigh a kilogram.",
+   "First screen Table 1 of § 172.504(e). It includes specified categories such as Division 2.3 and 4.3 at any quantity under the general rule. Read the exact qualifiers for categories including 5.2, 6.1 and Class 7. Check subsidiary placarding under § 172.505. A small Table 1 package can change the required display even on an otherwise light vehicle.",
+   "For Table 2 evaluate the aggregate gross weight of the applicable materials. For eligible non-bulk highway packages below 454 kg the § 172.504(c) exception may apply. It excludes bulk packagings and materials subject to § 172.505. Check special exceptions and domestic Class 9 separately. Domestic relief from a Class 9 placard still leaves applicable bulk ID marking obligations."
+  ],
+  "example": "Eligible Class 3 boxes weigh 280 kg gross. Eligible Class 8 boxes weigh 190 kg gross. Each group is below 454 kg but together they weigh 470 kg. The vehicle misses the weight exception. Check placard selection and segregation separately.",
+  "quiz": [
+   "Which placarding table includes Division 4.3?",
+   "Table 1",
+   "Table 2"
+  ]
+ },
+ {
+  "id": "14.2",
+  "title": "Calculate the load",
+  "term": "Aggregate gross weight",
+  "def": "The combined weight of the relevant loaded packages including packaging",
+  "q": "Eligible Table 2 packages weigh 210 and 244 kilograms. Is the total less than 454?",
+  "y": "No",
+  "no": "Yes",
+  "why": "The sum equals 454. The exception requires a lower weight.",
+  "section": "172.504",
+  "excerpt": "(c) Exception for less than 454 kg (1,001 pounds). Except for bulk packagings and hazardous materials subject to § 172.505, when hazardous materials covered by table 2 of this section are transported by highway or rail, placards are not required on— (1) A transport vehicle or freight container which contains less than 454 kg (1001 pounds) aggregate gross weight of hazardous materials covered by table 2 of paragraph (e) of this section; or (2) A rail car loaded with transport vehicles or freight containers, none of which is required to be placarded.",
+  "steps": [
+   [
+    "One category",
+    "Only fully regulated Class 3 acetone packages totaling 500 kg gross are aboard. The Table 2 row names FLAMMABLE. The ordinary weight exception is unavailable."
+   ],
+   [
+    "Two categories",
+    "A separate eligible load combines 280 kg of Class 3 and 190 kg of Class 8. Where all conditions allow, DANGEROUS can replace the separate Table 2 placards. Check the 1,000 kg single-category rule at each facility."
+   ],
+   [
+    "Four faces",
+    "Trace the left side, right side, front and rear. The required display must be present on each side and each end under the applicable rules. Check visibility, condition and attachments."
+   ]
+  ],
+  "purpose": "Separate the choice of placard from where it is displayed. A package label and a vehicle placard may show the same number but have different specifications.",
+  "read": [
+   "For Table 2 evaluate the aggregate gross weight of the applicable materials. For eligible non-bulk highway packages below 454 kg the § 172.504(c) exception may apply. It excludes bulk packagings and materials subject to § 172.505. Check special exceptions and domestic Class 9 separately. Domestic relief from a Class 9 placard still leaves applicable bulk ID marking obligations.",
+   "For the single fully regulated 500 kg non-bulk acetone case, the Class 3 row directs you to FLAMMABLE. No exception is assumed. Display the required placards on both sides and both ends under the applicable rules. The offeror supplies required placards to the motor carrier before or at tender unless the vehicle already displays the required placards for that material. The motor carrier must meet its own display duties.",
+   "With two or more categories of non-bulk packages requiring different Table 2 placards, the DANGEROUS placard may be an alternative under § 172.504(b). Check loading location. At least 1,000 kg aggregate gross of one category loaded at one facility requires that category’s specified placard. DANGEROUS cannot replace a required Table 1 placard. Two products in Class 3 alone do not supply two different placard categories.",
+   "Check all faces from the appropriate direction, obstructions, damage, attachments and contrast. The standard placard side is at least 250 mm under § 172.519 with specific provisions and exceptions. A small package label on a trailer is not a placard."
+  ],
+  "example": "Change the mixed load to 1,050 kg of Class 3 loaded at one facility plus an eligible second Table 2 category. The specific Class 3 placard must appear. Do not approve DANGEROUS alone.",
+  "quiz": [
+   "What does the 454 kilogram figure represent?",
+   "Threshold",
+   "A volume"
+  ]
+ },
+ {
+  "id": "14.3",
+  "title": "Verify the vehicle",
+  "term": "Vehicle identification display",
+  "def": "A four-digit material number shown when a separate display requirement applies",
+  "q": "A vehicle needs placards. Can a rear view prove all required placements?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Inspect both sides and both ends. The rear shows only one face.",
+  "section": "172.516",
+  "excerpt": "(a) Each placard on a motor vehicle and each placard on a rail car must be clearly visible from the direction it faces, except from the direction of another transport vehicle or rail car to which the motor vehicle or rail car is coupled. This requirement may be met by the placards displayed on the freight containers or portable tanks loaded on a motor vehicle or rail car.",
+  "steps": [
+   [
+    "Same material",
+    "All packages in our example bear the same name and UN1090. They are loaded at one facility. There is no other cargo, and the exclusions have been checked."
+   ],
+   [
+    "4,100 kg",
+    "The gross mass meets the 4,000 kg threshold. With the other conditions met the four-digit ID display applies on each side and end using an authorized method."
+   ],
+   [
+    "Books added",
+    "Ordinary books defeat this particular no-other-material condition. Recalculate the placard obligation separately. The remaining Class 3 hazardous packages still require the applicable display."
+   ]
+  ],
+  "purpose": "A placard identifies a hazard category. A four-digit number identifies a material entry. Sometimes both appear together. Test the obligations separately.",
+  "read": [
+   "For the single fully regulated 500 kg non-bulk acetone case, the Class 3 row directs you to FLAMMABLE. No exception is assumed. Display the required placards on both sides and both ends under the applicable rules. The offeror supplies required placards to the motor carrier before or at tender unless the vehicle already displays the required placards for that material. The motor carrier must meet its own display duties.",
+   "A vehicle may need both hazard placards and a four-digit material identification display. Run the tests separately. Section 172.301(a)(3) addresses a large quantity of one hazardous material in non-bulk packages. For this provision, check the same proper shipping name and ID on each package, at least 4,000 kg aggregate gross weight, loading of all that material at one facility and no other cargo, hazardous or otherwise. Review the exclusions for Class 1, Class 7 and packages that do not require identification numbers.",
+   "When the rule applies, check the required display on both sides and ends under §§ 172.332 and 172.336. Use an authorized display design. Do not add an arbitrary paper number to a placard. A bulk shipment or another special hazard can have an independent ID requirement."
+  ],
+  "example": "Case A has 4,100 kg of matching fully regulated non-bulk acetone alone from one facility. Screen positive and arrange the authorized UN1090 material’s four-digit display. Case B adds a carton of ordinary office supplies. The no-other-material condition now fails. The Class 3 placard decision is still positive.",
+  "quiz": [
+   "Which vehicle display communicates a hazard category?",
+   "Placard",
+   "A package name"
+  ]
+ },
+ {
+  "id": "15.1",
+  "title": "Read the segregation table",
+  "term": "Segregation",
+  "def": "Keeping materials apart under rules intended to prevent dangerous contact",
+  "q": "An applicable grid cell contains X. Can ordinary separation in the same vehicle satisfy it?",
+  "y": "No",
+  "no": "Yes",
+  "why": "X prohibits the combination under the general table. O addresses separation that prevents mixing under its conditions.",
+  "section": "177.848",
+  "excerpt": "(2) The letter “X” in the table indicates that these materials may not be loaded, transported, or stored together in the same transport vehicle or storage facility during the course of transportation.",
+  "steps": [
+   [
+    "Paragraph (c)",
+    "Identify the actual materials. Division 4.2 and a Class 8 liquid fall under an express prohibition in this exercise. Opposite ends of the trailer do not remove it."
+   ],
+   [
+    "Table cell",
+    "For another pair within scope, align the exact row and column. X prohibits the combination under the applicable rule. O permits it only under separation conditions that prevent mixing if leakage occurs."
+   ],
+   [
+    "Notes and secondary hazards",
+    "Check qualifiers, footnotes, subsidiary label requirements and other applicable rules. A blank cell is not affirmative evidence of chemical compatibility."
+   ]
+  ],
+  "purpose": "A table cell answers one compatibility question. An express restriction or a stricter subsidiary hazard may settle the decision first.",
+  "read": [
+   "Confirm scope under § 177.848(a). Check express restrictions outside the grid first. For example, subject to the stated exception, Division 4.2 material cannot be stored, loaded or transported with Class 8 liquids. The rule also addresses cyanides with acids where mixing would generate hydrogen cyanide. These are reasons to stop and seek an authorized load plan, never to test compatibility by mixing.",
+   "Read one exact class or division down the side and the other across the top. Respect qualifiers such as liquid or hazard zone. X in the general table prohibits the combination under the applicable rule. O permits it only when separated so normal transportation leakage cannot cause contents to mix. A blank shows no restriction from that cell. Read notes, the asterisk directing explosive compatibility analysis, special class provisions and more restrictive required subsidiary label hazards.",
+   "For an O decision, document how separation actually prevents contact. Floor paint and arbitrary distance do not demonstrate containment. Consider the approved barriers, direction of potential leakage and cargo movement. If there is no validated plan, hold the combination for competent review."
+  ],
+  "example": "A proposal puts a Division 4.2 material and a Class 8 liquid at opposite ends. The express restriction in paragraph (c) applies in this example. Moving them farther apart does not satisfy it. Revise the shipment plan.",
+  "quiz": [
+   "Which grid symbol calls for separation to prevent mixing?",
+   "O",
+   "X"
+  ]
+ },
+ {
+  "id": "15.2",
+  "title": "Prepare and secure the load",
+  "term": "Securement",
+  "def": "Restraint that prevents package movement under normal transportation conditions",
+  "q": "A delivery leaves an open gap beside a pallet. What next?",
+  "y": "Recheck restraint before moving",
+  "no": "Rely on the departure check",
+  "why": "Removing freight can remove support. The original check covered a different load.",
+  "section": "177.834",
+  "excerpt": "(a) Packages secured in a motor vehicle. Any package containing any hazardous material, not permanently attached to a motor vehicle, must be secured against shifting, including relative motion between packages, within the vehicle on which it is being transported, under conditions normally incident to transportation. Packages having valves or other fittings must be loaded in a manner to minimize the likelihood of damage during transportation.",
+  "steps": [
+   [
+    "Carton to pallet",
+    "Inspect the arrangement and restraint of individual packages. Protect fittings and edges. The boxes must stay upright and cannot move dangerously relative to each other."
+   ],
+   [
+    "Pallet to vehicle",
+    "Check the approved unit restraint against the vehicle. Packaging film tying cartons together may do nothing to anchor the pallet. Use qualified staff and the approved load plan."
+   ],
+   [
+    "After unloading",
+    "A delivery removes adjacent cargo previously used as blocking. Reevaluate the remaining free space and securement before movement continues."
+   ]
+  ],
+  "purpose": "A unit can be stable internally while still being able to move inside the truck. Follow both paths from the carton to the trailer floor.",
+  "read": [
+   "A pallet has two movement problems. Cartons can move relative to one another and the unit can move relative to the vehicle. Check both. Maintain prescribed orientation through transport and protect valves, closures and fittings. Watch for top-heavy stacks, crush limits, slippery decks, empty spaces and mixed heights. Stretch wrap alone does not necessarily restrain the unit to the vehicle.",
+   "For applicable commercial motor vehicles, Part 393 Subpart I adds cargo securement rules. Examine the approved securement system, capacity, condition and suitability of its components, edge protection and anchor points. Check the applicable performance, working load limit and commodity-specific provisions. A single strength figure cannot specify a safe arrangement. Use a qualified load plan and personnel trained on the actual equipment.",
+   "Ask what happens during forward braking, side movement and acceleration. Identify which element controls motion in each direction. Verify restraints do not crush boxes or interfere with closures. If a stop removes adjacent freight that served as blocking, reassess what remains.",
+   "Before crossing the dock, identify the vehicle, assigned bay and actual load. Confirm the handbrake is securely set and all reasonable precautions are in place to prevent movement during loading and unloading. Apply site controls for the trailer restraint, wheel chocks when required, dock plate, equipment capacity and operator authorization. A green status light cannot settle a visibly mismatched trailer or unsafe floor.",
+   "Inspect the cargo area from a safe position. Look for damaged flooring, projecting hardware, incompatible residue, wet surfaces, unsecured previous cargo or unsuitable anchor points. Confirm the load plan matches what is already aboard. Escalate damage before work starts.",
+   "Keep fire away and prevent smoking or ignition activities in the vicinity during Class 3 loading and unloading. Protect closures and avoid tools that can compromise a package. Read the material-specific requirements. A cargo tank engine rule in § 177.837 has its own scope. Do not import a narrow exception into another operation."
+  ],
+  "example": "In a mock trailer the first delivery removes a pallet that filled a gap. The remaining wrapped carton stack can slide toward the door. Stop and have the authorized loader revise blocking or securement, then repeat the inspection.",
+  "quiz": [
+   "What can removing a pallet leave behind?",
+   "Gap",
+   "A stronger restraint by default"
+  ]
+ },
+ {
+  "id": "15.3",
+  "title": "Unload and hand off",
+  "term": "Receiving discrepancy",
+  "def": "A difference between expected conditions and what arrives",
+  "q": "A carton is hissing. Should a receiving clerk approach to replace a label?",
+  "y": "No",
+  "no": "Yes",
+  "why": "Treat the sound as a possible release. Withdraw and activate site procedures. Label repair would bring you closer.",
+  "section": "171.15",
+  "excerpt": "(a) General. As soon as practical but no later than 12 hours after the occurrence of any incident described in paragraph (b) of this section, each person in physical possession of the hazardous material must provide notice by telephone to the National Response Center (NRC) on 800-424-8802 (toll free) or 202-267-2675 (toll call).",
+  "steps": [
+   [
+    "Intact carton",
+    "The order and carton IDs differ. Hold the intact shipment administratively. Preserve the conflicting descriptions for the qualified reviewer. Keep custody clear."
+   ],
+   [
+    "Spreading stain",
+    "The same carton now shows a growing wet area. Stop routine handling. Withdraw, warn from safety and activate the emergency process. Do not approach to confirm the ID."
+   ],
+   [
+    "Incident record",
+    "From safe information capture event and discovery times. Tell the designated reporting lead who possessed the shipment. Determine notice and written-report duties separately."
+   ]
+  ],
+  "purpose": "A documentary mismatch and a possible loss of containment demand different first actions. Read the physical scene before attempting a paperwork correction.",
+  "read": [
+   "Document arrival, custody and the status of the carrier. Set vehicle movement controls for unloading. From a safe position consider shifted cargo or pressure against doors. Follow the approved opening procedure. If the load appears unstable, stop and request a qualified recovery plan. A leaking or heating package calls for emergency escalation before reconciliation.",
+   "For intact cargo, compare count, identification, orientation, visible condition and seal record with the expected delivery. Document exceptions and maintain any required segregation while the load is in transportation. Determine whether an event occurred during transportation and alert the reporting lead. A receiving signature does not establish that the material is safe to restock.",
+   "If the consignee refuses the load, identify who retains possession and who will perform any new offer. Reassess current condition and documentation. Original packaging and shipping papers may no longer represent the goods. Never automatically route damaged freight back through the same parcel process.",
+   "At tender, match the final package count, order, carrier, placards and emergency documents. Check the driver receives the applicable paper. For highway movement, required papers carried with others must be tabbed distinctly or appear first. At the controls, the driver must have them within immediate reach while restrained and either visible to someone entering the compartment or in the holder inside the driver’s door. Away from the controls use that holder or the driver’s seat.",
+   "Part 177 covers highway carriage and § 177.816 requires additional driver training. Read Part 174 for rail, 175 for aircraft and 176 for vessel carriage. A rail transfer, air connection or port movement introduces duties beyond this non-bulk truck case. Identify the next trained party before approving the route.",
+   "Part 178 addresses packaging specifications. Part 179 addresses tank car specifications. Part 180 covers continuing qualification and maintenance for regulated packagings such as specification cylinders and cargo tanks. Do not infer current qualification from an old specification mark. Route equipment records, test dates and exceptions to the specialist."
+  ],
+  "example": "One intact carton carries the wrong product ID but there is no evidence of a release. Place an administrative hold under the site procedure. In a second scenario, a wet stain spreads beneath it. Change to the emergency response plan before any further checking.",
+  "quiz": [
+   "Where do you find local emergency procedures?",
+   "Site plan",
+   "The product number"
+  ]
+ },
+ {
+  "id": "16.1",
+  "title": "Trace the complete shipment",
+  "term": "Reconciliation",
+  "def": "Checking that the physical load and its records agree after changes",
+  "q": "Three boxes are canceled before departure. Which records need a fresh check?",
+  "y": "Quantity and gross weight decisions",
+  "no": "Only the sales price",
+  "why": "Removing boxes changes the product total and may change placarding and securement. Price does not document the load.",
+  "section": "172.202",
+  "excerpt": "(5) Except for transportation by aircraft, the total quantity of hazardous materials covered by the description must be indicated (by mass or volume, or by activity for Class 7 materials) and must include an indication of the applicable unit of measurement, for example, “200 kg” (440 pounds) or “50 L” (13 gallons).",
+  "steps": [
+   [
+    "Identity",
+    "The draft repeats UN1090. Keep that number for acetone and use UN1219 for the confirmed isopropanol. Recalculate liters by product and match the revised paper to the cartons."
+   ],
+   [
+    "Weight",
+    "At 80 packages of 6 kg the gross total is 480 kg. Removing five brings the total to 450 kg. The eligible Table 2 weight result changes even though every package still contains regulated liquid."
+   ],
+   [
+    "Authorization",
+    "A covered label and an unverified destination change are still unresolved. Restore visibility and obtain independent approval. Repeat securement, paper and carrier checks before authorized handoff."
+   ]
+  ],
+  "purpose": "A release decision is the result of several independent checks. Fixing one discrepancy does not automatically clear the others.",
+  "read": [
+   "Use the practice notes in this lesson. You have 50 fully regulated boxes of pure acetone and 30 of verified isopropanol. Each box has two 2 L bottles and weighs 6 kg gross. One domestic highway pickup, non-bulk only, no exceptions, no other cargo. The products and approved designs have been verified by qualified staff. The draft lists UN1090 for both products. One shipping pouch covers a label. A caller requests a new destination.",
+   "Prepare the two shipping descriptions and calculate product liters and gross load weight. Check the PG II limited quantity screen, placards and single-material vehicle ID rule. Identify which discrepancies prevent release. State the evidence still needed for package condition, segregation, securement, emergency information, certification and authority.",
+   "Hold until the incorrect ID, obscured label and reroute are resolved through authorized channels. Repeat the affected checks and reconcile the signed final paper with what is actually loaded. For the practical test the instructor will change the facts."
+  ],
+  "example": "Acetone is 50 boxes and 200 L, UN1090, Acetone, 3, II. Isopropanol is 30 boxes and 120 L, UN1219, Isopropanol, 3, II. Gross weight is 80 × 6 = 480 kg. The 2 L inners fail this limited quantity route. Use FLAMMABLE for the single category, both sides and ends. The two products and weight preclude the single-material 4,000 kg rule.",
+  "quiz": [
+   "What order change removes cartons before departure?",
+   "Cancellation",
+   "An added pickup"
+  ]
+ }
+]

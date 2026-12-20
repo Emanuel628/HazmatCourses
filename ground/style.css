@@ -1,0 +1,27 @@
+#ground{max-width:52rem;padding-block:1.4rem 3rem;font-size:1.12rem}
+#ground h1{font-size:clamp(1.75rem,4vw,2.5rem);max-width:none;margin:1rem 0}
+#ground h2{font-size:1.38em;margin:1.2rem 0 .7rem}
+#ground p,#ground blockquote{margin:1rem 0;max-width:68ch}
+#ground article,.panel,.unit,.cert{padding:clamp(.8rem,3vw,1.6rem);border:1px solid var(--line);border-radius:.7rem;margin:1rem 0}
+#ground article{font-size:1.08em}
+#ground article h2:first-child{margin-top:0}
+#ground button,#ground select,#ground input,#ground textarea{background:white;color:var(--ink);padding:.65rem;max-width:100%;border:1px solid var(--muted);border-radius:.42rem;font:inherit;overflow-wrap:anywhere;white-space:normal}
+#ground button:is(:hover,[aria-pressed=true]),#ground .action{background:var(--ink);color:white}
+#ground button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--accent)}
+#ground input,#ground textarea,#options49 button,.unit button{display:block;width:100%;text-align:left;margin:.7rem 0}
+.controls,#profile{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;margin:1rem 0}
+.position{position:sticky;top:0;z-index:2;background:var(--ink);color:white;font-size:.88em;padding:.6rem .9rem;border-radius:.4rem}
+html:has(#ground:not([hidden])){scroll-padding-top:8rem}
+#ground figure{margin:1rem 0}
+#ground img{width:100%;height:auto}
+#ground .diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:block;max-width:10rem;margin:auto}
+.boardGrid,.steps,#cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.7rem;margin:1rem 0}
+.boardGrid figcaption{grid-column:1/-1}
+#cells span,#cells b{display:block}
+#cells{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));font-size:.9em}
+.hmt select{margin:.4rem 0}
+.callout,#ground blockquote,#cellHelp,.panel,#feedback49:not(:empty){background:var(--pale);border-left:4px solid var(--accent);padding:1rem;margin:1rem 0}
+#ground a{text-decoration:underline}
+#ground .cert{text-align:center;border:5px double}
+@media print{body:has(.cert) #ground>:not(.cert){display:none}body:has(.cert) #ground{padding:0}.cert{break-inside:avoid}}
+@media(max-height:480px){.position{font-size:.78rem;padding:.25rem}}

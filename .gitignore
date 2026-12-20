@@ -9,4 +9,5 @@ __pycache__/
 !/work/render_chart.py
 !/work/instructor-template.html
 !/work/accessibility.py
+!/work/test_ground.py
 node_modules/

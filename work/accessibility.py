@@ -24,8 +24,11 @@ with sync_playwright() as w:
                 p.check("#contrast")
             for route in ['contact','account','home','courses','ground','air','sea']:
                 if route in ['air','sea']:
-                    p.locator('.page:visible a').first.click()
-                p.locator(f'a[href="#{route}"]:visible').first.click()
+                    p.locator('nav a[href="#home"]').click()
+                    p.wait_for_selector('#home:visible')
+                if route=='courses':
+                    p.evaluate("location.hash='courses'")
+                else: p.locator(f'a[href="#{route}"]:visible').first.click()
                 p.wait_for_selector('#'+route,state='visible')
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,mode,route)
                 issues=p.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes[0].target])")
