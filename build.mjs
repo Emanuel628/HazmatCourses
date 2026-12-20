@@ -8,7 +8,7 @@ if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const brand = `<a class="brand" href="#home"><svg aria-hidden="true" width="38" height="40" viewBox="0 0 38 40"><path fill="#ffad26" d="M19 0 37 10 19 20 1 10z"/><path fill="currentColor" d="M1 13 17.5 22v18L1 31zm36 0L20.5 22v18L37 31z"/></svg>Hazmat Courses</a>`;
 const routes = [
- ['ground','49 CFR','Ground transportation','Pages 1–5 preview','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
+ ['ground','49 CFR','Ground transportation','Module 1 preview','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
  ['air','IATA / ICAO','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
  ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
 ];
@@ -46,7 +46,7 @@ ${read('shared/depot.svg')}
 <div class="grid">${routes.map(([id,name,mode,status,,path])=>`<a class="card" href="#${id}"><span class="mode">${icon(path,34)}<span class="status">${status}</span></span><h3>${name} ${icon('M3 12h17m-7-7 7 7-7 7')}</h3><span>${mode}</span></a>`).join('')}</div>
 </section></div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${routes.some(r=>r[0]===id)?'courses':'home'}">← ${routes.some(r=>r[0]===id)?'Course catalog':'Home'}</a><h1>${name}</h1>${body}</div>`).join('')}
-<div class="wrap" id="ground" hidden>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}${read('ground/1.1-04.html')}${read('ground/1.1-05.html')}</div>
+<div class="wrap" id="ground" hidden>${introduction}${read('ground/1.1-02.html')}${read('ground/1.1-03.html')}${read('ground/1.1-04.html')}${read('ground/1.1-05.html').replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')}${read('ground/module-1-remaining.html')}</div>
 </main>
 <footer><div class="wrap bar"><span>© 2026 Hazmat Courses</span>${read('shared/reading.html')}</div></footer>
 <script>
@@ -76,7 +76,7 @@ ${read('ground/orders.js')}
 function showRoute(){
  const hash=location.hash.slice(1)
  const main=document.querySelector('main')
- const index=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b'].indexOf(hash)
+ const index=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check'].indexOf(hash)
  const target=index>=0?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  lessonPages.forEach((page,i)=>page.hidden=i!==index)
  const heading=(lessonPages[index]||target).querySelector('h1')
