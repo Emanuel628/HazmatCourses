@@ -1,0 +1,39 @@
+import {test,before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {createServer} from 'node:net';
+let child,base;
+before(async()=>{
+ const socket=createServer();await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
+ const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
+ base='http://127.0.0.1:'+port;
+ child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'ignore'});
+ for(let i=0;i<100;i++){try{if((await fetch(base+'/health')).ok)return}catch{}await new Promise(r=>setTimeout(r,50))}
+ throw Error('Server failed to start');
+});
+after(()=>child?.kill());
+test('hosted HTML references external images',async()=>{
+ const html=await (await fetch(base)).text();
+ assert.match(html,/media\/everyday-products\.png/);
+ assert.doesNotMatch(html,/data:image\/png;base64,/);
+ assert.equal(html,readFileSync('Course.html','utf8'));
+});
+test('compression and security headers',async()=>{
+ const r=await fetch(base,{headers:{'Accept-Encoding':'gzip'}});
+ assert.equal(r.headers.get('content-encoding'),'gzip');
+ assert.equal(r.headers.get('x-frame-options'),'DENY');
+ assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+ await r.text();
+});
+test('image caching and conditional request',async()=>{
+ const url=base+'/media/forms.png';const r=await fetch(url);
+ assert.equal(r.headers.get('content-type'),'image/png');
+ assert.ok(r.headers.get('etag'));await r.arrayBuffer();
+ assert.equal((await fetch(url,{headers:{'If-None-Match':r.headers.get('etag')}})).status,304);
+});
+test('HEAD and unsupported routes',async()=>{
+ const r=await fetch(base,{method:'HEAD'});assert.equal(await r.text(),'');
+ assert.equal((await fetch(base+'/package.json')).status,404);
+ assert.equal((await fetch(base,{method:'POST'})).status,405);
+});
