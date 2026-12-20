@@ -74,15 +74,23 @@ button,select{font:inherit;border:1px solid currentColor;color:var(--ink);backgr
  .wrap{width:90%}
 }
 @media print{header,footer,.skip{display:none}}
-#ground{max-width:58rem;padding:clamp(2rem,5vw,4rem) 0}
+#ground{max-width:58rem;padding:clamp(1.25rem,3vw,2.5rem) 0}
+/* Shared lesson shell: every page uses the same reading axis. */
+#ground article{max-width:76ch;margin-inline:auto;min-width:0}
+#ground article[hidden]{display:none}
+#ground article>.kicker{margin-bottom:.65rem}
+#ground article>p:not(.kicker){color:var(--muted);margin-block:.25rem}
+#ground article>h1{margin-block:.65rem .75rem}
+#ground article>h1+p{margin-bottom:1rem}
+#ground article>.copy>h2:first-child{margin-top:1rem}
 #ground h1{max-width:none;font-size:clamp(2rem,4.3vw,3.25rem)}
-#ground figure{margin:2rem 0}
+#ground figure{margin:1.25rem 0}
 #ground img{display:block;width:100%;height:auto;border-radius:.75rem}
 #ground figcaption{font-size:.95rem;color:var(--muted);margin-top:.65rem}
-.copy{max-width:64ch;margin:auto;font-size:1.14rem;line-height:1.72}
-.copy p{margin:1em 0}
-.copy h2{font-size:1.42em;margin-top:1.5em}
-.copy section{padding:1.3em;background:var(--pale);border-left:4px solid var(--accent);margin-top:2em}
+.copy{width:100%;max-width:none;margin:0;font-size:1.08rem;line-height:1.65}
+.copy p{margin:.7em 0}
+.copy h2{font-size:1.42em;margin-top:1.2em}
+.copy section{padding:1.3em;background:var(--pale);border-left:4px solid var(--accent);margin-top:1.4em}
 .copy section h2{margin:0}
 .copy ul{padding-left:1.2em;margin-bottom:0}
 .copy li+li{margin-top:.55em}
