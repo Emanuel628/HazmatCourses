@@ -11,3 +11,6 @@ __pycache__/
 !/work/accessibility.py
 !/work/test_ground.py
 node_modules/
+
+/Course.html
+/Course.offline.html
