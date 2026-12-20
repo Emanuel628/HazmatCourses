@@ -54,7 +54,7 @@ ${read('shared/reading.js')}
 const lessonPages=[...document.querySelectorAll('#ground article')]
 const bookmark='49-preview-1.1-v2'
 function savePage(){
- try{localStorage.setItem(bookmark,JSON.stringify({hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground button[aria-expanded=true],#ground button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))}))}catch{}
+ try{localStorage.setItem(bookmark,JSON.stringify({hash:location.hash,scroll:scrollY,open:[...document.querySelectorAll('#ground article button[aria-expanded=true],#ground article button[aria-pressed=true]')].map(b=>b.getAttribute('aria-controls'))}))}catch{}
 }
 function toggle(button,active){
  const panel=document.getElementById(button.getAttribute('aria-controls'))
@@ -65,20 +65,16 @@ function toggle(button,active){
  panel.hidden=!active
  panel.setAttribute('role','status')
 }
-for(const b of document.querySelectorAll('#ground button[aria-controls]')){
+for(const b of document.querySelectorAll('#ground article button[aria-controls]')){
  b.onclick=()=>{toggle(b,b.hasAttribute('aria-pressed')||b.getAttribute('aria-expanded')!=='true');savePage()}
 }
 let saved
 try{saved=JSON.parse(localStorage.getItem(bookmark))
- for(const b of document.querySelectorAll('#ground button[aria-controls]'))if(saved?.open.includes(b.getAttribute('aria-controls')))toggle(b,true)
+ for(const b of document.querySelectorAll('#ground article button[aria-controls]'))if(saved?.open.includes(b.getAttribute('aria-controls')))toggle(b,true)
 }catch{}
 ${read('ground/orders.js')}
 const moduleExam=document.getElementById('module1assessment');
-for(const form of document.querySelectorAll('.knowledge-assessment,#module1assessment'))form.addEventListener('change',()=>{clearAssessment(form);const status=form.querySelector('.knowledge-score,#module1score');if(status)status.textContent=''});
-function clearAssessment(form){for(const q of form.querySelectorAll('fieldset')){delete q.dataset.result;for(const label of q.querySelectorAll('label'))delete label.dataset.answerResult;q.querySelector('.question-result')?.remove();const feedback=q.querySelector('.exam-feedback');feedback.hidden=true;delete feedback.dataset.result}}
-function gradeAssessment(form){clearAssessment(form);let score=0;const questions=[...form.querySelectorAll('fieldset')];for(const q of questions){const selected=q.querySelector('input:checked');const correct=selected?.value===q.dataset.correct;score+=Number(correct);q.dataset.result=correct?'Correct':'Incorrect';const marker=document.createElement('span');marker.className='question-result';marker.textContent=correct?' ✓':' ✕';marker.setAttribute('aria-label',correct?'Correct':'Incorrect');q.querySelector('legend').append(marker);for(const label of q.querySelectorAll('label')){const input=label.querySelector('input');if(input.value===q.dataset.correct)label.dataset.answerResult='correct';else if(input===selected)label.dataset.answerResult='incorrect'}const feedback=q.querySelector('.exam-feedback');feedback.hidden=false;feedback.dataset.result=q.dataset.result}return {score,total:questions.length}}
-moduleExam.addEventListener('submit',e=>{e.preventDefault();const {score,total}=gradeAssessment(moduleExam);document.getElementById('module1score').textContent='Score: '+score+' of '+total+' ('+Math.round(score/total*100)+'%).';});
-moduleExam.addEventListener('reset',()=>{clearAssessment(moduleExam);document.getElementById('module1score').textContent='';});
+${read('src/components/assessment.js')}
 const courseRoutes=['ground','ground-2','ground-3','ground-4','ground-4b','ground-5','ground-5b','ground-6','ground-1-check','ground-12-1','ground-12-2','ground-12-3','ground-12-4','ground-2-check','ground-13-1','ground-13-2','ground-13-3','ground-13-4','ground-3-check','ground-module1-exam'];
 ${read('ground/navigation.js')}
 function showRoute(){
@@ -104,7 +100,7 @@ function showRoute(){
   savePage()
  }
 }
-window.addEventListener('scroll',()=>{if(!document.getElementById('ground').hidden)savePage()},{passive:true})
+let saveTimer;window.addEventListener('scroll',()=>{clearTimeout(saveTimer);if(!document.getElementById('ground').hidden)saveTimer=setTimeout(savePage,150)},{passive:true});window.addEventListener('pagehide',()=>{if(!document.getElementById('ground').hidden)savePage()})
 window.addEventListener('hashchange',showRoute)
 showRoute()
 </script>
