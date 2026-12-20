@@ -3,8 +3,8 @@ const positions=new Map();
 function savePage(){
  if(!activeRoute||location.hash!=='#'+activeRoute)return;
  positions.set(activeRoute,scrollY);
- for(const page of pagesByRoute.values())for(const b of page.querySelectorAll('button[aria-controls]')){const id=b.getAttribute('aria-controls');if(b.getAttribute('aria-expanded')==='true'||b.getAttribute('aria-pressed')==='true')savedOpen.add(id);else savedOpen.delete(id)}
- writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...savedOpen]})
+ for(const b of pagesByRoute.get(activeRoute).querySelectorAll('button[aria-controls]')){const id=b.getAttribute('aria-controls');if(b.getAttribute('aria-expanded')==='true'||b.getAttribute('aria-pressed')==='true')savedOpen.add(id);else savedOpen.delete(id)}
+ writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...savedOpen],positions:Object.fromEntries(positions)})
 }
 function toggle(button,active){
  const panel=button.closest('article').querySelector('#'+CSS.escape(button.getAttribute('aria-controls')))
@@ -16,6 +16,7 @@ function toggle(button,active){
  panel.setAttribute('role','status')
 }
 const saved=readRecord(bookmark,null);
+for(const [route,scroll] of Object.entries(saved?.positions||{}))if(courseRoutes.includes(route)&&Number.isFinite(scroll))positions.set(route,Math.max(0,scroll));
 if(courseRoutes.includes(saved?.hash?.slice(1))&&Number.isFinite(saved.scroll))positions.set(saved.hash.slice(1),Math.max(0,saved.scroll));
 const savedOpen=new Set(Array.isArray(saved?.open)?saved.open:[]);
 function setupBookmark(page){
