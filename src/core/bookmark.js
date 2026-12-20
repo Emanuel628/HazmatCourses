@@ -1,4 +1,4 @@
-const bookmark='49-preview-1.1-v2'
+const bookmark=revisionKey('49-preview-1.1-v2')
 function savePage(){
  if(!courseRoutes.includes(location.hash.slice(1)))return;
  writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...pagesByRoute.values()].flatMap(page=>[...page.querySelectorAll('button[aria-expanded=true],button[aria-pressed=true]')]).map(b=>b.getAttribute('aria-controls'))})
