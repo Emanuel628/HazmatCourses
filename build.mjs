@@ -2,7 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
-const banner='data:image/png;base64,'+readFileSync('media/everyday-products.png','base64')
+const offline=process.argv.includes('--offline');
+const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
+const banner=asset('everyday-products.png')
 const introduction=read('ground/1.1-01.html').replace('PRODUCT_BANNER',banner)
 const email = process.env.CONTACT_EMAIL?.trim();
 if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
@@ -18,16 +20,16 @@ const pages = [
  ['account','Account','<p>Registration and sign-in will be available when enrollment opens. You can browse the course catalog without an account.</p>'],
  ...routes.filter(r=>r[0]!=='ground').map(([id,name,mode,status,who])=>[id,name,`<h2>${mode}</h2><p><strong>${status}.</strong> Enrollment is closed.</p><h2>Who this course is for</h2><p>${who}</p>`])
 ];
-writeFileSync('Course.html', `<!doctype html>
+writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hazmat Courses</title>
 <style>${read('shared/reading.css')}${read('ground/style.css')}${read('ground/navigation.css')}
-.conditions{background-image:url(data:image/png;base64,${readFileSync('media/conditions.png','base64')})}
-.orders{background-image:url(data:image/png;base64,${readFileSync('media/orders.png','base64')})}
-.product{background-image:url(data:image/png;base64,${readFileSync('media/forms.png','base64')})}</style>
+.conditions{background-image:url(${asset('conditions.png')})}
+.orders{background-image:url(${asset('orders.png')})}
+.product{background-image:url(${asset('forms.png')})}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
