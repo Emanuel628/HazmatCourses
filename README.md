@@ -8,6 +8,12 @@ Use a fictional name for testing. A perfect score opens the print dialog. Save t
 
 [Instructor materials](./Instructor.html) include a lesson plan, practical assessments, employer training record and employer certificate. The online certificate documents knowledge course completion only. Employers must verify applicable job duties, materials, site procedures, training and testing before certifying employees. This pilot needs specialist review before commercial use.
 
+## Railway
+
+Connect the main branch at the repository root. Railway reads the build command (`npm run build`), start command (`npm start`) and health check (`/health`) from railway.json. Generate a domain in the service networking settings to open the course at the root URL.
+
+For local preview use Node.js 24, run `npm run build` and then `npm start`. Open http://localhost:3000. The server uses the supplied PORT when available. It serves only the learner course and health endpoint. Public visitors can read the embedded exam answers.
+
 ## Development
 
 Run the following from the repository root with Python 3.
