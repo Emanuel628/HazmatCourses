@@ -37,7 +37,7 @@ A planning allowance of 320 minutes includes reading, source lookups, 50 lesson 
 
 Recruit first-time and experienced learners from outbound checking, packing, shipping documentation and dock operations. Time each module including the workbook. Record breaks, exam attempts, coaching and site assessment separately. For each role, report median and range, repeated errors and any unsafe decisions. Observe transfer on a new site-approved shipment. Require correction of unsafe errors, update the lesson or answer explanation, and retest with a different case. Set the advertised duration only after collecting results.
 
-The online 100% rule is a product decision. The HMR requires training and testing suited to actual work. The workbook is self-reviewed and instructors must independently verify assigned functions. See [PHMSA training guidance](https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements), [§ 172.702](https://www.ecfr.gov/current/title-49/section-172.702) and [§ 172.704](https://www.ecfr.gov/current/title-49/section-172.704).
+The 80% online threshold is a course policy. Learners review all responses. Below 80%, only missed questions are retested, with credit retained for correct answers. The HMR requires training and testing suited to actual work. The workbook is self-reviewed and instructors must independently verify assigned functions. See [PHMSA training guidance](https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements), [§ 172.702](https://www.ecfr.gov/current/title-49/section-172.702) and [§ 172.704](https://www.ecfr.gov/current/title-49/section-172.704).
 
 ## Release limits
 

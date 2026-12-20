@@ -50,9 +50,17 @@ function activateDemo(i,j){
 const app=document.querySelector('main')
 const key='WH49-v03'
 let state,remember=false,reviewing=false
-const blank=()=>({student:'',company:'',passed:[],labs:[],cases:[],notes:{},attempt:0,miss:[],last:null})
+const blank=()=>({student:'',company:'',passed:[],labs:[],cases:[],notes:{},attempts:[]})
 function readState(){
- try {return JSON.parse(localStorage.getItem(key))} catch {return null}
+ try {
+   const saved=JSON.parse(localStorage.getItem(key))
+   if(saved&&!saved.attempts){
+     // Legacy saves tracked missed IDs only. Never invent the selected distractor.
+     saved.attempts=saved.finished?[answerKey.map((value,i)=>[i,saved.miss.includes(i)?null:value])]:[]
+     saved.legacyAttempts=saved.finished?saved.attempt-1:0
+   }
+   return saved
+ } catch {return null}
 }
 function save(){
  if(!remember)return
@@ -81,7 +89,7 @@ function start(){
  '<h2>Prepare for the course</h2><p>Plan for about six hours including the workbook and exam. This is a first-run estimate. Work at your own pace. Use the current 49 CFR text or follow the section links online. Keep the printable workbook nearby. Use empty props with a trainer.</p>'+
  '<p>Practice focuses on domestic highway shipments in non-bulk packaging. Examples involving other modes, specialist materials and bulk operations teach when to refer a job. The employer must complete applicable site instruction, testing and certification.</p>'+
  '<details><summary>Explore the full syllabus</summary>'+cards()+'</details><nav>'+btn('Print workbook','printBook()')+'</nav>'+
- '<h2>Start your training</h2><form><label>Name on certificate<input maxlength="70" name="person" required></label><label>Employer<input maxlength="70" name="org" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. The 40/40 pass mark is course policy. A missed answer requires a full retake. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
+ '<h2>Start your training</h2><form><label>Name on certificate<input maxlength="70" name="person" required></label><label>Employer<input maxlength="70" name="org" required></label><label><input type="checkbox" name="remember"> Save my name, employer, answers and progress on this browser. Use only on a private device.</label><p>Without saving, closing or refreshing the tab clears your work. Pass with '+examPolicy.minimum+'% ('+examPolicy.required(exam.length)+' of '+exam.length+'). Review every answer. Below the passing score, retry only missed questions. Start the exam when you can finish in one sitting.</p><button class="primary">Start course →</button></form>')
  if(saved) document.querySelector('#resume p').textContent=saved.student+' · '+saved.passed.length+' of 50 lessons'
  app.querySelector('form').onsubmit=e=>{
   e.preventDefault()
@@ -90,7 +98,7 @@ function start(){
   if(!student||!company)return alert('Enter both a name and an employer.')
   remember=f.has('remember')
   if(remember&&saved&&!confirm('Replace the saved course on this browser?'))return
-  state={...blank(),student,company};save();page(0,0)
+  reviewing=false;state={...blank(),student,company};save();page(0,0)
  }
 }
 function erase(){if(confirm('Delete saved training on this browser?'))clearState()}
@@ -186,30 +194,56 @@ function finishUnit(i){
  if(reviewing)return results(false)
  menu()
 }
-let order,step
+const questions=exam.map(([module,prompt,correct])=>({module,prompt,correct}))
+const answerKey=questions.map(q=>q.correct)
+let order,step,round
+function ready(){
+ return state?.cases.length===11&&state.passed.length===50&&state.labs.length===11
+}
 function test(){
- if(state.cases.length!==11||state.passed.length!==50||state.labs.length!==11)return
- reviewing=false;state.finished=false;state.miss=[];state.attempt++
- order=shuffled(exam.map((_,i)=>i));step=0;save();ask()
+ if(!ready())return
+ const pending=examPolicy.next(answerKey,state.attempts)
+ if(!pending.length)return
+ reviewing=false
+ order=shuffled(pending)
+ step=0
+ round=[]
+ // Commit only complete rounds. An interrupted retest keeps the last graded result.
+ ask()
 }
 function ask(){
  const idx=order[step],item=exam[idx]
- draw('<small>Final exam · '+(step+1)+' of 40 · Attempt '+state.attempt+'</small><progress value="'+(step+1)+'" max="40"></progress><h2>'+item[1]+'</h2><div id="options"></div>')
+ const stage=state.attempts.length?'Missed questions':'Final exam'
+ draw('<small>'+stage+' · '+(step+1)+' of '+order.length+' · Attempt '+(state.attempts.length+1+(state.legacyAttempts||0))+'</small><progress value="'+(step+1)+'" max="'+order.length+'"></progress><h2>'+item[1]+'</h2><div id="options"></div>')
  options(item.slice(2),v=>{
-   if(v!==item[2])state.miss.push(idx)
-   if(++step<40)return ask()
-   state.finished=true;state.date=new Date().toLocaleDateString('en-US',{dateStyle:'long'});save();results(true)
+   round.push([idx,v])
+   if(++step<order.length)return ask()
+   state.attempts.push(round)
+   state.finished=true
+   state.date=new Date().toLocaleDateString('en-US',{dateStyle:'long'})
+   save()
+   results(true)
  })
 }
+function showReview(){document.getElementById("review").scrollIntoView()}
 function results(auto=false){
- if(!state?.finished||!state.attempt||state.passed.length!==50||state.cases.length!==11||state.labs.length!==11)return
- if(state.miss.length){
-  reviewing=true
-  draw('<small>Final exam • Attempt '+state.attempt+'</small><h1>'+(40-state.miss.length)+' of 40 correct</h1><p>Certificate locked. Review the missed decisions before retaking the full exam.</p>'+
-   state.miss.map(k=>{const [i,q,ok]=exam[k];return '<section>'+q+'<p><b>'+ok+'</b></p>'+btn('Review module '+(i+1),'page('+i+',0)')+'</section>'}).join('')+primary('Retake exam','test()'))
-  return
- }
- draw('<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • 40 / 40 correct (100%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+state.attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav>'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>')
+ if(!ready()||!state.finished)return
+ const score=examPolicy.score(answerKey,state.attempts)
+ if(!score.complete)return
+ reviewing=true
+ const attempt=state.attempts.length+(state.legacyAttempts||0)
+ const retry=primary('Retest missed questions ('+score.missed.length+')','test()')
+ const summary='<div class="screen"><small>Final exam • Attempt '+attempt+'</small>'+
+  '<h1>'+(score.passed?'Passed':'Below passing score')+' · '+score.percent+'%</h1>'+
+  '<p>'+score.correct+' of '+score.total+' correct overall. Passing score is '+examPolicy.minimum+'%.</p>'+
+  (score.passed?'<p>Your certificate is ready. You can review all answers below.</p>':
+  '<p>Your correct answers carry forward. Retry only the questions you missed. You need '+(examPolicy.required(score.total)-score.correct)+' more correct to pass.</p><nav>'+retry+'</nav>')+
+  '<nav>'+btn('Review answers','showReview()')+'</nav></div>'
+ const review='<div class="screen" id="review"><h2>Answer review</h2><p>Questions are shown in their original order. Filters use your latest answers.</p><div id="reviewBody"></div><nav>'+(score.passed?'':retry)+btn('Back to score','scrollTo(0,0)')+'</nav></div>'
+ const certificate='<div class="certificate"><br><small>Warehouse hazmat • 49 CFR</small><h1>Certificate of course completion</h1><strong></strong><p id="org"></p><p>completed the knowledge course</p><h2>From order to outbound truck</h2><p>Domestic highway • Non-bulk warehouse operations<br>50 lessons covering safety, security, classification, packaging,<br>hazard communication, shipping papers and loading</p><section>Final exam passed • '+score.correct+' / '+score.total+' correct ('+score.percent+'%)<br>Completed '+state.date+'<br>WH-49 • Pilot 0.3 • Attempt '+attempt+'</section><p>Knowledge assessment only. Employer certification of training and testing for assigned functions is separate under 49 CFR § 172.704(d).</p><br></div><nav>'+primary('Print certificate or save PDF','window.print()')+btn('Exit','start()')+btn('Clear this session',remember?'erase()':'start()')+'</nav>'
+ draw(summary+(score.passed?certificate:'')+review)
+ renderReview(document.querySelector('#reviewBody'),questions,state.attempts,i=>page(i,0))
+ if(!score.passed)return
  document.querySelector('strong').textContent=state.student
  document.querySelector('#org').textContent=state.company
  document.querySelector('.certificate').classList.toggle('compact',state.student.length>30||state.company.length>48)

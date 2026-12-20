@@ -72,23 +72,63 @@ with sync_playwright() as w:
    click('Resume course')
    assert p.evaluate("state.notes['1-0']==='Test note' && state.passed.length===9")
   print('Passed module',i+1,flush=True)
- click('Start final exam')
- for attempt in range(2):
-  for j in range(40):
-   answer=p.evaluate('exam[order[step]]['+str(3 if j==0 and not attempt else 2)+']')
+ initial=p.evaluate("JSON.stringify(state)")
+ def answer_round(count,wrong):
+  assert p.evaluate("order.length")==count
+  assert p.evaluate("new Set(order).size===order.length")
+  if count<40:
+   assert p.evaluate("JSON.stringify([...order].sort())===JSON.stringify(examPolicy.score(answerKey,state.attempts).missed.sort())")
+  for j in range(count):
+   answer=p.evaluate('exam[order[step]]['+str(3 if j<wrong else 2)+']')
    click(answer)
-  if not attempt:
-   assert '39 of 40' in p.inner_text('main')
-   assert p.evaluate("printRequests")==0 and not p.locator(".certificate").count()
-   p.locator('section button').first.click()
-   click('Back to results')
-   click("Retake exam")
+  width()
+  assert p.locator("#answerList section").count()==40
+  assert p.locator("#answerList .bad").count()==wrong
+  assert p.locator("#answerList .good").count()==40-wrong
+  assert str(40-wrong)+' of 40 correct' in p.inner_text("main")
+  assert p.locator(".certificate").count()==int(wrong<=8)
+  assert p.locator("button",has_text="Retest missed").count()==(0 if wrong<=8 else 2)
+  print("Round verified",count,"items,",wrong,"missed",flush=True)
+ click('Start final exam')
+ answer_round(40,10)
+ click('Review answers')
+ click('Incorrect (10)')
+ assert p.locator('#answerList section').count()==10
+ assert p.evaluate("state.attempts[0].slice(0,10).every(([id,v],i)=>{const t=document.querySelectorAll('#answerList section')[i].innerText;return t.includes(v)&&t.includes(exam[id][2])})")
+ click('Correct (30)')
+ assert p.locator('#answerList section').count()==30
+ p.locator('#answerList button').first.click()
+ click('Back to results')
+ p.locator("button",has_text="Retest missed").first.click()
+ answer_round(10,9)
+ assert p.evaluate("printRequests")==0
+ p.reload()
+ click('Resume course')
+ assert '77.5%' in p.inner_text('h1')
+ p.locator("button",has_text="Retest missed").first.click()
+ answer_round(9,8)
+ assert '32 / 40 correct (80%)' in p.inner_text('.certificate')
+ assert 'Attempt 3' in p.inner_text('#answerList')
+ assert p.evaluate("printRequests")==1
+ p.reload()
+ click('Resume course')
+ assert '32 / 40 correct (80%)' in p.inner_text('.certificate')
+ assert p.evaluate("printRequests")==0
+ p.evaluate("test()")
+ assert p.locator('.certificate').count()==1
+ for misses in [1,8]:
+  p.evaluate("(s)=>{state=JSON.parse(s);menu()}",initial)
+  click('Start final exam')
+  answer_round(40,misses)
  assert not errors,errors
  assert 'Sample Learner' in p.inner_text('.certificate')
- assert p.evaluate("printRequests")==1
- click("Print certificate or save PDF")
  assert p.evaluate("printRequests")==2
+ click("Print certificate or save PDF")
+ assert p.evaluate("printRequests")==3
  pdf('Sample Certificate.pdf',1)
+ with pymupdf.open('Sample Certificate.pdf') as cert:
+  text=cert[0].get_text()
+  assert '80%' in text and 'Answer review' not in text
  p.evaluate("state.student='W'.repeat(70);state.company='W'.repeat(70);results()")
  pdf('Test',1)
  b.close()

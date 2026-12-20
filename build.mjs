@@ -18,7 +18,7 @@ const units = workbook.map((exercise,i)=>{
 });
 if(units.length!==11 || units.flatMap(u=>u.pages).length!==50 || exam.length!==40) throw Error('Check course counts');
 const course = read('work/template.html')
- .replace('LEARNING_APP',()=>read('curriculum/app.js'))
+ .replace('LEARNING_APP',()=>read('shared/exam.js')+'\n'+read('curriculum/app.js'))
  .replace('IMAGES_HERE',()=>JSON.stringify(labels))
  .replace('HERO_HERE',()=>image('warehouse.png','png'))
  .replace('COURSE_DATA',()=>JSON.stringify({units,exam}).replaceAll('<','\\u003c'));
