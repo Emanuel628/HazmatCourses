@@ -1,8 +1,7 @@
 const courseMenu=document.getElementById('courseMenu'),courseSidebar=document.getElementById('courseSidebar');
 const progressKey=revisionKey('49-course-reviewed-v2');
 const prior=readRecord(progressKey,[]);
-const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)&&route!=='ground-module1-exam'):[]);
-if(Array.isArray(prior)&&readRecord(progressKey,null)?.includes('ground-module1-exam'))reviewed.add('ground-module1-exam');
+const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)):[]);
 function alignCourseSidebar(){const header=document.querySelector('body > header');document.documentElement.style.setProperty('--course-menu-top',((header?.offsetHeight||0)+12)+'px')}
 window.addEventListener('resize',alignCourseSidebar);
 function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));document.body.classList.toggle('course-nav-open',open);alignCourseSidebar();if(!courseMenu.hidden)courseMenu.focus({preventScroll:true})}
