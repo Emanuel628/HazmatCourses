@@ -1,17 +1,20 @@
-<aside class="reading" aria-label="Reading tools">
+<aside class="reading" aria-label="Accessibility resources">
  <details id="displayOptions">
-  <summary>Accessibility</summary>
-  <div class="settings"><label><input type="checkbox" id="readingEnabled">Enable enhanced display</label>
-   <label>Text size
-    <select id="textSize">
-     <option value="">Standard</option>
-     <option value="large">Large</option>
-     <option value="largest">Extra large</option>
-    </select>
-   </label>
-   <label><input type="checkbox" id="spaced">More spacing</label>
-   <label><input type="checkbox" id="contrast">High contrast</label>
-   <button type="button" id="resetDisplay">Reset display</button>
+  <summary><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><path d="M4 8l8 2 8-2M12 10v5m0 0-4 6m4-6 4 6"/></svg> Accessibility</summary>
+  <div class="access-panel">
+   <div class="access-intro"><h2>Accessibility &amp; display</h2><p>Make learning more comfortable for you. Keyboard navigation and assistive technology support do not require these settings.</p></div>
+   <div class="settings">
+    <label class="access-master"><span><strong>Personalize your display</strong><small>Optional adjustments are off by default.</small></span><input type="checkbox" id="readingEnabled"></label>
+    <fieldset id="displayPreferences"><legend>Display preferences</legend>
+     <label class="access-option"><span><strong>Text size</strong><small>Increase text for easier reading.</small></span><select id="textSize"><option value="">Standard</option><option value="large">Large (125%)</option><option value="largest">Extra large (150%)</option></select></label>
+     <label class="access-option"><span><strong>More spacing</strong><small>Increase spacing between words and lines.</small></span><input type="checkbox" id="spaced"></label>
+     <label class="access-option"><span><strong>High contrast</strong><small>Use stronger foreground and background colors.</small></span><input type="checkbox" id="contrast"></label>
+     <label class="access-option"><span><strong>Reduce motion</strong><small>Limit animations and smooth scrolling.</small></span><input type="checkbox" id="reduceMotion"></label>
+     <label class="access-option"><span><strong>Underline links</strong><small>Make text links easier to identify.</small></span><input type="checkbox" id="underlineLinks"></label>
+    </fieldset>
+    <button type="button" id="resetDisplay">Reset to defaults</button><p id="displayStatus" role="status" class="access-status"></p>
+   </div>
+   <section class="access-support"><h3>Need accessibility assistance?</h3><p>Our goal is accessible training for everyone. We use WCAG 2.2 AA as a development target; full conformance has not yet been verified. Contact us to report a barrier or request an accommodation.</p><a href="#contact">Contact support</a> <a href="https://www.w3.org/WAI/standards-guidelines/wcag/">About WCAG</a></section>
   </div>
  </details>
 </aside>
