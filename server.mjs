@@ -1,6 +1,5 @@
-import {photos} from './src/components/photos.mjs';
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { invitations } from './src/invitations.mjs';
@@ -16,12 +15,15 @@ const load = (file, type, compress = false) => {
 };
 const course = load('./Course.html', 'text/html; charset=utf-8', true);
 const invite=invitations(JSON.parse(course.variants.identity.toString().match(/const trainingCatalog=(.+);/)[1]));
-const assets = new Map(['conditions.png','orders.png','forms.png','everyday-products.png'].map(name =>
-  ['/media/'+name, load('./media/'+name, 'image/png')]));
+const assets = new Map();
+const mediaTypes = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
+for (const entry of readdirSync(new URL('./media/',import.meta.url),{withFileTypes:true})) {
+  const name=entry.name;
+  const type=mediaTypes[name.split('.').pop().toLowerCase()];
+  if(entry.isFile() && type && /^[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(name)) assets.set('/media/'+name,load('./media/'+name,type));
+}
 const curriculum=JSON.parse(readFileSync(new URL('./courses/ground/curriculum.json',import.meta.url),'utf8'));
 const revision=course.variants.identity.toString().match(/const courseRevision="([a-f0-9]+)"/)[1];
-for(const name of Object.keys(photos))assets.set('/media/'+name+'.jpg',load('./media/'+name+'.jpg','image/jpeg'));
-assets.set('/media/inter.woff2',load('./media/inter.woff2','font/woff2'));
 for(const route of curriculum.groups.flatMap(g=>g.pages))assets.set('/pages/'+revision+'/'+route+'.html',load('./generated/pages/'+route+'.html','text/html; charset=utf-8',true));
 const port = Number(process.env.PORT || 3000);
 
