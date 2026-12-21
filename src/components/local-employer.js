@@ -35,13 +35,13 @@ function localEmployer({table,button,metrics}){
   $id('edDialog').showModal()
  }
  function roster(id,rows,actions){
-  const headers=['Student','Course','Status','Reading','Latest practice']
+  const headers=['Student','Course','Status','Preview reading','Module 1 practice']
   if(actions)headers.push('Student view')
   table(id,headers,rows.map(({person,course,status,percent,attempts,record})=>{
    const last=attempts.at(-1)
    const badge=node('span',status)
-   badge.className='ed-tag '+(record?'done':percent?'started':'')
-   const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',last?last.score+'/'+last.total:'—']
+   badge.className='ed-tag '+(percent===100?'done':percent?'started':'')
+   const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',record?'Passed · '+record.score+'/'+record.total:last?'Latest · '+last.score+'/'+last.total:'—']
    if(actions)cells.push(button(person.id===learner.id?'My learning':'Open as student',()=>openLocalLearner(person)))
    return cells
   }))
@@ -50,7 +50,7 @@ function localEmployer({table,button,metrics}){
   const search=$id('edSearch').value.trim().toLowerCase()
   const filter=$id('edStatus').value
   const course=$id('edCourse').value
-  const matches=localAssignments().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter)&&(!course||r.course.name===course))
+  const matches=localAssignments().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter||(filter==='Module 1 practice passed'&&r.record))&&(!course||r.course.name===course))
   $id('edResults').textContent='Assignments found · '+matches.length
   roster('edDirectory',matches,true)
   const completed=matches.filter(r=>r.record)
@@ -61,13 +61,13 @@ function localEmployer({table,button,metrics}){
  }
  function render(){
   const list=localAssignments()
-  const completed=list.filter(r=>r.record)
-  const started=list.filter(r=>r.percent||r.attempts.length)
+  const count=status=>list.filter(row=>row.status===status).length
   metrics([
-   ['Local students',learners().length,list.length+' assignments'],
-   ['Practice complete',completed.length,'Reading and assessment'],
-   ['In progress',started.length-completed.length,'Activity without a record'],
-   ['Not started',list.length-started.length,'Includes planned courses']
+   ['Students',learners().length,list.length+(list.length===1?' assignment':' assignments')],
+   ['Module 1 practice passed',list.filter(row=>row.record).length,'Practice records'],
+   ['In progress',count('In progress'),'Assignments'],
+   ['Not started',count('Not started'),'Available assignments'],
+   ['Awaiting release',count('Awaiting release'),'Planned assignments']
   ])
   roster('localSummary',list.slice(-4).reverse(),false)
   directory()

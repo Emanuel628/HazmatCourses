@@ -103,10 +103,10 @@ const refreshContacts=(()=>{
     const result=await fetch('/api/invitations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+access.value},
      body:JSON.stringify({email:person.email,course:course.id})})
     if(!result.ok)throw Error()
-    message.textContent=course.name+' assigned. Email accepted for delivery to '+person.email+'.'
+    message.textContent=course.name+' assigned. Accepted for delivery to '+person.email+'.'
     actions.replaceChildren(link)
    }catch{
-    message.textContent='Assignment saved. Delivery could not be confirmed. Check your code or use the email draft.'
+    message.textContent='Saved on this device. Delivery unconfirmed. Check your code or use the email draft.'
     send.disabled=false
    }finally{submit.disabled=false}
   }
@@ -120,7 +120,7 @@ const refreshContacts=(()=>{
   if(!course)return
   const person=save(assignment,course)
   if(!person)return
-  message.textContent=course.name+' assigned to '+person.name+'.'
+  message.textContent='Saved on this device. '+course.name+' assigned to '+person.name+'.'
   offerEmail(person,course,true)
  }
  return people=>{

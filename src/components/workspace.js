@@ -24,7 +24,7 @@ function stats(person,fromStorage=false){
  const attempts=Array.isArray(history)?history.filter(a=>a&&a.total>0&&Number.isInteger(a.score)&&a.score<=a.total):[]
  const latest=done.has(assessmentRoute)?attempts.at(-1):null
  const record=module1Pages.every(x=>done.has(x))&&latest&&latest.score/latest.total>=.8?latest:null
- const status=pages===requiredPages.length?(record?'Practice complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
+ const status=pages===requiredPages.length?(record?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
  return {done,pages,lessons,percent,attempts,record,status}
 }
 function recordAttempt(detail){
@@ -52,22 +52,26 @@ function renderDashboard(){
  const person=learners().find(p=>p.id===learner.id)||learner
  $id('myAssignments').replaceChildren(...assignedCourses(person).map(c=>
   routeLink(c.id==='ground'?'ground-overview':c.id,c.name+' - '+c.availability)))
- const ring=dash.querySelector('.learning-ring')
- ring.style.setProperty('--progress',percent+'%')
- ring.setAttribute('aria-label','Available preview progress '+percent+' percent')
  dash.querySelectorAll('progress').forEach(p=>{p.value=percent;p.textContent=percent+'%'})
  const resume=readRecord(bookmark,null)?.hash?.slice(1)
  const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
- const route=first?(valid?resume:first):(!record?assessmentRoute:'ground-22-5')
+ const route=first?(valid?resume:first):(!record?assessmentRoute:requiredPages.at(-1))
+ const group=curriculum.groups.find(g=>g.pages.includes(route))
+ set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
+ $id('overviewRecord').hidden=!record
+ $id('practiceAction').hidden=route===assessmentRoute
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
-  a.textContent=!first?'Review preview →':valid?'Continue learning →':'Start learning →'
+  a.textContent=route===assessmentRoute?'Open Module 1 practice assessment →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
  })
  const next=dash.querySelector('[data-next]')
- next.textContent=first?'Next unfinished page · '+pageTitles[first]:record?'Review completed preview':'Open Module 1 practice assessment'
- next.href='#'+(first||(record?'ground-22-5':assessmentRoute))
+ next.hidden=!first||first===route
+ if(first){
+  next.href='#'+first
+  next.textContent='Next unfinished page · '+pageTitles[first]
+ }
  $id('lessonStats').replaceChildren(...lessonGroups.map(g=>{
   const list=[...g.required,g.completion]
   const line=node('p','')

@@ -26,7 +26,7 @@ const groups = [
 ]
 
 export function courseGuide(routes,icon){
-  const catalog=new Map(routes.map(route=>[route[0],route]))
+  const catalog=new Map(routes.map(route=>[route.id,route]))
   return `<div class="pathway">
     <p class="path-lead">Choose the work you do. If you have several duties, check each group that applies to you.</p>
     <div class="path-filters" role="group" aria-label="Filter by task">
@@ -38,12 +38,12 @@ export function courseGuide(routes,icon){
     ${groups.map(({title,intro,cards},index)=>`<section data-group="${index+1}">
       <h2>${title}</h2><p>${intro}</p>
       <div class="path-grid">${cards.map(([id,task,description])=>{
-        const [,name,,status,,symbol]=catalog.get(id)
+        const {name,status,symbol,target,action}=catalog.get(id)
         const preview=id==='ground'
-        return `<a class="path-card" href="#${preview?'ground-overview':'ground'}">
+        return `<a class="path-card" href="#${target}">
           <span class="path-top">${icon(symbol,28)}<span class="path-status${preview?' available':''}">${preview?'Free DOT preview':status}</span></span>
           <h3>${task}</h3><strong>${name}</strong><span>${description}</span>
-          <span class="path-link">${preview?'View free preview':'Explore DOT preview instead'} <span aria-hidden="true">→</span></span>
+          <span class="path-link">${action} <span aria-hidden="true">→</span></span>
         </a>`
       }).join('')}</div>
     </section>`).join('')}

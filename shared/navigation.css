@@ -22,25 +22,28 @@ footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
 .photo-credits small{display:block;max-width:32ch;line-height:1.8}
 .photo-credits a{text-decoration:underline}
 .site-footer :is(a,summary):focus-visible{outline:3px solid #ffca73;outline-offset:4px}
-@media(max-width:62rem){
- body>header .bar{gap:.35rem}
- body>header nav{width:100%;justify-content:space-between;gap:.35rem}
- .site-footer .footer-main{grid-template-columns:1fr 1fr;gap:1.25rem}
- .footer-brand{grid-column:1/-1}
- .footer-brand p{max-width:56ch}
-}
-@media(max-width:39rem){
- body>header nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
- body>header nav .student-link{grid-column:1/-1;justify-content:center}
- body>header nav a{padding:.25rem}
- .site-footer .footer-main{grid-template-columns:minmax(0,1fr);padding-block:1.5rem}
- .footer-utilities{width:100%}
-}
-@media(min-width:23rem) and (max-width:39rem){
- html:not([data-size]):not([data-spaced]) body>header nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- html:not([data-size]):not([data-spaced]) body>header nav a:not(.student-link){flex-direction:column;gap:.25rem;padding:.25rem 0;font-size:.9rem;text-underline-offset:.2rem}
-}
 
-/* Header and footer use the same outer gutters as the course workspace. */
-body>header>.wrap,.site-footer>.wrap{width:calc(100% - 2 * var(--page-gutter));max-width:none;margin-inline:auto}
-body>header .bar{min-height:4.25rem;padding-block:.55rem;justify-content:space-between}
+body>header .bar{min-height:4.25rem;gap:.5rem;padding-block:.5rem}
+#siteMenu,#accessJump{display:none}
+.site-footer nav a{min-height:44px}
+body[data-page=workspace] .footer-main{display:flex;gap:1rem;flex-wrap:wrap;padding-block:.5rem}
+body[data-page=workspace] .footer-main :is(.footer-brand p,h2,nav[aria-label="Footer learning"],nav a:not([href="#contact"])){display:none}
+body[data-page=workspace] .footer-main nav{width:auto}
+body[data-page=workspace] .footer-bottom{align-items:center}
+body[data-page=workspace] .footer-main{align-items:center;justify-content:space-between}
+.footer-utilities,.reading,.photo-credits{min-width:0;max-width:100%}
+.footer-utilities{align-items:flex-start}
+@media(max-width:62rem){
+ #siteMenu,#accessJump{display:inline-flex;align-items:center;justify-content:center;font-weight:650;padding:.55rem .8rem}
+ body>header .brand{max-width:100%;font-size:1.15rem;gap:.4rem}
+ body>header .brand svg{width:2rem;height:2.25rem}
+ body>header .bar{min-height:4rem}
+ body>header nav{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem}
+ body>header nav a{padding:.5rem}
+ .site-footer .footer-main{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:1rem;padding-block:1.5rem}
+ .footer-brand{grid-column:1/-1}
+ .footer-brand p{display:none}
+ .footer-bottom{padding-block:.75rem;gap:.25rem}
+ .footer-utilities{gap:.5rem 1rem}
+ .site-footer nav h2{font-size:1rem}
+}

@@ -2,24 +2,25 @@
  <div class="ed-line">
   <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span id="edContext">Demonstration data · December 21, 2026</span></div>
   <label>Workspace
-   <select id="edMode"><option value="local">My employer</option><option value="demo">Sample company demo</option></select>
+   <select id="edMode"><option value="local">On this browser</option><option value="demo">Sample company</option></select>
   </label>
+  <button class="ed-primary" data-view="assign">Assign training</button>
  </div>
  <nav aria-label="Employer dashboard" id="edNav">
   <button data-view="overview" aria-pressed="true">Overview</button>
   <button data-view="people">Employees</button>
-  <button data-view="assign">Assign Training</button>
+  <button data-view="assign">Assign training</button>
   <button data-view="certs">Certificates</button>
-  <button data-view="orders">Purchase History</button>
-  <button data-view="settings">Account Settings</button>
+  <button data-demo data-view="orders">Purchase history</button>
+  <button data-view="settings">Account settings</button>
  </nav>
  <section data-panel="overview">
   <h2 class="ed-sr">Overview</h2>
   <dl class="ed-stats" id="edStats"></dl>
   <div data-local class="ed-box">
-   <div class="ed-line"><h2>Course assignments</h2><button data-view="people">View all students →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
-   <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
+   <div class="ed-line"><h2>Assignment summary</h2><button data-view="people">View all students →</button></div>
    <div id="localSummary"></div>
+   <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
   </div>
   <div data-demo class="ed-grid">
    <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
@@ -27,14 +28,16 @@
   </div>
  </section>
  <section data-panel="people" class="ed-box" hidden>
-  <div class="ed-line"><h2>Employees</h2><button class="ed-primary" data-view="assign">Assign Training</button></div>
+  <div class="ed-line"><h2>Employees</h2><button class="ed-primary" data-view="assign">Assign training</button></div>
   <div class="ed-fields">
    <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
-   <label>Course<select id="edCourse"><option value="">All courses</option></select></label>
-   <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label>
+   <details id="edFilters"><summary>Filters</summary><div class="ed-fields"><label>Course<select id="edCourse"><option value="">All courses</option></select></label>
+   <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label></div></details>
   </div>
-  <section data-local class="contacts">
-   <h3>Student contacts</h3>
+  <p id="edResults" role="status"></p><button id="edClear" hidden>Clear filters</button><div id="edDirectory"></div>
+  <div data-local><h3 id="practiceHeading">Practice records</h3><div id="localRecords"></div></div>
+  <details id="contactEditor" data-local class="contacts">
+   <summary>Add or edit a contact</summary>
    <form id="edContact" class="ed-fields">
     <label>Student name<input name="student" required maxlength="60" autocomplete="off" list="localNames" placeholder="Choose or enter a name"></label>
     <label>Student email<input name="email" type="email" required maxlength="254" autocomplete="off" placeholder="student@example.com"></label>
@@ -42,13 +45,11 @@
    </form>
    <p id="contactMessage" role="status"></p>
    <div id="contactList"></div>
-  </section>
-  <p id="edResults" role="status"></p><div id="edDirectory"></div>
-  <div data-local><h3>Practice records</h3><div id="localRecords"></div></div>
+  </details>
  </section>
  <section data-panel="assign" hidden>
   <div data-demo class="ed-box">
-   <h2>Assign Training</h2>
+   <h2>Assign training</h2>
    <p>Simulate a purchase and enrollment for one employee. Use a fictional name. No payment, invitation or course access is created.</p>
    <form id="edAssign" class="ed-fields">
     <label>Employee name<input name="employee" list="edNames" maxlength="50" required placeholder="Choose or enter a name" autocomplete="off"></label>
@@ -58,24 +59,24 @@
    </form>
    <p id="edMessage" role="status"></p>
   </div>
-  <section data-local class="ed-box"><h2>Assign Training</h2>
+  <section data-local class="ed-box"><h2>Assign training</h2>
 
    <!--LOCAL-->
   </section>
  </section>
  <section data-panel="certs" class="ed-box" hidden>
   <h2>Certificates</h2>
-  <p data-local>Find all course certificates awarded to a student. Practice results are available under Employees.</p>
+  <p data-local>Find all course certificates awarded to a student. </p><button data-local data-view="people" data-records>View practice records</button>
   <p data-demo>Sample awards and dates for the demonstration roster only.</p>
   <label>Search by student name<input id="edFind" type="search" placeholder="First or last name"></label>
   <div id="edCertificates"></div>
  </section>
  <section data-panel="orders" class="ed-box" hidden>
-  <h2>Purchase History</h2><p data-local>No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
+  <h2>Purchase history</h2><p data-local>No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
   <div data-demo id="edOrders"></div>
  </section>
  <section data-panel="settings" class="ed-box" hidden>
-  <h2>Account Settings</h2>
+  <h2>Account settings</h2>
   <p>Anyone using this browser can view and change this profile. The contact email is not a sign-in address.</p>
   <form class="ed-fields" id="edSettings">
    <label>Full name<input name="fullName" maxlength="80" autocomplete="name"></label>
@@ -83,7 +84,7 @@
    <label>Contact email<input name="email" type="email" maxlength="254" autocomplete="email"></label>
    <button class="ed-primary">Save changes</button>
   </form>
-  <section class="contacts"><h3>Password</h3><p>Sign-in is disabled. This workspace has no account password to change.</p></section>
+
   <p id="edSaved" role="status"></p>
  </section>
  <dialog id="edDialog" aria-labelledby="edDocTitle">

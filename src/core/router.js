@@ -13,6 +13,7 @@ async function showRoute(event){
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
  const target=activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
  if(target.id==='student-dashboard')renderDashboard()
  if(target.id==='team')renderTeam()
  if(target.id==='module-record')renderRecord()

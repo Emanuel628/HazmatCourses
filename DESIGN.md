@@ -1,9 +1,32 @@
-# Site design and lesson planning
+# Hazmat Courses interface
 
-## Site layout
+## Choose training
 
-A first-time visitor needs to know who the training serves, which course fits the shipment and whether enrollment is open. The heading identifies the audience. One prominent action leads to a catalog. The three course links pair a code with a plain-language transport mode and a written status. Each detail page leads back to the catalog.
+The homepage starts with a free DOT / 49 CFR preview and a course finder. The preview covers Module 1 and the available portion of Module 2. It awards no certification. Use the catalog in `src/components/catalog.mjs` for details, finder results and destinations.
 
-- Keep the temporary brand at the upper left and Home, Contact and Account in the same order on every page. The [U.S. Web Design System header guidance](https://designsystem.digital.gov/components/header/) informed this short navigation. On phones the links sit below the brand and stay visible.
-- Give each view one visible main heading and use named landmarks, keyboard focus and a skip link. See the [W3C page structure tutorial](https://www.w3.org/WAI/tutorials/page-structure/).
-- Put reading controls under Accessibility in the footer across the site. Keep visible focus, contrast and text reflow available by default. Check keyboard access and enlarged text separately from automated scans. See [USWDS footer guidance](https://designsystem.digital.gov/components/footer/) and [W3C reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+| Offering | Availability |
+| --- | --- |
+| DOT / 49 CFR ground transportation | Free preview |
+| IATA / ICAO air transportation | Planned |
+| IMDG sea transportation | Planned |
+| CDL Hazmat crash course | Coming soon |
+| CDL Hazmat practice exams | Coming soon |
+| Forklift operator theory | Coming soon |
+
+Keep availability in text. A planned course leads to its own information page. Use the local product photograph in the hero. Keep detail text and actions usable when external photos fail.
+
+## Navigation
+
+The wordmark goes home. Desktop links are Home, Courses, Contact, Employer and My learning. At 62rem and below a Menu button replaces the former always-visible rows. It controls the same links and closes on selection or Escape. The header stays in normal flow. Keep course navigation independent. Preserve native links for routes and use buttons for switching panels. On deliberate navigation, move focus to the destination. Preserve normal browser focus on refresh.
+
+The public footer groups Learning and Support. The compact workspace footer keeps Contact and accessibility settings. Keep focus visible, use a non-color cue for the current selection and allow text to wrap. See [WCAG reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+
+## Workspaces
+
+My learning shows one main action, the saved page and reading progress. Keep the first unfinished page available when the saved page differs. Reading, practice passes and final exam eligibility are separate. The local dashboard uses this browser's records. Count a student once even with multiple assignments. Show planned assignments as awaiting release. Keep sample company activity and sample certificates separate from browser data. Sign-in and recovery forms are previews.
+
+## Layout and review
+
+Use system fonts, navy text and amber primary actions. Keep full-width background bands with a fluid outer gutter of `clamp(1rem, 2.5vw, 3rem)`. Use rem spacing equivalent to 4, 8, 12, 16, 24, 32, 48 and 64px. Allow 8px between label and field, 12–16px inside groups and 24–32px between groups. Constrain forms and prose separately from wide tables. Prefer 44px touch controls. Let controls wrap as text grows.
+
+Run the hosted and offline builds, server tests and both browser suites. Check fresh and resumed previews, practice before finishing reading, completed reading before practice, local and sample switches, keyboard focus, narrow and enlarged layouts and landscape print. See the [visual review and test log](docs/ux-review/README.md).

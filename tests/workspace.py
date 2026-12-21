@@ -15,16 +15,16 @@ with sync_playwright() as w:
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(base, wait_until='domcontentloaded')
     p.click('header .student-link')
-    p.wait_for_selector('.learning-ring')
-    assert p.inner_text('.learning-ring strong') == '0%'
+    p.wait_for_selector('#readingProgress')
+    assert p.inner_text('.learning-hero [data-percent]') == '0%'
     p.click('.learning-primary')
     p.click('#ground article nav a')
     p.wait_for_selector('#title2')
     p.evaluate('scrollTo(0,410)')
     p.wait_for_function("JSON.parse(localStorage.getItem(bookmark)).scroll===410")
     p.evaluate("location.hash='student-dashboard'")
-    p.wait_for_selector('.learning-ring')
-    assert p.inner_text('.learning-ring strong')==str(round(100/sum(len(g.get('required',[]))+bool(g.get('completion')) for g in groups)))+'%'
+    p.wait_for_selector('#readingProgress')
+    assert p.inner_text('.learning-hero [data-percent]')==str(round(100/sum(len(g.get('required',[]))+bool(g.get('completion')) for g in groups)))+'%'
     assert p.evaluate("Array.from(document.querySelectorAll('#student-dashboard progress'),p=>p.value)") == [round(100/sum(len(g.get('required',[]))+bool(g.get('completion')) for g in groups))]*2
     p.click('.learning-primary')
     p.wait_for_selector('#title2')
@@ -39,10 +39,11 @@ with sync_playwright() as w:
         if group.get('completion'):
             visit(group['completion'])
     p.evaluate("location.hash='student-dashboard'")
-    p.wait_for_selector('.learning-ring')
-    assert p.inner_text('.learning-ring strong')=='100%'
+    p.wait_for_selector('#readingProgress')
+    assert p.inner_text('.learning-hero [data-percent]')=='100%'
     assert p.inner_text('[data-lessons]')==f"{sum(bool(g.get('completion')) for g in groups)} / {sum(bool(g.get('completion')) for g in groups)}"
     assert p.locator('#recordLink').get_attribute('hidden') is not None
+    assert p.locator('.learning-primary').get_attribute('href')=='#ground-module1-exam'
     visit('ground-module1-exam')
     for q in p.locator('#module1assessment fieldset').all():
         q.locator('input[value="'+q.get_attribute('data-correct')+'"]').check()
@@ -54,13 +55,14 @@ with sync_playwright() as w:
     ref=p.evaluate('stats(learner).record.id')
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
-    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','0','0']
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','0','0','0']
     p.click('#edNav [data-view=certs]')
     assert 'No course certificates' in p.inner_text('#edCertificates')
     p.click('#edNav [data-view=people]')
     p.click('#localRecords button')
     assert ref in p.inner_text('#edPaper')
     p.click('#edClose')
+    assert p.evaluate("document.activeElement.matches('#localRecords button')")
     p.select_option('#edMode','demo')
     p.click('#edNav [data-view=overview]')
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['24','18','6','3']
@@ -119,6 +121,7 @@ with sync_playwright() as w:
     p.select_option('#edMode','local')
     assert not p.locator('#lookup').count()
     panel('people')
+    p.click('#contactEditor summary')
     p.fill('#edContact [name=student]','Dock 1')
     p.fill('#edContact [name=email]','dock@example.com')
     p.click('#edContact button')
@@ -130,14 +133,15 @@ with sync_playwright() as w:
     assert p.input_value('#assignment [name=email]')=='dock@example.com'
     assert p.locator('#localNames option[value="Dock 1"]').count()==1
     assert p.evaluate("""()=>{const controls=[...document.querySelectorAll('#assignment input,#assignment select,#assignment button')]
-        return controls.every(c=>Math.abs(c.getBoundingClientRect().bottom-controls[0].getBoundingClientRect().bottom)<1)}""")
+        const [name,email,course,submit]=controls.map(c=>c.getBoundingClientRect())
+        return Math.abs(name.bottom-email.bottom)<1 && Math.abs(course.bottom-submit.bottom)<1 && course.top>=email.bottom}""")
     p.click('#assignment button')
     assert 'mailto:dock@example.com' in p.get_attribute('#inviteActions a','href')
     assert p.get_attribute('#inviteActions a:last-child','href').endswith('/#ground')
     assert p.locator('#roster section').count()==2
     monitor.wait_for_selector('#localSummary tbody tr:nth-child(2)')
     panel('overview')
-    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','0','1']
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','0','1','0']
     panel('people')
     p.fill('#edSearch','dock')
     assert p.locator('#edDirectory tbody tr').count()==1
@@ -145,16 +149,16 @@ with sync_playwright() as w:
     p.click('#edDirectory button')
     p.wait_for_selector('#student-dashboard:visible')
     assert p.inner_text('[data-learner]')=='Dock 1'
-    assert p.inner_text('.learning-ring strong')=='0%'
+    assert p.inner_text('.learning-hero [data-percent]')=='0%'
     p.click('.learning-primary')
     p.wait_for_selector('#lesson-title')
     visit('ground-2')
     p.locator('article:visible nav a').last.click()
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
-    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0']
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0','0']
     monitor.wait_for_function("document.querySelectorAll('#edStats dd:first-of-type')[2].textContent==='1'")
-    assert monitor.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0']
+    assert monitor.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0','0']
     monitor.close()
     panel('assign')
     assert p.locator('#localProgram option').count()==6
@@ -175,14 +179,16 @@ with sync_playwright() as w:
     assert p.locator('#myAssignments a').count()==6
     p.evaluate("location.hash='team'")
     panel('assign')
+    p.click('#studentList summary')
     p.locator('#roster button').first.click()
     p.wait_for_selector('#student-dashboard:visible')
-    assert p.inner_text('.learning-ring strong')=='100%'
+    assert p.inner_text('.learning-hero [data-percent]')=='100%'
     visit('ground-module1-exam')
     p.click('#module1assessment button[type=reset]')
     assert not p.evaluate('stats(learner).record')
     p.click('header .student-link')
-    p.wait_for_selector('#finalStart')
+    p.wait_for_selector('#examNotice')
+    assert p.is_hidden('#finalStart') and p.is_hidden('#finalStats')
     assert p.is_disabled('#finalStart')
     assert p.locator('#finalStats dd').first.inner_text()=='0'
     # Simulate future content in this browser only.

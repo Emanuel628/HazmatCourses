@@ -35,36 +35,59 @@ const renderEmployer=(()=>{
   b.onclick=click
   return b
  }
- function show(view){
-  for(const panel of root.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==view
-  for(const tab of $id('edNav').children)tab.setAttribute('aria-pressed',String(tab.dataset.view===view))
-  const heading=root.querySelector('[data-panel]:not([hidden]) h2')
-  heading.tabIndex=-1
-  heading.focus({preventScroll:true})
-  $id('edNav').scrollIntoView({block:'nearest'})
+ const show=panelControls(root,$id('edNav'),'data-view','data-panel','employer-')
+ const filters=$id('edFilters')
+ const wide=matchMedia('(min-width:56rem)')
+ filters.open=wide.matches
+ wide.onchange=()=>filters.open=wide.matches
+ $id('contactEditor').ontoggle=e=>{
+  if(e.target.open)focusDestination($id('edContact').elements.student)
  }
- root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view))
+ function clearFilters(){
+  for(const id of ['edSearch','edCourse','edStatus'])$id(id).value=''
+  directory()
+ }
+ $id('edClear').onclick=()=>{clearFilters();focusDestination($id('edSearch'))}
+ root.querySelector('[data-records]').addEventListener('click',()=>{
+  clearFilters()
+  focusDestination($id('practiceHeading'))
+ })
  for(const program of programs){
   $id('edProgram').add(new Option(program))
   $id('edCourse').add(new Option(program))
  }
  function table(id,headers,items){
   const box=$id(id)
+  if(id==='edDirectory')$id('edClear').hidden=items.length>0
   if(!items.length){box.replaceChildren(node('p','No matching records.'));return}
   const t=node('table','')
-  t.setAttribute('aria-label',box.parentElement.querySelector('h2,h3').textContent)
+  const caption=t.createCaption()
+  caption.className='ed-sr'
+  caption.textContent=box.parentElement.querySelector('h2,h3').textContent
+  // Preserve native table semantics when rows reflow as blocks.
+  t.setAttribute('role','table')
   const head=t.createTHead().insertRow()
+  head.setAttribute('role','row')
   headers.forEach(label=>{
    const th=node('th',label)
+   th.setAttribute('role','columnheader')
    th.scope='col'
+   if(['Progress','Preview reading','Paid','Score'].includes(label))th.className='numeric'
    head.append(th)
   })
   const body=t.createTBody()
+  body.setAttribute('role','rowgroup')
   for(const cells of items){
    const line=body.insertRow()
+   line.setAttribute('role','row')
    cells.forEach((value,i)=>{
     const cell=line.insertCell()
-    cell.dataset.label=headers[i]
+    cell.setAttribute('role','cell')
+    const label=node('span',headers[i])
+    label.className='cell-key'
+    label.setAttribute('aria-hidden','true')
+    cell.append(label)
+    if(['Progress','Preview reading','Paid','Score'].includes(headers[i]))cell.className='numeric'
     cell.append(value)
    })
   }
@@ -150,7 +173,16 @@ const renderEmployer=(()=>{
    a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),1500)
   }
-  if(!dialog.open)dialog.showModal()
+  if(!dialog.open){
+   const origin=document.activeElement
+   const buttons=[...root.querySelectorAll('#edCertificates button')]
+   const position=buttons.indexOf(origin)
+   dialog.addEventListener('close',()=>{
+    const target=origin.isConnected?origin:root.querySelectorAll('#edCertificates button')[position]
+    if(target&&!root.hidden)focusDestination(target)
+   },{once:true})
+   dialog.showModal()
+  }
  }
  $id('edClose').onclick=()=>$id('edDialog').close()
  $id('edPrint').onclick=()=>window.print()
@@ -166,10 +198,18 @@ const renderEmployer=(()=>{
  const isLocal=()=>$id('edMode').value==='local'
  function switchMode(){
   const active=isLocal()
+  filters.open=wide.matches
+  $id('contactEditor').open=false
+  $id('studentList').open=false
+  $id('inviteActions').replaceChildren()
+  $id('contactMessage').textContent=''
+  $id('inviteCode').value=''
+  for(const id of ['edContact','edAssign','assignment'])$id(id).reset()
+  if(active&&!$id('employer-orders').hidden)show('overview',$id('edMode'))
   for(const el of root.querySelectorAll('[data-local]'))el.hidden=!active
   for(const el of root.querySelectorAll('[data-demo]'))el.hidden=active
   $id('edContext').textContent=active?'On this device · Practice only':'Demonstration data · December 21, 2026'
-  const statuses=active?['Practice complete','Reading complete','In progress','Not started','Awaiting release']:['Completed','In progress','Not started']
+  const statuses=active?['Preview complete','Reading complete','In progress','Not started','Awaiting release','Module 1 practice passed']:['Completed','In progress','Not started']
   $id('edStatus').replaceChildren(new Option('All statuses',''),...statuses.map(label=>new Option(label)))
   for(const id of ['edSearch','edCourse','edFind'])$id(id).value=''
   for(const id of ['edSaved','edMessage','teamStatus'])$id(id).textContent=''

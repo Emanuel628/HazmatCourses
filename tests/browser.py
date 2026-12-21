@@ -6,11 +6,9 @@ base = os.environ.get("COURSE_URL", "http://127.0.0.1:3000")
 with open("courses/ground/curriculum.json", encoding="utf-8") as f:
     routes = [route for group in json.load(f)["groups"] for route in group["pages"]]
 
-with sync_playwright() as w:
-    browser = w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-    p = browser.new_page()
-    errors = []
-    p.on("pageerror", lambda error: errors.append(str(error)))
+import traceback
+
+def check_header(p):
     requests = []
     p.on('request', lambda req: requests.append(req.url))
     p.goto(base)
@@ -28,6 +26,10 @@ with sync_playwright() as w:
                 root.toggleAttribute('data-spaced',large)
                 document.querySelector('#displayOptions').open=large
             }""", enlarged)
+            p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+            if p.is_visible('#siteMenu') and not employer.is_visible():
+                p.click('#siteMenu')
+            employer.wait_for(state='visible')
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,enlarged)
             assert p.evaluate("""()=>{
                 const rect = s => document.querySelector(s).getBoundingClientRect()
@@ -36,7 +38,7 @@ with sync_playwright() as w:
                 const right = link.getBoundingClientRect().right
                 return Math.abs(rect('header .brand').left-hero.left)<1 &&
                     right<=hero.right+1 && link.scrollWidth<=link.clientWidth &&
-                    (document.documentElement.hasAttribute('data-spaced') ||
+                    (document.documentElement.hasAttribute('data-spaced') || matchMedia('(max-width:62rem)').matches ||
                      Math.abs(right-rect('.hero-photo').right)<1)
             }"""), (width,enlarged)
             assert employer.evaluate("""a=>a.getBoundingClientRect().right<=innerWidth &&
@@ -48,6 +50,14 @@ with sync_playwright() as w:
     p.locator("#ground article").wait_for(state="visible")
     assert p.locator("#ground").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
     p.goto(base)
+
+def check_navigation(p):
+    employer=p.locator('header a[href="#team"]')
+    check_cards(p,'.offer a',list(expected))
+    p.click('.public-hero a[href="#ground"]')
+    p.wait_for_selector('#ground article:visible')
+    p.go_back()
+    p.wait_for_selector('#home:visible')
     p.reload()
     p.click('.public-hero a[href="#course-guide"]')
     p.wait_for_selector('#course-guide:visible')
@@ -62,8 +72,9 @@ with sync_playwright() as w:
             assert all(p.locator('#'+target).count()==1 for target in targets)
         else:
             assert links.count()==6
+        check_cards(p,'.course-guide a:visible',targets or list(expected))
     p.click('header a[href="#home"]')
-    p.click('.public-hero a[href="#employers"]')
+    p.click('.team-band a[href="#employers"]')
     p.wait_for_selector('#employers:visible')
     p.click('#employers a[href="#team"]')
     p.click('#edNav [data-view=assign]')
@@ -76,6 +87,8 @@ with sync_playwright() as w:
     p.wait_for_selector('#team:visible')
     p.click('footer .footer-wordmark')
     p.wait_for_selector('#home:visible')
+
+def check_accessibility(p):
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
@@ -102,6 +115,8 @@ with sync_playwright() as w:
                 '(tables) => tables.every(t => t.scrollWidth <= t.clientWidth || t.tabIndex === 0)')
             violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")
             assert not violations, (width, route, violations)
+
+def check_rail(p):
     p.set_viewport_size({"width":1360,"height":850})
     p.evaluate("localStorage.clear()")
     p.goto(base+"#ground-6")
@@ -121,19 +136,32 @@ with sync_playwright() as w:
     p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.click("#courseMenu")
     assert p.locator("#courseSidebar").is_visible()
+    p.evaluate("Promise.all(document.querySelector('#ground article').getAnimations().map(a=>a.finished))")
     assert p.locator("#courseSidebar").evaluate("""el=>{
         const sidebar=el.getBoundingClientRect(), article=document.querySelector('#ground article').getBoundingClientRect()
-        return sidebar.right<=article.left && sidebar.top<=article.top
+        const rail=document.querySelector('.course-rail').getBoundingClientRect()
+        const toolbar=document.querySelector('.course-toolbar').getBoundingClientRect()
+        return Math.abs(rail.top-article.top)<=2 && sidebar.top>=toolbar.bottom &&
+          rail.right<article.left && sidebar.right<article.left
     }""")
     for width in (390,320):
         p.set_viewport_size({"width":width,"height":850})
         assert p.locator("#courseSidebar").evaluate("el=>getComputedStyle(el).position==='absolute' && el.getBoundingClientRect().right<=innerWidth")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.keyboard.press('Escape')
+        p.wait_for_function("document.querySelector('#courseSidebar').hidden && document.activeElement.id==='courseMenu'")
+        p.click('#courseMenu')
+        p.locator('#courseSidebar a').nth(1).click()
+        p.wait_for_selector('#ground article[data-route="ground-2"]')
+        assert p.is_hidden('#courseSidebar')
+        p.click('#courseMenu')
     p.set_viewport_size({"width":1360,"height":850})
     assert p.locator("#courseSidebar a").count() == len(routes)
     p.click("#courseMenu")
     assert not p.locator("#courseSidebar").is_visible()
     assert p.locator('#ground article').evaluate("el=>el.getBoundingClientRect().left>document.querySelector('#courseMenu').getBoundingClientRect().right")
+
+def check_assessments(p):
     for route in ("ground-1-check","ground-2-check","ground-3-check","ground-module1-exam"):
         p.goto(base+"#"+route)
         p.locator(f'article[data-route="{route}"]').wait_for(state="visible")
@@ -183,6 +211,8 @@ with sync_playwright() as w:
     form.wait_for(state='visible')
     assert not p.evaluate("reviewed.has('ground-module1-exam')")
     assert not form.locator('input:checked').count()
+
+def check_resume(p):
     p.goto(base+"#ground")
     p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
@@ -224,6 +254,120 @@ with sync_playwright() as w:
     p.click('#resetDisplay')
     assert 'could not save' in p.inner_text('#displayStatus')
     assert not p.evaluate("document.documentElement.hasAttribute('data-contrast')")
-    assert not errors, errors
-    browser.close()
-    print("Course browser regression checks passed.")
+
+expected={'ground-overview':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
+          'cdl-prep':'CDL Hazmat crash course','cdl-practice':'CDL Hazmat practice exams','forklift':'Forklift operator theory'}
+
+def check_cards(p,selector,targets):
+    links=p.locator(selector)
+    assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==targets
+    for index,target in enumerate(targets):
+        links.nth(index).click()
+        heading=p.locator('#'+target+' h1')
+        heading.wait_for(state='visible')
+        assert heading.inner_text()==expected[target]
+        p.go_back()
+        links.first.wait_for(state='visible')
+
+def run():
+    failed=[]
+    with sync_playwright() as w:
+        browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
+        for check in [check_header,check_navigation,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview]:
+            p=browser.new_page()
+            errors=[]
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.set_default_timeout(5500)
+            try:
+                if check!=check_header:p.goto(base,wait_until='domcontentloaded')
+                check(p)
+                assert not errors,errors
+                print(check.__name__,'passed',flush=True)
+            except Exception:
+                failed.append(check.__name__)
+                traceback.print_exc()
+                print(errors)
+            finally:p.close()
+        browser.close()
+    assert not failed,failed
+
+def visible_focus(p):
+    assert p.evaluate("""()=>{
+        const el=document.activeElement,r=el.getBoundingClientRect()
+        return r.width>3 && r.height>3 && r.top>=-1 && r.bottom<=innerHeight+1 &&
+          el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    }"""),p.evaluate('document.activeElement.outerHTML.slice(0,120)')
+
+def check_keyboard(p):
+    p.set_viewport_size(dict(width=390,height=844))
+    p.keyboard.press('Tab')
+    p.keyboard.press('Enter')
+    assert p.evaluate("document.activeElement.id==='app'")
+    p.focus('#siteMenu')
+    p.keyboard.press('Enter')
+    p.keyboard.press('Escape')
+    visible_focus(p)
+    p.click('#siteMenu')
+    p.click('header a[href="#team"]')
+    p.wait_for_selector('#team:visible')
+    assert p.is_hidden('#siteLinks')
+    for view in ['people','overview','people']:
+        tab=p.locator('#edNav [data-view="'+view+'"]')
+        tab.press('Enter')
+        assert tab.evaluate('el=>el===document.activeElement')
+        visible_focus(p)
+    p.click('#contactEditor summary')
+    p.wait_for_function("document.activeElement.name==='student'")
+    p.click('#edContact button')
+    assert p.evaluate("document.activeElement.matches(':invalid')")
+    p.click('#siteMenu')
+    p.click('#accessJump')
+    p.wait_for_function("document.querySelector('#readingEnabled').getBoundingClientRect().bottom<=innerHeight")
+    visible_focus(p)
+    p.goto(base+'#student-dashboard')
+    p.locator('.student-links [data-dash-tab]').press('Enter')
+    assert p.evaluate("document.activeElement.textContent==='Assigned courses'")
+    visible_focus(p)
+    p.reload(wait_until='domcontentloaded')
+    assert p.evaluate("document.activeElement===document.body")
+    p.goto(base+'#contact')
+    p.wait_for_selector('#contact:visible')
+    assert p.locator('#contact a[href^="mailto:"]').count() or 'support address' in p.inner_text('#contact')
+
+def check_partial_preview(p):
+    p.set_viewport_size(dict(width=390,height=844))
+    next_route=p.evaluate("""()=>{
+        const done=[...module1Pages,assessmentRoute]
+        done.forEach(route=>reviewed.add(route))
+        writeRecord(progressKey,done)
+        writeRecord(revisionKey(historyKey),[{id:'P-QA',score:8,total:8,date:new Date().toISOString()}])
+        writeRecord(rosterKey,[{id:'',courses:['ground','air']}])
+        writeRecord(bookmark,{hash:'#ground-2',scroll:0})
+        return requiredPages.find(route=>!reviewed.has(route))
+    }""")
+    p.goto(base+'#student-dashboard')
+    p.wait_for_selector('#overviewRecord')
+    primary=p.locator('.learning-primary')
+    assert primary.get_attribute('href')=='#ground-2'
+    assert primary.evaluate('el=>el.getBoundingClientRect().bottom<=innerHeight')
+    assert p.locator('[data-next]').get_attribute('href')=='#'+next_route
+    p.goto(base+'#team')
+    p.wait_for_selector('#localSummary td')
+    rows=p.inner_text('#localSummary')
+    assert all(label in rows for label in ['In progress','Passed','Awaiting release']),rows
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','1','0','1']
+
+def check_first_screen(p):
+    p.set_viewport_size(dict(width=390,height=844))
+    for route,selector in [('home','.public-hero .action'),('team','#team .ed>.ed-line button'),('team','#localSummary td strong'),('student-dashboard','.learning-primary')]:
+        p.goto(base+'#'+route)
+        p.wait_for_selector(selector)
+        p.evaluate('document.fonts.ready')
+        assert p.locator(selector).first.evaluate('el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom+scrollY<=innerHeight}'),route
+    p.click('.learning-primary')
+    p.wait_for_selector('#ground article')
+    p.goto(base+'#student-dashboard')
+    p.wait_for_selector('.learning-primary')
+    assert p.locator('.learning-primary').evaluate('el=>el.getBoundingClientRect().bottom+scrollY<=innerHeight')
+
+run()

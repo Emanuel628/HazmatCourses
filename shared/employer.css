@@ -6,30 +6,26 @@
 .ed [hidden]{display:none!important}
 .ed-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .ed-intro,#edNav,.ed-line,.ed-fields{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
-.ed-intro{margin:.7rem 0 1.4rem;color:var(--muted)}
+.ed-intro{color:var(--muted)}
 .ed>.ed-line>label{min-width:0;max-width:100%}
 #edMode{display:block}
 #team #edEndorse input[type=checkbox]{display:inline;width:1.3rem;min-height:0}
-.ed-intro span,.ed-tag,#edRenewals b{border-radius:1rem;background:#eef2f7;padding:.35rem .7rem;font-size:.86rem;font-weight:650;display:inline-block}
+.ed-intro span,.ed-tag,#edRenewals b{border-radius:1rem;background:#eef2f7;padding:.35rem .7rem;font-size:.9rem;font-weight:650;display:inline-block}
 #edNav{background:#edf3fa;border-radius:.85rem;gap:.25rem;padding:.4rem;margin-bottom:1.5rem}
 .ed button{font-weight:650;color:#184e83;border:1px solid #c5d7e9;border-radius:.55rem;padding:.55rem .8rem;line-height:1.3;overflow-wrap:anywhere}
 #edNav button{flex:auto;background:transparent;border-color:transparent;color:var(--ink)}
 #edNav button:hover,.ed button:hover{background:#e0ecfa;border-color:#6e96bf}
-#edNav button[aria-pressed=true],.ed .ed-primary{background:var(--ink);color:white}
+#edNav button[aria-pressed=true]{background:var(--ink);color:white}
 #edNav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
 .ed-stats,.ed-grid{display:grid;gap:1rem;margin:0 0 1.25rem}
-.ed-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ed-stats>div,.ed-box{min-width:0;border:1px solid var(--line);padding:clamp(1rem,1.6vw,1.5rem);border-radius:1rem;background:white;box-shadow:0 5px 18px #132d4909}
-.ed-stats>div{border-top:4px solid #285f99}
-.ed-stats>div:nth-child(2){border-top-color:#18805d}
-.ed-stats>div:nth-child(3){border-top-color:#4785cf}
-.ed-stats>div:last-child{border-top-color:#f4ac32}
+.ed-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.ed-stats>div,.ed-box{min-width:0;border:1px solid var(--line);padding:clamp(1rem,1.6vw,1.5rem);border-radius:.75rem;background:white}
 .ed-stats dt{font-weight:650}
-.ed-stats dd{margin:0;font-size:.88rem;color:var(--muted)}
-.ed-stats dd:first-of-type{font-size:2.4rem;color:var(--ink);font-weight:750}
+.ed-stats dd{margin:0;font-size:.9rem;color:var(--muted)}
+.ed-stats dd:first-of-type{font-size:1.875rem;color:var(--ink);font-weight:750}
 .ed-grid{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
 .ed-line{justify-content:space-between}
-.ed-box+.ed-box{margin-top:1rem}
+
 .ed-grid .ed-box{margin-top:0}
 .ed table{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:1rem}
 .ed td,.ed th{text-align:left;padding:1rem .55rem;border-bottom:1px solid #dae4ee}
@@ -65,14 +61,46 @@
 #edPaper h3{display:block;margin-top:1rem}
 #edEndorse button:disabled{opacity:.7;cursor:default}
 @media(max-width:70rem){.ed-grid{grid-template-columns:100%}.ed-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell-key{display:none}
+.ed table{max-width:70rem;font-variant-numeric:tabular-nums}
+.ed .numeric{text-align:right}
+.ed-progress{justify-content:flex-end}
+.ed>.ed-line{justify-content:flex-start;gap:1rem;margin-block:.75rem}
+.ed-intro{margin:0;margin-inline-end:auto}
+.ed .ed-primary{background:var(--accent);color:var(--ink);border-color:#aa730f}
+#team .ed>.ed-line label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:0}
+#team #edMode{width:auto;margin:0}
+#edSettings,#edAssign,#edContact,#assignment,.ed [data-panel="assign"] .ed-box>p{max-width:56rem}
+#edSettings,#assignment,#edContact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+#edSettings button,#assignment button,#edContact button{justify-self:start}
+#edFilters{min-width:0;max-width:100%}
+#edFilters .ed-fields{margin:0}
+#edFilters summary{padding-inline:.5rem}
+#team .ed [data-panel=people]>.ed-fields{max-width:65rem}
+@media(min-width:56rem){
+ #edFilters{flex:2}
+ #edFilters summary{padding:0;min-height:0;font-size:.9rem}
+}
 @media(max-width:56rem){
+ .ed [data-panel=overview]{display:flex;flex-direction:column;gap:1rem}
+ .ed-stats{order:2;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+ .ed-stats>div{padding:.75rem}
+ .ed .numeric{text-align:left}
+ .ed .ed-box{padding:1rem}
+ #edNav button{flex:1 1 8rem;padding:.5rem}
+ .ed>.ed-line{gap:.5rem}
+ #team .ed-intro{gap:.5rem}
+ #team .ed>.ed-line label{font-size:.9rem}
+ #team #edMode{max-width:100%}
+ .ed #edFilters[open]{flex-basis:100%}
+
  .ed :is(table,tbody,tr){display:block}
  .ed thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
  .ed td{display:flex;justify-content:space-between;gap:.7rem;flex-wrap:wrap;border:0;padding:.3rem 0}
- .ed td:before{content:attr(data-label);font-weight:600;color:var(--muted)}
+ .ed .cell-key{display:block;font-weight:600;color:var(--muted)}
  .ed tr{border-top:1px solid var(--line);padding-block:.75rem}
 }
-@media(max-width:31rem){.ed-stats{grid-template-columns:1fr}#edNav button{flex:1 1 8rem}}
+
 @media print{
  body:has(#edDialog[open]) :is(header,footer,main>div:not(#team),#team>h1,#team>a,.ed>:not(dialog),#edDialog>:not(#edPaper)){display:none!important}
  #edDialog[open]{position:static;width:100%;max-height:none;overflow:visible}

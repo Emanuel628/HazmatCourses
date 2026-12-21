@@ -1,30 +1,22 @@
 <section class="student-dashboard learning-workspace">
- <aside class="learning-sidebar">
-  <div class="learner-profile"><span class="learner-avatar" aria-hidden="true">49</span><div><strong data-learner></strong><small>Local student</small></div></div>
-  <nav aria-label="Student workspace">
-   <span class="side-label">Workspace</span>
-   <button type="button" data-dash-tab="overview" aria-pressed="true">Overview</button>
-   <button type="button" data-dash-tab="courses" aria-pressed="false">My courses</button>
-   <button type="button" data-dash-tab="records" aria-pressed="false">Training records</button>
-   <span class="side-label">Resources</span>
-   <a href="#courses">Browse courses</a><a href="#contact">Help &amp; support</a>
-  </nav>
- </aside>
+ <div class="learning-heading"><h1>My learning</h1><span><strong data-learner></strong> · Progress shared on this browser</span></div>
+ <nav class="learning-sidebar" aria-label="Student workspace">
+  <button data-dash-tab="overview" aria-pressed="true">Overview</button>
+  <button data-dash-tab="courses" aria-pressed="false">Courses</button>
+  <button data-dash-tab="records" aria-pressed="false">Records</button>
+ </nav>
  <div class="learning-main">
-  <header class="learning-heading"><h1>My learning</h1><span class="demo-tag">On this device</span></header>
-  <p class="learning-demo">Module 1 and the first two lessons of Module 2 are available. Progress and practice results are shared with anyone using this browser. Use test aliases only.</p>
   <div data-dash-panel="overview">
-   <div class="learning-hero">
-    <div><span class="hero-eyebrow">49 CFR · Free preview</span><h2>Hazardous Materials Regulations</h2>
-     <p data-resume-title></p><a class="learning-primary" data-resume href="#ground">Start learning</a>
-    </div>
-    <div class="learning-ring" role="img" aria-label="Preview progress"><div><strong data-percent></strong><span>Preview</span></div></div>
-   </div>
-   <div class="learning-metrics">
-    <div class="metric metric-blue"><span>Pages reviewed</span><strong data-pages></strong><small>Includes lesson recaps</small></div>
-    <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Available lessons</small></div>
-    <div class="metric metric-amber"><span>Module 1 assessment</span><strong data-score></strong><small>80% to pass</small></div>
-   </div>
+   <section class="learning-hero">
+    <strong>DOT / 49 CFR · Free preview</strong>
+    <p data-context></p><h2 data-resume-title></h2>
+    <a class="learning-primary action" data-resume href="#ground">Start learning</a>
+    <div class="progress-label"><label for="readingProgress">Preview reading</label><strong data-percent></strong></div>
+    <progress id="readingProgress" max="100"></progress>
+    <div class="student-links"><a data-next href="#ground"></a><button data-dash-tab="courses">View details →</button></div>
+   </section>
+   <div class="student-links"><a href="#ground-module1-exam" id="practiceAction">Module 1 practice assessment</a>
+    <a href="#module-record" id="overviewRecord" hidden>View practice record</a></div>
    <section id="previewComplete" class="learning-card" hidden><h2>Available lessons completed</h2><p>You have reviewed all currently available instructional pages. Return anytime to review the material or complete the Module 1 practice assessment. More lessons are in development.</p></section>
    <section class="learning-card preparation"><h2>Preparation summary</h2><div id="preparation"></div></section>
    <section class="learning-card final-card" aria-labelledby="finalTitle">
@@ -35,16 +27,15 @@
     <button id="finalStart" aria-describedby="finalHint" disabled>Take final exam</button>
     <div id="finalPanel" hidden></div>
    </section>
-   <section class="learning-card"><div class="learning-card-head"><h2>My courses</h2><button data-dash-tab="courses">View details →</button></div>
-    <p>49 CFR · Free preview</p>
-    <div class="progress-label"><span>Preview progress</span><strong data-percent></strong></div>
-    <progress aria-label="Preview progress" max="100"></progress>
-    <p>Use Next to mark a page reviewed. Visit each recap after its lesson pages. Practice scores and optional checks do not affect this percentage.</p>
-    <a data-next href="#ground"></a>
-   </section>
+   <p id="examNotice">The full course and final exam are in development.</p>
   </div>
   <div data-dash-panel="courses" hidden>
    <section class="learning-card"><h2>Assigned courses</h2><div id="myAssignments"></div></section>
+   <div class="learning-metrics">
+    <div class="metric metric-blue"><span>Pages reviewed</span><strong data-pages></strong><small>Includes lesson recaps</small></div>
+    <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Available lessons</small></div>
+    <div class="metric metric-amber"><span>Module 1 assessment</span><strong data-score></strong><small>80% to pass</small></div>
+   </div>
    <section class="learning-card"><h2>49 CFR · Free preview</h2>
     <div class="progress-label"><span>Preview progress</span><strong data-percent></strong></div>
     <progress aria-label="Preview progress" max="100"></progress>
@@ -61,5 +52,6 @@
     <p><a href="#student-certificate">Preview sample certificate design</a></p>
    </section>
   </div>
+  <div class="student-links"><a href="#courses">Browse courses</a><a href="#contact">Help &amp; support</a></div>
  </div>
 </section>

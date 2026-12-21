@@ -1,0 +1,19 @@
+.account-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);max-width:56rem;margin:1.5rem auto;border:1px solid var(--line);border-radius:.75rem}
+.account-aside{background:var(--ink);color:white;padding:2rem;display:grid;align-content:center;gap:1rem;border-radius:.75rem 0 0 .75rem}
+.portal-kicker{color:#ffd279;font-weight:700}
+.account-panel{min-width:0;padding:1.5rem}
+.account-panel h1{font-size:2rem;margin:0}
+.account-panel p{margin:.75rem 0}
+.preview-notice{background:var(--pale);color:var(--ink);padding:.75rem;border-inline-start:3px solid var(--ink)}
+.account-form,.account-links{display:grid;gap:.75rem;max-width:30rem}
+.account-form label{font-weight:650;display:grid;gap:.5rem}
+.account-form input{width:100%;min-width:0;font:inherit;min-height:3rem;padding:.5rem;border:1px solid #65758b;border-radius:.5rem}
+.password-field{display:flex;gap:.25rem}
+.password-field button{flex:0 0 3rem;display:grid;place-items:center}
+.account-links a,.field-help{display:inline-flex;align-items:center;min-height:44px}
+.account-panel small{font-size:.9rem}
+@media(max-width:48rem){
+ .account-aside{display:none}
+ .account-shell{grid-template-columns:minmax(0,1fr);max-width:32rem;margin-block:.5rem}
+ .account-panel{padding:1rem}
+}
