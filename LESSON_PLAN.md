@@ -49,3 +49,18 @@ Provisional 110 minutes; validate duration with learners. Prerequisites: Modules
 | 3.6 | Product evidence; worked shipping record; changed product or condition; independent practice | Verify exact product and configuration; identify when to refer for classification review | 173.22, 172.101, 173.185 |
 
 Each lesson ends with a completion screen and optional 3-question check. Module assessment: 12 applied questions, covering all six lessons. Preserve manual navigation, stable IDs and existing assessment behavior. No fabricated photos; photo pass deferred. Regulatory claims, exceptions and effective dates require verification before release. Module 3 initial student-facing content implemented; depth, regulatory and rendered verification pending.
+
+## Module 4 — The Hazardous Materials Table
+
+Prerequisites: Modules 1–3. Estimated 85 minutes, provisional. Teach necessary practical research skills without unnecessary technical depth. Primary authority: 49 CFR §172.101; supporting §§172.102, 173.22 and applicable Part 173 references. Photography deferred. Verify current actual HMT rows before implementing examples; do not invent regulatory table values.
+
+| Lesson | Instructional pages | Learning outcome |
+|---|---|---|
+| 4.1 Introduction to the HMT | Purpose and connection to classification; table anatomy and research workflow | Explain what the table does and locate its columns |
+| 4.2 Identifying the correct shipping entry | Trade names vs proper shipping names; specific, generic and n.o.s. entries; technical names and qualifying facts; entry-selection practice | Select or refer an entry based on verified facts, not name similarity |
+| 4.3 Columns 1–5 | Column 1 symbols (+, A, D, G, I, W); Column 2 shipping names and italic text; Columns 3–4 class/division and identification number; Column 5 packing group; worked row reading | Interpret symbols and basic description fields, recognize forbidden entries |
+| 4.4 Columns 6–10 | Column 6 labels; Column 7 special provisions; Column 8A/B/C packaging references; Column 9A/B aircraft quantity limits; Column 10A/B vessel stowage and other provisions; highway-focused row reading | Identify applicable references and distinguish mode-specific columns |
+| 4.5 Special provisions and packaging references | Locate §172.102 codes and applicability; distinguish exceptions, nonbulk and bulk references; resolve conditional requirements and missing authorization | Follow cross-references without treating a table row as complete authorization |
+| 4.6 Practical HMT research | Guided verified named entry; guided generic entry and technical-name requirement; independent workplace record review | Research an actual row, document findings and refer unresolved discrepancies |
+
+23 instructional screens, six completion screens, six optional 3-question checks, one 12-question assessment (36 screens). Use accessible table extracts, column explorers and scenario choices where helpful; manual navigation, feedback explaining correct answers, no invented photos. Examples proposed: acetone UN1090 and a verified flammable liquid n.o.s. entry UN1993 with supplied classification facts; verify exact rows, packing groups, symbols and special provisions against current §172.101 before authoring. Do not teach air/ocean preparation in detail in the highway course. Assessment distribution: 2 questions per lesson. No student-facing implementation yet.
