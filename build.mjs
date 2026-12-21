@@ -11,6 +11,7 @@ const lessonFiles=['1.1-01.html','1.1-02.html','1.1-03.html','1.1-04.html','1.1-
 lessonFiles.push('courses/ground/module-02/2.1.html','courses/ground/module-02/2.2.html');
 lessonFiles.push('courses/ground/module-02/2.3.html','courses/ground/module-02/2.4.html','courses/ground/module-02/assessments.html');
 lessonFiles.push("courses/ground/module-03/3.1.html","courses/ground/module-03/3.2.html","courses/ground/module-03/3.3.html","courses/ground/module-03/3.4.html","courses/ground/module-03/3.5.html","courses/ground/module-03/3.6.html","courses/ground/module-03/assessment.html");
+lessonFiles.push("courses/ground/module-04/4.1.html","courses/ground/module-04/4.2.html","courses/ground/module-04/4.3.html","courses/ground/module-04/4.4.html","courses/ground/module-04/4.5.html","courses/ground/module-04/4.6.html","courses/ground/module-04/assessment.html");
 const lessonSources=lessonFiles.map(read);
 const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
@@ -47,6 +48,13 @@ const symbols={
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
+title41check:["What is the HMT used for?","What should you check after searching UN1090?","Does a table row alone authorize shipment?"],
+title42check:["What determines the proper shipping name?","What does n.o.s. mean?","What does G indicate?"],
+title43check:["Which column gives the ID number?","Which type is used for proper shipping names?","Which packing group matches verified acetone?"],
+title44check:["Which column references nonbulk packaging?","Where are special provision codes explained?","Does 9A include passenger-carrying rail cars?"],
+title45check:["What does IB2 concern?","What must you do before claiming an exception?","What if 8B says None?"],
+title46check:["Which is acetone's nonbulk reference?","A generic G entry lacks technical names. What next?","A draft acetone record says PG III. What next?"],
+module4assessment:["A clerk has verified classification but needs packaging references. Where should research begin?","Two rows share a name but have different packing groups. Which should be used?","A blend has an appropriate narrower generic description. Should the clerk choose a broad n.o.s. entry instead?","A G entry is selected. What additional information must be reviewed?","An entry is marked A and the material is a hazardous waste. Is highway exemption automatic?","A table description contains italic alternatives. What determines the proper shipping name?","Column 6 lists two label codes. What does the second generally indicate?","A highway shipment is later loaded on a vessel. What should the shipper do?","An IBC is proposed and the entry lists IB2. What should happen?","A packaging reference is 202. What does it mean?","The acetone record lists UN1090 and PG III. What is the discrepancy?","After locating a matching row, can the clerk release the shipment immediately?"],
 title31check:["What establishes classification?","What do class numbers identify?","An SDS covers a different formulation. What next?"],
 title32check:["Which division covers flammable gases?","What does flash point concern?","Does a small explosive article automatically qualify as 1.4?"],
 title33check:["Which division concerns dangerous-when-wet materials?","What can an oxidizer do?","Which division covers organic peroxides?"],

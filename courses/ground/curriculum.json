@@ -276,6 +276,125 @@
       "pages": [
         "ground-module3-exam"
       ]
+    },
+    {
+      "title": "Lesson 4.1 — Introduction to the HMT",
+      "module": 4,
+      "pages": [
+        "ground-41-1",
+        "ground-41-2",
+        "ground-41-3",
+        "ground-41-check"
+      ],
+      "completion": "ground-41-3",
+      "required": [
+        "ground-41-1",
+        "ground-41-2"
+      ]
+    },
+    {
+      "title": "Lesson 4.2 — Identifying the correct shipping entry",
+      "module": 4,
+      "pages": [
+        "ground-42-1",
+        "ground-42-2",
+        "ground-42-3",
+        "ground-42-4",
+        "ground-42-5",
+        "ground-42-check"
+      ],
+      "completion": "ground-42-5",
+      "required": [
+        "ground-42-1",
+        "ground-42-2",
+        "ground-42-3",
+        "ground-42-4"
+      ]
+    },
+    {
+      "title": "Lesson 4.3 — Understanding Columns 1–5",
+      "module": 4,
+      "pages": [
+        "ground-43-1",
+        "ground-43-2",
+        "ground-43-3",
+        "ground-43-4",
+        "ground-43-5",
+        "ground-43-6",
+        "ground-43-check"
+      ],
+      "completion": "ground-43-6",
+      "required": [
+        "ground-43-1",
+        "ground-43-2",
+        "ground-43-3",
+        "ground-43-4",
+        "ground-43-5"
+      ]
+    },
+    {
+      "title": "Lesson 4.4 — Understanding Columns 6–10",
+      "module": 4,
+      "pages": [
+        "ground-44-1",
+        "ground-44-2",
+        "ground-44-3",
+        "ground-44-4",
+        "ground-44-5",
+        "ground-44-6",
+        "ground-44-7",
+        "ground-44-check"
+      ],
+      "completion": "ground-44-7",
+      "required": [
+        "ground-44-1",
+        "ground-44-2",
+        "ground-44-3",
+        "ground-44-4",
+        "ground-44-5",
+        "ground-44-6"
+      ]
+    },
+    {
+      "title": "Lesson 4.5 — Special provisions and packaging references",
+      "module": 4,
+      "pages": [
+        "ground-45-1",
+        "ground-45-2",
+        "ground-45-3",
+        "ground-45-4",
+        "ground-45-check"
+      ],
+      "completion": "ground-45-4",
+      "required": [
+        "ground-45-1",
+        "ground-45-2",
+        "ground-45-3"
+      ]
+    },
+    {
+      "title": "Lesson 4.6 — Practical HMT research",
+      "module": 4,
+      "pages": [
+        "ground-46-1",
+        "ground-46-2",
+        "ground-46-3",
+        "ground-46-4",
+        "ground-46-check"
+      ],
+      "completion": "ground-46-4",
+      "required": [
+        "ground-46-1",
+        "ground-46-2",
+        "ground-46-3"
+      ]
+    },
+    {
+      "title": "Module 4 assessment",
+      "module": 4,
+      "pages": [
+        "ground-module4-exam"
+      ]
     }
   ],
   "headings": {
@@ -363,7 +482,43 @@
     "ground-36-4": "title364",
     "ground-36-5": "title36done",
     "ground-36-check": "title36check",
-    "ground-module3-exam": "module3exam"
+    "ground-module3-exam": "module3exam",
+    "ground-41-1": "title411",
+    "ground-41-2": "title412",
+    "ground-41-3": "title41done",
+    "ground-41-check": "title41check",
+    "ground-42-1": "title421",
+    "ground-42-2": "title422",
+    "ground-42-3": "title423",
+    "ground-42-4": "title424",
+    "ground-42-5": "title42done",
+    "ground-42-check": "title42check",
+    "ground-43-1": "title431",
+    "ground-43-2": "title432",
+    "ground-43-3": "title433",
+    "ground-43-4": "title434",
+    "ground-43-5": "title435",
+    "ground-43-6": "title43done",
+    "ground-43-check": "title43check",
+    "ground-44-1": "title441",
+    "ground-44-2": "title442",
+    "ground-44-3": "title443",
+    "ground-44-4": "title444",
+    "ground-44-5": "title445",
+    "ground-44-6": "title446",
+    "ground-44-7": "title44done",
+    "ground-44-check": "title44check",
+    "ground-45-1": "title451",
+    "ground-45-2": "title452",
+    "ground-45-3": "title453",
+    "ground-45-4": "title45done",
+    "ground-45-check": "title45check",
+    "ground-46-1": "title461",
+    "ground-46-2": "title462",
+    "ground-46-3": "title463",
+    "ground-46-4": "title46done",
+    "ground-46-check": "title46check",
+    "ground-module4-exam": "module4exam"
   },
   "modules": [
     {
@@ -377,6 +532,10 @@
     {
       "id": 3,
       "title": "Module 3 — Hazard Classification"
+    },
+    {
+      "id": 4,
+      "title": "Module 4 — The Hazardous Materials Table"
     }
   ]
 }
