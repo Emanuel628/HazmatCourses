@@ -93,3 +93,9 @@
 #ground article>.lesson-context{display:block;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted);margin:0 0 .6rem}
 #ground article>.lesson-context:before{display:none}
 #ground article>h1+p{font-size:.875rem;color:var(--muted)}
+
+/* Spacing for inline learning controls and regulatory links. */
+#ground .lesson-interaction-options{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem;margin-block:1rem}
+#ground .lesson-interaction-options>button{margin:0;max-width:100%;white-space:normal;text-align:left}
+#ground .lesson-interaction-options>p:not([hidden]){flex-basis:100%;margin:0;padding:.75rem 1rem;background:var(--pale);border-radius:.35rem}
+#ground a.lesson-regulatory-link{color:#245a92;font-weight:700;text-decoration:underline}
