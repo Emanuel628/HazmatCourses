@@ -1,5 +1,5 @@
 # Master Instructional Design & Module Development Blueprint
-Version 2.2 — consolidated governing standard for all courses. Adopted 2026-12-21. Internal quality requirements are not statutory requirements. This document supersedes conflicting general development guidance; preserve approved page-specific content and user authorization boundaries.
+Version 2.3 — consolidated governing standard for all courses. Adopted 2026-12-21. Internal quality requirements are not statutory requirements. This document supersedes conflicting general development guidance; preserve approved page-specific content and user authorization boundaries.
 
 ## I. Governance and instructional philosophy
 1. Purpose: teach professional competence, not merely generate pages or certificates.
@@ -173,6 +173,14 @@ Version 2.2 — consolidated governing standard for all courses. Adopted 2026-12
 
 ## XXX. Commercial release
 115. Verify jurisdiction/functions/publications/editions/national/operator rules/exclusions; authorized access/license/register; needs analysis/function matrix/mandatory coverage/CBTA/practical and critical competencies; applicable provider/instructor/assessor qualifications and approvals; employer gaps/records/recurrence/certification; accurate scope/certificate/limitations and no unsupported approval/accreditation/compliance claims. Unmet applicable mandatory requirements block release. No blanket external expert signature requirement for ordinary 49 CFR Subpart H training.
+
+
+## XXXI. Mandatory readability and cumulative learning
+116. Write for a beginner in the target occupational role. Use familiar words, active voice, short coherent paragraphs, descriptive headings and one manageable instructional purpose per screen. Define technical terms and abbreviations at first use; preserve precise regulatory terminology and explain it in plain language. Do not impose a rigid reading-grade target that distorts legal meaning.
+117. Every lesson must identify its prerequisite objective IDs, briefly activate relevant prior knowledge, explicitly explain how the new subject extends it, and introduce new concepts in dependency order. First lessons activate everyday experience rather than inventing prerequisites. Each module must bridge the preceding module and prepare for the next. Avoid repetitive reteaching unless deliberate retrieval or remediation.
+118. For each complex concept, connect a familiar example to the formal principle, explain why and how, demonstrate application, then provide appropriately challenging practice. Gradually remove scaffolding. Use visuals and interaction only where they improve understanding; never substitute them for necessary explanation.
+119. At manuscript and rendered review, walk through pages in learner order. Check that every term is introduced before reliance, every required prerequisite is taught or explicitly identified, each transition is logical, each example advances understanding, and assessment requires no untaught knowledge. Record a continuity map (prior objective, new objective, page, bridge, practice, next dependency) and readability findings. Test with representative beginners before commercial release as applicable; automated readability metrics alone cannot establish comprehension.
+120. Readability and cumulative progression are mandatory acceptance criteria within instructional depth and knowledge progression rubric categories. Unresolved material comprehension or prerequisite gaps prevent acceptance. Cite 49 CFR provisions in student-facing ground instruction; direct regulatory links may use eCFR without discussion of publication status. Verify against applicable published CFR and effective amendments.
 
 ## References (starting points; verify exact applicable provisions)
 - https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-C
