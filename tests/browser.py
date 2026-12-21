@@ -273,7 +273,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_navigation,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview]:
+        for check in [check_header,check_navigation,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
             p=browser.new_page()
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)))
@@ -333,6 +333,21 @@ def check_keyboard(p):
     p.goto(base+'#contact')
     p.wait_for_selector('#contact:visible')
     assert p.locator('#contact a[href^="mailto:"]').count() or 'support address' in p.inner_text('#contact')
+
+def check_icons(p):
+    for width in (320,390,1440):
+        p.set_viewport_size(dict(width=width,height=844))
+        p.goto(base+'#student-dashboard')
+        p.wait_for_selector('.learning-primary')
+        icons=p.locator('header nav a:visible > svg, #student-dashboard :is(button,a):visible > svg')
+        assert icons.count()>=6
+        assert icons.evaluate_all("""icons=>icons.every(icon=>{
+            const text=icon.nextSibling
+            const range=document.createRange()
+            range.selectNodeContents(text)
+            const label=range.getBoundingClientRect(), image=icon.getBoundingClientRect()
+            return label.left-image.right>=7 && Math.abs(label.top+label.height/2-image.top-image.height/2)<=2
+        })"""),width
 
 def check_partial_preview(p):
     p.set_viewport_size(dict(width=390,height=844))
