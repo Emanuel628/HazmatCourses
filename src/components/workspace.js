@@ -1,6 +1,7 @@
 const $id=id=>document.getElementById(id)
-const lessonGroups=curriculum.groups.filter(g=>g.completion&&g.module!==2)
+const lessonGroups=curriculum.groups.filter(g=>g.completion)
 const requiredPages=lessonGroups.flatMap(g=>[...g.required,g.completion])
+const module1Pages=lessonGroups.filter(g=>g.module===1).flatMap(g=>[...g.required,g.completion])
 const assessmentRoute='ground-module1-exam'
 const historyKey='ground-module1-attempts'
 function node(tag,text){
@@ -22,8 +23,8 @@ function stats(person,fromStorage=false){
  const history=readRecord(localKey(historyKey,person.id),[])
  const attempts=Array.isArray(history)?history.filter(a=>a&&a.total>0&&Number.isInteger(a.score)&&a.score<=a.total):[]
  const latest=done.has(assessmentRoute)?attempts.at(-1):null
- const record=pages===requiredPages.length&&latest&&latest.score/latest.total>=.8?latest:null
- const status=record?'Practice complete':pages===requiredPages.length?'Reading complete':pages||attempts.length?'In progress':'Not started'
+ const record=module1Pages.every(x=>done.has(x))&&latest&&latest.score/latest.total>=.8?latest:null
+ const status=pages===requiredPages.length?(record?'Practice complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
  return {done,pages,lessons,percent,attempts,record,status}
 }
 function recordAttempt(detail){
@@ -37,6 +38,7 @@ function warnStorage(){
 function renderDashboard(){
  const dash=$id('student-dashboard')
  const {pages,lessons,percent,attempts,done,record}=stats(learner)
+ $id('previewComplete').hidden=pages!==requiredPages.length
  const latest=attempts.at(-1)
  const set=(selector,value)=>dash.querySelectorAll(selector).forEach(el=>el.textContent=value)
  set('[data-learner]',learner.name)
@@ -52,20 +54,20 @@ function renderDashboard(){
   routeLink(c.id==='ground'?'ground-overview':c.id,c.name+' - '+c.availability)))
  const ring=dash.querySelector('.learning-ring')
  ring.style.setProperty('--progress',percent+'%')
- ring.setAttribute('aria-label','Module 1 progress '+percent+' percent')
+ ring.setAttribute('aria-label','Available preview progress '+percent+' percent')
  dash.querySelectorAll('progress').forEach(p=>{p.value=percent;p.textContent=percent+'%'})
  const resume=readRecord(bookmark,null)?.hash?.slice(1)
  const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
- const route=valid?resume:first||assessmentRoute
+ const route=first?(valid?resume:first):(!record?assessmentRoute:'ground-22-5')
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
-  a.textContent=valid?'Continue learning →':'Start learning →'
+  a.textContent=!first?'Review preview →':valid?'Continue learning →':'Start learning →'
  })
  const next=dash.querySelector('[data-next]')
- next.textContent=first?'Next unfinished page · '+pageTitles[first]:'Open practice assessment'
- next.href='#'+(first||assessmentRoute)
+ next.textContent=first?'Next unfinished page · '+pageTitles[first]:record?'Review completed preview':'Open Module 1 practice assessment'
+ next.href='#'+(first||(record?'ground-22-5':assessmentRoute))
  $id('lessonStats').replaceChildren(...lessonGroups.map(g=>{
   const list=[...g.required,g.completion]
   const line=node('p','')
@@ -73,7 +75,7 @@ function renderDashboard(){
   return line
  }))
  $id('recordLink').hidden=!record
- $id('practiceHistory').replaceChildren(node('p',pages+' of '+requiredPages.length+' reading pages reviewed. '+(record?'Practice record available.':'Review all pages and pass the module assessment for a printable practice record.')),
+ $id('practiceHistory').replaceChildren(node('p',pages+' of '+requiredPages.length+' reading pages reviewed. '+(record?'Practice record available.':'Review all Module 1 pages and pass its practice assessment for a printable practice record.')),
  ...attempts.slice().reverse().map(a=>node('p',new Date(a.date).toLocaleString()+' · '+a.score+'/'+a.total+' · '+(a.score/a.total>=.8?'Passed':'Below 80%'))))
 }
 function teamRows(){

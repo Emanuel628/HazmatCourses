@@ -23,5 +23,5 @@ function renderPreparation(){
   for(const topic of missed)list.append(node('li',topic))
   box.append(list)
  }
- box.append(node('small','Based on '+submitted+' of '+preparationSources.length+' Module 1 activities. Skipped activities do not count.'))
+ box.append(node('small','Based on '+submitted+' of '+preparationSources.length+' available practice activities. Skipped activities do not count.'))
 }

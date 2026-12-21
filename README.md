@@ -1,16 +1,16 @@
 # Warehouse hazmat training
 
-The 49 CFR Module 1 preview contains three lessons, optional knowledge checks and a module assessment. Air and sea courses are planned. No enrollment or verified certification is available. Browser storage is local preview state only.
+The 49 CFR preview contains all three Module 1 lessons and Lessons 2.1–2.2, with optional knowledge checks and a Module 1 practice assessment. Air and sea courses are planned. No enrollment or verified certification is available. Browser storage is local preview state only.
 
 ## Development
 
-**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Module 1 progress counts 13 instructional screens and three recaps. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. Bookmarks appear under My courses.
+**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Preview progress counts required instructional screens and recaps from all available curriculum lessons. Module 1 practice records remain independent of Module 2 reading. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. 
 
 **Employer** opens **My employer** by default. Assign any catalog course to fictional students under Assign Training. Use Employees to open student views and print practice records. Planned courses stay listed until release. Search Certificates by student name to see awards across courses. The overview includes the default browser student. The local roster updates across tabs. Everyone using this browser can view and change the data. Nothing syncs between devices. Clearing site data removes all records.
 
 Select **Sample company demo** to explore simulated purchases, endorsements, renewals and sample certificates. Those examples stay separate from local assignments and never issue credentials.
 
-Reading every required screen and passing the module practice assessment unlocks a printable practice record. Resetting or editing the assessment withdraws the current record and preserves past submissions. No official certificates are issued. The sample certificate remains a design preview.
+Reading every required Module 1 screen and passing its practice assessment unlocks a printable practice record. Resetting or editing the assessment withdraws the current record and preserves past submissions. No official certificates are issued. The sample certificate remains a design preview.
 
 Run `python tests/workspace.py` alongside the browser checks to test assignments, progress, records and resume behavior.
 
@@ -22,6 +22,7 @@ Railway builds with `npm run build`, starts with `npm start` and checks `/health
 
 - `courses/ground/curriculum.json`: stable route and heading metadata.
 - `courses/ground/module-01/`: authored Module 1 lesson HTML.
+- `courses/ground/module-02/`: authored Lessons 2.1 and 2.2.
 - `ground/`: ground-specific presentation and interactions.
 - `src/core/`: routing, storage and bookmarks.
 - `src/components/`: shared assessment behavior.
@@ -44,3 +45,5 @@ Save test contacts in Employees. Name suggestions and contact addresses stay in 
 Hosted assignments provide an email draft by default. The employer sends it through their mail app. To enable automatic delivery, configure Railway service variables `RESEND_API_KEY`, `INVITE_FROM` (a verified Resend sender), `PUBLIC_ORIGIN` (the exact HTTPS site origin without a trailing slash), and `INVITE_CODE` (a private random value of at least 32 characters). Keep these values out of Git. Authorized testers enter only the invitation code under Assign Training. The server limits requests to 20 messages per minute per instance and accepts only catalog destinations. Provider acceptance does not guarantee delivery. The code controls sending only and does not protect local accounts.
 
 Public links open available content or planned course details. They never include student data or synchronize progress across devices. Offline builds cannot send invitations.
+
+Set Railway `CONTACT_EMAIL` to the actual public business contact address before advertising contact availability. Do not commit secrets or invent an address.

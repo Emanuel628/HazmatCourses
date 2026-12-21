@@ -40,10 +40,10 @@ export function courseGuide(routes,icon){
       <div class="path-grid">${cards.map(([id,task,description])=>{
         const [,name,,status,,symbol]=catalog.get(id)
         const preview=id==='ground'
-        return `<a class="path-card" href="#${preview?'ground-overview':id}">
-          <span class="path-top">${icon(symbol,28)}<span class="path-status${preview?' available':''}">${preview?'Free Module 1 preview':status}</span></span>
+        return `<a class="path-card" href="#${preview?'ground-overview':'ground'}">
+          <span class="path-top">${icon(symbol,28)}<span class="path-status${preview?' available':''}">${preview?'Free DOT preview':status}</span></span>
           <h3>${task}</h3><strong>${name}</strong><span>${description}</span>
-          <span class="path-link">${preview?'View free preview':'View course details'} <span aria-hidden="true">→</span></span>
+          <span class="path-link">${preview?'View free preview':'Explore DOT preview instead'} <span aria-hidden="true">→</span></span>
         </a>`
       }).join('')}</div>
     </section>`).join('')}

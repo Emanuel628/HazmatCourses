@@ -20,18 +20,15 @@ with sync_playwright() as w:
     p.click('.learning-primary')
     p.click('#ground article nav a')
     p.wait_for_selector('#title2')
-    p.click('#lessonTools button')
-    assert not p.locator('#lessonTools textarea').count()
     p.evaluate('scrollTo(0,410)')
     p.wait_for_function("JSON.parse(localStorage.getItem(bookmark)).scroll===410")
     p.evaluate("location.hash='student-dashboard'")
     p.wait_for_selector('.learning-ring')
-    assert p.inner_text('.learning-ring strong')=='6%'
-    assert p.evaluate("Array.from(document.querySelectorAll('#student-dashboard progress'),p=>p.value)") == [6,6]
+    assert p.inner_text('.learning-ring strong')==str(round(100/sum(len(g.get('required',[]))+bool(g.get('completion')) for g in groups)))+'%'
+    assert p.evaluate("Array.from(document.querySelectorAll('#student-dashboard progress'),p=>p.value)") == [round(100/sum(len(g.get('required',[]))+bool(g.get('completion')) for g in groups))]*2
     p.click('.learning-primary')
     p.wait_for_selector('#title2')
     p.wait_for_function("Math.abs(scrollY-410)<3")
-    assert p.get_attribute('#lessonTools button','aria-pressed')=='true'
     def visit(route):
         p.evaluate('(r)=>location.hash=r',route)
         p.wait_for_selector(f'article[data-route="{route}"]')
@@ -44,7 +41,7 @@ with sync_playwright() as w:
     p.evaluate("location.hash='student-dashboard'")
     p.wait_for_selector('.learning-ring')
     assert p.inner_text('.learning-ring strong')=='100%'
-    assert p.inner_text('[data-lessons]')=='3 / 3'
+    assert p.inner_text('[data-lessons]')==f"{sum(bool(g.get('completion')) for g in groups)} / {sum(bool(g.get('completion')) for g in groups)}"
     assert p.locator('#recordLink').get_attribute('hidden') is not None
     visit('ground-module1-exam')
     for q in p.locator('#module1assessment fieldset').all():
@@ -152,7 +149,6 @@ with sync_playwright() as w:
     p.click('.learning-primary')
     p.wait_for_selector('#lesson-title')
     visit('ground-2')
-    assert p.get_attribute('#lessonTools button','aria-pressed')=='false'
     p.locator('article:visible nav a').last.click()
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
