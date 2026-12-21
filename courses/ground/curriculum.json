@@ -23,7 +23,8 @@
         "ground-4b",
         "ground-5",
         "ground-5b"
-      ]
+      ],
+      "module": 1
     },
     {
       "title": "Lesson 1.2 — Understanding Hazards and Risks",
@@ -39,7 +40,8 @@
         "ground-12-1",
         "ground-12-2",
         "ground-12-3"
-      ]
+      ],
+      "module": 1
     },
     {
       "title": "Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life",
@@ -55,13 +57,15 @@
         "ground-13-1",
         "ground-13-2",
         "ground-13-3"
-      ]
+      ],
+      "module": 1
     },
     {
       "title": "Module 1 assessment",
       "pages": [
         "ground-module1-exam"
-      ]
+      ],
+      "module": 1
     },
     {
       "title": "Lesson 2.1 — Introduction to 49 CFR",
@@ -132,5 +136,15 @@
     "ground-22-4": "title224",
     "ground-22-5": "title225",
     "ground-22-check": "title226"
-  }
+  },
+  "modules": [
+    {
+      "id": 1,
+      "title": "Module 1 — Introduction to Hazardous Materials"
+    },
+    {
+      "id": 2,
+      "title": "Module 2 — Understanding the Hazardous Materials Regulations"
+    }
+  ]
 }

@@ -4,10 +4,23 @@ const prior=readRecord(progressKey,[]);
 const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)):[]);
 function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));if(!courseMenu.hidden)courseMenu.focus({preventScroll:true})}
 courseMenu.onclick=()=>setCourseMenu(courseSidebar.hidden);
-const moduleGroup=document.createElement('details');moduleGroup.open=true;const moduleSummary=document.createElement('summary');moduleSummary.textContent=curriculum.title;moduleGroup.append(moduleSummary);courseSidebar.append(moduleGroup);
-const module2Group=document.createElement('details');module2Group.open=false;const module2Summary=document.createElement('summary');module2Summary.textContent='Module 2 — Understanding the Hazardous Materials Regulations';module2Group.append(module2Summary);courseSidebar.append(module2Group);
-for(const {title,pages,module} of curriculum.groups){const group=document.createElement('details');group.open=false;const summary=document.createElement('summary');summary.textContent=title;group.append(summary);for(const route of pages){const a=document.createElement('a');a.href='#'+route;const dot=document.createElement('span');dot.className='course-dot';dot.setAttribute('aria-hidden','true');a.append(dot,document.createTextNode(pageTitles[route]));group.append(a);a.addEventListener('click',()=>{if(!matchMedia('(min-width:64rem)').matches)setCourseMenu(false)})}(module===2?module2Group:moduleGroup).append(group)}
-const future=document.createElement('p');future.textContent='Remaining Module 2 lessons and Modules 3–16 — not yet available';courseSidebar.append(future);
+// Every module uses the same renderer, hierarchy and progress indicators.
+for(const module of curriculum.modules){
+ const moduleGroup=document.createElement('details');moduleGroup.className='course-module';moduleGroup.open=module.id===1;
+ const summary=document.createElement('summary');summary.textContent=module.title;moduleGroup.append(summary);
+ for(const lesson of curriculum.groups.filter(g=>g.module===module.id)){
+  const group=document.createElement('details');group.className='course-lesson';
+  const heading=document.createElement('summary');heading.textContent=lesson.title;group.append(heading);
+  for(const route of lesson.pages){
+   const a=document.createElement('a');a.href='#'+route;
+   const dot=document.createElement('span');dot.className='course-dot';dot.setAttribute('aria-hidden','true');
+   a.append(dot,document.createTextNode(pageTitles[route]));group.append(a);
+   a.addEventListener('click',()=>{if(!matchMedia('(min-width:64rem)').matches)setCourseMenu(false)});
+  }
+  moduleGroup.append(group);
+ }
+ courseSidebar.append(moduleGroup);
+}
 const completionRoutes=new Map(curriculum.groups.filter(g=>g.completion).map(g=>[g.completion,g.required]));
 const completionTitles=new Map([...completionRoutes.keys()].map(route=>[route,pageTitles[route]]));
 function refreshCompletion(route,award=false){
