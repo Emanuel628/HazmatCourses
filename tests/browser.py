@@ -19,7 +19,7 @@ with sync_playwright() as w:
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
-        for route in ("home","courses","ground-overview","air","sea","student-login","employer-login","employers","contact"):
+        for route in ("home","courses","ground-overview","air","sea","student-login","employer-login","employers","contact","student-dashboard","team","module-record"):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
@@ -100,7 +100,7 @@ with sync_playwright() as w:
     assert p.locator("article:visible img").evaluate_all("(images) => images.every(img => img.complete && img.naturalWidth > 0)")
     # Preserve a reading position when visiting another lesson and reloading.
     p.evaluate("window.scrollTo(0, 300)")
-    p.wait_for_function("JSON.parse(localStorage.getItem(bookmark)).positions.ground > 0")
+    p.wait_for_function("JSON.parse(localStorage.getItem(bookmark)).positions.ground === 300")
     position = p.evaluate("JSON.parse(localStorage.getItem(bookmark)).positions.ground")
     p.goto(base+"#ground-2")
     p.locator('article[data-route="ground-2"]').wait_for(state="visible")

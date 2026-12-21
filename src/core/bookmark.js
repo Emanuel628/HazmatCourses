@@ -4,7 +4,7 @@ function savePage(){
  if(!activeRoute||location.hash!=='#'+activeRoute)return;
  positions.set(activeRoute,scrollY);
  for(const b of pagesByRoute.get(activeRoute).querySelectorAll('button[aria-controls]')){const id=b.getAttribute('aria-controls');if(b.getAttribute('aria-expanded')==='true'||b.getAttribute('aria-pressed')==='true')savedOpen.add(id);else savedOpen.delete(id)}
- writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...savedOpen],positions:Object.fromEntries(positions)})
+ if(!writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...savedOpen],positions:Object.fromEntries(positions)}))warnStorage()
 }
 function toggle(button,active){
  const panel=button.closest('article').querySelector('#'+CSS.escape(button.getAttribute('aria-controls')))

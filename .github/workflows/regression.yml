@@ -29,3 +29,4 @@ jobs:
             sleep 1
           done
           python tests/browser.py
+          python tests/workspace.py

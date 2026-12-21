@@ -13,6 +13,9 @@ async function showRoute(event){
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
  const target=activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ if(target.id==='student-dashboard')renderDashboard()
+ if(target.id==='team')renderTeam()
+ if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
  for(const page of pagesByRoute.values())if(page!==activePage)page.remove()
  if(activePage){activePage.hidden=false;target.append(activePage);if(!activePage.dataset.initialized){setupCoursePage(activePage,hash);activePage.dataset.initialized='true'}}
@@ -23,6 +26,7 @@ async function showRoute(event){
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);
+ lessonTools(activePage?hash:null)
  document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
@@ -33,6 +37,16 @@ async function showRoute(event){
   savePage()
  }
 }
-let saveTimer;window.addEventListener('scroll',()=>{clearTimeout(saveTimer);if(!document.getElementById('ground').hidden)saveTimer=setTimeout(savePage,150)},{passive:true});window.addEventListener('pagehide',()=>{if(!document.getElementById('ground').hidden)savePage()})
+let saveTimer
+window.addEventListener('scroll',()=>{
+ if(!activeRoute||location.hash!=='#'+activeRoute)return
+ positions.set(activeRoute,scrollY)
+ clearTimeout(saveTimer)
+ saveTimer=setTimeout(savePage,150)
+},{passive:true})
+window.addEventListener('pagehide',savePage)
+document.addEventListener('click',e=>{
+ if(activeRoute&&e.target.closest('a[href]'))savePage()
+},true)
 window.addEventListener('hashchange',showRoute)
 showRoute()
