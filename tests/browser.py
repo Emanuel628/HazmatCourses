@@ -45,9 +45,21 @@ with sync_playwright() as w:
     p.click('.public-hero a[href="#course-guide"]')
     p.wait_for_selector('#course-guide:visible')
     assert p.locator('.course-guide a').count() == 6
+    for index, targets in [(1,['ground-overview','air','sea']), (2,['cdl-prep','cdl-practice']), (3,['forklift']), (0,None)]:
+        option=p.locator(f'[data-path="{index}"]')
+        option.click()
+        assert option.get_attribute('aria-pressed')=='true'
+        links=p.locator('.course-guide a:visible')
+        if targets:
+            assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==targets
+            assert all(p.locator('#'+target).count()==1 for target in targets)
+        else:
+            assert links.count()==6
     p.click('header a[href="#home"]')
     p.click('.public-hero a[href="#employers"]')
     p.wait_for_selector('#employers:visible')
+    p.click('#employers a[href="#team"]')
+    p.wait_for_selector('#assignment:visible')
     p.click('header a[href="#courses"]')
     p.wait_for_selector('header a[href="#courses"][aria-current=page]')
     assert not p.locator('header a[href="#home"][aria-current]').count()

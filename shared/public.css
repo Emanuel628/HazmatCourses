@@ -8,11 +8,6 @@ header nav{gap:clamp(.5rem,1.3vw,1.4rem);font-size:.9rem}
 .hero-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.75rem 1rem;border-radius:.5rem;font-weight:650;text-decoration:none}
 .hero-actions a:not(.action){border:1px solid currentColor}
 .hero-actions a:hover{text-decoration:underline}
-.course-guide{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
-.course-guide a{display:flex;flex-direction:column;gap:.65rem;border:1px solid var(--line);padding:1.25rem;border-radius:.75rem;text-decoration:none}
-.course-guide a:hover{background:var(--pale)}
-.course-guide strong{font-size:1.2rem;text-decoration:underline}
-.course-guide span:last-child{margin-top:auto;font-weight:600;color:var(--muted)}
 .public-benefits{background:#f4f6f9;border-bottom:1px solid var(--line)}
 .public-benefits .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-block:1rem;font-weight:650}
 .section-intro{color:var(--muted);margin-top:.7rem}
