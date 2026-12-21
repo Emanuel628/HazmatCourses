@@ -89,3 +89,7 @@
 #ground .lesson-section.lesson-takeaway{border-left-color:#b36b00;background:#fff6e5}
 #ground .copy>section{border-radius:.4rem}
 #ground .copy>nav{margin-top:1.5rem}
+
+#ground article>.lesson-context{display:block;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted);margin:0 0 .6rem}
+#ground article>.lesson-context:before{display:none}
+#ground article>h1+p{font-size:.875rem;color:var(--muted)}

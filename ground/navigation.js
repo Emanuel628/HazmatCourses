@@ -31,6 +31,7 @@ function markReviewed(route){if(completionRoutes.has(route)){refreshCompletion(r
 for(const route of completionRoutes.keys())refreshCompletion(route);
 function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;a.closest('details').parentElement.open=true}else a.removeAttribute('aria-current')}}
 function setupCoursePage(page,route){
+ compactLessonHeading(page);
  structureLesson(page);
  prepareTables(page);setupBookmark(page);setupOrders(page);
  for(const a of page.querySelectorAll('nav a'))if(courseRoutes.indexOf(a.hash.slice(1))>courseRoutes.indexOf(route))a.addEventListener('click',()=>{if(!page.querySelector('form.knowledge-assessment,#module1assessment'))markReviewed(route)});
@@ -69,4 +70,13 @@ function structureLesson(page){
   }else if(child.matches('nav,section,form')||child.querySelector('form')){block=null;}
   else if(block)block.append(child);
  }
+}
+
+function compactLessonHeading(page){
+ const heading=page.querySelector('h1');if(!heading)return;
+ const kicker=page.querySelector(':scope > .kicker');
+ const context=Array.from(page.children).filter(el=>el.tagName==='P'&&el!==kicker&&Boolean(el.compareDocumentPosition(heading)&Node.DOCUMENT_POSITION_FOLLOWING));
+ const labels=context.filter(el=>/^(Module|Lesson)\s+\d/i.test(el.textContent.trim()));
+ if(kicker){const pageNumber=kicker.textContent.match(/Page\s+\d+\s+of\s+\d+/i);const lesson=labels.find(el=>/^Lesson/i.test(el.textContent.trim()));const module=labels.find(el=>/^Module/i.test(el.textContent.trim()));const label=lesson||module;if(label){kicker.textContent=[label.textContent.trim(),pageNumber?.[0]].filter(Boolean).join(' · ');labels.forEach(el=>el.remove());}kicker.classList.add('lesson-context');}
+ if(kicker&&/Page\s+\d+/i.test(kicker.textContent))heading.textContent=heading.textContent.replace(/^Page\s+\d+[A-Z]?\s*[—–-]\s*/i,'');
 }

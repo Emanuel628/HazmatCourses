@@ -37,3 +37,6 @@
 @media print{
  body:has(#module-record:not([hidden])) :is(header,footer,#module-record a,#module-record button){display:none!important}
 }
+
+#lessonTools{justify-content:flex-end;border-bottom:0;padding-bottom:0}
+#lessonTools button{font-size:.875rem;padding:.4rem .75rem}
