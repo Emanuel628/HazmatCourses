@@ -100,13 +100,16 @@ with sync_playwright() as w:
     p.emulate_media(media='screen')
     p.click('#edClose')
     panel('settings')
-    p.fill('#edSettings input','Demo Logistics')
+    p.fill('#edSettings [name=company]','Demo Logistics')
+    p.fill('#edSettings [name=fullName]','Sam Demo')
+    p.fill('#edSettings [name=email]','sam@example.com')
     p.click('#edSettings button')
     p.reload(wait_until='domcontentloaded')
     p.wait_for_selector('#edStats:visible')
     assert p.inner_text('[data-company]')=='My employer'
     p.select_option('#edMode','demo')
     assert p.inner_text('[data-company]')=='Demo Logistics'
+    assert p.input_value('#edSettings [name=email]')=='sam@example.com'
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['25','18','7','3']
     panel('certs')
     p.fill('#edFind','rivera')
@@ -118,12 +121,22 @@ with sync_playwright() as w:
     assert 'January 29, 2027' in p.inner_text('#edCertificates')
     p.select_option('#edMode','local')
     assert not p.locator('#lookup').count()
+    panel('people')
+    p.fill('#edContact [name=student]','Dock 1')
+    p.fill('#edContact [name=email]','dock@example.com')
+    p.click('#edContact button')
     panel('assign')
     monitor=p.context.new_page()
     monitor.goto(base+'#team', wait_until='domcontentloaded')
     monitor.wait_for_selector('#edStats:visible')
-    p.fill('#assignment input','Dock 1')
+    p.fill('#assignment [name=alias]','Dock 1')
+    assert p.input_value('#assignment [name=email]')=='dock@example.com'
+    assert p.locator('#localNames option[value="Dock 1"]').count()==1
+    assert p.evaluate("""()=>{const controls=[...document.querySelectorAll('#assignment input,#assignment select,#assignment button')]
+        return controls.every(c=>Math.abs(c.getBoundingClientRect().bottom-controls[0].getBoundingClientRect().bottom)<1)}""")
     p.click('#assignment button')
+    assert 'mailto:dock@example.com' in p.get_attribute('#inviteActions a','href')
+    assert p.get_attribute('#inviteActions a:last-child','href').endswith('/#ground')
     assert p.locator('#roster section').count()==2
     monitor.wait_for_selector('#localSummary tbody tr:nth-child(2)')
     panel('overview')
@@ -131,10 +144,6 @@ with sync_playwright() as w:
     panel('people')
     p.fill('#edSearch','dock')
     assert p.locator('#edDirectory tbody tr').count()==1
-    panel('assign')
-    with p.expect_download() as download:
-        p.click('#exportTeam')
-    assert 'Dock 1,49 CFR,0' in download.value.path().read_text('utf8')
     panel('people')
     p.click('#edDirectory button')
     p.wait_for_selector('#student-dashboard:visible')
@@ -154,7 +163,7 @@ with sync_playwright() as w:
     panel('assign')
     assert p.locator('#localProgram option').count()==6
     for course in ['ground','air','sea','cdl-prep','cdl-practice','forklift']:
-        p.fill('#assignment input','Dock 1')
+        p.fill('#assignment [name=alias]','Dock 1')
         p.select_option('#localProgram',course)
         p.click('#assignment button')
         if course=='ground':
@@ -218,4 +227,4 @@ with sync_playwright() as w:
     assert 'Not specified' in p.inner_text('#edCertificates')
     assert not errors, errors
     browser.close()
-    print('Local learner, resume, practice record, export and profile separation checks passed.')
+    print('Student, contact, assignment, practice record and profile separation checks passed.')

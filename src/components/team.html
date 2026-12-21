@@ -1,10 +1,14 @@
-<p>Choose a learner or enter a new test alias. Use fictional names only. Assignments are saved in this browser. No invitation is sent.</p>
+<p>Choose a saved student or enter a new name and email. This browser stores contact details and assignments. Use test data on shared devices.</p>
 <form id="assignment" class="ed-fields">
-<label>Learner name<input name="alias" list="localNames" required maxlength="40" autocomplete="off" placeholder="Choose or enter a name"></label>
-<datalist id="localNames"></datalist>
-<label>Course<select id="localProgram" name="course" required></select></label>
-<button class="action">Assign course</button></form>
-<p>Planned courses will appear under My courses while learners wait for release. Assigning a preview gives access only to its available lessons.</p>
+ <label>Student name<input name="alias" list="localNames" required maxlength="60" autocomplete="off" placeholder="Choose or enter a name"></label>
+ <datalist id="localNames"></datalist>
+ <label>Student email<input type="email" name="email" required maxlength="254" autocomplete="off" placeholder="student@example.com"></label>
+ <label>Course<select id="localProgram" name="course" required></select></label>
+ <button class="action">Assign course</button>
+</form>
+<p id="inviteHint">After assigning, open the prepared email and send it from your email app.</p>
+<label id="inviteAccess" hidden>Invitation access code<input id="inviteCode" type="password" autocomplete="off"></label>
+<p>Available courses link to the first lesson. Planned courses link to their details. Progress stays on the device used to study.</p>
 <p id="teamStatus" role="status"></p>
+<div id="inviteActions"></div>
 <div id="roster"></div>
-<button id="exportTeam">Download progress CSV</button>

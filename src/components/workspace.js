@@ -114,55 +114,15 @@ function openLocalLearner(person){
 function renderTeam(){
  renderEmployer()
  const people=learners()
- $id('localNames').replaceChildren(...people.map(p=>new Option(p.name,p.name)))
+ refreshContacts(people)
  $id('roster').replaceChildren(...people.map(person=>{
   const card=node('section','')
   card.className='learning-card'
-  const open=node('button',person.id===learner.id?'My learning':'Open as learner')
+  const open=node('button',person.id===learner.id?'My learning':'Open as student')
   open.onclick=()=>openLocalLearner(person)
   card.append(node('h3',person.name),node('p',assignedCourses(person).map(c=>c.name).join(', ')),open)
   return card
  }))
-}
-for(const course of trainingCatalog){
- $id('localProgram').add(new Option(course.name+' - '+course.availability,course.id))
-}
-$id('assignment').onsubmit=e=>{
- e.preventDefault()
- const input=e.target.elements.alias
- const name=input.value.trim().replace(/\s+/g,' ')
- const course=trainingCatalog.find(c=>c.id===e.target.elements.course.value)
- const group=learners()
- const message=$id('teamStatus')
- if(!aliasPattern.test(name)||!course){
-  message.textContent='Use a test name starting with a letter or number. Spaces, dots, underscores and hyphens are allowed.';return
- }
- let person=group.find(p=>p.name.toLowerCase()===name.toLowerCase())
- if(!person){
-  person={id:localId(),name,courses:[]}
-  group.push(person)
- }
- const ids=assignedIds(person)
- if(ids.includes(course.id)){
-  message.textContent=person.name+' is already assigned to '+course.name+'.';return
- }
- person.courses=[...ids,course.id]
- if(!writeRecord(rosterKey,group)){
-  message.textContent='Assignment could not be saved. Please try again.'
-  return warnStorage()
- }
- input.value=''
- message.textContent=course.name+' assigned to '+person.name+'. '+course.availability+'.'
- renderTeam()
-}
-$id('exportTeam').onclick=()=>{
- const rows=localAssignments().map(t=>[t.person.name,t.course.name,t.percent??'',t.status,t.attempts.at(-1)?.score??'',t.attempts.at(-1)?.total??''])
- rows.unshift(['Learner','Course','Reading (%)','Status','Last score','Total questions'])
- const a=document.createElement('a')
- a.download='course-assignments.csv'
- a.href=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}))
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function renderRecord(){
  const {record}=stats(learner)

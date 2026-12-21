@@ -17,7 +17,7 @@
   <h2 class="ed-sr">Overview</h2>
   <dl class="ed-stats" id="edStats"></dl>
   <div data-local class="ed-box">
-   <div class="ed-line"><h2>Course assignments</h2><button data-view="people">View all learners →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
+   <div class="ed-line"><h2>Course assignments</h2><button data-view="people">View all students →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
    <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
    <div id="localSummary"></div>
   </div>
@@ -33,6 +33,16 @@
    <label>Course<select id="edCourse"><option value="">All courses</option></select></label>
    <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label>
   </div>
+  <section data-local class="contacts">
+   <h3>Student contacts</h3>
+   <form id="edContact" class="ed-fields">
+    <label>Student name<input name="student" required maxlength="60" autocomplete="off" list="localNames" placeholder="Choose or enter a name"></label>
+    <label>Student email<input name="email" type="email" required maxlength="254" autocomplete="off" placeholder="student@example.com"></label>
+    <button class="ed-primary">Save contact</button>
+   </form>
+   <p id="contactMessage" role="status"></p>
+   <div id="contactList"></div>
+  </section>
   <p id="edResults" role="status"></p><div id="edDirectory"></div>
   <div data-local><h3>Practice records</h3><div id="localRecords"></div></div>
  </section>
@@ -55,9 +65,9 @@
  </section>
  <section data-panel="certs" class="ed-box" hidden>
   <h2>Certificates</h2>
-  <p data-local>Find all course certificates awarded to a learner. Practice results are available under Employees.</p>
+  <p data-local>Find all course certificates awarded to a student. Practice results are available under Employees.</p>
   <p data-demo>Sample awards and dates for the demonstration roster only.</p>
-  <label>Search by learner name<input id="edFind" type="search" placeholder="First or last name"></label>
+  <label>Search by student name<input id="edFind" type="search" placeholder="First or last name"></label>
   <div id="edCertificates"></div>
  </section>
  <section data-panel="orders" class="ed-box" hidden>
@@ -66,8 +76,14 @@
  </section>
  <section data-panel="settings" class="ed-box" hidden>
   <h2>Account Settings</h2>
-  <p>Use a fictional company name. Anyone using this browser can view or change the demo. Settings and sample records stay on this device.</p>
-  <form class="ed-fields" id="edSettings"><label>Company display name<input name="company" required maxlength="48"></label><button class="ed-primary">Save changes</button></form>
+  <p>Anyone using this browser can view and change this profile. The contact email is not a sign-in address.</p>
+  <form class="ed-fields" id="edSettings">
+   <label>Full name<input name="fullName" maxlength="80" autocomplete="name"></label>
+   <label>Company name<input name="company" required maxlength="48" autocomplete="organization"></label>
+   <label>Contact email<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+   <button class="ed-primary">Save changes</button>
+  </form>
+  <section class="contacts"><h3>Password</h3><p>Sign-in is disabled. This workspace has no account password to change.</p></section>
   <p id="edSaved" role="status"></p>
  </section>
  <dialog id="edDialog" aria-labelledby="edDocTitle">

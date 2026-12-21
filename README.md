@@ -6,7 +6,7 @@ The 49 CFR Module 1 preview contains three lessons, optional knowledge checks an
 
 **My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Module 1 progress counts 13 instructional screens and three recaps. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. Bookmarks appear under My courses.
 
-**Employer** opens **My employer** by default. Assign any catalog course to fictional learners under Assign Training. Use Employees to open learner views and print practice records. Planned courses stay listed until release. Search Certificates by learner name to see awards across courses. The overview includes the default browser learner. The local roster updates across tabs and supports CSV export. Everyone using this browser can view and change the data. Nothing syncs between devices. Clearing site data removes all records.
+**Employer** opens **My employer** by default. Assign any catalog course to fictional students under Assign Training. Use Employees to open student views and print practice records. Planned courses stay listed until release. Search Certificates by student name to see awards across courses. The overview includes the default browser student. The local roster updates across tabs. Everyone using this browser can view and change the data. Nothing syncs between devices. Clearing site data removes all records.
 
 Select **Sample company demo** to explore simulated purchases, endorsements, renewals and sample certificates. Those examples stay separate from local assignments and never issue credentials.
 
@@ -36,3 +36,11 @@ See [architecture](docs/architecture.md), [author outline](LESSON_PLAN.md) and A
 Color illustrations come from [U.S. DOT Chart 17](https://www.oregon.gov/odot/MCT/Roadside_Inspector_Documents/DOT-Hazmat-Chart17.pdf). The photos [Ferric chloride Tanker](https://commons.wikimedia.org/wiki/File:Ferric_chloride_Tanker.jpg) and [Ferric chloride Tanker 2](https://commons.wikimedia.org/wiki/File:Ferric_chloride_Tanker_2.jpg) by Epolk are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 The New Jersey illustration uses [state outlines](https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json) and [OpenStreetMap](https://www.openstreetmap.org/copyright) route data via OSRM for illustration only. Other illustrations include AI-generated images.
+
+## Assignment invitations
+
+Save test contacts in Employees. Name suggestions and contact addresses stay in this browser. The employer profile is a local display profile with no login or account password. Do not use shared devices for personal information.
+
+Hosted assignments provide an email draft by default. The employer sends it through their mail app. To enable automatic delivery, configure Railway service variables `RESEND_API_KEY`, `INVITE_FROM` (a verified Resend sender), `PUBLIC_ORIGIN` (the exact HTTPS site origin without a trailing slash), and `INVITE_CODE` (a private random value of at least 32 characters). Keep these values out of Git. Authorized testers enter only the invitation code under Assign Training. The server limits requests to 20 messages per minute per instance and accepts only catalog destinations. Provider acceptance does not guarantee delivery. The code controls sending only and does not protect local accounts.
+
+Public links open available content or planned course details. They never include student data or synchronize progress across devices. Offline builds cannot send invitations.

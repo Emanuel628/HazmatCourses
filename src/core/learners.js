@@ -2,12 +2,12 @@
 const rosterKey='ground-local-roster-v1'
 const tabKey='ground-preview-learner'
 const defaultLearner={id:'',name:'This browser'}
-const aliasPattern=/^[a-z0-9][a-z0-9 ._-]{0,39}$/i
+const aliasPattern=/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._'’-]{0,59}$/u
 function learners(){
  const entries=readRecord(rosterKey,[])
  const list=Array.isArray(entries)?entries:[]
  const browser=list.find(x=>x?.id==='')
- return [{...defaultLearner,courses:browser?.courses},...list.filter(x=>
+ return [{...defaultLearner,courses:browser?.courses,email:browser?.email},...list.filter(x=>
   typeof x?.id==='string'&&/^[a-f0-9]{24}$/.test(x.id)&&typeof x.name==='string'&&aliasPattern.test(x.name))]
 }
 function assignedIds(person){

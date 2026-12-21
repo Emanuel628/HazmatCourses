@@ -3,6 +3,33 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:net';
+import {invitations} from '../src/invitations.mjs';
+test('invitations require configuration and permission and use fixed catalog links',async()=>{
+ const env={INVITE_FROM:'team@example.com',RESEND_API_KEY:'test',PUBLIC_ORIGIN:'https://example.com',INVITE_CODE:'a'.repeat(32)}
+ const catalog=[{id:'ground',name:'49 CFR'},{id:'air',name:'IATA'}]
+ const sent=[]
+ const handle=invitations(catalog,env,async(url,req)=>{
+  sent.push(JSON.parse(req.body))
+  return {ok:true}
+ })
+ const headers={'content-type':'application/json',origin:env.PUBLIC_ORIGIN,authorization:'Bearer '+env.INVITE_CODE}
+ async function post(course,auth=headers.authorization,route=handle){
+  let status
+  await route({method:'POST',headers:{...headers,authorization:auth},async *[Symbol.asyncIterator](){
+   yield JSON.stringify({course,email:'student@example.com',url:'https://other.example.com'})
+  }},{writeHead(code){status=code},end(){}})
+  return status
+ }
+ assert.equal(await post('ground','',invitations(catalog,{})),503)
+ assert.equal(await post('ground',''),403)
+ assert.equal(await post('unknown'),400)
+ assert.equal(sent.length,0)
+ assert.equal(await post('ground'),202)
+ assert.equal(await post('air'),202)
+ assert.ok(sent[0].text.includes('https://example.com/#ground'))
+ assert.ok(sent[1].text.includes('planned'))
+ assert.deepEqual(sent[0].to,['student@example.com'])
+})
 let child,base;
 before(async()=>{
  const socket=createServer();await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));

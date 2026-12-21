@@ -44,6 +44,16 @@
 #edRenewals b{color:#764110;background:#fff0cf}
 .ed-fields{align-items:flex-end;margin-block:1rem}
 .ed-fields label{padding:0;flex:1 1 12rem;min-width:0}
+#team .ed-fields{align-items:flex-end}
+#team .ed-fields :is(button,input,select){min-height:3rem;line-height:1.35;margin-bottom:0}
+#team .ed-fields button{align-self:flex-end}
+#team #assignment :is(input,select){height:3rem;padding-block:.4rem}
+#team .ed-fields button.action{color:#132d49;border-color:#b76a00}
+.contacts{border-block:1px solid var(--line);padding-block:1rem;margin-block:1.4rem}
+#contactList button,#inviteActions a{margin:.4rem .6rem .4rem 0}
+#inviteActions a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:650}
+#team .ed-fields label:has(select){flex-basis:17rem}
+@media(max-width:45rem){#team .ed-fields>*{flex-basis:100%!important;width:100%}}
 .ed label{display:block;font-weight:600}
 #team .ed input:not([type=checkbox]),.ed select{width:100%;max-width:100%;min-height:46px;padding:.6rem;margin-top:.3rem;border:1px solid #738ba4;border-radius:.5rem;background:white;color:var(--ink)}
 #team .ed input[type=checkbox]{display:inline;vertical-align:middle}

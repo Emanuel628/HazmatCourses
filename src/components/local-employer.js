@@ -16,9 +16,10 @@ function localEmployer({table,button,metrics}){
   }
  })
  function revisionKeyForTeam(key){return localKey(key,'')}
- function company(){
-  const name=readRecord(companyKey,'')
-  return typeof name==='string'&&name.trim()?name:'My employer'
+ function profile(){
+  const saved=readRecord(companyKey,'')
+  if(typeof saved==='string')return {company:saved||'My employer'}
+  return saved?.company?saved:{company:'My employer'}
  }
  function report(row){
   const {person,record}=row
@@ -34,14 +35,14 @@ function localEmployer({table,button,metrics}){
   $id('edDialog').showModal()
  }
  function roster(id,rows,actions){
-  const headers=['Learner','Course','Status','Reading','Latest practice']
-  if(actions)headers.push('Learner view')
+  const headers=['Student','Course','Status','Reading','Latest practice']
+  if(actions)headers.push('Student view')
   table(id,headers,rows.map(({person,course,status,percent,attempts,record})=>{
    const last=attempts.at(-1)
    const badge=node('span',status)
    badge.className='ed-tag '+(record?'done':percent?'started':'')
    const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',last?last.score+'/'+last.total:'—']
-   if(actions)cells.push(button(person.id===learner.id?'My learning':'Open as learner',()=>openLocalLearner(person)))
+   if(actions)cells.push(button(person.id===learner.id?'My learning':'Open as student',()=>openLocalLearner(person)))
    return cells
   }))
  }
@@ -54,7 +55,7 @@ function localEmployer({table,button,metrics}){
   roster('edDirectory',matches,true)
   const completed=matches.filter(r=>r.record)
   if(!completed.length)$id('localRecords').textContent='No matching practice records.'
-  else table('localRecords',['Learner','Course','Score','Completed','Record'],completed.map(r=>[
+  else table('localRecords',['Student','Course','Score','Completed','Record'],completed.map(r=>[
    r.person.name,r.course.name,r.record.score+'/'+r.record.total,new Date(r.record.date).toLocaleDateString(),button('View / print',()=>report(r))
   ]))
  }
@@ -63,7 +64,7 @@ function localEmployer({table,button,metrics}){
   const completed=list.filter(r=>r.record)
   const started=list.filter(r=>r.percent||r.attempts.length)
   metrics([
-   ['Local learners',learners().length,list.length+' assignments'],
+   ['Local students',learners().length,list.length+' assignments'],
    ['Practice complete',completed.length,'Reading and assessment'],
    ['In progress',started.length-completed.length,'Activity without a record'],
    ['Not started',list.length-started.length,'Includes planned courses']
@@ -71,5 +72,5 @@ function localEmployer({table,button,metrics}){
   roster('localSummary',list.slice(-4).reverse(),false)
   directory()
  }
- return {company,saveCompany:name=>writeRecord(companyKey,name),directory,render}
+ return {profile,company:()=>profile().company,saveProfile:value=>writeRecord(companyKey,value),directory,render}
 }

@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { invitations } from './src/invitations.mjs';
 
 const load = (file, type, compress = false) => {
   const body = readFileSync(new URL(file, import.meta.url));
@@ -13,6 +14,7 @@ const load = (file, type, compress = false) => {
   return {type, variants};
 };
 const course = load('./Course.html', 'text/html; charset=utf-8', true);
+const invite=invitations(JSON.parse(course.variants.identity.toString().match(/const trainingCatalog=(.+);/)[1]));
 const assets = new Map(['conditions.png','orders.png','forms.png','everyday-products.png'].map(name =>
   ['/media/'+name, load('./media/'+name, 'image/png')]));
 const curriculum=JSON.parse(readFileSync(new URL('./courses/ground/curriculum.json',import.meta.url),'utf8'));
@@ -40,6 +42,7 @@ createServer((req,res)=>{
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(path==='/api/invitations')return invite(req,res);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
   const resource=path==='/'||path==='/Course.html'?course:assets.get(path);

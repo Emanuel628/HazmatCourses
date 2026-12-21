@@ -13,6 +13,7 @@ const renderEmployer=(()=>{
  const key='employer-demo-v1'
  const saved=readRecord(key,{})||{}
  let state={
+  fullName:saved.fullName||'',email:saved.email||'',
   company:typeof saved.company==='string'?saved.company:'Atlantic Distribution',
   orders:Array.isArray(saved.orders)?saved.orders.map(o=>o?.course==='IATA'?{...o,course:'IATA / ICAO'}:o).filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
   endorsements:Array.isArray(saved.endorsements)?saved.endorsements.filter(Number.isInteger):[]
@@ -102,7 +103,7 @@ const renderEmployer=(()=>{
    $id('edCertificates').textContent=query?'No certificates found for this name.':'No course certificates have been awarded yet.'
    return
   }
-  table('edCertificates',['Learner','Certificate','Date awarded','Expiration date','Document'],matches.map(({award:r,index})=>
+  table('edCertificates',['Student','Certificate','Date awarded','Expiration date','Document'],matches.map(({award:r,index})=>
    [r.name,r.course,date(r.completed),r.due?date(r.due):'Not specified',button('View certificate',()=>documentView(index,false,r))]))
  }
  $id('edFind').oninput=certificates
@@ -178,8 +179,11 @@ const renderEmployer=(()=>{
  function render(){
   const company=isLocal()?local.company():state.company
   root.querySelector('[data-company]').textContent=company
-  const field=$id('edSettings').elements.company
-  if(document.activeElement!==field)field.value=company
+  const profile=isLocal()?local.profile():state
+  for(const key of ['company','email','fullName']){
+   const field=$id('edSettings').elements[key]
+   if(document.activeElement!==field)field.value=profile[key]||''
+  }
   if(isLocal()){certificates();return local.render()}
   const list=rows()
   const open=list.filter(r=>r.progress<100)
@@ -224,7 +228,8 @@ const renderEmployer=(()=>{
   e.preventDefault()
   const company=e.target.elements.company.value.trim()
   if(!company){$id('edSaved').textContent='Enter a company name.';return}
-  const ok=isLocal()?local.saveCompany(company):save({company})
+  const profile={company,email:e.target.elements.email.value.trim(),fullName:e.target.elements.fullName.value.trim()}
+  const ok=isLocal()?local.saveProfile(profile):save(profile)
   if(ok&&isLocal())render()
   $id('edSaved').textContent=ok?'Saved on this device.':'Unable to save changes.'
  }
