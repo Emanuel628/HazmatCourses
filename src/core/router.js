@@ -26,7 +26,7 @@ async function showRoute(event){
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);
- lessonTools(activePage?hash:null)
+
  document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}

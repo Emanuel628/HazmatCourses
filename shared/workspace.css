@@ -1,9 +1,7 @@
-#lessonTools,.learning-card,.learning-main,.learner-profile>div{min-width:0;overflow-wrap:anywhere}
-#lessonTools{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:0;padding-bottom:.65rem;border-bottom:1px solid var(--line)}
+.learning-card,.learning-main,.learner-profile>div{min-width:0;overflow-wrap:anywhere}
 .knowledge-score:not(:empty){padding:1rem;border-radius:.6rem;font-weight:700;background:#edf4ff;color:#143d70}
 .knowledge-score[data-outcome="Passed"]{background:#def7eb;color:#105135}
 .knowledge-score[data-outcome="Failed"]{background:#fff1dc;color:#783808}
-#lessonTools button[aria-pressed=true]{background:var(--ink);color:white}
 #team input{display:block;max-width:100%;font:inherit;border:1px solid currentColor;border-radius:.4em;padding:.65em}
 #team .learning-card,#localRecord{margin:1rem 0;border:1px solid var(--line);border-radius:1rem;padding:1.25rem}
 #team p,#localRecord p,#student-dashboard .learning-card p{margin:1em 0}
@@ -38,5 +36,3 @@
  body:has(#module-record:not([hidden])) :is(header,footer,#module-record a,#module-record button){display:none!important}
 }
 
-#lessonTools{justify-content:flex-end;border-bottom:0;padding-bottom:0}
-#lessonTools button{font-size:.875rem;padding:.4rem .75rem}
