@@ -10,7 +10,7 @@ function prepareTables(root){
   const wrapper=document.createElement('div')
   wrapper.className='scroll-table'
   wrapper.setAttribute('role','region')
-  const label=table.caption?.textContent || table.querySelector('th')?.textContent || table.closest('article').querySelector('h1').textContent
+  const label=table.caption?.textContent || table.querySelector('th')?.textContent || table.closest('article')?.querySelector('h1')?.textContent || 'Data'
   wrapper.setAttribute('aria-label',label+' table')
   for(const th of table.querySelectorAll('th'))th.scope='col'
   const hint=document.createElement('p')
@@ -20,7 +20,7 @@ function prepareTables(root){
   wrapper.append(table)
   function update(){
    const overflow=wrapper.scrollWidth>wrapper.clientWidth
-   wrapper.tabIndex=0
+   wrapper.tabIndex=overflow?0:-1
    hint.hidden=!overflow
    // Lesson pages can be temporarily detached and mounted again.
   }
@@ -36,28 +36,39 @@ function setupReading(){
  const spacing=document.querySelector('#spaced')
  const contrast=document.querySelector('#contrast')
  const enabled=document.querySelector('#readingEnabled')
+ const motion=document.querySelector('#reduceMotion')
+ const links=document.querySelector('#underlineLinks')
+ const preferences=document.querySelector('#displayPreferences')
+ const status=document.querySelector('#displayStatus')
  const storageKey='warehouse-reading-settings-v2'
  function apply(){
   if(enabled.checked && size.value)root.dataset.size=size.value
   else delete root.dataset.size
   root.toggleAttribute('data-spaced',enabled.checked && spacing.checked)
   root.toggleAttribute('data-contrast',enabled.checked && contrast.checked)
+  root.toggleAttribute('data-reduced-motion',enabled.checked && motion.checked)
+  root.toggleAttribute('data-underlined-links',enabled.checked && links.checked)
+  preferences.disabled=!enabled.checked
  }
  function load(v){
   enabled.checked=v.enabled===true
   size.value=['large','largest'].includes(v.size)?v.size:''
   spacing.checked=!!v.spacing
   contrast.checked=!!v.contrast
+  motion.checked=!!v.motion
+  links.checked=!!v.links
   apply()
  }
  load(readRecord(storageKey,{}))
  document.querySelector('#displayOptions').onchange=()=>{
   apply()
-  writeRecord(storageKey,{enabled:enabled.checked,size:size.value,spacing:spacing.checked,contrast:contrast.checked})
+  writeRecord(storageKey,{enabled:enabled.checked,size:size.value,spacing:spacing.checked,contrast:contrast.checked,motion:motion.checked,links:links.checked})
+  status.textContent='Display preferences saved.'
  }
  document.querySelector('#resetDisplay').onclick=()=>{
   load({})
   writeRecord(storageKey,{})
+  status.textContent='Default display restored.'
  }
  document.querySelector('.skip').onclick=e=>{
   e.preventDefault()
