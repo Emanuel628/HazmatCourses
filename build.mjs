@@ -1,4 +1,5 @@
-import {home,photos} from './src/components/home.mjs';
+import {photos} from './src/components/photos.mjs';
+import {home} from './src/components/home.mjs';
 import {catalog,routes,courseDetails} from './src/components/catalog.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -85,7 +86,7 @@ const pages = [
  ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
  ['account','Account','<p>Choose your portal.</p><p><a class="action" href="#student-dashboard">Student portal</a> <a class="action" href="#team">Manage local assignments</a></p>'],
  ['employers','Training for teams',read('src/components/employers.html')],
- ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c)])
+ ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c,asset)])
 ];
 writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
 <html lang="en">
@@ -111,7 +112,7 @@ ${read('shared/home.css')}</style>
 <a class="skip" href="#app">Skip to main content</a>
 <div id="storageWarning" role="status"></div>
 <header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
-${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#home">Home</a><a href="#courses">Courses</a><a href="#employers">For Employers</a><a href="#contact">Contact</a><a href="#team">Employer Dashboard</a><a class="student-link" href="#student-dashboard">My learning</a><button id="accessJump">Accessibility</button></nav>')}
+${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#home">Home</a><a href="#courses">Courses</a><a href="#contact">Contact</a><a href="#team">Employer Dashboard</a><a class="student-link" href="#student-dashboard">My learning</a><button id="accessJump">Accessibility</button></nav>')}
 </div></div></header>
 <main id="app" tabindex="-1">
 <div id="home">
@@ -127,7 +128,7 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href=
 <a href="#student-dashboard">My learning</a><a href="#courses">All courses</a><a href="#ground-overview">DOT / 49 CFR</a></nav>
 <nav aria-label="Footer support"><h2>Employers &amp; support</h2>
 <a href="#employers">Training for employers</a><a href="#team">Employer workspace</a><a href="#contact">Contact</a></nav>
-</div><div class="footer-bottom shell"><span>© 2026 Hazmat Courses</span><div class="footer-utilities">${read('shared/reading.html')}<details class="photo-credits"><summary>Image credits</summary><small>Homepage photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a>. <a href="https://www.pexels.com/photo/30824313/">Warehouse</a> · <a href="https://www.pexels.com/photo/15595843/">Highway</a> · <a href="https://www.pexels.com/photo/32642359/">Air cargo</a> · <a href="https://www.pexels.com/photo/11820859/">Maritime</a> · <a href="https://www.pexels.com/photo/28518939/">Driver</a> · <a href="https://www.pexels.com/photo/7129007/">Study</a> · <a href="https://www.pexels.com/photo/18699606/">Forklift</a></small></details></div></div></div></footer>
+</div><div class="footer-bottom shell"><span>© 2026 Hazmat Courses</span><div class="footer-utilities">${read('shared/reading.html')}<details class="photo-credits"><summary>Image credits</summary><small>Photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a></small></details></div></div></div></footer>
 <script>
 ${read('src/core/storage.js')}
 ${read('shared/reading.js')}

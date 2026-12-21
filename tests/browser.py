@@ -273,6 +273,9 @@ def check_cards(p,selector,targets):
         heading=p.locator('#'+target+' h1')
         heading.wait_for(state='visible')
         assert heading.inner_text()==expected[target]
+        photo=p.locator('#'+target+' .course-detail img')
+        photo.scroll_into_view_if_needed()
+        assert photo.evaluate("async img=>{await img.decode();return img.src.startsWith(location.origin+'/media/') && img.naturalWidth>0}")
         p.go_back()
         links.first.wait_for(state='visible')
 

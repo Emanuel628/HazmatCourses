@@ -1,4 +1,4 @@
-import {photos} from './src/components/home.mjs';
+import {photos} from './src/components/photos.mjs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';

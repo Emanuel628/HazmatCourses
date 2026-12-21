@@ -11,37 +11,37 @@ items.push(
 
 const details = {
   "ground": {
-    "image": "https://images.pexels.com/photos/15595843/pexels-photo-15595843.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "highway-detail",
     "alt": "Cargo truck traveling on a highway",
     "action": "View DOT course outline",
     "outline": "<p class=\"program-benefit\">Understand the U.S. Hazardous Materials Regulations and how they apply to everyday shipping decisions.</p><h2>Who should take it?</h2><p>For shipping, receiving, packaging and logistics personnel who directly affect hazardous materials transportation safety.</p><h2>Planned full-course topics</h2><ul><li>Hazard classes and identification</li><li>Packaging selection and package markings</li><li>Labels, placards and shipping papers</li><li>Safety, security awareness and function-specific responsibilities</li></ul><p class=\"program-note\">Module 1 and the first two lessons of Module 2 are free to explore. Full training is in development; employers remain responsible for applicable training, testing, certification and records.</p>"
   },
   "air": {
-    "image": "https://images.pexels.com/photos/32642359/pexels-photo-32642359.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "air",
     "alt": "Ground crew and a belt loader beside an aircraft",
     "action": "View air training details",
     "outline": "<p class=\"program-benefit\">Develop an understanding of the additional restrictions and responsibilities associated with air shipments.</p><h2>Who should take it?</h2><p>For air cargo shippers, freight forwarders and personnel preparing dangerous goods for air transport.</p><h2>Planned learning topics</h2><ul><li>Classification and air transport restrictions</li><li>Packing instructions and quantity limitations</li><li>Marking, labeling and documentation</li><li>Acceptance checks and role-specific responsibilities</li></ul><p class=\"program-note\">Planned curriculum; enrollment is not open. Training must match the person's assigned functions.</p>"
   },
   "sea": {
-    "image": "https://images.pexels.com/photos/11820859/pexels-photo-11820859.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "sea",
     "alt": "Container ship sailing through open water",
     "action": "View maritime details",
     "outline": "<p class=\"program-benefit\">Understand the principles of preparing packaged dangerous goods for international vessel transport.</p><h2>Who should take it?</h2><p>For ocean freight shippers, container packing teams and maritime logistics personnel.</p><h2>Planned learning topics</h2><ul><li>Marine pollutants and classification</li><li>Packaging, marking and labeling</li><li>Dangerous goods declarations</li><li>Stowage and segregation principles</li></ul><p class=\"program-note\">Planned curriculum; enrollment is not open.</p>"
   },
   "cdl-prep": {
-    "image": "https://images.pexels.com/photos/28518939/pexels-photo-28518939.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "driver",
     "alt": "Driver seen through a truck cab window",
     "action": "View crash course details",
     "outline": "<p class=\"program-benefit\">Review driver-specific responsibilities and build confidence before taking your state examination.</p><h2>Who should take it?</h2><p>For commercial drivers preparing for the hazardous materials endorsement knowledge examination.</p><h2>Planned learning topics</h2><ul><li>Shipping papers and placard recognition</li><li>Loading, unloading and driver responsibilities</li><li>Parking, routing and emergency awareness</li><li>Focused review of common knowledge-test topics</li></ul><p class=\"program-note\">Study aid only; does not replace mandatory ELDT, state testing or other endorsement requirements.</p>"
   },
   "cdl-practice": {
-    "image": "https://images.pexels.com/photos/7129007/pexels-photo-7129007.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "study",
     "alt": "Student taking notes beside a laptop",
     "action": "View exam practice details",
     "outline": "<p class=\"program-benefit\">Practice applying concepts instead of memorizing a single set of answers.</p><h2>Who should take it?</h2><p>For drivers who want to identify gaps in their knowledge before taking the endorsement examination.</p><h2>Planned learning topics</h2><ul><li>Original multiple-choice practice questions</li><li>Explanations for correct and incorrect answers</li><li>Planned randomized exam simulations</li><li>Review by subject and repeat practice</li></ul><p class=\"program-note\">Planned study tool; no official exam questions or guaranteed passing score.</p>"
   },
   "forklift": {
-    "image": "https://images.pexels.com/photos/18699606/pexels-photo-18699606.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000",
+    "image": "flatbed",
     "alt": "Forklift beside a loaded flatbed trailer",
     "action": "View forklift details",
     "outline": "<p class=\"program-benefit\">Build foundational knowledge of safe forklift operation before supervised practical instruction.</p><h2>Who should take it?</h2><p>For warehouse personnel, new operators and employers developing powered industrial truck training programs.</p><h2>Planned learning topics</h2><ul><li>Pre-use inspection and equipment controls</li><li>Load capacity, stability and attachments</li><li>Pedestrian awareness, ramps and loading docks</li><li>Parking, charging, refueling and workplace hazards</li></ul><p class=\"program-note\">Online theory alone is not certification. Practical training and workplace evaluation are required under OSHA 29 CFR 1910.178(l).</p>"
@@ -55,10 +55,10 @@ export const catalog=items.map(([id,name,mode,status,audience,symbol])=>({
 // Keep the legacy tuple interface for the preview and invitation code.
 export const routes=catalog.map(c=>[c.id,c.name,c.mode,c.status,c.audience,c.symbol])
 
-export function courseDetails(c){
+export function courseDetails(c,asset){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?'<p>Explore Module 1 and lessons 2.1 and 2.2. This preview does not issue certification.</p><a class="action" href="#ground">Start free Module 1</a>':''}
  <div class="course-detail"><div>${c.outline}</div>
- <img class="optional-photo" src="${c.image}" alt="${c.alt}" width="1000" height="560" loading="lazy" referrerpolicy="no-referrer"></div>
+ <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>
  <a class="path-link" href="#course-guide">Compare training by task</a>`
 }

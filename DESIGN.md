@@ -13,11 +13,11 @@ The homepage starts with a free DOT / 49 CFR preview and a course finder. The pr
 | CDL Hazmat practice exams | Coming soon |
 | Forklift operator theory | Coming soon |
 
-Keep availability in text. A planned course leads to its own information page. Use the locally hosted warehouse photograph in the hero. Show four featured courses and link to the full six-course finder. Use the product photograph in the introductory lesson. Keep detail text and actions usable when external photos fail.
+Keep availability in text. A planned course leads to its own information page. Use the locally hosted warehouse photograph in the hero. Show four featured courses and link to the full six-course finder. Use the product photograph in the introductory lesson. Serve the course photos locally and embed them in the offline build.
 
 ## Navigation
 
-The wordmark goes home. Desktop links are Home, Courses, For Employers, Contact, Employer Dashboard and My learning. At 62rem and below a Menu button replaces the former always-visible rows. It controls the same links and closes on selection or Escape. The header stays in normal flow. Keep course navigation independent. Preserve native links for routes and use buttons for switching panels. On deliberate navigation, move focus to the destination. Preserve normal browser focus on refresh.
+The wordmark goes home. Desktop links are Home, Courses, Contact, Employer Dashboard and My learning. At 62rem and below a Menu button replaces the former always-visible rows. It controls the same links and closes on selection or Escape. The header stays in normal flow. Keep course navigation independent. Preserve native links for routes and use buttons for switching panels. On deliberate navigation, move focus to the destination. Preserve normal browser focus on refresh.
 
 The public footer groups Learning and Support. The compact workspace footer keeps Contact and accessibility settings. Keep focus visible, use a non-color cue for the current selection and allow text to wrap. See [WCAG reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
 
