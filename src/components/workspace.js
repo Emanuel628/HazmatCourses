@@ -1,7 +1,7 @@
 const $id=id=>document.getElementById(id)
-const lessonGroups=curriculum.groups.filter(g=>g.completion)
+const lessonGroups=curriculum.groups.filter(g=>g.completion&&g.module!==2)
 const requiredPages=lessonGroups.flatMap(g=>[...g.required,g.completion])
-const assessmentRoute=curriculum.groups.at(-1).pages[0]
+const assessmentRoute='ground-module1-exam'
 const historyKey='ground-module1-attempts'
 const pinsKey=revisionKey('ground-page-notes')
 const pagePins=readRecord(pinsKey,{})
@@ -100,7 +100,7 @@ function lessonTools(route){
   pin.textContent=entry.pinned?'Bookmarked ✓':'Bookmark'
   if(!writeRecord(pinsKey,pagePins))warnStorage()
  }
- box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+' · Module 1 · '+percent+'% read'),pin)
+ box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+(route.startsWith('ground-21-')?' · Module 2':' · Module 1 · '+percent+'% read')),pin)
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person,true)}))

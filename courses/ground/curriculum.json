@@ -62,6 +62,23 @@
       "pages": [
         "ground-module1-exam"
       ]
+    },
+    {
+      "title": "Lesson 2.1 — Introduction to 49 CFR",
+      "module": 2,
+      "pages": [
+        "ground-21-1",
+        "ground-21-2",
+        "ground-21-3",
+        "ground-21-4",
+        "ground-21-check"
+      ],
+      "completion": "ground-21-4",
+      "required": [
+        "ground-21-1",
+        "ground-21-2",
+        "ground-21-3"
+      ]
     }
   ],
   "headings": {
@@ -84,6 +101,11 @@
     "ground-13-3": "title133",
     "ground-13-4": "title134",
     "ground-3-check": "title3check",
-    "ground-module1-exam": "module1exam"
+    "ground-module1-exam": "module1exam",
+    "ground-21-1": "title211",
+    "ground-21-2": "title212",
+    "ground-21-3": "title213",
+    "ground-21-4": "title214",
+    "ground-21-check": "title215"
   }
 }
