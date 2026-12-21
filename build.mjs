@@ -169,7 +169,18 @@ async function loadPage(route){
  const template=document.getElementById('fragment-'+route);
  let page;
  if(template)page=template.content.firstElementChild.cloneNode(true);
- else{const response=await fetch('/pages/'+courseRevision+'/'+route+'.html');if(!response.ok)throw Error('Lesson unavailable');const fragment=document.createElement('template');fragment.innerHTML=await response.text();page=fragment.content.firstElementChild;}
+ else{const response=await fetch('/pages/'+courseRevision+'/'+route+'.html');if(!response.ok){
+ if(response.status===404){
+  const current=await fetch('/course-revision',{cache:'no-store'});
+  if(current.ok&&(await current.text()).trim()!==courseRevision){
+   const key='course-refresh-'+courseRevision;
+   let attempted=true;
+   try{attempted=sessionStorage.getItem(key)==='1';if(!attempted)sessionStorage.setItem(key,'1')}catch{}
+   if(!attempted){location.reload();return new Promise(()=>{});}
+  }
+ }
+ throw Error('Lesson unavailable');
+}const fragment=document.createElement('template');fragment.innerHTML=await response.text();page=fragment.content.firstElementChild;}
  if(page?.tagName!=='ARTICLE'||page.getAttribute('aria-labelledby')!==curriculum.headings[route])throw Error('Invalid lesson fragment');
  if(pagesByRoute.has(route))return pagesByRoute.get(route);
  page.dataset.route=route;pagesByRoute.set(route,page);return page;

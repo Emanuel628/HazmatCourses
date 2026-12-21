@@ -45,6 +45,7 @@ createServer((req,res)=>{
   if(path==='/api/invitations')return invite(req,res);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
+  if(path==='/course-revision')return res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end(req.method==='HEAD'?undefined:revision);
   const resource=path==='/'||path==='/Course.html'?course:assets.get(path);
   if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
@@ -52,7 +53,7 @@ createServer((req,res)=>{
   if(!selected)return res.writeHead(406).end();
   const body=resource.variants[selected],etag=resource.tags[selected];
   res.setHeader('ETag',etag);
-  res.setHeader('Cache-Control',resource===course?'no-cache':'public, max-age=3600');
+  res.setHeader('Cache-Control',resource===course?'no-store':'public, max-age=3600');
   if(req.headers['if-none-match']?.split(',').some(tag=>tag.trim()==='*'||tag.trim().replace(/^W\//,'')===etag))return res.writeHead(304).end();
   res.setHeader('Content-Type',resource.type);
   res.setHeader('Content-Length',body.length);

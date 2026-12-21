@@ -86,3 +86,12 @@ test('all curriculum fragments are served independently',async()=>{
  assert.equal((await fetch(base+'/pages/invalid/ground.html')).status,404);
  assert.equal((await fetch(base+'/pages/'+revision+'/unknown.html')).status,404);
 });
+
+test('course revision endpoint matches the current shell and is not cached',async()=>{
+ const shell=await fetch(base);const html=await shell.text();
+ const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
+ const response=await fetch(base+'/course-revision');
+ assert.equal(response.status,200);assert.equal(await response.text(),revision);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ assert.equal(shell.headers.get('cache-control'),'no-store');
+});
