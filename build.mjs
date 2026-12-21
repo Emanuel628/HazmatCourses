@@ -51,7 +51,7 @@ const subjects={
  module2assessment:['Definitions','PHMSA','Highway carriage','Regulatory citations','Current regulations','Pre-transportation functions','Regulated responsibilities','Intrastate transportation','Function-specific training','Recurrent training','Initial training','Training records'],
  title226:["Highway carriage requirements","Reading regulatory citations","Using current regulatory text"],
  title215:['Location of the HMR','PHMSA regulatory authority','Pre-transportation functions'],
- title1check:['Regulated consumer products','Intrastate shipments','Uncertain classification'],
+ title1check:['Federal hazardous material definition','Intrastate shipments','Packaging effectiveness during transportation','Uncertain classification'],
  title2check:['Packaging and risk','Multiple hazards','Leaking packages'],
  title3check:['Batteries in devices','Safety data sheets and classification','Product identification'],
  module1assessment:['Transportation classification','Intrastate shipments','Pre-transportation functions','Packaging and risk','Uncertain classification','Batteries in devices','Highway package securement','Employee training responsibilities']
