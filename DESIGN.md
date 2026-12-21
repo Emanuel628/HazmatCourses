@@ -27,6 +27,6 @@ My learning shows one main action, the saved page and reading progress. Keep the
 
 ## Layout and review
 
-The homepage, header and footer use locally hosted Inter, dark navy and yellow. The learning workspaces retain system fonts. Keep full-width background bands with a fluid outer gutter of `clamp(1rem, 2.5vw, 3rem)`. Use rem spacing equivalent to 4, 8, 12, 16, 24, 32, 48 and 64px. Allow 8px between label and field, 12–16px inside groups and 24–32px between groups. Constrain forms and prose separately from wide tables. Prefer 44px touch controls. Let controls wrap as text grows.
+The homepage, header and footer use locally hosted Inter, navy, white and amber. The learning workspaces retain system fonts. Keep full-width background bands with a fluid outer gutter of `clamp(1rem, 2.5vw, 3rem)`. Use rem spacing equivalent to 4, 8, 12, 16, 24, 32, 48 and 64px. Allow 8px between label and field, 12–16px inside groups and 24–32px between groups. Constrain forms and prose separately from wide tables. Prefer 44px touch controls. Let controls wrap as text grows.
 
 Run the hosted and offline builds, server tests and both browser suites. Check fresh and resumed previews, practice before finishing reading, completed reading before practice, local and sample switches, keyboard focus, narrow and enlarged layouts and landscape print. See the [visual review and test log](docs/ux-review/README.md).
