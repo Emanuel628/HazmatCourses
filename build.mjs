@@ -89,7 +89,7 @@ writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
 <div><p class="kicker">Professional hazardous materials education</p>
 <h1>Build your knowledge. Advance your career.</h1>
 <p>Explore professional education in hazardous materials transportation, commercial driver exam preparation and workplace safety. Designed for individuals and businesses.</p>
-<div class="public-actions"><a class="action" href="#ground">Start free hazmat preview</a><a class="outline-action" href="#courses">Compare training programs</a><a class="outline-action" href="#employers">Train your team</a></div></div>
+</div>
 <img class="hero-photo" src="https://images.pexels.com/photos/30824313/pexels-photo-30824313.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1400" alt="Employees working in a distribution warehouse with a forklift" width="1400" height="788" fetchpriority="high" referrerpolicy="no-referrer">
 </div></section>
 <div class="public-benefits"><div class="wrap"><span>Online learning</span><span>Self-paced lessons</span><span>Regulation-focused content</span></div></div>
