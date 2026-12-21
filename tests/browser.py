@@ -15,7 +15,7 @@ def check_header(p):
     assert not any('/pages/' in url for url in requests)
     assert not p.locator('#ground article').count()
     employer = p.locator('header a[href="#team"]')
-    assert employer.inner_text().strip() == 'Employer'
+    assert employer.inner_text().strip() == 'Employer Dashboard'
     for width in (320, 390, 620, 768, 1024, 1350, 1360, 1920):
         p.set_viewport_size({"width":width,"height":850})
         for enlarged in (False, True):
@@ -39,7 +39,7 @@ def check_header(p):
                 return Math.abs(rect('header .brand').left-hero.left)<1 &&
                     right<=hero.right+1 && link.scrollWidth<=link.clientWidth &&
                     (document.documentElement.hasAttribute('data-spaced') || matchMedia('(max-width:62rem)').matches ||
-                     Math.abs(right-rect('.hero-photo').right)<1)
+                     Math.abs(right-hero.right)<1 && Math.abs(rect('.hero-photo').right-innerWidth)<1)
             }"""), (width,enlarged)
             assert employer.evaluate("""a=>a.getBoundingClientRect().right<=innerWidth &&
                 a.scrollWidth<=a.clientWidth && a.scrollHeight<=a.clientHeight"""), (width,enlarged)
@@ -53,7 +53,13 @@ def check_header(p):
 
 def check_navigation(p):
     employer=p.locator('header a[href="#team"]')
-    check_cards(p,'.offer a',list(expected))
+    assert p.locator('#home img').evaluate_all("images=>images.length===7 && images.every(img=>img.src.startsWith(location.origin+'/media/') && img.complete && img.naturalWidth>0)")
+    check_cards(p,'.offer a',['ground-overview','air','sea','forklift'])
+    for link,target in [('.catalog-title a','course-guide'),('.team-band a[href="#course-guide"]','course-guide'),('.team-band a[href="#team"]','team')]:
+        p.click(link)
+        p.wait_for_selector('#'+target+':visible')
+        p.go_back()
+        p.wait_for_selector('#home:visible')
     p.click('.public-hero a[href="#ground"]')
     p.wait_for_selector('#ground article:visible')
     p.go_back()
@@ -96,7 +102,8 @@ def check_accessibility(p):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
-            assert not p.evaluate("async () => (await axe.run()).violations.map(v => v.id)"), (width,route)
+            issues=p.evaluate("async () => (await axe.run()).violations.map(v => [v.id,v.nodes.map(n=>n.target)])")
+            assert not issues, (width,route,issues)
     for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
         for route in routes:

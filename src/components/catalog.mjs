@@ -55,17 +55,6 @@ export const catalog=items.map(([id,name,mode,status,audience,symbol])=>({
 // Keep the legacy tuple interface for the preview and invitation code.
 export const routes=catalog.map(c=>[c.id,c.name,c.mode,c.status,c.audience,c.symbol])
 
-export function homeCatalog(icon){
- const groups=[['U.S. highway shipping','ground'],['Air and sea shipping','air','sea'],['Driver endorsement preparation','cdl-prep','cdl-practice'],['Warehouse equipment','forklift']]
- return groups.map(([label,...ids])=>`<section class="offer-group"><h3>${label}</h3>
- <div class="offers">${ids.map(id=>{
-  const c=catalog.find(item=>item.id===id)
-  return `<article class="offer">
-    <div class="offer-top">${icon(c.symbol)}<h4>${c.name}</h4><span>${c.status}</span></div>
-    <p>${c.audience}</p><a href="#${c.target}">${c.action} →</a>
-  </article>`
- }).join('')}</div></section>`).join('')
-}
 export function courseDetails(c){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?'<p>Explore Module 1 and lessons 2.1 and 2.2. This preview does not issue certification.</p><a class="action" href="#ground">Start free Module 1</a>':''}

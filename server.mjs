@@ -1,3 +1,4 @@
+import {photos} from './src/components/home.mjs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
@@ -19,6 +20,8 @@ const assets = new Map(['conditions.png','orders.png','forms.png','everyday-prod
   ['/media/'+name, load('./media/'+name, 'image/png')]));
 const curriculum=JSON.parse(readFileSync(new URL('./courses/ground/curriculum.json',import.meta.url),'utf8'));
 const revision=course.variants.identity.toString().match(/const courseRevision="([a-f0-9]+)"/)[1];
+for(const name of Object.keys(photos))assets.set('/media/'+name+'.jpg',load('./media/'+name+'.jpg','image/jpeg'));
+assets.set('/media/inter.woff2',load('./media/inter.woff2','font/woff2'));
 for(const route of curriculum.groups.flatMap(g=>g.pages))assets.set('/pages/'+revision+'/'+route+'.html',load('./generated/pages/'+route+'.html','text/html; charset=utf-8',true));
 const port = Number(process.env.PORT || 3000);
 

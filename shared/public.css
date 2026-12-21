@@ -1,32 +1,8 @@
-header nav{gap:clamp(.5rem,1.3vw,1.4rem);font-size:.9rem}
-.student-link{border:1px solid var(--line);padding:.55rem .8rem;border-radius:.4rem}
-.public-hero{background:#142438;color:white}
-.public-faq{padding-block:3rem}
 .public-faq h2{margin-bottom:1rem}
 .public-faq details{border-bottom:1px solid var(--line);padding:.4rem 0}
 .public-faq details p{padding:0 0 1rem}
-
-.public-hero .split{gap:clamp(1.5rem,4vw,4rem);padding-block:clamp(2rem,4vw,4rem)}
-.public-hero h1{font-size:clamp(2.25rem,4vw,3.5rem);line-height:1.13;max-width:21ch}
-.public-hero p{max-width:52ch;font-size:1.125rem;color:#e2ebf4;margin-top:1rem}
-.public-hero .limitation{font-size:1rem;color:#ffd68f}
-.hero-actions,.team-band .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:1.5rem}
-.hero-actions a{min-height:44px;display:inline-flex;align-items:center;font-weight:650}
-.public-hero figure{min-width:0;margin:0}
 .optional-photo{width:100%;height:auto;display:block;border-radius:.75rem}
-.public-hero figcaption a{display:inline-flex;min-height:44px;align-items:center;margin-top:.5rem}
-.public-hero a:focus-visible{outline-color:white}
-.public-hero:has(.hero-photo[hidden]) .split{grid-template-columns:1fr}
-.public-hero:has(.hero-photo[hidden]) h1{max-width:26ch}
-.team-band{background:var(--pale)}
-.team-band .wrap{margin-block:0;padding-block:2rem;justify-content:space-between}
-.team-band p{margin-top:.5rem;max-width:62ch}
 .references{padding-top:1.5rem}
 .regulatory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.5rem}
 .regulatory-grid a{display:inline-block;padding-block:.75rem}
 .public-faq{padding-block:2rem}
-@media(max-width:51rem){
- .public-hero figure{max-width:34rem}
- .public-hero .split{gap:1.25rem}
- .hero-actions{margin-top:1rem;gap:.5rem 1rem}
-}

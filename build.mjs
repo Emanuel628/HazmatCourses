@@ -1,4 +1,5 @@
-import {catalog,routes,homeCatalog,courseDetails} from './src/components/catalog.mjs';
+import {home,photos} from './src/components/home.mjs';
+import {catalog,routes,courseDetails} from './src/components/catalog.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { courseGuide } from './src/components/course-guide.mjs';
@@ -16,7 +17,7 @@ for(const group of curriculum.groups){
  if(group.completion&&(!group.pages.includes(group.completion)||!Array.isArray(group.required)||!group.required.length||group.required.some(route=>route===group.completion||!group.pages.includes(route))))throw Error('Invalid completion prerequisites: '+group.title);
 }
 const offline=process.argv.includes('--offline');
-const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
+const asset=(name,mime='image/png')=>offline?'data:'+mime+';base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
 const banner=asset('everyday-products.png')
 const markup=lessonSources.map((source,index)=>index===0?source.replace('PRODUCT_BANNER',banner):index===4?source.replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>'):source).join('')
  .replace(/<p><a href="#[^"]+">Return to lesson completion<\/a><\/p>/g,'');
@@ -29,7 +30,7 @@ const email = process.env.CONTACT_EMAIL?.trim();
 if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const mark=read('shared/mark.svg').trim()
-const brand = `<a class="brand" href="#home" aria-label="Hazmat Courses homepage">${mark}Hazmat Courses</a>`
+const brand = `<a class="brand" href="#home">${mark}<span>Hazmat Courses <small>Hazardous Materials Training</small></span></a>`
 const symbols={
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
  courses:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -94,7 +95,8 @@ writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hazmat Courses | Online Hazmat, CDL and Forklift Training</title>
 <meta name="description" content="Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory. Try our free introductory lesson.">
-<style>${read('shared/reading.css')}${read('shared/public.css')}
+<style>
+/* ${read('media/Inter-LICENSE.txt')} */${read('shared/reading.css')}${read('shared/public.css')}
 ${read('ground/style.css')}${read('ground/navigation.css')}
 .conditions{background-image:url(${asset('conditions.png')})}
 .orders{background-image:url(${asset('orders.png')})}
@@ -102,26 +104,18 @@ ${read('ground/style.css')}${read('ground/navigation.css')}
 ${read('shared/programs.css')}${read('shared/navigation.css')}
 ${read('shared/pathways.css')}
 ${read('shared/employer.css')}
-${read('shared/accounts.css')}${read('shared/student.css')}${read('shared/certificate.css')}${read('shared/workspace.css')}${read('shared/identity.css')}</style>
+${read('shared/accounts.css')}${read('shared/student.css')}${read('shared/certificate.css')}${read('shared/workspace.css')}${read('shared/identity.css')}@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
+${read('shared/home.css')}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
 <div id="storageWarning" role="status"></div>
 <header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
-${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#home">Home</a><a href="#courses">Courses</a><a href="#contact">Contact</a><a href="#team">Employer</a><a class="student-link" href="#student-dashboard">My learning</a><button id="accessJump">Accessibility</button></nav>')}
+${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#home">Home</a><a href="#courses">Courses</a><a href="#employers">For Employers</a><a href="#contact">Contact</a><a href="#team">Employer Dashboard</a><a class="student-link" href="#student-dashboard">My learning</a><button id="accessJump">Accessibility</button></nav>')}
 </div></div></header>
 <main id="app" tabindex="-1">
 <div id="home">
-<section class="public-hero"><div class="wrap split">
- <div><h1>Online hazmat training for shipping and warehouse teams</h1>
- <p>Try the free DOT / 49 CFR preview. Explore Module 1 and the first two lessons of Module 2 without an account.</p>
- <p class="limitation">Introductory training only. This preview does not provide certification.</p>
- <div class="hero-actions"><a class="action" href="#ground">Start free preview</a><a href="#course-guide">Find my course →</a></div></div>
- <figure><img class="hero-photo optional-photo" src="${banner}" alt="Everyday products from the introductory lesson" width="1200" height="640">
- <figcaption><a href="#ground">Which everyday products need a closer look before shipping?</a></figcaption></figure>
-</div></section>
-<section id="courses" class="wrap" tabindex="-1"><h2>Course catalog</h2>${homeCatalog(icon)}</section>
-<section class="team-band"><div class="wrap"><div><h2>Planning training for a team?</h2><p>Assign courses and follow practice progress on this browser, or explore a sample company.</p></div><a class="action" href="#employers">Training for teams</a></div></section>
+${home(icon,asset)}
 <div class="wrap references"><details><summary>Regulatory and training references</summary><div class="regulatory-grid"><div><h3>DOT / PHMSA</h3><p>U.S. hazardous materials regulations in 49 CFR address classification, packaging, communication and training for covered transportation functions.</p><a href="https://www.phmsa.dot.gov/training/hazmat">Official PHMSA resources</a></div><div><h3>ICAO and IATA</h3><p>International air transport requirements address dangerous goods acceptance, preparation and carriage by air.</p></div><div><h3>IMO / IMDG</h3><p>The IMDG Code addresses packaged dangerous goods carried by sea, including documentation, stowage and segregation.</p></div><div><h3>FMCSA</h3><p>Commercial driver licensing and entry-level driver training requirements apply to qualifying first-time hazmat endorsement applicants.</p><a href="https://tpr.fmcsa.dot.gov/">Training Provider Registry</a></div><div><h3>OSHA</h3><p>Powered industrial truck operator training includes formal instruction, practical training and workplace evaluation.</p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178">Official forklift standard</a></div></div></details></div>
 <section class="wrap public-faq"><h2>Frequently asked questions</h2><details><summary>Which course should I take?</summary><p>Choose training based on your job functions and transportation modes. Your employer should determine the training required for your responsibilities.</p></details><details><summary>What is available now?</summary><p>Module 1 and the first two lessons of Module 2 are available as a free preview. Air and sea courses are planned.</p></details><details><summary>Does the preview provide certification?</summary><p>No. The preview is introductory education, not a complete training program or certification.</p></details><details><summary>How often is hazmat retraining required?</summary><p>Under 49 CFR 172.704, recurrent hazmat employee training is generally required at least every three years. Other applicable rules may require different intervals.</p></details><details><summary>Can I earn a forklift certification entirely online?</summary><p>No. Formal instruction must be supplemented by practical training and workplace performance evaluation by a qualified person.</p></details><details><summary>Does CDL practice replace ELDT?</summary><p>No. Practice exams and crash courses are study aids, not a substitute for mandatory ELDT or the state knowledge test.</p></details><details><summary>Can employers enroll employees?</summary><p>Employer enrollment and team management are not available yet.</p></details></section>
 </div>
@@ -133,7 +127,7 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href=
 <a href="#student-dashboard">My learning</a><a href="#courses">All courses</a><a href="#ground-overview">DOT / 49 CFR</a></nav>
 <nav aria-label="Footer support"><h2>Employers &amp; support</h2>
 <a href="#employers">Training for employers</a><a href="#team">Employer workspace</a><a href="#contact">Contact</a></nav>
-</div><div class="footer-bottom shell"><span>© 2026 Hazmat Courses</span><div class="footer-utilities">${read('shared/reading.html')}<details class="photo-credits"><summary>Image credits</summary><small>Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a>. <a href="https://www.pexels.com/photo/30824313/">Warehouse</a> · <a href="https://www.pexels.com/photo/15595843/">Highway</a> · <a href="https://www.pexels.com/photo/32642359/">Air cargo</a> · <a href="https://www.pexels.com/photo/11820859/">Maritime</a> · <a href="https://www.pexels.com/photo/28518939/">Driver</a> · <a href="https://www.pexels.com/photo/7129007/">Study</a> · <a href="https://www.pexels.com/photo/18699606/">Forklift</a></small></details></div></div></div></footer>
+</div><div class="footer-bottom shell"><span>© 2026 Hazmat Courses</span><div class="footer-utilities">${read('shared/reading.html')}<details class="photo-credits"><summary>Image credits</summary><small>Homepage photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a>. <a href="https://www.pexels.com/photo/30824313/">Warehouse</a> · <a href="https://www.pexels.com/photo/15595843/">Highway</a> · <a href="https://www.pexels.com/photo/32642359/">Air cargo</a> · <a href="https://www.pexels.com/photo/11820859/">Maritime</a> · <a href="https://www.pexels.com/photo/28518939/">Driver</a> · <a href="https://www.pexels.com/photo/7129007/">Study</a> · <a href="https://www.pexels.com/photo/18699606/">Forklift</a></small></details></div></div></div></footer>
 <script>
 ${read('src/core/storage.js')}
 ${read('shared/reading.js')}
