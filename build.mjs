@@ -42,6 +42,7 @@ const symbols={
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
+ title215:['Location of the HMR','PHMSA regulatory authority','Pre-transportation functions'],
  title1check:['Regulated consumer products','Intrastate shipments','Uncertain classification'],
  title2check:['Packaging and risk','Multiple hazards','Leaking packages'],
  title3check:['Batteries in devices','Safety data sheets and classification','Product identification'],
