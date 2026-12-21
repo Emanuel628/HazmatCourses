@@ -100,7 +100,7 @@ function lessonTools(route){
   pin.textContent=entry.pinned?'Bookmarked ✓':'Bookmark'
   if(!writeRecord(pinsKey,pagePins))warnStorage()
  }
- box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+(route.startsWith('ground-21-')?' · Module 2':' · Module 1 · '+percent+'% read')),pin)
+ box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+(curriculum.groups.some(g=>g.module===2&&g.pages.includes(route))?' · Module 2':' · Module 1 · '+percent+'% read')),pin)
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person,true)}))

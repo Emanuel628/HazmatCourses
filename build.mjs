@@ -5,7 +5,7 @@ import { courseGuide } from './src/components/course-guide.mjs';
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
 const lessonFiles=['1.1-01.html','1.1-02.html','1.1-03.html','1.1-04.html','1.1-05.html','module-1-remaining.html'].map(name=>'courses/ground/module-01/'+name);
-lessonFiles.push('courses/ground/module-02/2.1.html');
+lessonFiles.push('courses/ground/module-02/2.1.html','courses/ground/module-02/2.2.html');
 const lessonSources=lessonFiles.map(read);
 const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
@@ -42,6 +42,7 @@ const symbols={
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
+ title226:["Highway carriage requirements","Reading regulatory citations","Using current regulatory text"],
  title215:['Location of the HMR','PHMSA regulatory authority','Pre-transportation functions'],
  title1check:['Regulated consumer products','Intrastate shipments','Uncertain classification'],
  title2check:['Packaging and risk','Multiple hazards','Leaking packages'],

@@ -79,6 +79,25 @@
         "ground-21-2",
         "ground-21-3"
       ]
+    },
+    {
+      "title": "Lesson 2.2 — Navigating the Regulations",
+      "module": 2,
+      "pages": [
+        "ground-22-1",
+        "ground-22-2",
+        "ground-22-3",
+        "ground-22-4",
+        "ground-22-5",
+        "ground-22-check"
+      ],
+      "completion": "ground-22-5",
+      "required": [
+        "ground-22-1",
+        "ground-22-2",
+        "ground-22-3",
+        "ground-22-4"
+      ]
     }
   ],
   "headings": {
@@ -106,6 +125,12 @@
     "ground-21-2": "title212",
     "ground-21-3": "title213",
     "ground-21-4": "title214",
-    "ground-21-check": "title215"
+    "ground-21-check": "title215",
+    "ground-22-1": "title221",
+    "ground-22-2": "title222",
+    "ground-22-3": "title223",
+    "ground-22-4": "title224",
+    "ground-22-5": "title225",
+    "ground-22-check": "title226"
   }
 }
