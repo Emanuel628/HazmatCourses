@@ -2,6 +2,7 @@ const $id=id=>document.getElementById(id)
 const lessonGroups=curriculum.groups.filter(g=>g.completion)
 const requiredPages=lessonGroups.flatMap(g=>[...g.required,g.completion])
 const module1Pages=lessonGroups.filter(g=>g.module===1).flatMap(g=>[...g.required,g.completion])
+const assessmentRoutes=curriculum.groups.filter(g=>!g.completion).flatMap(g=>g.pages).filter(r=>/^ground-module\d+-exam$/.test(r))
 const assessmentRoute='ground-module1-exam'
 const historyKey='ground-module1-attempts'
 function node(tag,text){
@@ -22,14 +23,14 @@ function stats(person,fromStorage=false){
  const lessons=lessonGroups.filter(g=>done.has(g.completion)).length
  const history=readRecord(localKey(historyKey,person.id),[])
  const attempts=Array.isArray(history)?history.filter(a=>a&&a.total>0&&Number.isInteger(a.score)&&a.score<=a.total):[]
- const latest=done.has(assessmentRoute)?attempts.at(-1):null
+ const latest=done.has(assessmentRoute)?attempts.filter(a=>!a.route||a.route===assessmentRoute).at(-1):null
  const record=module1Pages.every(x=>done.has(x))&&latest&&latest.score/latest.total>=.8?latest:null
- const status=pages===requiredPages.length?(record?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
+ const status=pages===requiredPages.length?(assessmentRoutes.every(r=>done.has(r))?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
  return {done,pages,lessons,percent,attempts,record,status}
 }
-function recordAttempt(detail){
+function recordAttempt(detail,route=assessmentRoute){
  const attempts=stats(learner).attempts
- attempts.push({...detail,date:new Date().toISOString(),id:'P-'+localId()})
+ attempts.push({...detail,route,date:new Date().toISOString(),id:'P-'+localId()})
  if(!writeRecord(revisionKey(historyKey),attempts))warnStorage()
 }
 function warnStorage(){
@@ -38,7 +39,7 @@ function warnStorage(){
 function renderDashboard(){
  const dash=$id('student-dashboard')
  const {pages,lessons,percent,attempts,done,record}=stats(learner)
- $id('previewComplete').hidden=pages!==requiredPages.length
+ $id('previewComplete').hidden=pages!==requiredPages.length||!assessmentRoutes.every(r=>done.has(r))
  const latest=attempts.at(-1)
  const set=(selector,value)=>dash.querySelectorAll(selector).forEach(el=>el.textContent=value)
  set('[data-learner]',learner.name)
@@ -56,7 +57,8 @@ function renderDashboard(){
  const resume=readRecord(bookmark,null)?.hash?.slice(1)
  const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
- const route=first?(valid?resume:first):(!record?assessmentRoute:requiredPages.at(-1))
+ const pendingExam=assessmentRoutes.find(r=>!done.has(r))
+ const route=first?(valid?resume:first):(pendingExam||requiredPages.at(-1))
  const group=curriculum.groups.find(g=>g.pages.includes(route))
  set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
  $id('overviewRecord').hidden=!record
@@ -64,7 +66,7 @@ function renderDashboard(){
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
-  a.textContent=route===assessmentRoute?'Open Module 1 practice assessment →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
+  a.textContent=route===assessmentRoute?'Open '+group.title+' →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
  })
  const next=dash.querySelector('[data-next]')
  next.hidden=!first||first===route
