@@ -8,7 +8,28 @@
 #team p,#localRecord p,#student-dashboard .learning-card p{margin:1em 0}
 #team h2,#localRecord h2{margin-top:1rem}
 #student-dashboard [hidden]{display:none!important}
-#student-dashboard .learning-card a{overflow-wrap:anywhere}
+#student-dashboard :is(.learning-card a,.learning-sidebar a,.learning-card button),#student-dashboard>a{
+ display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px;padding:.6rem 1rem;
+ margin:.2rem 0;border:1px solid #bfd5ee;border-radius:.7rem;background:#eff6ff;color:#124f94;
+ font:inherit;font-weight:650;text-decoration:none;overflow-wrap:anywhere;cursor:pointer;text-align:left
+}
+#student-dashboard .learning-sidebar a{display:flex;justify-content:space-between;background:transparent;border-color:transparent}
+#student-dashboard .learning-sidebar a::after{content:"›";font-size:1.3em}
+#student-dashboard>a{margin-bottom:1rem}
+#student-dashboard .learning-hero a{text-decoration:none}
+#student-dashboard :is(.learning-card a,.learning-sidebar a,.learning-card button:enabled):hover,#student-dashboard>a:hover{background:#dcecff;border-color:#6395cc;color:#123962}
+#student-dashboard .final-card button:is(#finalStart:enabled,[aria-pressed=true]),#student-dashboard .final-card form button{background:#1256a4;color:white}
+#student-dashboard #finalStart:disabled{background:#e5eaf1;color:#46566b;border-color:#ced6e2;opacity:1;cursor:not-allowed}
+#finalState{font-weight:700;padding:.3rem .85rem;background:#edf2f8;color:#364961;border-radius:2rem}
+#finalStats{display:flex;flex-wrap:wrap;gap:1rem 3rem;margin:1rem 0}
+#finalStats dt{color:#485970;font-size:.95rem}
+#finalStats dd{margin:0;font-size:1.4rem;font-weight:700}
+#finalHistory summary{cursor:pointer;color:#124f94;font-weight:650;padding:.75rem 0}
+#finalPanel fieldset,#finalPanel section{min-width:0;border:1px solid #bccfe4;border-radius:.8rem;padding:1rem;margin:1.3rem 0}
+#finalPanel label{display:block;padding:.7rem;cursor:pointer}
+#finalPanel label:hover{background:#eff6ff}
+#finalPanel legend{font-weight:bold;max-width:100%}
+#finalPanel nav{display:flex;flex-wrap:wrap;gap:.5rem}
 #student-dashboard .learning-hero>div:first-child{min-width:0}
 #student-dashboard .learning-hero .learning-primary{max-width:100%;white-space:normal}
 #storageWarning:not(:empty){padding:.7rem;background:#fff1cb;color:#502b00}

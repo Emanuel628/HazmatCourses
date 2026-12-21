@@ -7,7 +7,7 @@
    <button type="button" data-dash-tab="courses" aria-pressed="false">My courses</button>
    <button type="button" data-dash-tab="records" aria-pressed="false">Training records</button>
    <span class="side-label">Resources</span>
-   <a href="#team">Switch learner</a><a href="#courses">Browse courses</a><a href="#contact">Help &amp; support</a>
+   <a href="#courses">Browse courses</a><a href="#contact">Help &amp; support</a>
   </nav>
  </aside>
  <div class="learning-main">
@@ -25,6 +25,14 @@
     <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Module 1</small></div>
     <div class="metric metric-amber"><span>Practice assessment</span><strong data-score></strong><small>80% to pass</small></div>
    </div>
+   <section class="learning-card final-card" aria-labelledby="finalTitle">
+    <div class="learning-card-head"><h2 id="finalTitle">49 CFR final exam</h2><span id="finalState">Locked</span></div>
+    <p id="finalHint">Complete all 16 modules to unlock the final exam.</p>
+    <dl id="finalStats"></dl>
+    <details id="finalHistory" hidden><summary>Attempt history</summary><ol></ol></details>
+    <button id="finalStart" aria-describedby="finalHint" disabled>Take final exam</button>
+    <div id="finalPanel" hidden></div>
+   </section>
    <section class="learning-card"><div class="learning-card-head"><h2>My courses</h2><button data-dash-tab="courses">View details →</button></div>
     <p>49 CFR · Module 1 preview</p>
     <div class="progress-label"><span>Module progress</span><strong data-percent></strong></div>

@@ -69,6 +69,7 @@ function renderReview(container, questions, attempts, onStudy) {
           ' • ' + (answer === q.correct ? 'Correct' : 'Incorrect'))
       }
       if (!correct) line('b', 'Correct answer · ' + q.correct)
+      if (q.explanation) line('p', q.explanation)
       const study = line('button', 'Review module ' + (q.module + 1))
       study.onclick = () => onStudy(q.module)
       list.append(card)

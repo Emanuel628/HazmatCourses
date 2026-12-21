@@ -81,6 +81,42 @@ with sync_playwright() as w:
     visit('ground-module1-exam')
     p.click('#module1assessment button[type=reset]')
     assert not p.evaluate('stats(learner).record')
+    p.click('header .student-link')
+    p.wait_for_selector('#finalStart')
+    assert p.is_disabled('#finalStart')
+    assert p.locator('#finalStats dd').first.inner_text()=='0'
+    # Simulate future content in this browser only.
+    fixture = """() => {
+      const modules=[[...completionRoutes.keys()]]
+      for(let i=1;i<16;i++){
+        const route='fixture'+i
+        completionRoutes.set(route,[requiredPages[0]])
+        reviewed.add(route)
+        modules.push([route])
+      }
+      curriculum.finalExam={modules,questions:Array.from({length:5},(_,i)=>({
+        prompt:'Fixture '+i,choices:['A','B'],correct:'A',module:0,explanation:'Fixture explanation'
+      }))}
+      renderDashboard()
+    }"""
+    p.evaluate(fixture)
+    p.click('#finalStart')
+    for i,choice in enumerate('AAABB'):
+        p.check(f'#finalPanel input[name=question{i}][value={choice}]')
+    p.click('#finalPanel form button')
+    assert p.locator('#finalStats dd').all_inner_texts()==['1','60%','60%']
+    p.click('#finalPanel button:has-text("Retry missed")')
+    assert p.locator('#finalPanel fieldset').count()==2
+    p.check('#finalPanel input[name=question3][value=A]')
+    p.check('#finalPanel input[name=question4][value=B]')
+    p.click('#finalPanel form button')
+    assert p.inner_text('#finalState')=='Passed'
+    p.reload(wait_until='domcontentloaded')
+    p.evaluate(fixture)
+    assert p.locator('#finalStats dd').all_inner_texts()==['2','80%','80%']
+    p.click('#finalStart')
+    assert p.locator('#answerList section').count()==5
+    assert not p.locator('#finalPanel button:has-text("Retry missed")').count()
     assert not errors, errors
     browser.close()
     print('Local learner, resume, practice record, export and profile separation checks passed.')
