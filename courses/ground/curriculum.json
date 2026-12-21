@@ -157,6 +157,125 @@
       "pages": [
         "ground-module2-exam"
       ]
+    },
+    {
+      "title": "Lesson 3.1 — Fundamentals of hazard classification",
+      "module": 3,
+      "pages": [
+        "ground-31-1",
+        "ground-31-2",
+        "ground-31-3",
+        "ground-31-4",
+        "ground-31-check"
+      ],
+      "completion": "ground-31-4",
+      "required": [
+        "ground-31-1",
+        "ground-31-2",
+        "ground-31-3"
+      ]
+    },
+    {
+      "title": "Lesson 3.2 — Classes 1–3",
+      "module": 3,
+      "pages": [
+        "ground-32-1",
+        "ground-32-2",
+        "ground-32-3",
+        "ground-32-4",
+        "ground-32-5",
+        "ground-32-check"
+      ],
+      "completion": "ground-32-5",
+      "required": [
+        "ground-32-1",
+        "ground-32-2",
+        "ground-32-3",
+        "ground-32-4"
+      ]
+    },
+    {
+      "title": "Lesson 3.3 — Classes 4–5",
+      "module": 3,
+      "pages": [
+        "ground-33-1",
+        "ground-33-2",
+        "ground-33-3",
+        "ground-33-4",
+        "ground-33-check"
+      ],
+      "completion": "ground-33-4",
+      "required": [
+        "ground-33-1",
+        "ground-33-2",
+        "ground-33-3"
+      ]
+    },
+    {
+      "title": "Lesson 3.4 — Classes 6–9",
+      "module": 3,
+      "pages": [
+        "ground-34-1",
+        "ground-34-2",
+        "ground-34-3",
+        "ground-34-4",
+        "ground-34-5",
+        "ground-34-6",
+        "ground-34-check"
+      ],
+      "completion": "ground-34-6",
+      "required": [
+        "ground-34-1",
+        "ground-34-2",
+        "ground-34-3",
+        "ground-34-4",
+        "ground-34-5"
+      ]
+    },
+    {
+      "title": "Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",
+      "module": 3,
+      "pages": [
+        "ground-35-1",
+        "ground-35-2",
+        "ground-35-3",
+        "ground-35-4",
+        "ground-35-5",
+        "ground-35-check"
+      ],
+      "completion": "ground-35-5",
+      "required": [
+        "ground-35-1",
+        "ground-35-2",
+        "ground-35-3",
+        "ground-35-4"
+      ]
+    },
+    {
+      "title": "Lesson 3.6 — Applying classification knowledge",
+      "module": 3,
+      "pages": [
+        "ground-36-1",
+        "ground-36-2",
+        "ground-36-3",
+        "ground-36-4",
+        "ground-36-5",
+        "ground-36-check"
+      ],
+      "completion": "ground-36-5",
+      "required": [
+        "ground-36-1",
+        "ground-36-2",
+        "ground-36-3",
+        "ground-36-4"
+      ]
+    },
+    {
+      "title": "Module 3 assessment",
+      "module": 3,
+      "pages": [
+        "ground-module3-exam"
+      ]
     }
   ],
   "headings": {
@@ -208,7 +327,43 @@
     "ground-24-7": "title247",
     "ground-24-8": "title248",
     "ground-24-check": "title24check",
-    "ground-module2-exam": "module2exam"
+    "ground-module2-exam": "module2exam",
+    "ground-31-1": "title311",
+    "ground-31-2": "title312",
+    "ground-31-3": "title313",
+    "ground-31-4": "title31done",
+    "ground-31-check": "title31check",
+    "ground-32-1": "title321",
+    "ground-32-2": "title322",
+    "ground-32-3": "title323",
+    "ground-32-4": "title324",
+    "ground-32-5": "title32done",
+    "ground-32-check": "title32check",
+    "ground-33-1": "title331",
+    "ground-33-2": "title332",
+    "ground-33-3": "title333",
+    "ground-33-4": "title33done",
+    "ground-33-check": "title33check",
+    "ground-34-1": "title341",
+    "ground-34-2": "title342",
+    "ground-34-3": "title343",
+    "ground-34-4": "title344",
+    "ground-34-5": "title345",
+    "ground-34-6": "title34done",
+    "ground-34-check": "title34check",
+    "ground-35-1": "title351",
+    "ground-35-2": "title352",
+    "ground-35-3": "title353",
+    "ground-35-4": "title354",
+    "ground-35-5": "title35done",
+    "ground-35-check": "title35check",
+    "ground-36-1": "title361",
+    "ground-36-2": "title362",
+    "ground-36-3": "title363",
+    "ground-36-4": "title364",
+    "ground-36-5": "title36done",
+    "ground-36-check": "title36check",
+    "ground-module3-exam": "module3exam"
   },
   "modules": [
     {
@@ -218,6 +373,10 @@
     {
       "id": 2,
       "title": "Module 2 — Understanding the Hazardous Materials Regulations"
+    },
+    {
+      "id": 3,
+      "title": "Module 3 — Hazard Classification"
     }
   ]
 }

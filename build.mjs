@@ -10,6 +10,7 @@ const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
 const lessonFiles=['1.1-01.html','1.1-02.html','1.1-03.html','1.1-04.html','1.1-05.html','module-1-remaining.html'].map(name=>'courses/ground/module-01/'+name);
 lessonFiles.push('courses/ground/module-02/2.1.html','courses/ground/module-02/2.2.html');
 lessonFiles.push('courses/ground/module-02/2.3.html','courses/ground/module-02/2.4.html','courses/ground/module-02/assessments.html');
+lessonFiles.push("courses/ground/module-03/3.1.html","courses/ground/module-03/3.2.html","courses/ground/module-03/3.3.html","courses/ground/module-03/3.4.html","courses/ground/module-03/3.5.html","courses/ground/module-03/3.6.html","courses/ground/module-03/assessment.html");
 const lessonSources=lessonFiles.map(read);
 const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
@@ -46,6 +47,13 @@ const symbols={
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
+title31check:["What establishes classification?","What do class numbers identify?","An SDS covers a different formulation. What next?"],
+title32check:["Which division covers flammable gases?","What does flash point concern?","Does a small explosive article automatically qualify as 1.4?"],
+title33check:["Which division concerns dangerous-when-wet materials?","What can an oxidizer do?","Which division covers organic peroxides?"],
+title34check:["Which division addresses infectious substances?","Does detectable radioactivity alone establish Class 7?","Does Class 9 mean harmless?"],
+title35check:["How is primary hazard determined?","Which packing group indicates great danger where assigned?","Does every class use packing groups?"],
+title36check:["A formulation changes. What should you do?","A returned laptop has a swollen battery. What next?","Is class alone enough to select packaging?"],
+module3assessment:["What establishes classification?","What do class numbers identify?","Which division covers flammable gases?","What does flash point concern?","Which division concerns dangerous-when-wet materials?","What can an oxidizer do?","Which division addresses infectious substances?","Does detectable radioactivity alone establish Class 7?","How is primary hazard determined?","Which packing group indicates great danger where assigned?","A formulation changes. What should you do?","A returned laptop has a swollen battery. What next?"],
  title23check:['Pre-transportation functions','Intrastate transportation','Hazmat employee duties'],
  title24check:['Employer responsibility','Recurrent training','Initial training supervision'],
  module2assessment:['Definitions','PHMSA','Highway carriage','Regulatory citations','Current regulations','Pre-transportation functions','Regulated responsibilities','Intrastate transportation','Function-specific training','Recurrent training','Initial training','Training records'],
