@@ -1,0 +1,65 @@
+<div class="ed">
+ <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span>Demonstration data · December 21, 2026</span></div>
+ <nav aria-label="Employer dashboard" id="edNav">
+  <button data-view="overview" aria-pressed="true">Overview</button>
+  <button data-view="people">Employees</button>
+  <button data-view="assign">Assign Training</button>
+  <button data-view="certs">Certificates</button>
+  <button data-view="orders">Purchase History</button>
+  <button data-view="settings">Account Settings</button>
+ </nav>
+ <section data-panel="overview">
+  <h2 class="ed-sr">Overview</h2>
+  <dl class="ed-stats" id="edStats"></dl>
+  <div class="ed-grid">
+   <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
+   <section class="ed-box"><h2>Upcoming renewals</h2><div id="edRenewals"></div></section>
+  </div>
+ </section>
+ <section data-panel="people" class="ed-box" hidden>
+  <div class="ed-line"><h2>Employees</h2><button class="ed-primary" data-view="assign">Assign Training</button></div>
+  <div class="ed-fields">
+   <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
+   <label>Course<select id="edCourse"><option value="">All courses</option></select></label>
+   <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label>
+  </div>
+  <p id="edResults" role="status"></p><div id="edDirectory"></div>
+ </section>
+ <section data-panel="assign" hidden>
+  <div class="ed-box">
+   <h2>Assign Training</h2>
+   <p>Simulate a purchase and enrollment for one employee. Use a fictional name. No payment, invitation or course access is created.</p>
+   <form id="edAssign" class="ed-fields">
+    <label>Employee name<input name="employee" list="edNames" maxlength="50" required placeholder="Choose or enter a name" autocomplete="off"></label>
+    <datalist id="edNames"></datalist>
+    <label>Course<select name="course" id="edProgram"></select></label>
+    <button class="ed-primary">Purchase &amp; assign · $0 demo</button>
+   </form>
+   <p id="edMessage" role="status"></p>
+  </div>
+  <section class="ed-box"><h2>Try Module 1 with test learners</h2>
+   <p>This separate preview lets you work through lessons on this device. Practice progress stays separate from the example employees above.</p>
+   <!--LOCAL-->
+  </section>
+ </section>
+ <section data-panel="certs" class="ed-box" hidden>
+  <h2>Certificates</h2><p>Completion history for the demonstration roster. Sample certificates and endorsements have no official validity.</p>
+  <label>Find a certificate<input id="edFind" type="search" placeholder="Employee or course"></label>
+  <div id="edCertificates"></div>
+ </section>
+ <section data-panel="orders" class="ed-box" hidden>
+  <h2>Purchase History</h2><p>Sample orders only. No payments have been collected.</p>
+  <div id="edOrders"></div>
+ </section>
+ <section data-panel="settings" class="ed-box" hidden>
+  <h2>Account Settings</h2>
+  <p>Use a fictional company name. Anyone using this browser can view or change the demo. Settings and sample records stay on this device.</p>
+  <form class="ed-fields" id="edSettings"><label>Company display name<input name="company" required maxlength="48"></label><button class="ed-primary">Save changes</button></form>
+  <p id="edSaved" role="status"></p>
+ </section>
+ <dialog id="edDialog" aria-labelledby="edDocTitle">
+  <div id="edPaper"></div>
+  <div id="edEndorse"></div>
+  <div class="ed-fields"><button id="edDownload">Download</button><button id="edPrint">Print / Save PDF</button><button id="edClose">Close</button></div>
+ </dialog>
+</div>

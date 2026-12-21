@@ -1,0 +1,198 @@
+;(()=>{
+ const root=$id('team')
+ const programs=['49 CFR','IATA','IMDG']
+ const snapshot='2026-12-21'
+ const names=['Michael Rivera','Sarah Miller','James Taylor','Lisa Chen','Amir Patel','Rosa Diaz','Owen Blake','Emma Brooks','Noah Hall','Zoe Young','Eli Davis','Ana Silva','Leo James','Jade Lopez','Ian West','Nina Scott','Sam Bell','Ella Reed','Ravi Rao','Mia Lane','Ava Park','Max Stone','Ada King','Paul Lee']
+ const remaining={1:72,2:0,20:45,21:80,22:35,23:62}
+ const renewals={0:'2027-01-15',3:'2027-01-29',4:'2027-02-12'}
+ const samples=names.map((name,i)=>({
+  name,course:programs[i%3],progress:remaining[i]??100,due:renewals[i],
+  completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
+ }))
+ const key='employer-demo-v1'
+ const saved=readRecord(key,{})
+ let state={
+  company:typeof saved.company==='string'?saved.company:'Atlantic Distribution',
+  orders:Array.isArray(saved.orders)?saved.orders.filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
+  endorsements:Array.isArray(saved.endorsements)?saved.endorsements.filter(Number.isInteger):[]
+ }
+ const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
+ const status=row=>row.progress===100?'Completed':row.progress?'In progress':'Not started'
+ const rows=()=>[...samples,...state.orders.map(o=>({...o,progress:0}))]
+ const unique=list=>[...new Set(list.map(r=>r.name))]
+ function save(change){
+  const next={...state,...change}
+  if(!writeRecord(key,next)){warnStorage();return false}
+  state=next
+  render()
+  return true
+ }
+ function button(label,click){
+  const b=node('button',label)
+  b.type='button'
+  b.onclick=click
+  return b
+ }
+ function show(view){
+  for(const panel of root.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==view
+  for(const tab of $id('edNav').children)tab.setAttribute('aria-pressed',String(tab.dataset.view===view))
+  const heading=root.querySelector('[data-panel]:not([hidden]) h2')
+  heading.tabIndex=-1
+  heading.focus({preventScroll:true})
+  $id('edNav').scrollIntoView({block:'nearest'})
+ }
+ root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view))
+ for(const program of programs){
+  $id('edProgram').add(new Option(program))
+  $id('edCourse').add(new Option(program))
+ }
+ function table(id,headers,items){
+  const box=$id(id)
+  if(!items.length){box.replaceChildren(node('p','No matching records.'));return}
+  const t=node('table','')
+  t.setAttribute('aria-label',box.parentElement.querySelector('h2').textContent)
+  const head=t.createTHead().insertRow()
+  headers.forEach(label=>{
+   const th=node('th',label)
+   th.scope='col'
+   head.append(th)
+  })
+  const body=t.createTBody()
+  for(const cells of items){
+   const line=body.insertRow()
+   cells.forEach((value,i)=>{
+    const cell=line.insertCell()
+    cell.dataset.label=headers[i]
+    cell.append(value)
+   })
+  }
+  box.replaceChildren(t)
+ }
+ function employeeTable(id,list){
+  table(id,['Employee','Course','Status','Progress'],list.map(r=>{
+   const badge=node('span',status(r))
+   badge.className='ed-tag '+(r.progress===100?'done':r.progress?'started':'')
+   const meter=node('progress','')
+   meter.max=100
+   meter.value=r.progress
+   meter.setAttribute('aria-label',r.name+' '+r.course)
+   const group=node('span','')
+   group.className='ed-progress'
+   group.append(meter,r.progress+'%')
+   return [node('strong',r.name),r.course,badge,group]
+  }))
+ }
+ function directory(){
+  const match=rows().filter(r=>r.name.toLowerCase().includes($id('edSearch').value.trim().toLowerCase())&&
+   (!$id('edCourse').value||r.course===$id('edCourse').value)&&
+   (!$id('edStatus').value||status(r)===$id('edStatus').value))
+  $id('edResults').textContent='Employees found · '+unique(match).length
+  employeeTable('edDirectory',match)
+ }
+ for(const id of ['edSearch','edStatus','edCourse'])$id(id).oninput=directory
+ function certificates(){
+  const query=$id('edFind').value.trim().toLowerCase()
+  table('edCertificates',['Employee','Course','Completed','Endorsement','Certificate'],samples.flatMap((r,i)=>
+   r.progress===100&&(r.name+' '+r.course).toLowerCase().includes(query)?
+    [[r.name,r.course,date(r.completed),state.endorsements.includes(i)?'Confirmed':'Pending',button('View certificate',()=>documentView(i))]]:[]))
+ }
+ $id('edFind').oninput=certificates
+ function documentView(index,order=false){
+  const dialog=$id('edDialog')
+  const paper=$id('edPaper')
+  const controls=$id('edEndorse')
+  const title=node('h2',order?'Demo receipt':'Sample certificate of completion')
+  title.id='edDocTitle'
+  paper.replaceChildren(node('strong','DEMONSTRATION ONLY · NO OFFICIAL VALIDITY'),title,node('p',state.company))
+  controls.replaceChildren()
+  if(order){
+   const item=state.orders[index]
+   paper.append(node('h3','Order DEMO-'+(index+1)),node('p',item.name+' · '+item.course),node('p',date(snapshot)+' · One enrollment · $0.00 paid'))
+  }else{
+   const r=samples[index]
+   const confirmed=state.endorsements.includes(index)
+   paper.append(node('h3',r.name),node('p',r.course+' · Completed '+date(r.completed)),
+    node('p','Employer endorsement · '+(confirmed?'Confirmed in demo':'Pending')),
+    node('p','Sample record only. This does not certify any employee or establish compliance.'))
+   if(!confirmed){
+    const label=node('label','')
+    const check=document.createElement('input')
+    check.type='checkbox'
+    label.append(check,' For this example, I confirm the employee met the applicable training and testing requirements for their duties.')
+    const confirm=button('Record demo endorsement',()=>{
+     if(check.checked&&save({endorsements:[...state.endorsements,index]})){
+      documentView(index)
+      $id('edClose').focus()
+     }
+    })
+    confirm.disabled=true
+    check.onchange=()=>confirm.disabled=!check.checked
+    controls.append(label,confirm)
+   }
+  }
+  $id('edDownload').onclick=()=>{
+   const a=document.createElement('a')
+   a.download=(order?'demo-receipt-':'sample-certificate-')+(index+1)+'.html'
+   const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>'+title.textContent+'</title><style>body{font:18px/1.6 system-ui;color:#132d49;text-align:center;border:5px double;padding:3em;margin:5%}</style><body>'+paper.innerHTML+'</body></html>'
+   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}))
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+  }
+  if(!dialog.open)dialog.showModal()
+ }
+ $id('edClose').onclick=()=>$id('edDialog').close()
+ $id('edPrint').onclick=()=>window.print()
+ window.addEventListener('hashchange',()=>$id('edDialog').close())
+ function render(){
+  const list=rows()
+  const open=list.filter(r=>r.progress<100)
+  const due=list.filter(r=>r.due)
+  const waiting=open.filter(r=>!r.progress).length
+  root.querySelector('[data-company]').textContent=state.company
+  $id('edSettings').elements.company.value=state.company
+  $id('edNames').replaceChildren(...unique(list).map(name=>new Option(name,name)))
+  const metrics=[
+   ['Enrolled employees',unique(list).length,'Across all courses'],
+   ['Completed training',list.length-open.length,'Completed enrollments'],
+   ['Training in progress',open.length,(open.length-waiting)+' started · '+waiting+' not started'],
+   ['Upcoming renewals',due.length,'Within 60 days']
+  ]
+  $id('edStats').replaceChildren(...metrics.map(([label,count,note])=>{
+   const el=node('div','')
+   el.append(node('dt',label),node('dd',count),node('dd',note))
+   return el
+  }))
+  employeeTable('edSample',list.slice(0,4))
+  $id('edRenewals').replaceChildren(...due.map(r=>{
+   const item=node('div','')
+   const days=(Date.parse(r.due)-Date.parse(snapshot))/86400000
+   item.append(node('strong',r.name+' — '+(r.course==='49 CFR'?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),node('b',days+' days'))
+   return item
+  }))
+  directory()
+  certificates()
+  table('edOrders',['Order','Date','Employee','Course','Paid','Receipt'],state.orders.map((r,i)=>
+   ['DEMO-'+(i+1),date(snapshot),r.name,r.course,'$0.00',button('View receipt',()=>documentView(i,true))]).reverse())
+  if(!state.orders.length)$id('edOrders').textContent='No demo purchases yet. Use Assign Training to create your first order.'
+ }
+ $id('edAssign').onsubmit=e=>{
+  e.preventDefault()
+  const fields=e.target.elements
+  const input=fields.employee.value.trim().replace(/\s+/g,' ')
+  const name=unique(rows()).find(n=>n.toLowerCase()===input.toLowerCase())||input
+  const course=fields.course.value
+  const message=$id('edMessage')
+  if(!name){message.textContent='Enter a fictional name.';return}
+  if(rows().some(r=>r.name===name&&r.course===course)){message.textContent='This employee is already enrolled in that course.';return}
+  if(save({orders:[...state.orders,{name,course}]})){
+   fields.employee.value=''
+   message.textContent=name+' enrolled in '+course+'. Demo receipt saved in Purchase History.'
+  }else message.textContent='Could not save enrollment. Check browser storage and try again.'
+ }
+ $id('edSettings').onsubmit=e=>{
+  e.preventDefault()
+  const company=e.target.elements.company.value.trim()
+  $id('edSaved').textContent=!company?'Enter a company name.':save({company})?'Saved on this device.':'Unable to save changes.'
+ }
+ render()
+})()
