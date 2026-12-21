@@ -9,7 +9,7 @@ function showAssessmentScore(form,status,{score,total}){
  }
  const passed=score/total>=examPolicy.minimum/100
  status.dataset.outcome=passed?'Passed':'Failed'
- status.textContent=status.dataset.outcome+' · '+summary+' '+(passed?'':"Review the explanations and retry whenever you like. ")+'This optional check does not affect course progress.'
+ status.textContent=status.dataset.outcome+' · '+summary+(passed?'':" Review the explanations and retry whenever you like.")
 }
 function setupAssessment(form){const key=revisionKey('49-preview-assessment-v1:'+ (form.id||form.closest('article').getAttribute('aria-labelledby')));const questions=[...form.querySelectorAll('fieldset')];if(form.classList.contains('knowledge-assessment')){
  const hint=document.createElement('p')
