@@ -1,5 +1,6 @@
 let routeSequence=0,activeRoute=null;
-async function showRoute(){
+async function showRoute(event){
+ const initialLoad=routeSequence===0;
  const sequence=++routeSequence;
  clearTimeout(saveTimer);
  activeRoute=null;
@@ -22,10 +23,10 @@ async function showRoute(){
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);
- document.title=heading.textContent+' | Hazmat Courses'
- if(hash==='courses')document.getElementById('courses').focus()
- else if(hash==='app')main.focus()
- else{window.scrollTo(0,0);if(hash)focusReadingTarget(heading)}
+ document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
+ if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
+ else if(hash==='app'){if(!initialLoad)main.focus()}
+ else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
  if(activePage){
   activeRoute=hash;
   window.scrollTo(0,positions.get(hash)||0);
