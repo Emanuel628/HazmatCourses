@@ -23,3 +23,10 @@ Pages 1–5 are implemented. Page 6 and the optional knowledge check are pending
 | 6 | Lesson summary and completion |
 
 An optional three-question Test Your Knowledge follows completion.
+
+
+## Regulatory precision and assessment progression
+
+- Verify instructional claims against the current applicable 49 CFR text, including definitions, scope, cross-references, exceptions, special provisions and effective dates. Preserve conditions and qualifiers such as may, when applicable, and subject to exceptions; do not turn conditional requirements into universal rules.
+- For classification, packing groups and packaging exceptions, require the relevant product-specific facts and applicable regulatory criteria. Do not infer a classification or exception solely from a product name, photograph or generic example. State missing facts and when further verification is necessary.
+- Build from introductory recognition questions toward realistic single-select and multi-select scenarios that require learners to distinguish applicable conditions, exceptions and missing information. Use an insufficient-information answer only when justified by the facts. Explain why each keyed answer follows from the cited provision. Keep introductory checks simple and avoid trick questions.
