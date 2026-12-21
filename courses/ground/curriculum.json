@@ -102,6 +102,61 @@
         "ground-22-3",
         "ground-22-4"
       ]
+    },
+    {
+      "title": "Lesson 2.3 — Who Must Follow the Regulations?",
+      "module": 2,
+      "pages": [
+        "ground-23-1",
+        "ground-23-2",
+        "ground-23-3",
+        "ground-23-4",
+        "ground-23-5",
+        "ground-23-6",
+        "ground-23-7",
+        "ground-23-check"
+      ],
+      "completion": "ground-23-7",
+      "required": [
+        "ground-23-1",
+        "ground-23-2",
+        "ground-23-3",
+        "ground-23-4",
+        "ground-23-5",
+        "ground-23-6"
+      ]
+    },
+    {
+      "title": "Lesson 2.4 — Training and Compliance Requirements",
+      "module": 2,
+      "pages": [
+        "ground-24-1",
+        "ground-24-2",
+        "ground-24-3",
+        "ground-24-4",
+        "ground-24-5",
+        "ground-24-6",
+        "ground-24-7",
+        "ground-24-8",
+        "ground-24-check"
+      ],
+      "completion": "ground-24-8",
+      "required": [
+        "ground-24-1",
+        "ground-24-2",
+        "ground-24-3",
+        "ground-24-4",
+        "ground-24-5",
+        "ground-24-6",
+        "ground-24-7"
+      ]
+    },
+    {
+      "title": "Module 2 assessment",
+      "module": 2,
+      "pages": [
+        "ground-module2-exam"
+      ]
     }
   ],
   "headings": {
@@ -135,7 +190,25 @@
     "ground-22-3": "title223",
     "ground-22-4": "title224",
     "ground-22-5": "title225",
-    "ground-22-check": "title226"
+    "ground-22-check": "title226",
+    "ground-23-1": "title231",
+    "ground-23-2": "title232",
+    "ground-23-3": "title233",
+    "ground-23-4": "title234",
+    "ground-23-5": "title235",
+    "ground-23-6": "title236",
+    "ground-23-7": "title237",
+    "ground-23-check": "title23check",
+    "ground-24-1": "title241",
+    "ground-24-2": "title242",
+    "ground-24-3": "title243",
+    "ground-24-4": "title244",
+    "ground-24-5": "title245",
+    "ground-24-6": "title246",
+    "ground-24-7": "title247",
+    "ground-24-8": "title248",
+    "ground-24-check": "title24check",
+    "ground-module2-exam": "module2exam"
   },
   "modules": [
     {
