@@ -177,6 +177,7 @@ ${read('src/components/assessment.js')}
 
 ${read('ground/navigation.js')}
 ${read('src/components/workspace.js')}
+${read('src/components/local-employer.js')}
 ${read('src/components/employer.js')}
 ${read('shared/exam.js')}
 ${read('src/components/final.js')}

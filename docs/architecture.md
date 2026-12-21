@@ -10,6 +10,7 @@ Native HTML, CSS and JavaScript, built with Node.js 24.
 - src/core/bookmark.js manages reading position and interactive disclosure state.
 - src/core/router.js resolves hash routes and mounts the active article.
 - src/components/assessment.js manages assessment grading, feedback and persistence.
+- src/components/employer.js manages the employer dashboard and simulated company. src/components/local-employer.js renders the local workspace using the learner and practice data shared with My learning through src/components/workspace.js. Local records use the active course revision.
 - shared/reading.js manages reading preferences and accessible tables.
 - server.mjs serves the generated preview and allowlisted media with compression and caching.
 

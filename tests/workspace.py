@@ -8,7 +8,8 @@ base = os.environ.get('COURSE_URL', 'http://127.0.0.1:3000')
 groups = json.loads(Path('courses/ground/curriculum.json').read_text('utf8'))['groups']
 with sync_playwright() as w:
     browser = w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-    p = browser.new_page()
+    context = browser.new_context()
+    p = context.new_page()
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -56,6 +57,13 @@ with sync_playwright() as w:
     ref=p.evaluate('stats(learner).record.id')
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','0','0']
+    p.click('#edNav [data-view=certs]')
+    p.click('#localRecords button')
+    assert ref in p.inner_text('#edPaper')
+    p.click('#edClose')
+    p.select_option('#edMode','demo')
+    p.click('#edNav [data-view=overview]')
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['24','18','6','3']
     assert '25 days' in p.inner_text('#edRenewals')
     def panel(name):
@@ -94,21 +102,35 @@ with sync_playwright() as w:
     p.click('#edSettings button')
     p.reload(wait_until='domcontentloaded')
     p.wait_for_selector('#edStats:visible')
+    assert p.inner_text('[data-company]')=='My employer'
+    p.select_option('#edMode','demo')
     assert p.inner_text('[data-company]')=='Demo Logistics'
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['25','18','7','3']
     panel('certs')
     assert 'Confirmed' in p.inner_text('#edCertificates')
-    panel('assign')
+    p.select_option('#edMode','local')
     p.fill('#lookup input',ref)
     p.click('#lookup button')
     assert 'Local practice match' in p.inner_text('#match')
+    panel('assign')
+    monitor=p.context.new_page()
+    monitor.goto(base+'#team', wait_until='domcontentloaded')
+    monitor.wait_for_selector('#edStats:visible')
     p.fill('#assignment input','Dock 1')
     p.click('#assignment button')
     assert p.locator('#roster section').count()==2
+    monitor.wait_for_selector('#localSummary tbody tr:nth-child(2)')
+    panel('overview')
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','0','1']
+    panel('people')
+    p.fill('#edSearch','dock')
+    assert p.locator('#edDirectory tbody tr').count()==1
+    panel('assign')
     with p.expect_download() as download:
         p.click('#exportTeam')
     assert 'Dock 1,0,0' in download.value.path().read_text('utf8')
-    p.locator('#roster button').last.click()
+    panel('people')
+    p.click('#edDirectory button')
     p.wait_for_selector('#student-dashboard:visible')
     assert p.inner_text('[data-learner]')=='Dock 1'
     assert p.inner_text('.learning-ring strong')=='0%'
@@ -116,7 +138,13 @@ with sync_playwright() as w:
     p.wait_for_selector('#lesson-title')
     visit('ground-2')
     assert p.get_attribute('#lessonTools button','aria-pressed')=='false'
+    p.locator('article:visible nav a').last.click()
     p.evaluate("location.hash='team'")
+    p.wait_for_selector('#edStats:visible')
+    assert p.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0']
+    monitor.wait_for_function("document.querySelectorAll('#edStats dd:first-of-type')[2].textContent==='1'")
+    assert monitor.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0']
+    monitor.close()
     panel('assign')
     p.locator('#roster button').first.click()
     p.wait_for_selector('#student-dashboard:visible')

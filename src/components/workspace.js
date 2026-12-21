@@ -15,9 +15,9 @@ function routeLink(route,label){
  el.href='#'+route
  return el
 }
-function stats(person){
+function stats(person,fromStorage=false){
  const stored=readRecord(localKey('49-course-reviewed-v2',person.id),[])
- const done=person.id===learner.id?reviewed:new Set(Array.isArray(stored)?stored:[])
+ const done=!fromStorage&&person.id===learner.id?reviewed:new Set(Array.isArray(stored)?stored:[])
  const pages=requiredPages.filter(x=>done.has(x)).length
  const percent=Math.round(100*pages/requiredPages.length)
  const lessons=lessonGroups.filter(g=>done.has(g.completion)).length
@@ -25,7 +25,7 @@ function stats(person){
  const attempts=Array.isArray(history)?history.filter(a=>a&&a.total>0&&Number.isInteger(a.score)&&a.score<=a.total):[]
  const latest=done.has(assessmentRoute)?attempts.at(-1):null
  const record=pages===requiredPages.length&&latest&&latest.score/latest.total>=.8?latest:null
- const status=record?'Practice complete':pages===requiredPages.length?'Reading complete':pages?'In progress':'Not started'
+ const status=record?'Practice complete':pages===requiredPages.length?'Reading complete':pages||attempts.length?'In progress':'Not started'
  return {done,pages,lessons,percent,attempts,record,status}
 }
 function recordAttempt(detail){
@@ -100,20 +100,22 @@ function lessonTools(route){
  box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+' · Module 1 · '+percent+'% read'),pin)
 }
 function teamRows(){
- return learners().map(person=>({person,...stats(person)}))
+ return learners().map(person=>({person,...stats(person,true)}))
+}
+function openLocalLearner(person){
+ if(person.id===learner.id){location.hash='student-dashboard';return}
+ try{sessionStorage.setItem(tabKey,person.id)}catch{warnStorage();return}
+ history.replaceState(null,'','#student-dashboard')
+ location.reload()
 }
 function renderTeam(){
+ renderEmployer()
  $id('match').textContent=''
  $id('roster').replaceChildren(...teamRows().map(({person,percent,lessons,status,record,attempts})=>{
   const card=node('section','')
   card.className='learning-card'
   const open=node('button',person.id===learner.id?'My learning':'Open as learner')
-  open.onclick=()=>{
-   if(person.id===learner.id){location.hash='student-dashboard';return}
-   try{sessionStorage.setItem(tabKey,person.id)}catch{warnStorage();return}
-   history.replaceState(null,'','#student-dashboard')
-   location.reload()
-  }
+  open.onclick=()=>openLocalLearner(person)
   const last=attempts.at(-1)
   card.append(node('h2',person.name),node('p',status+' · '+percent+'% read · '+lessons+' of '+lessonGroups.length+' lessons'),
    node('p',last?'Last submission · '+last.score+'/'+last.total:'No local submission history'),open)

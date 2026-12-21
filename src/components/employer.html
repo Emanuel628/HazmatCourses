@@ -1,5 +1,10 @@
 <div class="ed">
- <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span>Demonstration data · December 21, 2026</span></div>
+ <div class="ed-line">
+  <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span id="edContext">Demonstration data · December 21, 2026</span></div>
+  <label>Workspace
+   <select id="edMode"><option value="local">My employer</option><option value="demo">Sample company demo</option></select>
+  </label>
+ </div>
  <nav aria-label="Employer dashboard" id="edNav">
   <button data-view="overview" aria-pressed="true">Overview</button>
   <button data-view="people">Employees</button>
@@ -11,7 +16,12 @@
  <section data-panel="overview">
   <h2 class="ed-sr">Overview</h2>
   <dl class="ed-stats" id="edStats"></dl>
-  <div class="ed-grid">
+  <div data-local class="ed-box">
+   <div class="ed-line"><h2>49 CFR · Module 1</h2><button data-view="people">View all learners →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
+   <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
+   <div id="localSummary"></div>
+  </div>
+  <div data-demo class="ed-grid">
    <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
    <section class="ed-box"><h2>Upcoming renewals</h2><div id="edRenewals"></div></section>
   </div>
@@ -20,13 +30,13 @@
   <div class="ed-line"><h2>Employees</h2><button class="ed-primary" data-view="assign">Assign Training</button></div>
   <div class="ed-fields">
    <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
-   <label>Course<select id="edCourse"><option value="">All courses</option></select></label>
+   <label data-demo>Course<select id="edCourse"><option value="">All courses</option></select></label>
    <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label>
   </div>
   <p id="edResults" role="status"></p><div id="edDirectory"></div>
  </section>
  <section data-panel="assign" hidden>
-  <div class="ed-box">
+  <div data-demo class="ed-box">
    <h2>Assign Training</h2>
    <p>Simulate a purchase and enrollment for one employee. Use a fictional name. No payment, invitation or course access is created.</p>
    <form id="edAssign" class="ed-fields">
@@ -37,19 +47,27 @@
    </form>
    <p id="edMessage" role="status"></p>
   </div>
-  <section class="ed-box"><h2>Try Module 1 with test learners</h2>
-   <p>This separate preview lets you work through lessons on this device. Practice progress stays separate from the example employees above.</p>
+  <section data-local class="ed-box"><h2>Assign Module 1</h2>
+
    <!--LOCAL-->
   </section>
  </section>
  <section data-panel="certs" class="ed-box" hidden>
-  <h2>Certificates</h2><p>Completion history for the demonstration roster. Sample certificates and endorsements have no official validity.</p>
-  <label>Find a certificate<input id="edFind" type="search" placeholder="Employee or course"></label>
-  <div id="edCertificates"></div>
+  <h2>Certificates</h2>
+  <div data-local><h3>Module 1 practice records</h3>
+   <p>Review every required page and score at least 80% on the practice assessment to earn a printable practice record. This is not a certificate.</p>
+   <div id="localRecords"></div>
+   <p>Match an ID against completed Module 1 practice on this browser only. This does not verify a credential.</p>
+<form id="lookup"><label>Record ID <input name="reference" required maxlength="60"></label><button>Check local record</button></form>
+<p id="match" role="status"></p>
+  </div>
+  <p data-demo>Completion history for the demonstration roster. Sample certificates and endorsements have no official validity.</p>
+  <label data-demo>Find a certificate<input id="edFind" type="search" placeholder="Employee or course"></label>
+  <div data-demo id="edCertificates"></div>
  </section>
  <section data-panel="orders" class="ed-box" hidden>
-  <h2>Purchase History</h2><p>Sample orders only. No payments have been collected.</p>
-  <div id="edOrders"></div>
+  <h2>Purchase History</h2><p data-local>Module 1 is free. No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
+  <div data-demo id="edOrders"></div>
  </section>
  <section data-panel="settings" class="ed-box" hidden>
   <h2>Account Settings</h2>

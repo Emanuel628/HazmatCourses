@@ -1,4 +1,4 @@
-;(()=>{
+const renderEmployer=(()=>{
  const root=$id('team')
  const programs=['49 CFR','IATA','IMDG']
  const snapshot='2026-12-21'
@@ -10,7 +10,7 @@
   completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
  }))
  const key='employer-demo-v1'
- const saved=readRecord(key,{})
+ const saved=readRecord(key,{})||{}
  let state={
   company:typeof saved.company==='string'?saved.company:'Atlantic Distribution',
   orders:Array.isArray(saved.orders)?saved.orders.filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
@@ -50,7 +50,7 @@
   const box=$id(id)
   if(!items.length){box.replaceChildren(node('p','No matching records.'));return}
   const t=node('table','')
-  t.setAttribute('aria-label',box.parentElement.querySelector('h2').textContent)
+  t.setAttribute('aria-label',box.parentElement.querySelector('h2,h3').textContent)
   const head=t.createTHead().insertRow()
   headers.forEach(label=>{
    const th=node('th',label)
@@ -83,6 +83,7 @@
   }))
  }
  function directory(){
+  if(isLocal())return local.directory()
   const match=rows().filter(r=>r.name.toLowerCase().includes($id('edSearch').value.trim().toLowerCase())&&
    (!$id('edCourse').value||r.course===$id('edCourse').value)&&
    (!$id('edStatus').value||status(r)===$id('edStatus').value))
@@ -98,6 +99,7 @@
  }
  $id('edFind').oninput=certificates
  function documentView(index,order=false){
+  $id('edDownload').hidden=false
   const dialog=$id('edDialog')
   const paper=$id('edPaper')
   const controls=$id('edEndorse')
@@ -143,13 +145,37 @@
  $id('edClose').onclick=()=>$id('edDialog').close()
  $id('edPrint').onclick=()=>window.print()
  window.addEventListener('hashchange',()=>$id('edDialog').close())
+ function showMetrics(metrics){
+  $id('edStats').replaceChildren(...metrics.map(([label,count,note])=>{
+   const el=node('div','')
+   el.append(node('dt',label),node('dd',count),node('dd',note))
+   return el
+  }))
+ }
+ const local=localEmployer({table,button,metrics:showMetrics})
+ const isLocal=()=>$id('edMode').value==='local'
+ function switchMode(){
+  const active=isLocal()
+  for(const el of root.querySelectorAll('[data-local]'))el.hidden=!active
+  for(const el of root.querySelectorAll('[data-demo]'))el.hidden=active
+  $id('edContext').textContent=active?'On this device · Practice only':'Demonstration data · December 21, 2026'
+  const statuses=active?['Practice complete','Reading complete','In progress','Not started']:['Completed','In progress','Not started']
+  $id('edStatus').replaceChildren(new Option('All statuses',''),...statuses.map(label=>new Option(label)))
+  for(const id of ['edSearch','edCourse','edFind'])$id(id).value=''
+  for(const id of ['edSaved','edMessage','teamStatus','match'])$id(id).textContent=''
+  render()
+ }
+ $id('edMode').onchange=switchMode
  function render(){
+  const company=isLocal()?local.company():state.company
+  root.querySelector('[data-company]').textContent=company
+  const field=$id('edSettings').elements.company
+  if(document.activeElement!==field)field.value=company
+  if(isLocal())return local.render()
   const list=rows()
   const open=list.filter(r=>r.progress<100)
   const due=list.filter(r=>r.due)
   const waiting=open.filter(r=>!r.progress).length
-  root.querySelector('[data-company]').textContent=state.company
-  $id('edSettings').elements.company.value=state.company
   $id('edNames').replaceChildren(...unique(list).map(name=>new Option(name,name)))
   const metrics=[
    ['Enrolled employees',unique(list).length,'Across all courses'],
@@ -157,11 +183,7 @@
    ['Training in progress',open.length,(open.length-waiting)+' started · '+waiting+' not started'],
    ['Upcoming renewals',due.length,'Within 60 days']
   ]
-  $id('edStats').replaceChildren(...metrics.map(([label,count,note])=>{
-   const el=node('div','')
-   el.append(node('dt',label),node('dd',count),node('dd',note))
-   return el
-  }))
+  showMetrics(metrics)
   employeeTable('edSample',list.slice(0,4))
   $id('edRenewals').replaceChildren(...due.map(r=>{
    const item=node('div','')
@@ -192,7 +214,11 @@
  $id('edSettings').onsubmit=e=>{
   e.preventDefault()
   const company=e.target.elements.company.value.trim()
-  $id('edSaved').textContent=!company?'Enter a company name.':save({company})?'Saved on this device.':'Unable to save changes.'
+  if(!company){$id('edSaved').textContent='Enter a company name.';return}
+  const ok=isLocal()?local.saveCompany(company):save({company})
+  if(ok&&isLocal())render()
+  $id('edSaved').textContent=ok?'Saved on this device.':'Unable to save changes.'
  }
- render()
+ switchMode()
+ return render
 })()
