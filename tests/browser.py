@@ -18,7 +18,7 @@ with sync_playwright() as w:
     assert not p.locator('#ground article').count()
     employer = p.locator('header a[href="#team"]')
     assert employer.inner_text().strip() == 'Employer'
-    for width in (320, 390, 620, 768, 1024, 1360):
+    for width in (320, 390, 620, 768, 1024, 1350, 1360, 1920):
         p.set_viewport_size({"width":width,"height":850})
         for enlarged in (False, True):
             p.evaluate("""large=>{
@@ -29,10 +29,26 @@ with sync_playwright() as w:
                 document.querySelector('#displayOptions').open=large
             }""", enlarged)
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,enlarged)
+            assert p.evaluate("""()=>{
+                const rect = s => document.querySelector(s).getBoundingClientRect()
+                const hero = rect('.public-hero .wrap')
+                const link = document.querySelector('header .student-link')
+                const right = link.getBoundingClientRect().right
+                return Math.abs(rect('header .brand').left-hero.left)<1 &&
+                    right<=hero.right+1 && link.scrollWidth<=link.clientWidth &&
+                    (document.documentElement.hasAttribute('data-spaced') ||
+                     Math.abs(right-rect('.hero-photo').right)<1)
+            }"""), (width,enlarged)
             assert employer.evaluate("""a=>a.getBoundingClientRect().right<=innerWidth &&
                 a.scrollWidth<=a.clientWidth && a.scrollHeight<=a.clientHeight"""), (width,enlarged)
     p.reload()
-    p.click('.public-actions a[href="#courses"]')
+    p.click('.public-hero a[href="#course-guide"]')
+    p.wait_for_selector('#course-guide:visible')
+    assert p.locator('.course-guide a').count() == 6
+    p.click('header a[href="#home"]')
+    p.click('.public-hero a[href="#employers"]')
+    p.wait_for_selector('#employers:visible')
+    p.click('header a[href="#courses"]')
     p.wait_for_selector('header a[href="#courses"][aria-current=page]')
     assert not p.locator('header a[href="#home"][aria-current]').count()
     employer.click()
@@ -42,7 +58,7 @@ with sync_playwright() as w:
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
-        for route in ("home","courses","ground-overview","air","sea","student-login","employer-login","employers","contact","student-dashboard","team","module-record"):
+        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","employers","contact","student-dashboard","team","module-record"):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
@@ -57,6 +73,10 @@ with sync_playwright() as w:
             assert p.locator("#ground article").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
             assert p.locator("#courseMenu").is_visible()
+            if route == "ground":
+                p.evaluate('scrollTo(0,600)')
+                assert p.locator('#courseMenu').evaluate('el=>el.getBoundingClientRect().bottom<0')
+                p.evaluate('scrollTo(0,0)')
             assert p.locator('.scroll-table').evaluate_all(
                 '(tables) => tables.every(t => t.scrollWidth <= t.clientWidth || t.tabIndex === 0)')
             violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")

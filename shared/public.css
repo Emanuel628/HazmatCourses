@@ -1,12 +1,18 @@
-header .bar{width:min(94%,86rem)}
 header nav{gap:clamp(.5rem,1.3vw,1.4rem);font-size:.9rem}
 .student-link{border:1px solid var(--line);padding:.55rem .8rem;border-radius:.4rem}
 .public-hero{background:#142438;color:white}
 .public-hero h1{max-width:19ch}
 .public-hero h1+p{color:#dce3eb}
 .public-hero .kicker{color:#ffb334}
-.public-actions{display:flex;flex-wrap:wrap;gap:.8rem}
-.outline-action{display:inline-flex;align-items:center;border:1px solid #aab9c9;border-radius:.5rem;padding:.8rem 1.3rem;text-decoration:none;font-weight:650}
+.hero-actions{margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap}
+.hero-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.75rem 1rem;border-radius:.5rem;font-weight:650;text-decoration:none}
+.hero-actions a:not(.action){border:1px solid currentColor}
+.hero-actions a:hover{text-decoration:underline}
+.course-guide{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.course-guide a{display:flex;flex-direction:column;gap:.65rem;border:1px solid var(--line);padding:1.25rem;border-radius:.75rem;text-decoration:none}
+.course-guide a:hover{background:var(--pale)}
+.course-guide strong{font-size:1.2rem;text-decoration:underline}
+.course-guide span:last-child{margin-top:auto;font-weight:600;color:var(--muted)}
 .public-benefits{background:#f4f6f9;border-bottom:1px solid var(--line)}
 .public-benefits .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-block:1rem;font-weight:650}
 .section-intro{color:var(--muted);margin-top:.7rem}
@@ -27,7 +33,6 @@ header nav{gap:clamp(.5rem,1.3vw,1.4rem);font-size:.9rem}
 .public-footer>div{display:flex;flex-direction:column;gap:.4rem}
 html[data-contrast] .public-hero{background:white;color:black}
 html[data-contrast] .public-hero :is(p,.kicker){color:black}
-html[data-contrast] .outline-action{border-color:black}
 @media(max-width:70rem){header nav{width:100%;justify-content:flex-start}}
 @media(max-width:40rem){.public-benefits .wrap{flex-direction:column}.public-hero .split{padding-block:2rem}}
 

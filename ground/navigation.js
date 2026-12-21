@@ -2,12 +2,10 @@ const courseMenu=document.getElementById('courseMenu'),courseSidebar=document.ge
 const progressKey=revisionKey('49-course-reviewed-v2');
 const prior=readRecord(progressKey,[]);
 const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)):[]);
-function alignCourseSidebar(){const header=document.querySelector('body > header');document.documentElement.style.setProperty('--course-menu-top',((header?.offsetHeight||0)+12)+'px')}
-window.addEventListener('resize',alignCourseSidebar);
-function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));document.body.classList.toggle('course-nav-open',open);alignCourseSidebar();if(!courseMenu.hidden)courseMenu.focus({preventScroll:true})}
+function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));if(!courseMenu.hidden)courseMenu.focus({preventScroll:true})}
 courseMenu.onclick=()=>setCourseMenu(courseSidebar.hidden);
 const moduleGroup=document.createElement('details');moduleGroup.open=true;const moduleSummary=document.createElement('summary');moduleSummary.textContent=curriculum.title;moduleGroup.append(moduleSummary);courseSidebar.append(moduleGroup);
-for(const {title,pages} of curriculum.groups){const group=document.createElement('details');group.open=true;const summary=document.createElement('summary');summary.textContent=title;group.append(summary);for(const route of pages){const a=document.createElement('a');a.href='#'+route;const dot=document.createElement('span');dot.className='course-dot';dot.setAttribute('aria-hidden','true');a.append(dot,document.createTextNode(pageTitles[route]));group.append(a);a.addEventListener('click',()=>{if(innerWidth<1100)setCourseMenu(false)})}moduleGroup.append(group)}
+for(const {title,pages} of curriculum.groups){const group=document.createElement('details');group.open=true;const summary=document.createElement('summary');summary.textContent=title;group.append(summary);for(const route of pages){const a=document.createElement('a');a.href='#'+route;const dot=document.createElement('span');dot.className='course-dot';dot.setAttribute('aria-hidden','true');a.append(dot,document.createTextNode(pageTitles[route]));group.append(a);a.addEventListener('click',()=>{setCourseMenu(false)})}moduleGroup.append(group)}
 const future=document.createElement('p');future.textContent='Modules 2–16 — not yet available';courseSidebar.append(future);
 const completionRoutes=new Map(curriculum.groups.filter(g=>g.completion).map(g=>[g.completion,g.required]));
 const completionTitles=new Map([...completionRoutes.keys()].map(route=>[route,pageTitles[route]]));
@@ -30,7 +28,7 @@ function refreshCompletion(route,award=false){
 }
 function markReviewed(route){if(completionRoutes.has(route)){refreshCompletion(route);return;}reviewed.add(route);writeRecord(progressKey,[...reviewed])}
 for(const route of completionRoutes.keys())refreshCompletion(route);
-function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;alignCourseSidebar();if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;moduleGroup.open=true}else a.removeAttribute('aria-current')}}
+function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;moduleGroup.open=true}else a.removeAttribute('aria-current')}}
 function setupCoursePage(page,route){
  prepareTables(page);setupBookmark(page);setupOrders(page);
  for(const a of page.querySelectorAll('nav a'))if(courseRoutes.indexOf(a.hash.slice(1))>courseRoutes.indexOf(route))a.addEventListener('click',()=>{if(!page.querySelector('form.knowledge-assessment,#module1assessment'))markReviewed(route)});

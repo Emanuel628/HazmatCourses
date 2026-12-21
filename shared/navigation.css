@@ -1,11 +1,8 @@
-body>header .bar{width:min(92%,76rem);gap:1rem;min-height:4.75rem;padding-block:.75rem}
-body>header nav{gap:clamp(.75rem,2vw,2rem);width:auto;max-width:100%;font-size:.96rem}
+body>header .bar{gap:1rem;min-height:4.75rem;padding-block:.75rem}
+body>header nav{gap:clamp(.75rem,2vw,2rem);width:auto;max-width:100%;font-size:.96rem;margin-left:auto}
 body>header nav a{max-width:100%;min-width:0}
 body>header .student-link{background:var(--ink);color:white;border:1px solid var(--ink);border-radius:.55rem;padding:.7rem 1rem;text-decoration-color:var(--accent)}
 body>header .student-link:hover{background:#234d76}
-.public-actions{margin-top:1.5rem}
-.public-actions a{justify-content:center;max-width:100%}
-.public-actions a:hover{text-decoration:underline}
 footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
 .site-footer .footer-main{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2rem;padding-block:2.4rem 2rem}
 .footer-main>*,.footer-bottom>*,.footer-utilities>*{min-width:0;max-width:100%}
@@ -24,7 +21,7 @@ footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
 .photo-credits{width:fit-content}
 .photo-credits small{display:block;max-width:32ch;line-height:1.8}
 .photo-credits a{text-decoration:underline}
-.site-footer :is(a,summary):focus-visible,.public-actions a:focus-visible{outline:3px solid #ffca73;outline-offset:4px}
+.site-footer :is(a,summary):focus-visible{outline:3px solid #ffca73;outline-offset:4px}
 @media(max-width:62rem){
  body>header .bar{gap:.35rem}
  body>header nav{width:100%;justify-content:space-between;gap:.35rem}
@@ -36,7 +33,6 @@ footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
  body>header nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
  body>header nav .student-link{grid-column:1/-1;justify-content:center}
  body>header nav a{padding:.25rem}
- .public-actions a{width:100%}
  .site-footer .footer-main{grid-template-columns:minmax(0,1fr);padding-block:1.5rem}
  .footer-utilities{width:100%}
 }
