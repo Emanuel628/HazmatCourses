@@ -52,8 +52,9 @@ function setupCoursePage(page,route){
   setupAssessment(form);
   function syncAssessment(event){
    const result=event.detail;
-   if(result && form.id==='module1assessment')recordAttempt(result);
-   if(result && (form.id!=='module1assessment'||result.score/result.total>=.8)){
+   const moduleExam=/^module\d+assessment$/.test(form.id);
+   if(result && moduleExam)recordAttempt(result,route);
+   if(result && (!moduleExam||result.score/result.total>=.8)){
     markReviewed(route);
    }else if(reviewed.delete(route)){
     writeRecord(progressKey,[...reviewed]);
