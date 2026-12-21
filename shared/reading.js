@@ -10,6 +10,8 @@ function prepareTables(root){
   const wrapper=document.createElement('div')
   wrapper.className='scroll-table'
   wrapper.setAttribute('role','region')
+  // Keep keyboard access even during resize and cached page remounts.
+  wrapper.tabIndex=0
   const label=table.caption?.textContent || table.querySelector('th')?.textContent || table.closest('article')?.querySelector('h1')?.textContent || 'Data'
   wrapper.setAttribute('aria-label',label+' table')
   for(const th of table.querySelectorAll('th'))th.scope='col'
@@ -20,7 +22,6 @@ function prepareTables(root){
   wrapper.append(table)
   function update(){
    const overflow=wrapper.scrollWidth>wrapper.clientWidth
-   wrapper.tabIndex=overflow?0:-1
    hint.hidden=!overflow
    // Lesson pages can be temporarily detached and mounted again.
   }
@@ -62,13 +63,12 @@ function setupReading(){
  load(readRecord(storageKey,{}))
  document.querySelector('#displayOptions').onchange=()=>{
   apply()
-  writeRecord(storageKey,{enabled:enabled.checked,size:size.value,spacing:spacing.checked,contrast:contrast.checked,motion:motion.checked,links:links.checked})
-  status.textContent='Display preferences saved.'
+  const saved=writeRecord(storageKey,{enabled:enabled.checked,size:size.value,spacing:spacing.checked,contrast:contrast.checked,motion:motion.checked,links:links.checked})
+  status.textContent=saved?'Display preferences saved.':'Changes applied for now. This browser could not save your preferences.'
  }
  document.querySelector('#resetDisplay').onclick=()=>{
   load({})
-  writeRecord(storageKey,{})
-  status.textContent='Default display restored.'
+  status.textContent=writeRecord(storageKey,{})?'Default display restored.':'Defaults applied for now. This browser could not save the reset.'
  }
  document.querySelector('.skip').onclick=e=>{
   e.preventDefault()

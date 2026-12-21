@@ -15,7 +15,11 @@ before(async()=>{
 after(()=>child?.kill());
 test('hosted HTML references external images',async()=>{
  const html=await (await fetch(base)).text();
- assert.doesNotMatch(html,/<article\b/);
+ // Public program cards are articles. Lesson articles must load separately.
+ const {headings}=JSON.parse(readFileSync('courses/ground/curriculum.json','utf8'));
+ for(const heading of Object.values(headings)){
+  assert.equal(html.includes('aria-labelledby="'+heading+'"'),false,'Embedded lesson: '+heading);
+ }
  const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
  const page=await (await fetch(base+'/pages/'+revision+'/ground.html')).text();
  assert.match(page,/media\/everyday-products\.png/);

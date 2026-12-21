@@ -7,7 +7,7 @@ with open("courses/ground/curriculum.json", encoding="utf-8") as f:
     routes = [route for group in json.load(f)["groups"] for route in group["pages"]]
 
 with sync_playwright() as w:
-    browser = w.chromium.launch()
+    browser = w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
     p = browser.new_page()
     errors = []
     p.on("pageerror", lambda error: errors.append(str(error)))
@@ -15,6 +15,7 @@ with sync_playwright() as w:
     p.on('request', lambda req: requests.append(req.url))
     p.goto(base)
     assert not any('/pages/' in url for url in requests)
+    assert not p.locator('#ground article').count()
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
@@ -33,6 +34,8 @@ with sync_playwright() as w:
             assert p.locator("#ground article").count() == 1
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
             assert p.locator("#courseMenu").is_visible()
+            assert p.locator('.scroll-table').evaluate_all(
+                '(tables) => tables.every(t => t.scrollWidth <= t.clientWidth || t.tabIndex === 0)')
             violations = p.evaluate("async () => (await axe.run()).violations.map(v => ({id:v.id,nodes:v.nodes.map(n=>n.target)}))")
             assert not violations, (width, route, violations)
     p.set_viewport_size({"width":1360,"height":850})
@@ -85,6 +88,12 @@ with sync_playwright() as w:
     form.locator("button[type=submit]").click()
     assert form.locator("[data-answer-result=incorrect]").count() == 0
     assert p.evaluate("JSON.parse(localStorage.getItem(revisionKey('49-course-reviewed-v2'))).includes('ground-module1-exam')")
+    form.locator('button[type=reset]').click()
+    assert not p.evaluate("reviewed.has('ground-module1-exam')")
+    p.reload()
+    form.wait_for(state='visible')
+    assert not p.evaluate("reviewed.has('ground-module1-exam')")
+    assert not form.locator('input:checked').count()
     p.goto(base+"#ground")
     p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
@@ -112,6 +121,20 @@ with sync_playwright() as w:
     p.get_by_role("button", name="Retry lesson").click()
     p.locator('article[data-route="ground-2"]').wait_for(state="visible")
     assert not p.locator("#loadError").count()
+    p.set_viewport_size({"width":390,"height":850})
+    p.click('#displayOptions summary')
+    p.check('#readingEnabled')
+    p.check('#contrast')
+    products=p.locator('#ground .product')
+    assert products.count()==2
+    assert products.evaluate_all("(items)=>items.every(el=>getComputedStyle(el).backgroundImage.includes('forms.png'))")
+    p.evaluate("() => { Storage.prototype.setItem=()=>{throw new Error('Storage unavailable')} }")
+    p.check('#spaced')
+    assert 'could not save' in p.inner_text('#displayStatus')
+    assert p.evaluate("document.documentElement.hasAttribute('data-spaced')")
+    p.click('#resetDisplay')
+    assert 'could not save' in p.inner_text('#displayStatus')
+    assert not p.evaluate("document.documentElement.hasAttribute('data-contrast')")
     assert not errors, errors
     browser.close()
     print("Course browser regression checks passed.")

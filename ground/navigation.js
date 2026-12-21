@@ -32,7 +32,17 @@ function setupCoursePage(page,route){
  for(const a of page.querySelectorAll('nav a'))if(courseRoutes.indexOf(a.hash.slice(1))>courseRoutes.indexOf(route))a.addEventListener('click',()=>{if(!page.querySelector('form.knowledge-assessment,#module1assessment'))markReviewed(route)});
  for(const form of page.querySelectorAll('.knowledge-assessment,#module1assessment')){
   setupAssessment(form);
-  form.addEventListener('assessmentgraded',e=>{if(form.id!=='module1assessment'||e.detail.score/e.detail.total>=.8)markReviewed(route);updateCourseNav(location.hash.slice(1))});
+  function syncAssessment(event){
+   const result=event.detail;
+   if(result && (form.id!=='module1assessment'||result.score/result.total>=.8)){
+    markReviewed(route);
+   }else if(reviewed.delete(route)){
+    writeRecord(progressKey,[...reviewed]);
+   }
+   updateCourseNav(route,false);
+  }
+  form.addEventListener('assessmentgraded',syncAssessment);
+  form.addEventListener('assessmentcleared',syncAssessment);
  }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!courseSidebar.hidden)setCourseMenu(false)});
