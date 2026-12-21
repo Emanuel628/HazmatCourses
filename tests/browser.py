@@ -114,6 +114,15 @@ with sync_playwright() as w:
     p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.click("#courseMenu")
     assert p.locator("#courseSidebar").is_visible()
+    assert p.locator("#courseSidebar").evaluate("""el=>{
+        const sidebar=el.getBoundingClientRect(), article=document.querySelector('#ground article').getBoundingClientRect()
+        return sidebar.right<=article.left && sidebar.top<=article.top
+    }""")
+    for width in (390,320):
+        p.set_viewport_size({"width":width,"height":850})
+        assert p.locator("#courseSidebar").evaluate("el=>getComputedStyle(el).position==='absolute' && el.getBoundingClientRect().right<=innerWidth")
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.set_viewport_size({"width":1360,"height":850})
     assert p.locator("#courseSidebar a").count() == len(routes)
     p.click("#courseMenu")
     assert not p.locator("#courseSidebar").is_visible()
