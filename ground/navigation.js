@@ -17,7 +17,11 @@ function refreshCompletion(route,award=false){
  const missing=required.filter(id=>!reviewed.has(id));
  const complete=missing.length===0&&(award||reviewed.has(route));
  const title=complete?completionTitles.get(route):completionTitles.get(route).replace('✓ Lesson Complete!','Lesson recap');
- if(heading)heading.textContent=title;
+ if(heading){
+  heading.textContent=title;
+  page.classList.add('lesson-recap');
+  page.dataset.completed=String(complete);
+ }
  if(page)page.querySelector('.copy > p').textContent=complete?"You've successfully completed this lesson.":missing.length?'Review all instructional pages to complete this lesson. '+missing.length+' remaining.':'Open this recap to complete the lesson.';
  if(complete)reviewed.add(route);else reviewed.delete(route);
  const link=courseSidebar.querySelector('a[href="#'+route+'"]');

@@ -47,6 +47,7 @@ function renderDashboard(){
  set('[data-lessons]',lessons+' / '+lessonGroups.length)
  set('[data-score]',latest?latest.score+' / '+latest.total:done.has(assessmentRoute)?'Passed':'—')
  set('.metric-amber small',latest?attempts.length+' practice attempt'+(attempts.length===1?'':'s')+' · 80% to pass':'80% to pass')
+ renderPreparation()
  renderFinal()
  const ring=dash.querySelector('.learning-ring')
  ring.style.setProperty('--progress',percent+'%')

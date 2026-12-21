@@ -78,6 +78,8 @@ with sync_playwright() as w:
         form.wait_for(state="visible")
         if route.endswith('-check'):
             assert 'Failed' in form.locator('.knowledge-score').text_content()
+            p.evaluate('renderPreparation()')
+            assert p.locator('#preparation li').count() == 3
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
@@ -89,6 +91,8 @@ with sync_playwright() as w:
                 q.locator(f'input[value="{correct}"]').check()
             form.locator('button[type=submit]').click()
             assert 'Passed' in form.locator('.knowledge-score').text_content()
+            p.evaluate('renderPreparation()')
+            assert not p.locator('#preparation li').count()
             form.locator('button[type=reset]').click()
     p.goto(base+"#ground-module1-exam")
     p.locator('article[data-route="ground-module1-exam"]').wait_for(state="visible")
