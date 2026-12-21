@@ -1,5 +1,5 @@
 #lessonTools,.learning-card,.learning-main,.learner-profile>div{min-width:0;overflow-wrap:anywhere}
-#lessonTools{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
+#lessonTools{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin:0;padding-bottom:.65rem;border-bottom:1px solid var(--line)}
 .knowledge-score:not(:empty){padding:1rem;border-radius:.6rem;font-weight:700;background:#edf4ff;color:#143d70}
 .knowledge-score[data-outcome="Passed"]{background:#def7eb;color:#105135}
 .knowledge-score[data-outcome="Failed"]{background:#fff1dc;color:#783808}

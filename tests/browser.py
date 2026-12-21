@@ -133,6 +133,7 @@ with sync_playwright() as w:
     assert p.locator("#courseSidebar a").count() == len(routes)
     p.click("#courseMenu")
     assert not p.locator("#courseSidebar").is_visible()
+    assert p.locator('#ground article').evaluate("el=>el.getBoundingClientRect().left>document.querySelector('#courseMenu').getBoundingClientRect().right")
     for route in ("ground-1-check","ground-2-check","ground-3-check","ground-module1-exam"):
         p.goto(base+"#"+route)
         p.locator(f'article[data-route="{route}"]').wait_for(state="visible")
