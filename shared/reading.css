@@ -14,7 +14,8 @@ a{color:inherit;text-underline-offset:.2em}
 :focus-visible{outline:3px solid #1663cc;outline-offset:4px;box-shadow:0 0 0 4px white}
 .skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .skip:focus{position:absolute;top:.8rem;left:.8rem;background:white;padding:1rem;z-index:1}
-.wrap{width:min(88%,72rem);margin:auto}
+:root{--page-gutter:clamp(1rem,2.5vw,3rem)}
+.wrap{width:calc(100% - 2 * var(--page-gutter));max-width:none;margin-inline:auto}
 .bar,nav,.account,.brand,.action,.mode,h3,.settings{display:flex;align-items:center;gap:.6rem}
 .bar,.mode,h3{justify-content:space-between}
 .bar,nav,.settings{flex-wrap:wrap}
@@ -65,7 +66,7 @@ button,select{font:inherit;border:1px solid currentColor;color:var(--ink);backgr
  .grid{grid-template-columns:1fr}
  nav{width:100%;justify-content:space-between;gap:.5rem}
  .account{padding:.5rem .7rem}
- .wrap{width:90%}
+
 }
 @media print{header,footer,.skip{display:none}}
 

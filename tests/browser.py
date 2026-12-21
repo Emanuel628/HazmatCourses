@@ -41,6 +41,13 @@ with sync_playwright() as w:
             }"""), (width,enlarged)
             assert employer.evaluate("""a=>a.getBoundingClientRect().right<=innerWidth &&
                 a.scrollWidth<=a.clientWidth && a.scrollHeight<=a.clientHeight"""), (width,enlarged)
+    p.set_viewport_size({"width":1920,"height":850})
+    assert p.locator("header .wrap").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
+    assert p.locator("footer .wrap").first.evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
+    p.goto(base+"#ground")
+    p.locator("#ground article").wait_for(state="visible")
+    assert p.locator("#ground").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
+    p.goto(base)
     p.reload()
     p.click('.public-hero a[href="#course-guide"]')
     p.wait_for_selector('#course-guide:visible')

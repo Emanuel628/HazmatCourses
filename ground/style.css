@@ -1,4 +1,4 @@
-#ground{max-width:72rem;padding:clamp(1rem,2vw,1.75rem) 0}
+#ground{padding:clamp(1rem,2vw,1.75rem) 0}
 /* Shared lesson shell: every page uses the same reading axis. */
 #ground article{width:100%;max-width:none;margin-inline:auto;min-width:0}
 #ground article[hidden]{display:none}
@@ -74,3 +74,6 @@
 #ground label[data-answer-result=incorrect]::after{content:"✕ Your answer";margin-left:auto;font-size:.8em;font-weight:700}
 #ground .exam-feedback:not([hidden]){font-size:.92em;margin-top:1rem;padding:.8rem 1rem;background:#fff;border:1px solid var(--line);border-left:4px solid #218343;border-radius:.35rem}
 #ground .exam-feedback[data-result=Incorrect]:not([hidden]){border-left-color:#b45309}
+
+/* Keep prose readable without constraining the lesson workspace or its media. */
+#ground .copy > :is(p,ul,ol,dl,blockquote){max-inline-size:85ch}
