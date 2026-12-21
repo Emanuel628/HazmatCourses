@@ -16,6 +16,29 @@ with sync_playwright() as w:
     p.goto(base)
     assert not any('/pages/' in url for url in requests)
     assert not p.locator('#ground article').count()
+    employer = p.locator('header a[href="#team"]')
+    assert employer.inner_text().strip() == 'Employer'
+    for width in (320, 390, 620, 768, 1024, 1360):
+        p.set_viewport_size({"width":width,"height":850})
+        for enlarged in (False, True):
+            p.evaluate("""large=>{
+                const root=document.documentElement
+                if(large)root.dataset.size='largest'
+                else delete root.dataset.size
+                root.toggleAttribute('data-spaced',large)
+                document.querySelector('#displayOptions').open=large
+            }""", enlarged)
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,enlarged)
+            assert employer.evaluate("""a=>a.getBoundingClientRect().right<=innerWidth &&
+                a.scrollWidth<=a.clientWidth && a.scrollHeight<=a.clientHeight"""), (width,enlarged)
+    p.reload()
+    p.click('.public-actions a[href="#courses"]')
+    p.wait_for_selector('header a[href="#courses"][aria-current=page]')
+    assert not p.locator('header a[href="#home"][aria-current]').count()
+    employer.click()
+    p.wait_for_selector('#team:visible')
+    p.click('footer .footer-wordmark')
+    p.wait_for_selector('#home:visible')
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})

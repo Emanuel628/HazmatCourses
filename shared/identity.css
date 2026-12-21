@@ -24,7 +24,3 @@ body>header nav a{font-weight:600;line-height:1.3}
  html:not([data-reduced-motion]) #ground article[data-route]{animation:reading-in .18s ease-out}
  @keyframes reading-in{from{transform:translateY(3px)}to{transform:none}}
 }
-@media(max-width:46rem){
- body>header nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.35rem}
- body>header nav a{padding:.4rem;justify-content:flex-start}
-}

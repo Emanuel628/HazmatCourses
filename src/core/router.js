@@ -22,7 +22,7 @@ async function showRoute(event){
  const heading=(activePage||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
-  if(a.hash==='#'+target.id)a.setAttribute('aria-current','page')
+  if(a.hash==='#'+(hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);
