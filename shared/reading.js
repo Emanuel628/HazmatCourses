@@ -35,14 +35,16 @@ function setupReading(){
  const size=document.querySelector('#textSize')
  const spacing=document.querySelector('#spaced')
  const contrast=document.querySelector('#contrast')
- const storageKey='warehouse-reading-settings'
+ const enabled=document.querySelector('#readingEnabled')
+ const storageKey='warehouse-reading-settings-v2'
  function apply(){
-  if(size.value)root.dataset.size=size.value
+  if(enabled.checked && size.value)root.dataset.size=size.value
   else delete root.dataset.size
-  root.toggleAttribute('data-spaced',spacing.checked)
-  root.toggleAttribute('data-contrast',contrast.checked)
+  root.toggleAttribute('data-spaced',enabled.checked && spacing.checked)
+  root.toggleAttribute('data-contrast',enabled.checked && contrast.checked)
  }
  function load(v){
+  enabled.checked=v.enabled===true
   size.value=['large','largest'].includes(v.size)?v.size:''
   spacing.checked=!!v.spacing
   contrast.checked=!!v.contrast
@@ -51,7 +53,7 @@ function setupReading(){
  load(readRecord(storageKey,{}))
  document.querySelector('#displayOptions').onchange=()=>{
   apply()
-  writeRecord(storageKey,{size:size.value,spacing:spacing.checked,contrast:contrast.checked})
+  writeRecord(storageKey,{enabled:enabled.checked,size:size.value,spacing:spacing.checked,contrast:contrast.checked})
  }
  document.querySelector('#resetDisplay').onclick=()=>{
   load({})
