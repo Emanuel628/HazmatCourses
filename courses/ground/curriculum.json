@@ -395,6 +395,131 @@
       "pages": [
         "ground-module4-exam"
       ]
+    },
+    {
+      "title": "Lesson 5.1 — Introduction to packaging",
+      "module": 5,
+      "pages": [
+        "ground-51-1",
+        "ground-51-2",
+        "ground-51-3",
+        "ground-51-4",
+        "ground-51-check"
+      ],
+      "completion": "ground-51-4",
+      "required": [
+        "ground-51-1",
+        "ground-51-2",
+        "ground-51-3"
+      ]
+    },
+    {
+      "title": "Lesson 5.2 — General packaging requirements",
+      "module": 5,
+      "pages": [
+        "ground-52-1",
+        "ground-52-2",
+        "ground-52-3",
+        "ground-52-4",
+        "ground-52-5",
+        "ground-52-6",
+        "ground-52-check"
+      ],
+      "completion": "ground-52-6",
+      "required": [
+        "ground-52-1",
+        "ground-52-2",
+        "ground-52-3",
+        "ground-52-4",
+        "ground-52-5"
+      ]
+    },
+    {
+      "title": "Lesson 5.3 — Packaging types and configurations",
+      "module": 5,
+      "pages": [
+        "ground-53-1",
+        "ground-53-2",
+        "ground-53-3",
+        "ground-53-4",
+        "ground-53-5",
+        "ground-53-check"
+      ],
+      "completion": "ground-53-5",
+      "required": [
+        "ground-53-1",
+        "ground-53-2",
+        "ground-53-3",
+        "ground-53-4"
+      ]
+    },
+    {
+      "title": "Lesson 5.4 — UN specification markings",
+      "module": 5,
+      "pages": [
+        "ground-54-1",
+        "ground-54-2",
+        "ground-54-3",
+        "ground-54-4",
+        "ground-54-5",
+        "ground-54-6",
+        "ground-54-7",
+        "ground-54-check"
+      ],
+      "completion": "ground-54-7",
+      "required": [
+        "ground-54-1",
+        "ground-54-2",
+        "ground-54-3",
+        "ground-54-4",
+        "ground-54-5",
+        "ground-54-6"
+      ]
+    },
+    {
+      "title": "Lesson 5.5 — Selecting authorized packaging",
+      "module": 5,
+      "pages": [
+        "ground-55-1",
+        "ground-55-2",
+        "ground-55-3",
+        "ground-55-4",
+        "ground-55-5",
+        "ground-55-check"
+      ],
+      "completion": "ground-55-5",
+      "required": [
+        "ground-55-1",
+        "ground-55-2",
+        "ground-55-3",
+        "ground-55-4"
+      ]
+    },
+    {
+      "title": "Lesson 5.6 — Preparing and inspecting packages",
+      "module": 5,
+      "pages": [
+        "ground-56-1",
+        "ground-56-2",
+        "ground-56-3",
+        "ground-56-4",
+        "ground-56-5",
+        "ground-56-check"
+      ],
+      "completion": "ground-56-5",
+      "required": [
+        "ground-56-1",
+        "ground-56-2",
+        "ground-56-3",
+        "ground-56-4"
+      ]
+    },
+    {
+      "title": "Module 5 assessment",
+      "module": 5,
+      "pages": [
+        "ground-module5-exam"
+      ]
     }
   ],
   "headings": {
@@ -518,7 +643,46 @@
     "ground-46-3": "title463",
     "ground-46-4": "title46done",
     "ground-46-check": "title46check",
-    "ground-module4-exam": "module4exam"
+    "ground-module4-exam": "module4exam",
+    "ground-51-1": "title511",
+    "ground-51-2": "title512",
+    "ground-51-3": "title513",
+    "ground-51-4": "title51done",
+    "ground-51-check": "title51check",
+    "ground-52-1": "title521",
+    "ground-52-2": "title522",
+    "ground-52-3": "title523",
+    "ground-52-4": "title524",
+    "ground-52-5": "title525",
+    "ground-52-6": "title52done",
+    "ground-52-check": "title52check",
+    "ground-53-1": "title531",
+    "ground-53-2": "title532",
+    "ground-53-3": "title533",
+    "ground-53-4": "title534",
+    "ground-53-5": "title53done",
+    "ground-53-check": "title53check",
+    "ground-54-1": "title541",
+    "ground-54-2": "title542",
+    "ground-54-3": "title543",
+    "ground-54-4": "title544",
+    "ground-54-5": "title545",
+    "ground-54-6": "title546",
+    "ground-54-7": "title54done",
+    "ground-54-check": "title54check",
+    "ground-55-1": "title551",
+    "ground-55-2": "title552",
+    "ground-55-3": "title553",
+    "ground-55-4": "title554",
+    "ground-55-5": "title55done",
+    "ground-55-check": "title55check",
+    "ground-56-1": "title561",
+    "ground-56-2": "title562",
+    "ground-56-3": "title563",
+    "ground-56-4": "title564",
+    "ground-56-5": "title56done",
+    "ground-56-check": "title56check",
+    "ground-module5-exam": "module5exam"
   },
   "modules": [
     {
@@ -536,6 +700,10 @@
     {
       "id": 4,
       "title": "Module 4 — The Hazardous Materials Table"
+    },
+    {
+      "id": 5,
+      "title": "Module 5 — Hazardous Materials Packaging"
     }
   ]
 }

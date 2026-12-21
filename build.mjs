@@ -12,6 +12,7 @@ lessonFiles.push('courses/ground/module-02/2.1.html','courses/ground/module-02/2
 lessonFiles.push('courses/ground/module-02/2.3.html','courses/ground/module-02/2.4.html','courses/ground/module-02/assessments.html');
 lessonFiles.push("courses/ground/module-03/3.1.html","courses/ground/module-03/3.2.html","courses/ground/module-03/3.3.html","courses/ground/module-03/3.4.html","courses/ground/module-03/3.5.html","courses/ground/module-03/3.6.html","courses/ground/module-03/assessment.html");
 lessonFiles.push("courses/ground/module-04/4.1.html","courses/ground/module-04/4.2.html","courses/ground/module-04/4.3.html","courses/ground/module-04/4.4.html","courses/ground/module-04/4.5.html","courses/ground/module-04/4.6.html","courses/ground/module-04/assessment.html");
+lessonFiles.push("courses/ground/module-05/5.1.html","courses/ground/module-05/5.2.html","courses/ground/module-05/5.3.html","courses/ground/module-05/5.4.html","courses/ground/module-05/5.5.html","courses/ground/module-05/5.6.html","courses/ground/module-05/assessment.html");
 const lessonSources=lessonFiles.map(read);
 const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
@@ -48,6 +49,13 @@ const symbols={
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
+title51check:["What is a package?","Does every authorized package require a UN mark?","Who must ensure proper preparation?"],
+title52check:["Why check gasket compatibility?","What is ullage?","Which closure instructions apply?"],
+title53check:["A 200 L liquid drum is generally what?","Bottles secured in an outer box are what?","Can an overpack replace required individual packaging?"],
+title54check:["What does 4G identify?","Which level covers PG I?","What does S indicate in applicable marks?"],
+title55check:["Where is nonbulk packaging referenced?","Which level is insufficient for PG II?","Does X alone authorize packaging?"],
+title56check:["A package leaks. What next?","Can a clean used drum automatically be reused?","What follows successful packaging review?"],
+module5assessment:["A warehouse buys a UN-marked drum. What must still be checked?","A material is authorized in non-specification packaging. Must it always have a UN specification mark?","A solvent attacks the proposed liner. What should happen?","A liquid expands in heat. Which requirement matters?","A pallet consolidates compliant packages. What is it?","A 500 L liquid receptacle is generally what by capacity?","A mark reads 1A1. What does it identify?","A PG I material requires UN performance packaging. Which level meets that performance?","An acetone entry refers to §173.202. What should you do?","A Y-rated drum is proposed for PG II. What is the next step?","A replacement gasket is not specified in the instructions. What should you do?","A used drum shows corrosion. What is appropriate?"],
 title41check:["What is the HMT used for?","What should you check after searching UN1090?","Does a table row alone authorize shipment?"],
 title42check:["What determines the proper shipping name?","What does n.o.s. mean?","What does G indicate?"],
 title43check:["Which column gives the ID number?","Which type is used for proper shipping names?","Which packing group matches verified acetone?"],
