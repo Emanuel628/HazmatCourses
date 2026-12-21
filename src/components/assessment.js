@@ -3,7 +3,7 @@ function gradeAssessment(form){clearAssessment(form);let score=0;const questions
 
 function showAssessmentScore(form,status,{score,total}){
  const summary='Score: '+score+' of '+total+' ('+Math.round(score/total*100)+'%).'
- if(form.id==='module1assessment'){
+ if(!/^module\d+assessment$/.test(form.id)){
   status.textContent=summary
   return
  }
@@ -11,7 +11,7 @@ function showAssessmentScore(form,status,{score,total}){
  status.dataset.outcome=passed?'Passed':'Failed'
  status.textContent=status.dataset.outcome+' · '+summary+(passed?'':" Review the explanations and retry whenever you like.")
 }
-function setupAssessment(form){const key=revisionKey('49-preview-assessment-v1:'+ (form.id||form.closest('article').getAttribute('aria-labelledby')));const questions=[...form.querySelectorAll('fieldset')];if(form.classList.contains('knowledge-assessment')){
+function setupAssessment(form){const key=revisionKey('49-preview-assessment-v1:'+ (form.id||form.closest('article').getAttribute('aria-labelledby')));const questions=[...form.querySelectorAll('fieldset')];if(form.id==='module2assessment'){
  const hint=document.createElement('p')
  hint.textContent='Passing score is '+examPolicy.minimum+'%. You can retry as often as you like.'
  form.querySelector('fieldset').before(hint)
