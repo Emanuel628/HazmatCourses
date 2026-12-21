@@ -4,7 +4,7 @@ The 49 CFR Module 1 preview contains three lessons, optional knowledge checks an
 
 ## Development
 
-**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Module 1 progress counts 13 instructional screens and three recaps. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. Bookmarks and notes appear under My courses.
+**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Module 1 progress counts 13 instructional screens and three recaps. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. Bookmarks appear under My courses.
 
 **Employer preview** assigns the available module to fictional aliases, switches learners in this tab and exports a CSV. The default learner retains existing browser progress. Other aliases have separate browser keys. Everyone using the browser can view and change this data. Use test data only. Nothing syncs between devices. Clearing site data removes all records. The assessment history begins with submissions made after this update.
 

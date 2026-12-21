@@ -15,7 +15,8 @@ for(const group of curriculum.groups){
 const offline=process.argv.includes('--offline');
 const asset=name=>offline?'data:image/png;base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
 const banner=asset('everyday-products.png')
-const markup=lessonSources.map((source,index)=>index===0?source.replace('PRODUCT_BANNER',banner):index===4?source.replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>'):source).join('');
+const markup=lessonSources.map((source,index)=>index===0?source.replace('PRODUCT_BANNER',banner):index===4?source.replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>'):source).join('')
+ .replace(/<p><a href="#[^"]+">Return to lesson completion<\/a><\/p>/g,'');
 const articles=[...markup.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
 const titles={}, fragments={};
 for(const route of allRoutes){const id=curriculum.headings[route];const matches=articles.filter(a=>a.includes('id="'+id+'"'));if(matches.length!==1)throw Error('Invalid article '+route);const article=matches[0];titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];fragments[route]=article;}

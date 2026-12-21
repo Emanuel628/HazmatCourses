@@ -76,9 +76,20 @@ with sync_playwright() as w:
         assert form.locator("[data-answer-result=incorrect]").count() == form.locator("fieldset").count()
         p.reload()
         form.wait_for(state="visible")
+        if route.endswith('-check'):
+            assert 'Failed' in form.locator('.knowledge-score').text_content()
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
+        if route.endswith('-check'):
+            assert not p.get_by_text('Return to lesson completion',exact=True).count()
+            assert not form.locator('.knowledge-score').text_content()
+            for q in form.locator('fieldset').all():
+                correct = q.get_attribute('data-correct')
+                q.locator(f'input[value="{correct}"]').check()
+            form.locator('button[type=submit]').click()
+            assert 'Passed' in form.locator('.knowledge-score').text_content()
+            form.locator('button[type=reset]').click()
     p.goto(base+"#ground-module1-exam")
     p.locator('article[data-route="ground-module1-exam"]').wait_for(state="visible")
     form = p.locator("article:visible form")

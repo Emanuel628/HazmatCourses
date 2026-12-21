@@ -20,9 +20,7 @@ with sync_playwright() as w:
     p.click('#ground article nav a')
     p.wait_for_selector('#title2')
     p.click('#lessonTools button')
-    p.click('#lessonTools summary')
-    p.fill('#lessonTools textarea','Example <note>')
-    p.click('#lessonTools summary')
+    assert not p.locator('#lessonTools textarea').count()
     p.evaluate('scrollTo(0,410)')
     p.wait_for_function("JSON.parse(localStorage.getItem(bookmark)).scroll===410")
     p.evaluate("location.hash='student-dashboard'")
@@ -32,7 +30,7 @@ with sync_playwright() as w:
     p.click('.learning-primary')
     p.wait_for_selector('#title2')
     p.wait_for_function("Math.abs(scrollY-410)<3")
-    assert p.input_value('#lessonTools textarea')=='Example <note>'
+    assert p.get_attribute('#lessonTools button','aria-pressed')=='true'
     def visit(route):
         p.evaluate('(r)=>location.hash=r',route)
         p.wait_for_selector(f'article[data-route="{route}"]')
@@ -73,7 +71,7 @@ with sync_playwright() as w:
     p.click('.learning-primary')
     p.wait_for_selector('#lesson-title')
     visit('ground-2')
-    assert not p.input_value('#lessonTools textarea')
+    assert p.get_attribute('#lessonTools button','aria-pressed')=='false'
     p.evaluate("location.hash='team'")
     p.locator('#roster button').first.click()
     p.wait_for_selector('#student-dashboard:visible')

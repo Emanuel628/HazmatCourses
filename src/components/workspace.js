@@ -3,8 +3,8 @@ const lessonGroups=curriculum.groups.filter(g=>g.completion)
 const requiredPages=lessonGroups.flatMap(g=>[...g.required,g.completion])
 const assessmentRoute=curriculum.groups.at(-1).pages[0]
 const historyKey='ground-module1-attempts'
-const notesKey=revisionKey('ground-page-notes')
-const pageNotes=readRecord(notesKey,{})
+const pinsKey=revisionKey('ground-page-notes')
+const pagePins=readRecord(pinsKey,{})
 function node(tag,text){
  const el=document.createElement(tag)
  el.textContent=text
@@ -70,13 +70,13 @@ function renderDashboard(){
   line.append(routeLink(list.find(x=>!done.has(x))||list[0],g.title),' · '+list.filter(x=>done.has(x)).length+'/'+list.length)
   return line
  }))
- const savedPages=courseRoutes.filter(r=>pageNotes[r]?.pinned||pageNotes[r]?.note)
+ const savedPages=courseRoutes.filter(r=>pagePins[r]?.pinned)
  $id('savedPages').replaceChildren(...savedPages.map(r=>{
   const item=node('p','')
-  item.append(routeLink(r,pageTitles[r]),node('br',''),node('span',pageNotes[r].note||'Bookmarked'))
+  item.append(routeLink(r,pageTitles[r]))
   return item
  }))
- if(!savedPages.length)$id('savedPages').textContent='Bookmark a lesson page or add a note while reading.'
+ if(!savedPages.length)$id('savedPages').textContent='Bookmark a lesson page to find it here.'
  $id('recordLink').hidden=!record
  $id('practiceHistory').replaceChildren(node('p',pages+' of '+requiredPages.length+' reading pages reviewed. '+(record?'Practice record available.':'Review all pages and pass the module assessment for a printable practice record.')),
  ...attempts.slice().reverse().map(a=>node('p',new Date(a.date).toLocaleString()+' · '+a.score+'/'+a.total+' · '+(a.score/a.total>=.8?'Passed':'Below 80%'))))
@@ -86,25 +86,17 @@ function lessonTools(route){
  box.replaceChildren()
  if(!route)return
  const {percent}=stats(learner)
- const entry=pageNotes[route]??={note:'',pinned:false}
+ const entry=pagePins[route]??={pinned:false}
  const pin=node('button','Bookmark')
- const details=node('details','')
- const label=node('label','Personal notes · Saved in this browser')
- const notes=node('textarea','')
- notes.maxLength=4000
- notes.value=entry.note
- notes.oninput=()=>{entry.note=notes.value;if(!writeRecord(notesKey,pageNotes))warnStorage()}
- label.append(notes)
- details.append(node('summary','Notes'),label)
  pin.setAttribute('aria-pressed',entry.pinned)
  pin.textContent=entry.pinned?'Bookmarked ✓':'Bookmark'
  pin.onclick=()=>{
   entry.pinned=!entry.pinned
   pin.setAttribute('aria-pressed',entry.pinned)
   pin.textContent=entry.pinned?'Bookmarked ✓':'Bookmark'
-  if(!writeRecord(notesKey,pageNotes))warnStorage()
+  if(!writeRecord(pinsKey,pagePins))warnStorage()
  }
- box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+' · Module 1 · '+percent+'% read'),pin,details)
+ box.append(routeLink('student-dashboard','My learning'),node('span',learner.name+' · Module 1 · '+percent+'% read'),pin)
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person)}))
