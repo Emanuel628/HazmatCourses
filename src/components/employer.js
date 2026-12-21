@@ -1,19 +1,20 @@
 const renderEmployer=(()=>{
  const root=$id('team')
- const programs=['49 CFR','IATA','IMDG']
+ const programs=trainingCatalog.map(c=>c.name)
  const snapshot='2026-12-21'
  const names=['Michael Rivera','Sarah Miller','James Taylor','Lisa Chen','Amir Patel','Rosa Diaz','Owen Blake','Emma Brooks','Noah Hall','Zoe Young','Eli Davis','Ana Silva','Leo James','Jade Lopez','Ian West','Nina Scott','Sam Bell','Ella Reed','Ravi Rao','Mia Lane','Ava Park','Max Stone','Ada King','Paul Lee']
  const remaining={1:72,2:0,20:45,21:80,22:35,23:62}
  const renewals={0:'2027-01-15',3:'2027-01-29',4:'2027-02-12'}
  const samples=names.map((name,i)=>({
-  name,course:programs[i%3],progress:remaining[i]??100,due:renewals[i],
+  name,course:programs[i%3],progress:remaining[i]??100,due:renewals[i]||'2028-11-'+String(i+1).padStart(2,'0'),
   completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
  }))
+ const sampleAwards=[...samples,{name:'Lisa Chen',course:'IMDG',progress:100,completed:'2026-09-10',due:'2028-09-10'}]
  const key='employer-demo-v1'
  const saved=readRecord(key,{})||{}
  let state={
   company:typeof saved.company==='string'?saved.company:'Atlantic Distribution',
-  orders:Array.isArray(saved.orders)?saved.orders.filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
+  orders:Array.isArray(saved.orders)?saved.orders.map(o=>o?.course==='IATA'?{...o,course:'IATA / ICAO'}:o).filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
   endorsements:Array.isArray(saved.endorsements)?saved.endorsements.filter(Number.isInteger):[]
  }
  const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
@@ -93,30 +94,38 @@ const renderEmployer=(()=>{
  for(const id of ['edSearch','edStatus','edCourse'])$id(id).oninput=directory
  function certificates(){
   const query=$id('edFind').value.trim().toLowerCase()
-  table('edCertificates',['Employee','Course','Completed','Endorsement','Certificate'],samples.flatMap((r,i)=>
-   r.progress===100&&(r.name+' '+r.course).toLowerCase().includes(query)?
-    [[r.name,r.course,date(r.completed),state.endorsements.includes(i)?'Confirmed':'Pending',button('View certificate',()=>documentView(i))]]:[]))
+  const awards=isLocal()?courseAwards():sampleAwards
+  const matches=awards.map((award,index)=>({award,index})).filter(({award})=>
+   (isLocal()||award.progress===100)&&award.name.toLowerCase().includes(query))
+  matches.sort((a,b)=>a.award.name.localeCompare(b.award.name)||b.award.completed.localeCompare(a.award.completed))
+  if(!matches.length){
+   $id('edCertificates').textContent=query?'No certificates found for this name.':'No course certificates have been awarded yet.'
+   return
+  }
+  table('edCertificates',['Learner','Certificate','Date awarded','Expiration date','Document'],matches.map(({award:r,index})=>
+   [r.name,r.course,date(r.completed),r.due?date(r.due):'Not specified',button('View certificate',()=>documentView(index,false,r))]))
  }
  $id('edFind').oninput=certificates
- function documentView(index,order=false){
+ function documentView(index,order=false,award=null){
   $id('edDownload').hidden=false
   const dialog=$id('edDialog')
   const paper=$id('edPaper')
   const controls=$id('edEndorse')
-  const title=node('h2',order?'Demo receipt':'Sample certificate of completion')
+  const title=node('h2',order?'Demo receipt':isLocal()?'Course completion':'Sample certificate of completion')
   title.id='edDocTitle'
-  paper.replaceChildren(node('strong','DEMONSTRATION ONLY · NO OFFICIAL VALIDITY'),title,node('p',state.company))
+  paper.replaceChildren(node('strong',isLocal()?'LOCAL RECORD · NOT EMPLOYER CERTIFICATION':'DEMONSTRATION ONLY · NO OFFICIAL VALIDITY'),title,node('p',isLocal()?local.company():state.company))
   controls.replaceChildren()
   if(order){
    const item=state.orders[index]
    paper.append(node('h3','Order DEMO-'+(index+1)),node('p',item.name+' · '+item.course),node('p',date(snapshot)+' · One enrollment · $0.00 paid'))
   }else{
-   const r=samples[index]
+   const r=award||sampleAwards[index]
    const confirmed=state.endorsements.includes(index)
-   paper.append(node('h3',r.name),node('p',r.course+' · Completed '+date(r.completed)),
-    node('p','Employer endorsement · '+(confirmed?'Confirmed in demo':'Pending')),
+   paper.append(node('h3',r.name),node('p',r.course),node('p','Date awarded · '+date(r.completed)),
+    node('p','Expiration date · '+(r.due?date(r.due):'Not specified')))
+   if(!isLocal())paper.append(node('p','Employer endorsement · '+(confirmed?'Confirmed in demo':'Pending')),
     node('p','Sample record only. This does not certify any employee or establish compliance.'))
-   if(!confirmed){
+   if(!isLocal()&&!confirmed){
     const label=node('label','')
     const check=document.createElement('input')
     check.type='checkbox'
@@ -134,7 +143,7 @@ const renderEmployer=(()=>{
   }
   $id('edDownload').onclick=()=>{
    const a=document.createElement('a')
-   a.download=(order?'demo-receipt-':'sample-certificate-')+(index+1)+'.html'
+   a.download=(order?'demo-receipt-':isLocal()?'course-completion-':'sample-certificate-')+(index+1)+'.html'
    const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>'+title.textContent+'</title><style>body{font:18px/1.6 system-ui;color:#132d49;text-align:center;border:5px double;padding:3em;margin:5%}</style><body>'+paper.innerHTML+'</body></html>'
    a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}))
    a.click()
@@ -159,10 +168,10 @@ const renderEmployer=(()=>{
   for(const el of root.querySelectorAll('[data-local]'))el.hidden=!active
   for(const el of root.querySelectorAll('[data-demo]'))el.hidden=active
   $id('edContext').textContent=active?'On this device · Practice only':'Demonstration data · December 21, 2026'
-  const statuses=active?['Practice complete','Reading complete','In progress','Not started']:['Completed','In progress','Not started']
+  const statuses=active?['Practice complete','Reading complete','In progress','Not started','Awaiting release']:['Completed','In progress','Not started']
   $id('edStatus').replaceChildren(new Option('All statuses',''),...statuses.map(label=>new Option(label)))
   for(const id of ['edSearch','edCourse','edFind'])$id(id).value=''
-  for(const id of ['edSaved','edMessage','teamStatus','match'])$id(id).textContent=''
+  for(const id of ['edSaved','edMessage','teamStatus'])$id(id).textContent=''
   render()
  }
  $id('edMode').onchange=switchMode
@@ -171,10 +180,10 @@ const renderEmployer=(()=>{
   root.querySelector('[data-company]').textContent=company
   const field=$id('edSettings').elements.company
   if(document.activeElement!==field)field.value=company
-  if(isLocal())return local.render()
+  if(isLocal()){certificates();return local.render()}
   const list=rows()
   const open=list.filter(r=>r.progress<100)
-  const due=list.filter(r=>r.due)
+  const due=sampleAwards.filter(r=>r.progress===100&&r.due>=snapshot&&Date.parse(r.due)-Date.parse(snapshot)<=60*86400000)
   const waiting=open.filter(r=>!r.progress).length
   $id('edNames').replaceChildren(...unique(list).map(name=>new Option(name,name)))
   const metrics=[

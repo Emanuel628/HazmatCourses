@@ -1,10 +1,14 @@
 // Local practice uses the same learner IDs, revision and scoring rules as My learning.
+function localAssignments(){
+ return teamRows().flatMap(row=>assignedCourses(row.person).map(course=>
+  course.id==='ground'?{...row,course}:{course,person:row.person,percent:null,attempts:[],status:'Awaiting release'}))
+}
 function localEmployer({table,button,metrics}){
  const companyKey='local-employer-company-v1'
  // Other tabs may be running a different learner in the same browser.
  window.addEventListener('storage',event=>{
   if($id('team').hidden||$id('edMode').value!=='local')return
-  if(event.key===null||event.key===companyKey||event.key===rosterKey||
+  if(event.key===null||event.key===companyKey||event.key===rosterKey||event.key===awardKey||
      event.key.startsWith(revisionKeyForTeam('49-course-reviewed-v2'))||
      event.key.startsWith(revisionKeyForTeam(historyKey))){
    if($id('edDialog').open)$id('edDialog').close()
@@ -30,13 +34,13 @@ function localEmployer({table,button,metrics}){
   $id('edDialog').showModal()
  }
  function roster(id,rows,actions){
-  const headers=['Learner','Status','Reading','Latest practice']
+  const headers=['Learner','Course','Status','Reading','Latest practice']
   if(actions)headers.push('Learner view')
-  table(id,headers,rows.map(({person,status,percent,attempts,record})=>{
+  table(id,headers,rows.map(({person,course,status,percent,attempts,record})=>{
    const last=attempts.at(-1)
    const badge=node('span',status)
    badge.className='ed-tag '+(record?'done':percent?'started':'')
-   const cells=[node('strong',person.name),badge,percent+'%',last?last.score+'/'+last.total:'No attempts']
+   const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',last?last.score+'/'+last.total:'—']
    if(actions)cells.push(button(person.id===learner.id?'My learning':'Open as learner',()=>openLocalLearner(person)))
    return cells
   }))
@@ -44,26 +48,28 @@ function localEmployer({table,button,metrics}){
  function directory(){
   const search=$id('edSearch').value.trim().toLowerCase()
   const filter=$id('edStatus').value
-  const matches=teamRows().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter))
-  $id('edResults').textContent='Local learners found · '+matches.length
+  const course=$id('edCourse').value
+  const matches=localAssignments().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter)&&(!course||r.course.name===course))
+  $id('edResults').textContent='Assignments found · '+matches.length
   roster('edDirectory',matches,true)
+  const completed=matches.filter(r=>r.record)
+  if(!completed.length)$id('localRecords').textContent='No matching practice records.'
+  else table('localRecords',['Learner','Course','Score','Completed','Record'],completed.map(r=>[
+   r.person.name,r.course.name,r.record.score+'/'+r.record.total,new Date(r.record.date).toLocaleDateString(),button('View / print',()=>report(r))
+  ]))
  }
  function render(){
-  const list=teamRows()
+  const list=localAssignments()
   const completed=list.filter(r=>r.record)
   const started=list.filter(r=>r.percent||r.attempts.length)
   metrics([
-   ['Local learners',list.length,'Includes this browser'],
+   ['Local learners',learners().length,list.length+' assignments'],
    ['Practice complete',completed.length,'Reading and assessment'],
    ['In progress',started.length-completed.length,'Activity without a record'],
-   ['Not started',list.length-started.length,'No recorded activity']
+   ['Not started',list.length-started.length,'Includes planned courses']
   ])
   roster('localSummary',list.slice(-4).reverse(),false)
   directory()
-  if(!completed.length)$id('localRecords').textContent='No current practice records.'
-  else table('localRecords',['Learner','Score','Completed','Record'],completed.map(r=>[
-   r.person.name,r.record.score+'/'+r.record.total,new Date(r.record.date).toLocaleDateString(),button('View / print',()=>report(r))
-  ]))
  }
  return {company,saveCompany:name=>writeRecord(companyKey,name),directory,render}
 }

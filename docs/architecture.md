@@ -25,3 +25,5 @@ Run npm test and the Playwright browser suite before merging. Keep the offline b
 ## Known limitations
 
 Progress, bookmarks, practice and assessments are scoped to a hash of authored content. Authenticated training records are not implemented. Do not describe local preview completion as federal certification.
+
+The build passes catalog IDs and availability to both employer workspaces. Roster entries without course IDs retain their original ground preview assignment. src/core/awards.js stores local final completions independently of practice records. Only use an expiration date provided by the issuing course.

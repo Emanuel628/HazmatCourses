@@ -39,6 +39,7 @@ function renderFinal(showReview=false){
  }
  history.hidden=!scores.length
  const result=examPolicy.score(key,rounds)
+ if(result.passed)saveCourseAward('ground',courseRevision,saved[rounds.length-1].date.slice(0,10))
  const start=$id('finalStart')
  const panel=$id('finalPanel')
  panel.hidden=true

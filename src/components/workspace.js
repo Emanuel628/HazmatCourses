@@ -49,6 +49,9 @@ function renderDashboard(){
  set('.metric-amber small',latest?attempts.length+' practice attempt'+(attempts.length===1?'':'s')+' · 80% to pass':'80% to pass')
  renderPreparation()
  renderFinal()
+ const person=learners().find(p=>p.id===learner.id)||learner
+ $id('myAssignments').replaceChildren(...assignedCourses(person).map(c=>
+  routeLink(c.id==='ground'?'ground-overview':c.id,c.name+' - '+c.availability)))
  const ring=dash.querySelector('.learning-ring')
  ring.style.setProperty('--progress',percent+'%')
  ring.setAttribute('aria-label','Module 1 progress '+percent+' percent')
@@ -110,45 +113,56 @@ function openLocalLearner(person){
 }
 function renderTeam(){
  renderEmployer()
- $id('match').textContent=''
- $id('roster').replaceChildren(...teamRows().map(({person,percent,lessons,status,record,attempts})=>{
+ const people=learners()
+ $id('localNames').replaceChildren(...people.map(p=>new Option(p.name,p.name)))
+ $id('roster').replaceChildren(...people.map(person=>{
   const card=node('section','')
   card.className='learning-card'
   const open=node('button',person.id===learner.id?'My learning':'Open as learner')
   open.onclick=()=>openLocalLearner(person)
-  const last=attempts.at(-1)
-  card.append(node('h2',person.name),node('p',status+' · '+percent+'% read · '+lessons+' of '+lessonGroups.length+' lessons'),
-   node('p',last?'Last submission · '+last.score+'/'+last.total:'No local submission history'),open)
-  if(record)card.append(node('p','Practice ID · '+record.id))
+  card.append(node('h3',person.name),node('p',assignedCourses(person).map(c=>c.name).join(', ')),open)
   return card
  }))
 }
+for(const course of trainingCatalog){
+ $id('localProgram').add(new Option(course.name+' - '+course.availability,course.id))
+}
 $id('assignment').onsubmit=e=>{
  e.preventDefault()
- const input=e.target.elements.alias,name=input.value.trim()
+ const input=e.target.elements.alias
+ const name=input.value.trim().replace(/\s+/g,' ')
+ const course=trainingCatalog.find(c=>c.id===e.target.elements.course.value)
  const group=learners()
- if(!aliasPattern.test(name)||group.some(x=>x.name.toLowerCase()===name.toLowerCase())){
-  $id('teamStatus').textContent='Use a unique alias beginning with a letter or number.';return
+ const message=$id('teamStatus')
+ if(!aliasPattern.test(name)||!course){
+  message.textContent='Use a test name starting with a letter or number. Spaces, dots, underscores and hyphens are allowed.';return
  }
- if(!writeRecord(rosterKey,[...group.slice(1),{name,id:localId()}]))return warnStorage()
+ let person=group.find(p=>p.name.toLowerCase()===name.toLowerCase())
+ if(!person){
+  person={id:localId(),name,courses:[]}
+  group.push(person)
+ }
+ const ids=assignedIds(person)
+ if(ids.includes(course.id)){
+  message.textContent=person.name+' is already assigned to '+course.name+'.';return
+ }
+ person.courses=[...ids,course.id]
+ if(!writeRecord(rosterKey,group)){
+  message.textContent='Assignment could not be saved. Please try again.'
+  return warnStorage()
+ }
  input.value=''
- $id('teamStatus').textContent='Module 1 assigned locally to '+name+'.'
+ message.textContent=course.name+' assigned to '+person.name+'. '+course.availability+'.'
  renderTeam()
 }
 $id('exportTeam').onclick=()=>{
- const rows=teamRows().map(t=>[t.person.name,t.percent,t.lessons,t.status,t.attempts.at(-1)?.score??'',t.attempts.at(-1)?.total??'',t.record?.id||''])
- rows.unshift(['Test alias','Module 1 read (%)','Lessons completed','Practice status','Last score','Total questions','Local practice ID'])
+ const rows=localAssignments().map(t=>[t.person.name,t.course.name,t.percent??'',t.status,t.attempts.at(-1)?.score??'',t.attempts.at(-1)?.total??''])
+ rows.unshift(['Learner','Course','Reading (%)','Status','Last score','Total questions'])
  const a=document.createElement('a')
- a.download='module-1-preview.csv'
+ a.download='course-assignments.csv'
  a.href=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv'}))
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
-$id('lookup').onsubmit=e=>{
- e.preventDefault()
- const id=e.target.elements.reference.value.trim().toLowerCase()
- const match=teamRows().find(t=>t.record?.id.toLowerCase()===id)
- $id('match').textContent=match?'Local practice match · '+match.person.name+' · '+new Date(match.record.date).toLocaleString():'No matching current practice record in this browser.'
 }
 function renderRecord(){
  const {record}=stats(learner)

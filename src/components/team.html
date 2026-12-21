@@ -1,6 +1,10 @@
-<p>Assign the 49 CFR Module 1 preview to test learners and follow their progress here. Everyone using this browser can switch learners. Use fictional aliases only. Nothing is sent to employees.</p>
-<form id="assignment"><label>Test learner alias <input name="alias" required maxlength="40" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 ._\-]*" placeholder="Dock team 1"></label>
-<button class="action">Assign Module 1</button></form>
+<p>Choose a learner or enter a new test alias. Use fictional names only. Assignments are saved in this browser. No invitation is sent.</p>
+<form id="assignment" class="ed-fields">
+<label>Learner name<input name="alias" list="localNames" required maxlength="40" autocomplete="off" placeholder="Choose or enter a name"></label>
+<datalist id="localNames"></datalist>
+<label>Course<select id="localProgram" name="course" required></select></label>
+<button class="action">Assign course</button></form>
+<p>Planned courses will appear under My courses while learners wait for release. Assigning a preview gives access only to its available lessons.</p>
 <p id="teamStatus" role="status"></p>
 <div id="roster"></div>
 <button id="exportTeam">Download progress CSV</button>

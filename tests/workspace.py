@@ -59,6 +59,8 @@ with sync_playwright() as w:
     p.wait_for_selector('#edStats:visible')
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','0','0']
     p.click('#edNav [data-view=certs]')
+    assert 'No course certificates' in p.inner_text('#edCertificates')
+    p.click('#edNav [data-view=people]')
     p.click('#localRecords button')
     assert ref in p.inner_text('#edPaper')
     p.click('#edClose')
@@ -107,11 +109,15 @@ with sync_playwright() as w:
     assert p.inner_text('[data-company]')=='Demo Logistics'
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['25','18','7','3']
     panel('certs')
-    assert 'Confirmed' in p.inner_text('#edCertificates')
+    p.fill('#edFind','rivera')
+    p.click('#edCertificates button')
+    assert 'Confirmed' in p.inner_text('#edPaper')
+    p.click('#edClose')
+    p.fill('#edFind','CHEN')
+    assert p.locator('#edCertificates tbody tr').count()==2
+    assert 'January 29, 2027' in p.inner_text('#edCertificates')
     p.select_option('#edMode','local')
-    p.fill('#lookup input',ref)
-    p.click('#lookup button')
-    assert 'Local practice match' in p.inner_text('#match')
+    assert not p.locator('#lookup').count()
     panel('assign')
     monitor=p.context.new_page()
     monitor.goto(base+'#team', wait_until='domcontentloaded')
@@ -128,7 +134,7 @@ with sync_playwright() as w:
     panel('assign')
     with p.expect_download() as download:
         p.click('#exportTeam')
-    assert 'Dock 1,0,0' in download.value.path().read_text('utf8')
+    assert 'Dock 1,49 CFR,0' in download.value.path().read_text('utf8')
     panel('people')
     p.click('#edDirectory button')
     p.wait_for_selector('#student-dashboard:visible')
@@ -145,6 +151,24 @@ with sync_playwright() as w:
     monitor.wait_for_function("document.querySelectorAll('#edStats dd:first-of-type')[2].textContent==='1'")
     assert monitor.locator('#edStats dd:first-of-type').all_text_contents()==['2','1','1','0']
     monitor.close()
+    panel('assign')
+    assert p.locator('#localProgram option').count()==6
+    for course in ['ground','air','sea','cdl-prep','cdl-practice','forklift']:
+        p.fill('#assignment input','Dock 1')
+        p.select_option('#localProgram',course)
+        p.click('#assignment button')
+        if course=='ground':
+            assert 'already assigned' in p.inner_text('#teamStatus')
+    panel('people')
+    p.fill('#edSearch','dock')
+    assert p.locator('#edDirectory tbody tr').count()==6
+    p.select_option('#edCourse',label='IMDG')
+    assert p.locator('#edDirectory tbody tr').count()==1
+    assert 'Awaiting release' in p.inner_text('#edDirectory')
+    p.click('#edDirectory button')
+    p.click('.learning-sidebar [data-dash-tab=courses]')
+    assert p.locator('#myAssignments a').count()==6
+    p.evaluate("location.hash='team'")
     panel('assign')
     p.locator('#roster button').first.click()
     p.wait_for_selector('#student-dashboard:visible')
@@ -188,6 +212,10 @@ with sync_playwright() as w:
     p.click('#finalStart')
     assert p.locator('#answerList section').count()==5
     assert not p.locator('#finalPanel button:has-text("Retry missed")').count()
+    p.evaluate("location.hash='team'")
+    panel('certs')
+    assert p.locator('#edCertificates tbody tr').count()==1
+    assert 'Not specified' in p.inner_text('#edCertificates')
     assert not errors, errors
     browser.close()
     print('Local learner, resume, practice record, export and profile separation checks passed.')

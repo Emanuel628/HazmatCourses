@@ -17,7 +17,7 @@
   <h2 class="ed-sr">Overview</h2>
   <dl class="ed-stats" id="edStats"></dl>
   <div data-local class="ed-box">
-   <div class="ed-line"><h2>49 CFR · Module 1</h2><button data-view="people">View all learners →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
+   <div class="ed-line"><h2>Course assignments</h2><button data-view="people">View all learners →</button><button data-view="assign" class="ed-primary">Assign Training</button></div>
    <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
    <div id="localSummary"></div>
   </div>
@@ -30,10 +30,11 @@
   <div class="ed-line"><h2>Employees</h2><button class="ed-primary" data-view="assign">Assign Training</button></div>
   <div class="ed-fields">
    <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
-   <label data-demo>Course<select id="edCourse"><option value="">All courses</option></select></label>
+   <label>Course<select id="edCourse"><option value="">All courses</option></select></label>
    <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label>
   </div>
   <p id="edResults" role="status"></p><div id="edDirectory"></div>
+  <div data-local><h3>Practice records</h3><div id="localRecords"></div></div>
  </section>
  <section data-panel="assign" hidden>
   <div data-demo class="ed-box">
@@ -47,26 +48,20 @@
    </form>
    <p id="edMessage" role="status"></p>
   </div>
-  <section data-local class="ed-box"><h2>Assign Module 1</h2>
+  <section data-local class="ed-box"><h2>Assign Training</h2>
 
    <!--LOCAL-->
   </section>
  </section>
  <section data-panel="certs" class="ed-box" hidden>
   <h2>Certificates</h2>
-  <div data-local><h3>Module 1 practice records</h3>
-   <p>Review every required page and score at least 80% on the practice assessment to earn a printable practice record. This is not a certificate.</p>
-   <div id="localRecords"></div>
-   <p>Match an ID against completed Module 1 practice on this browser only. This does not verify a credential.</p>
-<form id="lookup"><label>Record ID <input name="reference" required maxlength="60"></label><button>Check local record</button></form>
-<p id="match" role="status"></p>
-  </div>
-  <p data-demo>Completion history for the demonstration roster. Sample certificates and endorsements have no official validity.</p>
-  <label data-demo>Find a certificate<input id="edFind" type="search" placeholder="Employee or course"></label>
-  <div data-demo id="edCertificates"></div>
+  <p data-local>Find all course certificates awarded to a learner. Practice results are available under Employees.</p>
+  <p data-demo>Sample awards and dates for the demonstration roster only.</p>
+  <label>Search by learner name<input id="edFind" type="search" placeholder="First or last name"></label>
+  <div id="edCertificates"></div>
  </section>
  <section data-panel="orders" class="ed-box" hidden>
-  <h2>Purchase History</h2><p data-local>Module 1 is free. No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
+  <h2>Purchase History</h2><p data-local>No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
   <div data-demo id="edOrders"></div>
  </section>
  <section data-panel="settings" class="ed-box" hidden>

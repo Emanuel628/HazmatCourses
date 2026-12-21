@@ -153,8 +153,11 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href=
 ${read('src/core/storage.js')}
 ${read('shared/reading.js')}
 const curriculum=${JSON.stringify(curriculum)};
+const trainingCatalog=${JSON.stringify(routes.map(([id,name,,availability])=>({id,name,availability})))};
+
 const courseRevision=${JSON.stringify(revision)};
 ${read('src/core/learners.js')}
+${read('src/core/awards.js')}
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map();
 const pageTitles=${JSON.stringify(titles)};

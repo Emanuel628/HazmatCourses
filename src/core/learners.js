@@ -5,8 +5,18 @@ const defaultLearner={id:'',name:'This browser'}
 const aliasPattern=/^[a-z0-9][a-z0-9 ._-]{0,39}$/i
 function learners(){
  const entries=readRecord(rosterKey,[])
- return [defaultLearner,...(Array.isArray(entries)?entries:[]).filter(x=>
+ const list=Array.isArray(entries)?entries:[]
+ const browser=list.find(x=>x?.id==='')
+ return [{...defaultLearner,courses:browser?.courses},...list.filter(x=>
   typeof x?.id==='string'&&/^[a-f0-9]{24}$/.test(x.id)&&typeof x.name==='string'&&aliasPattern.test(x.name))]
+}
+function assignedIds(person){
+ // Before catalog assignments, every saved alias was created for the ground preview.
+ return Array.isArray(person.courses)?person.courses:['ground']
+}
+function assignedCourses(person){
+ const ids=assignedIds(person)
+ return trainingCatalog.filter(course=>ids.includes(course.id))
 }
 function currentLearner(){
  try{return learners().find(x=>x.id===sessionStorage.getItem(tabKey))||defaultLearner}
