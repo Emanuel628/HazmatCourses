@@ -549,7 +549,7 @@
       "Leave them together if both closures are tight",
       "Remove the subsidiary hazard labels"
     ],
-    "why": "O requires separation sufficient to prevent commingling in the event of leakage under normal transportation conditions."
+    "why": "Separate O-marked materials to prevent mixing if packages leak under normal transport conditions. Additional restrictions apply to Class 8 liquids above or adjacent to Class 4 or 5 materials; consult the specific rule and its exception."
   },
   {
     "id": "M062",
@@ -675,13 +675,13 @@
     "id": "M072",
     "topic": "T",
     "ref": "392.10(b)(3)",
-    "q": "A railroad crossing has a functioning highway traffic signal displaying green and local law permits crossing without stopping. What may a driver otherwise subject to the federal stop rule do?",
+    "q": "A railroad crossing has a functioning highway traffic signal displaying green and local law permits crossing without slowing or stopping. What may a driver otherwise subject to the federal stop rule do?",
     "correct": "Proceed without the otherwise required stop when safe",
     "alternatives": [
       "Proceed only after stopping for 60 seconds",
       "Treat any green light on a nearby building as permission"
     ],
-    "why": "The exception applies to a functioning highway traffic signal transmitting green when local law permits proceeding without stopping."
+    "why": "The exception requires a functioning green highway traffic signal and local legal permission to cross without slowing or stopping."
   },
   {
     "id": "M073",
