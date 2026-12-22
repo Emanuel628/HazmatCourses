@@ -45,7 +45,10 @@ const markup=lessonSources.join('')
  .replaceAll('Workers sorting goods in a warehouse','Dry goods sorting bin in a warehouse')
  .replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')
  .replace(/<p><a href="#[^"]+">Return to lesson completion<\/a><\/p>/g,'');
-const articles=[...markup.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
+// Presentation-only navigation normalization: keep authored lesson revision unchanged.
+const cleanNavigation=markup.replace(/<nav aria-label="Lesson pages"><a href="(#[^"]+)">← Previous Page<\/a><span>Page \d+ of \d+<\/span><a href="\1">Return to Lesson →<\/a><\/nav>/g,
+ (_,route)=>'<nav aria-label="Lesson pages"><a href="'+route+'">← Return to Lesson</a></nav>');
+const articles=[...cleanNavigation.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
 const titles={}, fragments={};
 for(const route of allRoutes){const id=curriculum.headings[route];const matches=articles.filter(a=>a.includes('id="'+id+'"'));if(matches.length!==1)throw Error('Invalid article '+route);const article=matches[0];titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];fragments[route]=article;}
 if(articles.length!==allRoutes.length)throw Error('Article count mismatch');

@@ -65,11 +65,10 @@ function renderDashboard(){
  renderFinal()
  const person=learners().find(p=>p.id===learner.id)||learner
  dash.querySelectorAll('progress').forEach(p=>{p.value=percent;p.textContent=percent+'%'})
- const resume=readRecord(bookmark,null)?.hash?.slice(1)
- const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
  const pendingExam=pending?.route
- const route=first||pendingExam||requiredPages.at(-1)
+ const readyExam=exams.find(e=>!e.passed&&e.reading.every(r=>done.has(r)))
+ const route=readyExam?.route||first||pendingExam||requiredPages.at(-1)
  const group=curriculum.groups.find(g=>g.pages.includes(route))
  set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
  set('[data-resume-title]',pageTitles[route])
@@ -102,7 +101,7 @@ function renderCourseList(person,state){
   const row=node('article','');row.className='course-list-row'
   const info=node('div','');info.className='course-list-info'
   const ground=c.id==='ground'
-  info.append(node('h3',c.name),node('p',ground?''+state.status:c.availability))
+  info.append(node('h3',c.name),node('p',ground?state.status:c.availability))
   const progress=node('div','');progress.className='course-list-progress'
   if(ground){
    const label=node('div','');label.className='course-list-label'

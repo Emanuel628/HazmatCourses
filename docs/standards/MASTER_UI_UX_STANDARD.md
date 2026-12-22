@@ -5,3 +5,10 @@ Use the existing homepage as the visual benchmark. Inter, navy #132D49, deep nav
 Use shared rendering and CSS, never rewrite authored lesson HTML for appearance: curriculum and lesson sources determine the saved-progress revision. Preserve route IDs, grading, storage keys, offline assets and preview limitations. Use existing licensed photographs; do not crop instructional labels or markings. Generate module lists and assessment records from curriculum and actual learner state, never sample metrics. Keep employer functionality lightweight. Preserve certificate print layout and sample disclaimers.
 
 Before release verify representative dashboard, employer and lesson screens at desktop/mobile widths, keyboard navigation, assessment feedback, saved progress, offline mode, and certificate printing. Run existing regression and accessibility checks.
+
+## Navigation and redundancy
+- One primary action per section; avoid repeated links to the same destination within a component.
+- Use contextual return links, not generic Home links on interior pages.
+- Keep public catalog navigation separate from learning and employer workflows.
+- Preserve regulatory references, keyboard access, and necessary recovery controls.
+- Optional knowledge checks use one Return to Lesson link. Navigation-only cleanup must not invalidate saved learning progress.
