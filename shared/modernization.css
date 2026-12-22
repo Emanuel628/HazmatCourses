@@ -65,4 +65,16 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 
 @media screen{.account-form small[id$="-confirm-pw-hint"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-page=lesson] #siteLinks a:not([data-portal="student"]){display:none}.team-band:has(>section:only-child){grid-template-columns:1fr}}
 
-.account-choice{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem 2rem}.account-choice .action{min-height:44px;display:inline-flex;align-items:center}
+/* Account selection: compact, centered and equal-weight paths. */
+#account{max-width:64rem;text-align:center;padding-block:clamp(2rem,5vw,4rem)}
+#account>h1{margin:0 0 .75rem}
+#account .account-choice-intro{max-width:38rem;margin:0 auto 2rem;line-height:1.6}
+#account .account-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;max-width:52rem;margin:0 auto}
+#account .account-option{display:flex;flex-direction:column;align-items:center;padding:clamp(1.5rem,3vw,2.25rem);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:.5rem;background:#fff;color:var(--ink)}
+#account .account-option>svg{margin-bottom:.75rem}
+#account .account-option h2{margin:0 0 .75rem;font-size:1.5rem}
+#account .account-option>p:not(.account-existing){margin:0 0 1.5rem;line-height:1.6;flex:1}
+#account .account-option .action{min-height:44px;display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:19rem}
+#account .account-existing{margin:1rem 0 0;font-size:.9rem}
+#account .account-existing a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+@media(max-width:42rem){#account .account-choice{grid-template-columns:1fr;max-width:26rem;gap:1rem}#account{padding-block:1.75rem}}

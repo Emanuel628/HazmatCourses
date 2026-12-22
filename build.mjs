@@ -155,7 +155,23 @@ const pages = [
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
  ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
- ['account','Create account','<p>Choose the type of account you need.</p><div class="account-choice"><a class="action" href="#student-register">Student account</a><a class="action outline" href="#employer-register">Employer account</a></div>'],
+ ['account','Create account',`<p class="account-choice-intro">Creating an account is free. You only pay for the training courses you purchase.</p>
+ <div class="account-choice">
+ <section class="account-option" aria-labelledby="student-choice-title">
+ ${icon(symbols['student-dashboard'],42)}
+ <h2 id="student-choice-title">Student</h2>
+ <p>Take courses, track your progress and access your training records and certificates.</p>
+ <a class="action" href="#student-register">Create student account</a>
+ <p class="account-existing">Already registered? <a href="#student-login">Sign in</a></p>
+ </section>
+ <section class="account-option" aria-labelledby="employer-choice-title">
+ ${icon(symbols.team,42)}
+ <h2 id="employer-choice-title">Employer</h2>
+ <p>Purchase and assign training, monitor employee progress and manage training records.</p>
+ <a class="action" href="#employer-register">Create employer account</a>
+ <p class="account-existing">Already registered? <a href="#employer-login">Sign in</a></p>
+ </section>
+ </div>`],
  ['employers','Training for teams',read('src/components/employers.html')],
  ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c,asset,curriculum,previewSummary)])
 ];
