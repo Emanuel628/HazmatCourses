@@ -9,7 +9,8 @@
       "They must be inside a closed glove box",
       "They must be on the dashboard"
     ],
-    "why": "Visibility alone does not satisfy the accessibility requirement."
+    "why": "Visibility alone does not satisfy the accessibility requirement.",
+    "concept": "papers-driving"
   },
   {
     "id": "D002",
@@ -21,7 +22,8 @@
       "Write the trailer number on the first sheet",
       "Keep the stack in a clear sleeve"
     ],
-    "why": "A distinctive tab identifies the hazmat paper without requiring it to be first."
+    "why": "A distinctive tab identifies the hazmat paper without requiring it to be first.",
+    "concept": "177.817(e)"
   },
   {
     "id": "D003",
@@ -33,7 +35,8 @@
       "On the passenger seat",
       "On the dashboard"
     ],
-    "why": "When away from the controls, use the driver's seat or the inside driver's door holder."
+    "why": "When away from the controls, use the driver's seat or the inside driver's door holder.",
+    "concept": "177.817(e)"
   },
   {
     "id": "D004",
@@ -45,7 +48,8 @@
       "Accept it if the waste is nonbulk",
       "Accept it if the consignee will certify it"
     ],
-    "why": "The initial carrier must obtain certification; the listed private carriage and carrier tank exceptions exclude hazardous waste."
+    "why": "The initial carrier must obtain certification; the listed private carriage and carrier tank exceptions exclude hazardous waste.",
+    "concept": "177.817(b)"
   },
   {
     "id": "D005",
@@ -57,7 +61,8 @@
       "A new shipper certification is always required",
       "A placard inventory can replace the shipping paper"
     ],
-    "why": "Subsequent carriers still need shipping papers, although a shipper certification is not required by this paragraph."
+    "why": "Subsequent carriers still need shipping papers, although a shipper certification is not required by this paragraph.",
+    "concept": "177.817(a)"
   },
   {
     "id": "D006",
@@ -69,7 +74,8 @@
       "No, each class is below the threshold",
       "No, neither class reaches 2,205 pounds"
     ],
-    "why": "The Table 2 exception uses combined gross weight, not separate class weights."
+    "why": "The Table 2 exception uses combined gross weight, not separate class weights.",
+    "concept": "placard-weight"
   },
   {
     "id": "D007",
@@ -81,7 +87,8 @@
       "Division 4.1",
       "Class 8"
     ],
-    "why": "Division 4.3 is listed in Table 1 and has no general Table 2 weight exception."
+    "why": "Division 4.3 is listed in Table 1 and has no general Table 2 weight exception.",
+    "concept": "placard-table"
   },
   {
     "id": "D008",
@@ -93,7 +100,8 @@
       "FLAMMABLE",
       "CORROSIVE"
     ],
-    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative."
+    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative.",
+    "concept": "172.504(b)"
   },
   {
     "id": "D009",
@@ -105,7 +113,8 @@
       "FLAMMABLE",
       "Both specific placards"
     ],
-    "why": "The Class 8 category alone exceeds the 2,205-pound single-facility threshold."
+    "why": "The Class 8 category alone exceeds the 2,205-pound single-facility threshold.",
+    "concept": "172.504(b)"
   },
   {
     "id": "D010",
@@ -117,7 +126,8 @@
       "Yes, using their original filled weight",
       "Yes, using their current gross weight"
     ],
-    "why": "Table 2 nonbulk residue packages may be excluded unless subject to section 172.505."
+    "why": "Table 2 nonbulk residue packages may be excluded unless subject to section 172.505.",
+    "concept": "placard-weight"
   },
   {
     "id": "D011",
@@ -129,7 +139,8 @@
       "Yes, if the tank is less than half full",
       "Yes, if no other hazmat is carried"
     ],
-    "why": "The general low-weight exception does not cover bulk packaging."
+    "why": "The general low-weight exception does not cover bulk packaging.",
+    "concept": "placard-weight"
   },
   {
     "id": "D012",
@@ -141,7 +152,8 @@
       "Yes, provided the driver is awake",
       "Yes, provided the parking brake is set"
     ],
-    "why": "Attendance on the vehicle requires being awake and outside the sleeper berth."
+    "why": "Attendance on the vehicle requires being awake and outside the sleeper berth.",
+    "concept": "attendance-definition"
   },
   {
     "id": "D013",
@@ -153,7 +165,8 @@
       "Yes, because the driver is within 100 feet",
       "Yes, if the driver has a radio"
     ],
-    "why": "Distance and unobstructed visibility are both required for attendance from outside the vehicle."
+    "why": "Distance and unobstructed visibility are both required for attendance from outside the vehicle.",
+    "concept": "attendance-definition"
   },
   {
     "id": "D014",
@@ -165,7 +178,8 @@
       "Whenever the stop lasts less than ten minutes",
       "Whenever the hazard placards remain visible"
     ],
-    "why": "The exception is for necessary operator duties, not a fixed time allowance."
+    "why": "The exception is for necessary operator duties, not a fixed time allowance.",
+    "concept": "397.5(c)"
   },
   {
     "id": "D015",
@@ -177,7 +191,8 @@
       "Yes, consignee property is sufficient",
       "Yes, if the truck is locked"
     ],
-    "why": "The exception requires all listed conditions, including emergency instruction for the lawful bailee."
+    "why": "The exception requires all listed conditions, including emergency instruction for the lawful bailee.",
+    "concept": "397.5(b)"
   },
   {
     "id": "D016",
@@ -189,19 +204,21 @@
       "Division 2.1 and Division 4.3",
       "Division 2.3 and Class 8"
     ],
-    "why": "Poison gas and dangerous when wet are both Table 1 categories."
+    "why": "Poison gas and dangerous when wet are both Table 1 categories.",
+    "concept": "placard-table"
   },
   {
     "id": "D017",
     "topic": "M",
-    "ref": "172.504(a)",
-    "q": "A trailer requiring placards has them on both sides and the rear. Which additional location is required?",
-    "correct": "The front end",
+    "ref": "172.516(c)(4)",
+    "q": "A required placard is visible but a nearby advertisement detracts from its effectiveness. The advertisement is two inches away. What correction addresses the spacing rule?",
+    "correct": "Separate the advertisement and placard by at least three inches",
     "alternatives": [
-      "The roof",
-      "The driver's door"
+      "Separate them by at least one inch",
+      "No change is needed if the placard is readable"
     ],
-    "why": "Required placards must appear on both sides and both ends."
+    "why": "Placards must be at least three inches from markings that could substantially reduce their effectiveness.",
+    "concept": "172.516(c)"
   },
   {
     "id": "D018",
@@ -213,7 +230,8 @@
       "They must be unfolded on the seat",
       "They must be duplicated on the dashboard"
     ],
-    "why": "The door holder is an acceptable location but immediate reach is still required."
+    "why": "The door holder is an acceptable location but immediate reach is still required.",
+    "concept": "papers-driving"
   },
   {
     "id": "D019",
@@ -225,7 +243,8 @@
       "The required shipping paper itself",
       "The required hazard description"
     ],
-    "why": "Private carriage of non-waste material is an exception to certification, not automatically to shipping papers."
+    "why": "Private carriage of non-waste material is an exception to certification, not automatically to shipping papers.",
+    "concept": "177.817(b)"
   },
   {
     "id": "D020",
@@ -237,7 +256,8 @@
       "Accept the load if all four placards match",
       "Accept the load if the packages are labeled"
     ],
-    "why": "Placards do not replace required shipping papers."
+    "why": "Placards do not replace required shipping papers.",
+    "concept": "177.817(a)"
   },
   {
     "id": "D021",
@@ -249,7 +269,8 @@
       "No, the combined weight reaches 1,000 pounds",
       "No, two shipments always require placards"
     ],
-    "why": "The general exception applies below the stated 1,001-pound threshold."
+    "why": "The general exception applies below the stated 1,001-pound threshold.",
+    "concept": "placard-weight"
   },
   {
     "id": "D022",
@@ -261,19 +282,21 @@
       "Yes, because the load is below 2,205 pounds",
       "Yes, because the packages are nonbulk"
     ],
-    "why": "The DANGEROUS alternative requires multiple Table 2 categories requiring different placards."
+    "why": "The DANGEROUS alternative requires multiple Table 2 categories requiring different placards.",
+    "concept": "172.504(b)"
   },
   {
     "id": "D023",
     "topic": "M",
-    "ref": "172.504(e)",
-    "q": "A driver sees Division 1.3 on the shipping paper. Which placard corresponds to that division?",
-    "correct": "EXPLOSIVES 1.3",
+    "ref": "172.504(f)(1)",
+    "q": "A lawful mixed explosives shipment requires Division 1.1 and 1.3 placards. The driver has only 1.3 placards installed. What correction is required?",
+    "correct": "Display Division 1.1 placards instead",
     "alternatives": [
-      "EXPLOSIVES 1.4",
-      "DANGEROUS"
+      "Display both divisions on every side",
+      "Keep Division 1.3 placards if that division weighs more"
     ],
-    "why": "Division 1.3 has its own Table 1 explosives placard."
+    "why": "For these divisions the lowest division number takes precedence under the explosives placarding rule.",
+    "concept": "172.504(f)"
   },
   {
     "id": "D024",
@@ -285,7 +308,8 @@
       "Any licensed commercial driver",
       "Any employee of the consignee"
     ],
-    "why": "The attendance rule specifies the driver or a qualified representative of the operating carrier."
+    "why": "The attendance rule specifies the driver or a qualified representative of the operating carrier.",
+    "concept": "397.5(a)"
   },
   {
     "id": "D025",
@@ -297,7 +321,8 @@
       "75 pounds of Division 1.1",
       "100 pounds of Division 1.1"
     ],
-    "why": "The construction or survey site provision is limited to 50 pounds or less."
+    "why": "The construction or survey site provision is limited to 50 pounds or less.",
+    "concept": "397.5(b)"
   },
   {
     "id": "D026",
@@ -309,19 +334,21 @@
       "Yes, because the bailee is informed",
       "Yes, because the carrier owns the property"
     ],
-    "why": "Eligible property and informed custody do not remove the visibility or safe-haven condition."
+    "why": "Eligible property and informed custody do not remove the visibility or safe-haven condition.",
+    "concept": "397.5(b)"
   },
   {
     "id": "D027",
     "topic": "M",
-    "ref": "172.504(e)",
-    "q": "Which fully regulated hazard is in Table 1 rather than Table 2?",
-    "correct": "Division 2.3",
+    "ref": "172.504(f)(9)",
+    "q": "A domestic highway shipment of Class 9 material is in a bulk packaging. The driver removes the optional Class 9 placard. What must still be displayed as applicable?",
+    "correct": "The required identification number marking",
     "alternatives": [
-      "Division 2.2",
-      "Division 2.1"
+      "A DANGEROUS placard",
+      "A Class 9 placard on the rear only"
     ],
-    "why": "Poison gas is listed in Table 1."
+    "why": "Domestic Class 9 placarding is not required, but bulk identification number marking requirements remain.",
+    "concept": "172.504(f)"
   },
   {
     "id": "D028",
@@ -333,7 +360,8 @@
       "No, only other freight papers count",
       "No, if the records are in the same folder"
     ],
-    "why": "The distinction requirement applies to other papers of any kind."
+    "why": "The distinction requirement applies to other papers of any kind.",
+    "concept": "177.817(e)"
   },
   {
     "id": "D029",
@@ -345,7 +373,8 @@
       "850 pounds net",
       "The weight excluding all packaging"
     ],
-    "why": "The threshold uses aggregate gross weight."
+    "why": "The threshold uses aggregate gross weight.",
+    "concept": "placard-weight"
   },
   {
     "id": "D030",
@@ -357,7 +386,8 @@
       "Yes, if the driver is outside the sleeper berth",
       "Yes, if the vehicle is locked"
     ],
-    "why": "Being on the vehicle is not sufficient unless the person is awake and outside the sleeper berth."
+    "why": "Being on the vehicle is not sufficient unless the person is awake and outside the sleeper berth.",
+    "concept": "attendance-definition"
   },
   {
     "id": "D031",
@@ -369,7 +399,8 @@
       "Obtain consent from another truck driver",
       "Display placards without discussing the load"
     ],
-    "why": "Private-property parking requires informed permission from the person in charge."
+    "why": "Private-property parking requires informed permission from the person in charge.",
+    "concept": "397.7(a)"
   },
   {
     "id": "D032",
@@ -381,7 +412,8 @@
       "250 feet from a bridge",
       "200 feet from a dwelling"
     ],
-    "why": "Ordinary breaks do not qualify for the operational necessity exception to the 300-foot restriction."
+    "why": "Ordinary breaks do not qualify for the operational necessity exception to the 300-foot restriction.",
+    "concept": "397.7(a)"
   },
   {
     "id": "D033",
@@ -393,7 +425,8 @@
       "The driver remains in the cab",
       "The truck has its hazard lights on"
     ],
-    "why": "The exception requires both a brief operationally necessary stop and impracticability of another location."
+    "why": "The exception requires both a brief operationally necessary stop and impracticability of another location.",
+    "concept": "397.7(b)"
   },
   {
     "id": "D034",
@@ -405,7 +438,8 @@
       "That the truck can stop beside the fire if needed",
       "That the fire is at least 25 feet from the cab"
     ],
-    "why": "The driver must establish safe uninterrupted passage before operating near an open fire."
+    "why": "The driver must establish safe uninterrupted passage before operating near an open fire.",
+    "concept": "397.11(a)"
   },
   {
     "id": "D035",
@@ -417,7 +451,8 @@
       "Yes, because the cargo is not Class 3",
       "Yes, if the driver stays with the truck"
     ],
-    "why": "The 300-foot open-fire parking restriction is not limited to flammable cargo."
+    "why": "The 300-foot open-fire parking restriction is not limited to flammable cargo.",
+    "concept": "397.11(b)"
   },
   {
     "id": "D036",
@@ -429,7 +464,8 @@
       "No smoking within 15 feet of the vehicle",
       "No smoking only while the tank is being filled"
     ],
-    "why": "The rule includes empty tank vehicles previously used for qualifying flammable gas or liquid shipments."
+    "why": "The rule includes empty tank vehicles previously used for qualifying flammable gas or liquid shipments.",
+    "concept": "smoking"
   },
   {
     "id": "D037",
@@ -441,7 +477,8 @@
       "Smoking is prohibited only during loading",
       "Smoking is allowed because oxidizers are not flammable liquids"
     ],
-    "why": "Class 5 is expressly included in the 25-foot smoking restriction."
+    "why": "Class 5 is expressly included in the 25-foot smoking restriction.",
+    "concept": "smoking"
   },
   {
     "id": "D038",
@@ -453,7 +490,8 @@
       "The engine may be restarted to monitor fuel level",
       "The person may monitor fueling from inside the cab"
     ],
-    "why": "Both engine shutdown and control of fueling at the filling point are required."
+    "why": "Both engine shutdown and control of fueling at the filling point are required.",
+    "concept": "397.15"
   },
   {
     "id": "D039",
@@ -465,7 +503,8 @@
       "Only at the next scheduled fuel stop",
       "Only at the end of the trip"
     ],
-    "why": "The examination requirement applies at trip start and every parking stop."
+    "why": "The examination requirement applies at trip start and every parking stop.",
+    "concept": "tire-inspection"
   },
   {
     "id": "D040",
@@ -477,7 +516,8 @@
       "To the nearest company terminal regardless of distance",
       "To the scheduled delivery if pressure remains adequate"
     ],
-    "why": "The limited exception allows movement to the nearest safe place for the required correction."
+    "why": "The limited exception allows movement to the nearest safe place for the required correction.",
+    "concept": "tire-inspection"
   },
   {
     "id": "D041",
@@ -489,7 +529,8 @@
       "Yes, if the replacement is properly inflated",
       "Yes, if the driver reduces speed"
     ],
-    "why": "Replacing the tire does not remove the requirement to correct the overheating cause."
+    "why": "Replacing the tire does not remove the requirement to correct the overheating cause.",
+    "concept": "tire-inspection"
   },
   {
     "id": "D042",
@@ -501,7 +542,8 @@
       "No, empty tanks are excluded",
       "Only if the tank contains more than 1,001 pounds of residue"
     ],
-    "why": "The cargo-tank stopping requirement expressly covers empty vehicles."
+    "why": "The cargo-tank stopping requirement expressly covers empty vehicles.",
+    "concept": "rail-stop"
   },
   {
     "id": "D043",
@@ -513,7 +555,8 @@
       "It is farther than the permitted maximum",
       "Nothing, because the driver stopped before the tracks"
     ],
-    "why": "The required stop is between 15 and 50 feet from the tracks."
+    "why": "The required stop is between 15 and 50 feet from the tracks.",
+    "concept": "rail-stop"
   },
   {
     "id": "D044",
@@ -525,7 +568,8 @@
       "A gear that requires shifting midway across",
       "Neutral until the front axle reaches the tracks"
     ],
-    "why": "The driver must select a gear that allows the entire crossing without a gear change."
+    "why": "The driver must select a gear that allows the entire crossing without a gear change.",
+    "concept": "rail-stop"
   },
   {
     "id": "D045",
@@ -537,7 +581,8 @@
       "Proceed until the tractor reaches the far side",
       "Enter the crossing if the warning lights are off"
     ],
-    "why": "Sufficient space for the complete vehicle to cross without stopping is required."
+    "why": "Sufficient space for the complete vehicle to cross without stopping is required.",
+    "concept": "392.12"
   },
   {
     "id": "D046",
@@ -549,7 +594,8 @@
       "Yes, the two ratings can be added together",
       "Yes, provided both extinguishers are fully charged"
     ],
-    "why": "A placarded load requires an individual extinguisher rated at least 10 B:C."
+    "why": "A placarded load requires an individual extinguisher rated at least 10 B:C.",
+    "concept": "393.95(a)"
   },
   {
     "id": "D047",
@@ -561,7 +607,8 @@
       "Leave it mounted and add a location sign",
       "Leave it mounted if another driver knows its location"
     ],
-    "why": "The extinguisher must be accessible for use as well as securely mounted."
+    "why": "The extinguisher must be accessible for use as well as securely mounted.",
+    "concept": "393.95(a)"
   },
   {
     "id": "D048",
@@ -573,7 +620,8 @@
       "Yes, if the disposal location is nearby",
       "Yes, if the consignee is notified"
     ],
-    "why": "The repaired-package rule requires safe transport and adequate protection against contamination or hazardous mixing."
+    "why": "The repaired-package rule requires safe transport and adequate protection against contamination or hazardous mixing.",
+    "concept": "177.854(d)"
   },
   {
     "id": "D049",
@@ -585,7 +633,8 @@
       "Leave the load unattended once warning devices are placed",
       "Arrange ordinary towing without considering the cargo hazards"
     ],
-    "why": "A disabled hazmat vehicle requires special precautions for the vehicle and cargo and efforts to relocate it safely."
+    "why": "A disabled hazmat vehicle requires special precautions for the vehicle and cargo and efforts to relocate it safely.",
+    "concept": "177.854(a)"
   },
   {
     "id": "D050",
@@ -597,6 +646,7 @@
       "No, it covers only the cargo containment system",
       "No, it covers only vehicles displaying FLAMMABLE placards"
     ],
-    "why": "The restriction covers both cargo and fuel containment systems of vehicles required to be placarded other than COMBUSTIBLE."
+    "why": "The restriction covers both cargo and fuel containment systems of vehicles required to be placarded other than COMBUSTIBLE.",
+    "concept": "177.854(g)"
   }
 ]

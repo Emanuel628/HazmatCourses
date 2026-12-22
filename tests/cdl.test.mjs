@@ -62,6 +62,7 @@ test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
  for(let i=0;i<25;i++){
  const exam=engine.selectFinal(banks,prior);
  assert.equal(exam.length,30);
+ assert.equal(new Set(exam.map(q=>q.concept)).size,30);
  assert.equal(new Set([...prior,...exam].map(q=>q.id)).size,prior.length+30);
  for(const p of Object.values(banks))assert.equal(exam.filter(q=>p.some(x=>x.id===q.id)).length,10);
  for(const q of exam)assert.equal(q.a[q.key],q.correct);

@@ -37,7 +37,34 @@ function cdlEngine(random = Math.random) {
     if (pools.some(p=>!Array.isArray(p)||p.length<10)) throw Error('Final exam unavailable');
     const ids=pools.flat().map(q=>q.id);
     if(new Set(ids).size!==ids.length) throw Error('Duplicate question IDs');
-    return shuffle(pools.flatMap(pool=>select(pool,10,previous)));
+    const recent=new Set(previous.map(q=>q.id));
+    const concept=q=>q.concept||q.ref||q.id;
+    // Match ten slots per difficulty to globally distinct concepts.
+    const slots=pools.flatMap((pool,d)=>Array.from({length:10},()=>({d,pool})));
+    function match(excludeRecent){
+      const candidates=pools.map(pool=>shuffle(pool.filter(q=>!excludeRecent||!recent.has(q.id))));
+      const owners=new Map(), chosen=[];
+      function assign(i,seen){
+        for(const q of candidates[slots[i].d]){
+          const c=concept(q);
+          if(seen.has(c))continue;
+          seen.add(c);
+          const owner=owners.get(c);
+          if(owner===undefined||assign(owner,seen)){
+            owners.set(c,i);chosen[i]=q;return true;
+          }
+        }
+        return false;
+      }
+      for(const i of shuffle(slots.map((_,i)=>i)))if(!assign(i,new Set()))return null;
+      return chosen;
+    }
+    const chosen=match(true)||match(false);
+    if(!chosen)throw Error('Insufficient distinct exam concepts');
+    return shuffle(chosen.map(item=>{
+      const a=shuffle([item.correct,...item.alternatives]);
+      return {...item,topic:topics[item.topic],a,key:a.indexOf(item.correct)};
+    }));
   }
   function grade(bank, answers) {
     if (!bank.length || bank.some((q,i)=>!Number.isInteger(answers[i]) || !q.a[answers[i]]))

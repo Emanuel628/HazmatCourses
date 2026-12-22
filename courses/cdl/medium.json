@@ -9,7 +9,8 @@
       "Only additional paperwork instruction",
       "Only a review of cargo labels"
     ],
-    "why": "Safe operation training includes stability and handling."
+    "why": "Safe operation training includes stability and handling.",
+    "concept": "177.816(a)"
   },
   {
     "id": "M007",
@@ -21,7 +22,8 @@
       "Packaging specification selection",
       "Shipping paper retention"
     ],
-    "why": "Driver training addresses route infrastructure hazards."
+    "why": "Driver training addresses route infrastructure hazards.",
+    "concept": "177.816(a)"
   },
   {
     "id": "M008",
@@ -33,7 +35,8 @@
       "How to alphabetize shipping descriptions",
       "How to select outer carton dimensions"
     ],
-    "why": "Tank handling differs because moving liquid changes vehicle dynamics."
+    "why": "Tank handling differs because moving liquid changes vehicle dynamics.",
+    "concept": "177.816(b)"
   },
   {
     "id": "M009",
@@ -45,7 +48,8 @@
       "Only ordinary vehicle parking procedures",
       "Only recognition of package labels"
     ],
-    "why": "Specialized tank training includes emergency controls."
+    "why": "Specialized tank training includes emergency controls.",
+    "concept": "177.816(b)"
   },
   {
     "id": "M010",
@@ -57,7 +61,8 @@
       "No further training because awareness is sufficient",
       "Training only if the driver wrote the plan"
     ],
-    "why": "Covered employees need plan-specific instruction."
+    "why": "Covered employees need plan-specific instruction.",
+    "concept": "172.704(a)"
   },
   {
     "id": "M012",
@@ -69,7 +74,8 @@
       "Accept the load and obtain the paper at delivery",
       "Accept the load if the packages have labels"
     ],
-    "why": "Labels do not replace the required transport document."
+    "why": "Labels do not replace the required transport document.",
+    "concept": "177.817(a)"
   },
   {
     "id": "M013",
@@ -81,7 +87,8 @@
       "Yes, every initial carrier shipment needs certification",
       "Yes, unless the material is a hazardous waste"
     ],
-    "why": "For non-waste shipments, §177.817(b) excepts entirely private carriage and bulk shipments in a carrier-supplied cargo tank from shipper certification. Other shipping paper requirements still apply."
+    "why": "For non-waste shipments, §177.817(b) excepts entirely private carriage and bulk shipments in a carrier-supplied cargo tank from shipper certification. Other shipping paper requirements still apply.",
+    "concept": "177.817(b)"
   },
   {
     "id": "M014",
@@ -93,7 +100,8 @@
       "Yes, private carriage always qualifies",
       "Yes, if the trip stays within one state"
     ],
-    "why": "Hazardous waste is excluded from the private-carriage and carrier-supplied cargo tank certification exceptions in §177.817(b)."
+    "why": "Hazardous waste is excluded from the private-carriage and carrier-supplied cargo tank certification exceptions in §177.817(b).",
+    "concept": "177.817(b)"
   },
   {
     "id": "M015",
@@ -105,7 +113,8 @@
       "A new shipper certification is always mandatory",
       "The first carrier's paperwork eliminates the need for accompanying papers"
     ],
-    "why": "The subsequent carrier must have an accompanying Part 172 shipping paper, but §177.817(a) specifically excepts the §172.204 certification requirement."
+    "why": "The subsequent carrier must have an accompanying Part 172 shipping paper, but §177.817(a) specifically excepts the §172.204 certification requirement.",
+    "concept": "177.817(a)"
   },
   {
     "id": "M016",
@@ -117,7 +126,8 @@
       "Only the rail carrier's name and address",
       "Only the driver's license and tractor number"
     ],
-    "why": "The interlining rule requires container identification by description and placard type."
+    "why": "The interlining rule requires container identification by description and placard type.",
+    "concept": "177.817(c)"
   },
   {
     "id": "M017",
@@ -129,7 +139,8 @@
       "Leave it there because reach alone is sufficient",
       "Move it to a locked compartment behind the seat"
     ],
-    "why": "Both immediate reach while lap-belted and either visibility to someone entering the cab or placement in the driver-door holder are required at the controls."
+    "why": "Both immediate reach while lap-belted and either visibility to someone entering the cab or placement in the driver-door holder are required at the controls.",
+    "concept": "papers-driving"
   },
   {
     "id": "M018",
@@ -141,7 +152,8 @@
       "Keep only a monthly total weight",
       "Keep only the first and last delivery receipts"
     ],
-    "why": "The single-copy option requires individual shipment records."
+    "why": "The single-copy option requires individual shipment records.",
+    "concept": "177.817(f)"
   },
   {
     "id": "M020",
@@ -153,7 +165,8 @@
       "Remove page numbers from the remaining pages",
       "Put the total page count only on the last page"
     ],
-    "why": "The first page must identify the document's full length."
+    "why": "The first page must identify the document's full length.",
+    "concept": "172.201(c)"
   },
   {
     "id": "M021",
@@ -165,7 +178,8 @@
       "8 (3)",
       "3 only"
     ],
-    "why": "For this entry, the subsidiary class number belongs in parentheses immediately after the primary class number. Combustible liquids have a separate exception."
+    "why": "For this entry, the subsidiary class number belongs in parentheses immediately after the primary class number. Combustible liquids have a separate exception.",
+    "concept": "172.202(a)"
   },
   {
     "id": "M022",
@@ -177,7 +191,8 @@
       "Gas shipment",
       "Quantity available on request"
     ],
-    "why": "A cylinder count is an allowed indication of quantity."
+    "why": "A cylinder count is an allowed indication of quantity.",
+    "concept": "172.202(a)"
   },
   {
     "id": "M024",
@@ -189,7 +204,8 @@
       "Coverage only while the truck is moving",
       "Coverage only during the shipper's business hours"
     ],
-    "why": "The monitoring requirement continues during incidental storage."
+    "why": "The monitoring requirement continues during incidental storage.",
+    "concept": "172.604(a)"
   },
   {
     "id": "M025",
@@ -201,7 +217,8 @@
       "As an unlabeled number among billing details",
       "Only on a separate invoice not accompanying the shipment"
     ],
-    "why": "A single number may be used when it applies to every hazardous material on the paper and is clearly visible and identifiable as the emergency response number. The provider identification requirements of paragraph (b) also apply."
+    "why": "A single number may be used when it applies to every hazardous material on the paper and is clearly visible and identifiable as the emergency response number. The provider identification requirements of paragraph (b) also apply.",
+    "concept": "172.604(a)"
   },
   {
     "id": "M026",
@@ -213,7 +230,8 @@
       "Class 4",
       "Class 9"
     ],
-    "why": "The flash point is within the Class 3 range."
+    "why": "The flash point is within the Class 3 range.",
+    "concept": "173.120(a)"
   },
   {
     "id": "M027",
@@ -225,7 +243,8 @@
       "Division 4.1",
       "Division 5.1"
     ],
-    "why": "Its flash point is above 60°C but below 93°C."
+    "why": "Its flash point is above 60°C but below 93°C.",
+    "concept": "173.120(b)"
   },
   {
     "id": "M028",
@@ -237,7 +256,8 @@
       "The liquid with a flash point of 40°C",
       "Both necessarily at the same temperature"
     ],
-    "why": "A lower flash point indicates ignition of vapor is possible at a lower test temperature."
+    "why": "A lower flash point indicates ignition of vapor is possible at a lower test temperature.",
+    "concept": "173.120(c)"
   },
   {
     "id": "M031",
@@ -249,7 +269,8 @@
       "The trailer registration number",
       "The packing group alone"
     ],
-    "why": "The package marking must communicate the shipping name and applicable identification number."
+    "why": "The package marking must communicate the shipping name and applicable identification number.",
+    "concept": "172.301(a)"
   },
   {
     "id": "M035",
@@ -261,7 +282,8 @@
       "Leave it covered if the class number remains visible",
       "Cover the remaining portion to protect it"
     ],
-    "why": "Required labels cannot be obscured by attachments."
+    "why": "Required labels cannot be obscured by attachments.",
+    "concept": "172.406(f)"
   },
   {
     "id": "M037",
@@ -273,7 +295,8 @@
       "A placard on the roof",
       "A placard inside the cab"
     ],
-    "why": "Required vehicle placards must be displayed on each side and each end."
+    "why": "Required vehicle placards must be displayed on each side and each end.",
+    "concept": "172.504(a)"
   },
   {
     "id": "M038",
@@ -285,7 +308,8 @@
       "Yes, because any Class 8 package requires placards",
       "Yes, because the weight exceeds 100 kg"
     ],
-    "why": "The Table 2 nonbulk exception applies below 454 kg aggregate gross weight."
+    "why": "The Table 2 nonbulk exception applies below 454 kg aggregate gross weight.",
+    "concept": "placard-weight"
   },
   {
     "id": "M039",
@@ -297,7 +321,8 @@
       "Yes, the exception includes 454 kg",
       "Yes, until the load reaches 1,000 kg"
     ],
-    "why": "The exception is for quantities below 454 kg, not equal to it."
+    "why": "The exception is for quantities below 454 kg, not equal to it.",
+    "concept": "placard-weight"
   },
   {
     "id": "M040",
@@ -309,7 +334,8 @@
       "Yes, each class is weighed independently for the exception",
       "Yes, only the heavier class counts"
     ],
-    "why": "The exception considers aggregate gross weight of the applicable materials."
+    "why": "The exception considers aggregate gross weight of the applicable materials.",
+    "concept": "placard-weight"
   },
   {
     "id": "M041",
@@ -321,7 +347,8 @@
       "Yes, all packaging qualifies below 454 kg",
       "Yes, if the packaging is secured"
     ],
-    "why": "The general small-load exception does not apply to bulk packaging."
+    "why": "The general small-load exception does not apply to bulk packaging.",
+    "concept": "placard-weight"
   },
   {
     "id": "M042",
@@ -333,7 +360,8 @@
       "Yes, if the package weighs less than 454 kg",
       "Yes, if it is the only hazardous package"
     ],
-    "why": "Table 1 materials are not covered by the general Table 2 weight exception."
+    "why": "Table 1 materials are not covered by the general Table 2 weight exception.",
+    "concept": "placard-table"
   },
   {
     "id": "M043",
@@ -345,7 +373,8 @@
       "A Class 9 placard",
       "A single FLAMMABLE placard"
     ],
-    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative."
+    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative.",
+    "concept": "172.504(b)"
   },
   {
     "id": "M044",
@@ -357,7 +386,8 @@
       "OXIDIZER",
       "FLAMMABLE SOLID"
     ],
-    "why": "The Class 8 category reaches or exceeds the 1,000 kg aggregate gross weight threshold at one loading facility, so its specific CORROSIVE placard is required."
+    "why": "The Class 8 category reaches or exceeds the 1,000 kg aggregate gross weight threshold at one loading facility, so its specific CORROSIVE placard is required.",
+    "concept": "172.504(b)"
   },
   {
     "id": "M045",
@@ -369,7 +399,8 @@
       "Yes, whenever the load exceeds 454 kg",
       "Yes, for every nonbulk package"
     ],
-    "why": "Domestic Class 9 transportation does not require a Class 9 placard, but bulk packaging still requires the appropriate identification number display."
+    "why": "Domestic Class 9 transportation does not require a Class 9 placard, but bulk packaging still requires the appropriate identification number display.",
+    "concept": "172.504(f)"
   },
   {
     "id": "M046",
@@ -381,7 +412,8 @@
       "Division 1.2",
       "Division 1.4"
     ],
-    "why": "The explosive placarding precedence rule uses the lowest applicable division number among these divisions."
+    "why": "The explosive placarding precedence rule uses the lowest applicable division number among these divisions.",
+    "concept": "172.504(f)"
   },
   {
     "id": "M047",
@@ -393,7 +425,8 @@
       "Yes, vehicle placards replace package labels",
       "Yes, if the shipping paper lists the hazard"
     ],
-    "why": "A vehicle placard does not satisfy an independent package labeling obligation."
+    "why": "A vehicle placard does not satisfy an independent package labeling obligation.",
+    "concept": "172.400(a)"
   },
   {
     "id": "M048",
@@ -405,7 +438,8 @@
       "Replace the identification number with the brand name",
       "Add only the driver's name"
     ],
-    "why": "A commercial name alone does not replace the required shipping name marking."
+    "why": "A commercial name alone does not replace the required shipping name marking.",
+    "concept": "172.301(a)"
   },
   {
     "id": "M050",
@@ -417,7 +451,8 @@
       "Empty trailer weight",
       "Net liquid volume converted to gallons"
     ],
-    "why": "The general weight exception is based on gross weight of the applicable hazardous materials packages."
+    "why": "The general weight exception is based on gross weight of the applicable hazardous materials packages.",
+    "concept": "placard-weight"
   },
   {
     "id": "M051",
@@ -429,7 +464,8 @@
       "Leave it running if the parking brake is set",
       "Leave it running if no cargo is being transferred"
     ],
-    "why": "Part 397 requires the motor vehicle engine to be shut off during fueling."
+    "why": "Part 397 requires the motor vehicle engine to be shut off during fueling.",
+    "concept": "397.15(a)"
   },
   {
     "id": "M052",
@@ -441,7 +477,8 @@
       "Continue smoking if the trailer doors are closed",
       "Continue smoking if standing upwind"
     ],
-    "why": "For a covered vehicle carrying Class 3 flammable liquid, smoking and carrying lighted cigarettes, cigars or pipes are prohibited on or within 25 feet of the vehicle."
+    "why": "For a covered vehicle carrying Class 3 flammable liquid, smoking and carrying lighted cigarettes, cigars or pipes are prohibited on or within 25 feet of the vehicle.",
+    "concept": "smoking"
   },
   {
     "id": "M053",
@@ -453,7 +490,8 @@
       "Yes, distance alone is sufficient",
       "Yes, if the driver has a mobile phone"
     ],
-    "why": "Outside attendance requires both proximity within 100 feet and an unobstructed view."
+    "why": "Outside attendance requires both proximity within 100 feet and an unobstructed view.",
+    "concept": "attendance-definition"
   },
   {
     "id": "M054",
@@ -465,7 +503,8 @@
       "Drive slowly to the delivery point",
       "Continue if the other tires on the axle look sound"
     ],
-    "why": "At a safe repair location, correct the defect before driving. Otherwise, movement to the nearest safe place for correction is permitted."
+    "why": "At a safe repair location, correct the defect before driving. Otherwise, movement to the nearest safe place for correction is permitted.",
+    "concept": "tire-inspection"
   },
   {
     "id": "M055",
@@ -477,7 +516,8 @@
       "Between 5 and 10 feet from the nearest rail",
       "Between 60 and 100 feet from the nearest rail"
     ],
-    "why": "The federal railroad stopping rule specifies 15 to 50 feet from the nearest rail."
+    "why": "The federal railroad stopping rule specifies 15 to 50 feet from the nearest rail.",
+    "concept": "rail-stop"
   },
   {
     "id": "M056",
@@ -489,7 +529,8 @@
       "Shift gears while crossing to maintain speed",
       "Coast across in neutral"
     ],
-    "why": "The driver must cross in a gear that permits completing the crossing without changing gears."
+    "why": "The driver must cross in a gear that permits completing the crossing without changing gears.",
+    "concept": "rail-stop"
   },
   {
     "id": "M057",
@@ -501,7 +542,8 @@
       "Enter if no train is visible",
       "Follow the vehicle ahead onto the crossing"
     ],
-    "why": "A commercial vehicle must not enter unless sufficient space exists to drive completely through without stopping."
+    "why": "A commercial vehicle must not enter unless sufficient space exists to drive completely through without stopping.",
+    "concept": "392.12"
   },
   {
     "id": "M058",
@@ -513,7 +555,8 @@
       "Leave them loose if they are stacked below the roof",
       "Drive at reduced speed instead of securing them"
     ],
-    "why": "Hazardous material packages must be secured against shifting, including relative motion between packages."
+    "why": "Hazardous material packages must be secured against shifting, including relative motion between packages.",
+    "concept": "177.834(a)"
   },
   {
     "id": "M059",
@@ -525,7 +568,8 @@
       "Rely on the transmission alone",
       "Wait until unloading is finished to set the brake"
     ],
-    "why": "Loading and unloading require the handbrake to be securely set and reasonable precautions against movement."
+    "why": "Loading and unloading require the handbrake to be securely set and reasonable precautions against movement.",
+    "concept": "177.834(e)"
   },
   {
     "id": "M060",
@@ -537,7 +581,8 @@
       "Yes, if the packages do not touch",
       "Yes, if both packages are correctly labeled"
     ],
-    "why": "An X prohibits loading, transporting or storing the indicated materials together under the table rule."
+    "why": "An X prohibits loading, transporting or storing the indicated materials together under the table rule.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M061",
@@ -549,7 +594,8 @@
       "Leave them together if both closures are tight",
       "Remove the subsidiary hazard labels"
     ],
-    "why": "Separate O-marked materials to prevent mixing if packages leak under normal transport conditions. Additional restrictions apply to Class 8 liquids above or adjacent to Class 4 or 5 materials; consult the specific rule and its exception."
+    "why": "Separate O-marked materials to prevent mixing if packages leak under normal transport conditions. Additional restrictions apply to Class 8 liquids above or adjacent to Class 4 or 5 materials; consult the specific rule and its exception.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M062",
@@ -561,7 +607,8 @@
       "Only a routine report at the next vehicle inspection",
       "No federal notice if the injured person survives"
     ],
-    "why": "Hospital admission resulting directly from hazardous material is a specified immediate-notice trigger."
+    "why": "Hospital admission resulting directly from hazardous material is a specified immediate-notice trigger.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M063",
@@ -573,7 +620,8 @@
       "Wait up to 24 hours if dispatch is busy",
       "Wait until the written report is complete"
     ],
-    "why": "The immediate notice rule requires notification as soon as practical, within 12 hours."
+    "why": "The immediate notice rule requires notification as soon as practical, within 12 hours.",
+    "concept": "171.15(a)"
   },
   {
     "id": "M064",
@@ -585,7 +633,8 @@
       "Allow entry if the person knows the destination",
       "Allow entry if the person promises not to touch packages"
     ],
-    "why": "The security plan must address unauthorized access to covered hazardous materials; drivers should follow assigned procedures."
+    "why": "The security plan must address unauthorized access to covered hazardous materials; drivers should follow assigned procedures.",
+    "concept": "172.802(a)"
   },
   {
     "id": "M065",
@@ -597,7 +646,8 @@
       "Yes, once the tire feels cool",
       "Yes, if the delivery is nearby"
     ],
-    "why": "The vehicle must not be operated until the cause of overheating is corrected."
+    "why": "The vehicle must not be operated until the cause of overheating is corrected.",
+    "concept": "tire-inspection"
   },
   {
     "id": "M066",
@@ -609,7 +659,8 @@
       "Park there if the hazard flashers are on",
       "Park there if the meal takes less than 30 minutes"
     ],
-    "why": "The exception to the five-foot restriction requires an operational necessity, not merely convenience."
+    "why": "The exception to the five-foot restriction requires an operational necessity, not merely convenience.",
+    "concept": "397.7(b)"
   },
   {
     "id": "M067",
@@ -621,7 +672,8 @@
       "Pass quickly to minimize exposure",
       "Pass if the windows are closed"
     ],
-    "why": "Before passing an open fire, the driver must establish that the vehicle can pass safely without stopping."
+    "why": "Before passing an open fire, the driver must establish that the vehicle can pass safely without stopping.",
+    "concept": "397.11(a)"
   },
   {
     "id": "M068",
@@ -633,7 +685,8 @@
       "Park there if the cargo is sealed",
       "Park there if the engine is off"
     ],
-    "why": "Part 397 prohibits parking within 300 feet of an open fire."
+    "why": "Part 397 prohibits parking within 300 feet of an open fire.",
+    "concept": "397.11(b)"
   },
   {
     "id": "M069",
@@ -645,7 +698,8 @@
       "Leave it unattended if the doors are locked",
       "Leave it unattended if dispatch knows the location"
     ],
-    "why": "A covered nonexplosive vehicle on a public street or highway or its shoulder generally requires attendance by its driver."
+    "why": "A covered nonexplosive vehicle on a public street or highway or its shoulder generally requires attendance by its driver.",
+    "concept": "397.5(c)"
   },
   {
     "id": "M070",
@@ -657,7 +711,8 @@
       "Allow the person to leave if the nozzle has an automatic shutoff",
       "Allow the person to leave if the truck is empty of passengers"
     ],
-    "why": "The person controlling fueling must remain at the filling point."
+    "why": "The person controlling fueling must remain at the filling point.",
+    "concept": "397.15(b)"
   },
   {
     "id": "M071",
@@ -669,7 +724,8 @@
       "No, a placarded truck must stop despite the officer's direction",
       "Yes, but only if the truck carries Class 9 material"
     ],
-    "why": "The railroad stop rule includes an exception when a police officer or crossing flagman directs traffic to proceed."
+    "why": "The railroad stop rule includes an exception when a police officer or crossing flagman directs traffic to proceed.",
+    "concept": "392.10(b)"
   },
   {
     "id": "M072",
@@ -681,7 +737,8 @@
       "Proceed only after stopping for 60 seconds",
       "Treat any green light on a nearby building as permission"
     ],
-    "why": "The exception requires a functioning green highway traffic signal and local legal permission to cross without slowing or stopping."
+    "why": "The exception requires a functioning green highway traffic signal and local legal permission to cross without slowing or stopping.",
+    "concept": "392.10(b)"
   },
   {
     "id": "M073",
@@ -693,7 +750,8 @@
       "Depart and ask for the plan at the destination",
       "Use a personal navigation app instead of the required plan"
     ],
-    "why": "The carrier must prepare the required written route plan and furnish it to the driver before operation."
+    "why": "The carrier must prepare the required written route plan and furnish it to the driver before operation.",
+    "concept": "397.67(d)"
   },
   {
     "id": "M074",
@@ -705,7 +763,8 @@
       "Leave it sideways if the carton is strapped down",
       "Turn it so the arrows point toward the trailer doors"
     ],
-    "why": "Packages bearing required orientation markings must be loaded in the indicated upright position."
+    "why": "Packages bearing required orientation markings must be loaded in the indicated upright position.",
+    "concept": "177.834(b)"
   },
   {
     "id": "M075",
@@ -717,7 +776,8 @@
       "Allow it if the package has a hazard label",
       "Allow it if the package will be unloaded soon"
     ],
-    "why": "Tools likely to damage hazardous material packages must not be used in loading or unloading."
+    "why": "Tools likely to damage hazardous material packages must not be used in loading or unloading.",
+    "concept": "177.834(f)"
   },
   {
     "id": "M076",
@@ -729,7 +789,8 @@
       "Continue loading if the explosives are in sealed boxes",
       "Continue loading if the smoker stands near the cab rather than the trailer"
     ],
-    "why": "Keep fire away and prevent smoking and other open flames near Class 1 loading or unloading operations. Paragraph (c) also expressly prohibits smoking on or about the vehicle."
+    "why": "Keep fire away and prevent smoking and other open flames near Class 1 loading or unloading operations. Paragraph (c) also expressly prohibits smoking on or about the vehicle.",
+    "concept": "177.834(d)"
   },
   {
     "id": "M077",
@@ -741,7 +802,8 @@
       "Leave the engine running if the transmission is in neutral",
       "Leave the engine running if the cargo is below the placarding threshold"
     ],
-    "why": "The general Class 1 loading and unloading rule requires the engine to be stopped."
+    "why": "The general Class 1 loading and unloading rule requires the engine to be stopped.",
+    "concept": "177.835(a)"
   },
   {
     "id": "M078",
@@ -753,7 +815,8 @@
       "Continue unloading if the liquid is in closed containers",
       "Continue unloading if the smoker is outside the cab"
     ],
-    "why": "Smoking is prohibited in the vicinity of a vehicle while Class 3 material is being loaded or unloaded."
+    "why": "Smoking is prohibited in the vicinity of a vehicle while Class 3 material is being loaded or unloaded.",
+    "concept": "smoking"
   },
   {
     "id": "M079",
@@ -765,7 +828,8 @@
       "Continue if the transfer is nearly finished",
       "Continue if the delivery paperwork is signed"
     ],
-    "why": "While the carrier retains responsibility, it must ensure qualified attendance throughout unloading. If required attendance is lost and no alternative applies, stop unloading until attendance is restored."
+    "why": "While the carrier retains responsibility, it must ensure qualified attendance throughout unloading. If required attendance is lost and no alternative applies, stop unloading until attendance is restored.",
+    "concept": "177.834(i)"
   },
   {
     "id": "M080",
@@ -777,7 +841,8 @@
       "The manufacturer's sales contact",
       "The estimated resale value of the cargo"
     ],
-    "why": "Emergency response information must address initial methods for handling spills or leaks in the absence of fire."
+    "why": "Emergency response information must address initial methods for handling spills or leaks in the absence of fire.",
+    "concept": "172.602(a)"
   },
   {
     "id": "M081",
@@ -789,7 +854,8 @@
       "Leave it inaccessible until reaching the consignee",
       "Keep only the material's trade name available"
     ],
-    "why": "Carriers must maintain required emergency response information immediately available for use during transportation."
+    "why": "Carriers must maintain required emergency response information immediately available for use during transportation.",
+    "concept": "172.602(c)"
   },
   {
     "id": "M082",
@@ -801,7 +867,8 @@
       "No immediate notice because evacuation lasted less than two hours",
       "Only notice when evacuation exceeds 24 hours"
     ],
-    "why": "A public evacuation lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident."
+    "why": "A public evacuation lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M083",
@@ -813,7 +880,8 @@
       "No immediate notice unless the closure lasts a full day",
       "Only a report to the consignee"
     ],
-    "why": "A major transportation artery closure lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident."
+    "why": "A major transportation artery closure lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M084",
@@ -825,7 +893,8 @@
       "In the sleeper berth under a blanket",
       "In the trailer with the cargo"
     ],
-    "why": "When the driver is not at the controls, the required papers must be in the driver-door holder or on the driver's seat."
+    "why": "When the driver is not at the controls, the required papers must be in the driver-door holder or on the driver's seat.",
+    "concept": "177.817(e)"
   },
   {
     "id": "M085",
@@ -837,7 +906,8 @@
       "Place it at the bottom to protect it",
       "Arrange all papers alphabetically regardless of visibility"
     ],
-    "why": "The hazmat shipping paper must be distinguishable by a tab or appear first in the stack."
+    "why": "The hazmat shipping paper must be distinguishable by a tab or appear first in the stack.",
+    "concept": "177.817(e)"
   },
   {
     "id": "M086",
@@ -849,7 +919,8 @@
       "Leave it if the placard color is visible",
       "Cover the opposite placard to match"
     ],
-    "why": "Required placards must be maintained free from attachments or devices that obscure their visibility."
+    "why": "Required placards must be maintained free from attachments or devices that obscure their visibility.",
+    "concept": "172.516(c)"
   },
   {
     "id": "M087",
@@ -861,7 +932,8 @@
       "One inch",
       "Twelve inches"
     ],
-    "why": "A placard must be at least three inches from advertising that could substantially reduce its effectiveness."
+    "why": "A placard must be at least three inches from advertising that could substantially reduce its effectiveness.",
+    "concept": "172.516(c)"
   },
   {
     "id": "M088",
@@ -873,7 +945,8 @@
       "No, it must always be on the trailer",
       "Yes, but only if the rear placard is removed"
     ],
-    "why": "For a tractor-trailer combination, the required front placard may be displayed on the front of the truck tractor."
+    "why": "For a tractor-trailer combination, the required front placard may be displayed on the front of the truck tractor.",
+    "concept": "172.516(b)"
   },
   {
     "id": "M089",
@@ -885,7 +958,8 @@
       "No, the pretrip inspection covers the entire day",
       "Only if a tire warning light appears"
     ],
-    "why": "The driver must examine each tire at the beginning of the trip and each time the vehicle is parked."
+    "why": "The driver must examine each tire at the beginning of the trip and each time the vehicle is parked.",
+    "concept": "tire-inspection"
   },
   {
     "id": "M090",
@@ -897,7 +971,8 @@
       "Determining the chemical packing group",
       "Calculating the shipper's freight charges"
     ],
-    "why": "Security awareness training includes recognizing and responding to possible security threats."
+    "why": "Security awareness training includes recognizing and responding to possible security threats.",
+    "concept": "172.704(a)"
   },
   {
     "id": "M091",
@@ -909,7 +984,8 @@
       "Yes, if each shipment has its own pallet",
       "Yes, if the trailer has ventilation"
     ],
-    "why": "The specific cyanide and acid restriction prohibits this combination."
+    "why": "The specific cyanide and acid restriction prohibits this combination.",
+    "concept": "177.848(c)"
   },
   {
     "id": "M092",
@@ -921,7 +997,8 @@
       "Yes, if the partition is waterproof",
       "Yes, if the corrosive liquid is below the placarding threshold"
     ],
-    "why": "The specific segregation restriction prohibits transporting these materials together."
+    "why": "The specific segregation restriction prohibits transporting these materials together.",
+    "concept": "177.848(c)"
   },
   {
     "id": "M093",
@@ -933,7 +1010,8 @@
       "Treat the asterisk as permission to load together",
       "Use the placarding weight threshold to decide compatibility"
     ],
-    "why": "An asterisk directs the reader to the Class 1 compatibility rules."
+    "why": "An asterisk directs the reader to the Class 1 compatibility rules.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M094",
@@ -945,7 +1023,8 @@
       "Only the primary hazard rule",
       "Whichever rule permits the larger shipment"
     ],
-    "why": "Required subsidiary hazards must be considered when they impose stricter segregation."
+    "why": "Required subsidiary hazards must be considered when they impose stricter segregation.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M095",
@@ -957,7 +1036,8 @@
       "Add absorbent material but leave the liquids directly above",
       "Leave the arrangement if both pallets are wrapped"
     ],
-    "why": "The placement restriction applies even when other separation measures are used."
+    "why": "The placement restriction applies even when other separation measures are used.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M096",
@@ -969,7 +1049,8 @@
       "Keep the arrangement because the cylinders cannot roll",
       "Remove the cylinder hazard labels to avoid abrasion"
     ],
-    "why": "Securement does not eliminate the separate obligation to protect fittings from damage."
+    "why": "Securement does not eliminate the separate obligation to protect fittings from damage.",
+    "concept": "177.834(a)"
   },
   {
     "id": "M097",
@@ -981,7 +1062,8 @@
       "Smoking is allowed for all nonflammable materials",
       "Smoking is allowed whenever packages are unopened"
     ],
-    "why": "The smoking prohibition expressly includes Class 5."
+    "why": "The smoking prohibition expressly includes Class 5.",
+    "concept": "smoking"
   },
   {
     "id": "M098",
@@ -993,7 +1075,8 @@
       "Dispense a small amount if the package is resealed",
       "Dispense it if the customer signs a receipt"
     ],
-    "why": "The general transit rule prohibits unauthorized discharge between origin and billed destination."
+    "why": "The general transit rule prohibits unauthorized discharge between origin and billed destination.",
+    "concept": "177.834(h)"
   },
   {
     "id": "M099",
@@ -1005,7 +1088,8 @@
       "Begin loading at a low flow rate",
       "Begin loading if the tank has a pressure gauge"
     ],
-    "why": "Qualified attendance is required throughout cargo tank loading."
+    "why": "Qualified attendance is required throughout cargo tank loading.",
+    "concept": "177.834(i)"
   },
   {
     "id": "M100",
@@ -1017,7 +1101,8 @@
       "Remain at 40 feet if carrying a radio",
       "Move to any location within 100 feet"
     ],
-    "why": "For ordinary in-person attendance, remain within 25 feet; during unloading stay alert and maintain an unobstructed view of the tank and hose as far as practicable."
+    "why": "For ordinary in-person attendance, remain within 25 feet; during unloading stay alert and maintain an unobstructed view of the tank and hose as far as practicable.",
+    "concept": "177.834(i)"
   },
   {
     "id": "M101",
@@ -1029,7 +1114,8 @@
       "Continue at reduced flow until the camera reconnects",
       "Continue if the receiving tank has spare capacity"
     ],
-    "why": "Under paragraph (i)(3)(ii)(C), immediately stop loading or unloading when remote monitoring fails. Paragraph (i)(3)(ii)(E) also requires a qualified person to immediately resume in-person attendance."
+    "why": "Under paragraph (i)(3)(ii)(C), immediately stop loading or unloading when remote monitoring fails. Paragraph (i)(3)(ii)(E) also requires a qualified person to immediately resume in-person attendance.",
+    "concept": "177.834(i)"
   },
   {
     "id": "M102",
@@ -1041,7 +1127,8 @@
       "Yes, if the driver has the keys",
       "Yes, if the parking brake is set"
     ],
-    "why": "Onboard attendance requires the person to be awake and outside the sleeper berth."
+    "why": "Onboard attendance requires the person to be awake and outside the sleeper berth.",
+    "concept": "attendance-definition"
   },
   {
     "id": "M103",
@@ -1053,7 +1140,8 @@
       "Yes, cargo knowledge is the only qualification",
       "Yes, if the worker can call dispatch"
     ],
-    "why": "A qualified representative must meet all specified conditions, including vehicle movement capability."
+    "why": "A qualified representative must meet all specified conditions, including vehicle movement capability.",
+    "concept": "397.5(d)"
   },
   {
     "id": "M104",
@@ -1065,7 +1153,8 @@
       "Whether the lot offers overnight discounts",
       "Whether the fence is taller than the trailer"
     ],
-    "why": "A safe haven must be specifically approved in writing by local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions in paragraph (b) must also be met."
+    "why": "A safe haven must be specifically approved in writing by local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions in paragraph (b) must also be met.",
+    "concept": "397.5(d)"
   },
   {
     "id": "M105",
@@ -1077,7 +1166,8 @@
       "Yes, if the driver is wearing a reflective vest",
       "Yes, if the vehicle is placarded"
     ],
-    "why": "Attendance does not replace separate stopped-vehicle warning obligations."
+    "why": "Attendance does not replace separate stopped-vehicle warning obligations.",
+    "concept": "397.5(e)"
   },
   {
     "id": "M106",
@@ -1089,7 +1179,8 @@
       "Yes, consignee property alone qualifies",
       "Yes, if the vehicle is locked"
     ],
-    "why": "An eligible parking location alone is insufficient. The lawful bailee must know the nature of the explosives and emergency procedures, and the vehicle must be in the bailee's unobstructed view or in an approved safe haven."
+    "why": "An eligible parking location alone is insufficient. The lawful bailee must know the nature of the explosives and emergency procedures, and the vehicle must be in the bailee's unobstructed view or in an approved safe haven.",
+    "concept": "397.5(b)"
   },
   {
     "id": "M107",
@@ -1101,7 +1192,8 @@
       "Transport them together if each cylinder is upright",
       "Transport them together if their gross weight is below 454 kg"
     ],
-    "why": "The table marks this combination X, prohibiting joint transportation."
+    "why": "The table marks this combination X, prohibiting joint transportation.",
+    "concept": "177.848(d)"
   },
   {
     "id": "M108",
@@ -1113,7 +1205,8 @@
       "Yes, a blank overrides all other loading rules",
       "Yes, if neither package is bulk"
     ],
-    "why": "A blank indicates no restriction from that table intersection, not a waiver of other applicable provisions."
+    "why": "A blank indicates no restriction from that table intersection, not a waiver of other applicable provisions.",
+    "concept": "177.848(e)"
   },
   {
     "id": "M109",
@@ -1125,7 +1218,8 @@
       "Allow the torch if the material is not visibly leaking",
       "Allow the torch if the truck engine is off"
     ],
-    "why": "The loading and unloading fire precautions include Class 4 materials."
+    "why": "The loading and unloading fire precautions include Class 4 materials.",
+    "concept": "177.834(d)"
   },
   {
     "id": "M110",
@@ -1137,7 +1231,8 @@
       "Leave it tipped because it was upright at departure",
       "Remove the orientation markings"
     ],
-    "why": "Required orientation must be maintained during transportation, not just at loading."
+    "why": "Required orientation must be maintained during transportation, not just at loading.",
+    "concept": "177.834(b)"
   },
   {
     "id": "M111",
@@ -1149,7 +1244,8 @@
       "Leave if the cab is locked",
       "Leave if the stop is shorter than ten minutes"
     ],
-    "why": "Covered explosive vehicles generally require continuous attendance by the driver or a qualified representative."
+    "why": "Covered explosive vehicles generally require continuous attendance by the driver or a qualified representative.",
+    "concept": "397.5(a)"
   },
   {
     "id": "M112",
@@ -1161,7 +1257,8 @@
       "Yes, because the cargo remains inside a highway trailer",
       "Yes, if the trailer has four placards"
     ],
-    "why": "For onward vessel transportation other than by ferry, §177.848(b) requires compliance with the vessel stowage and segregation provisions of §176.83(b)."
+    "why": "For onward vessel transportation other than by ferry, §177.848(b) requires compliance with the vessel stowage and segregation provisions of §176.83(b).",
+    "concept": "177.848(b)"
   },
   {
     "id": "M113",
@@ -1173,7 +1270,8 @@
       "Ignore the heat if the shipping papers are correct",
       "Open the packages to vent them without authorization"
     ],
-    "why": "The transit rule calls for reasonable care against excessive heating and prohibits tampering."
+    "why": "The transit rule calls for reasonable care against excessive heating and prohibits tampering.",
+    "concept": "177.834(h)"
   },
   {
     "id": "M114",
@@ -1185,7 +1283,8 @@
       "Permit smoking if the cylinders are capped",
       "Permit smoking if the worker stands behind the truck"
     ],
-    "why": "The loading and unloading smoking prohibition includes flammable gases."
+    "why": "The loading and unloading smoking prohibition includes flammable gases.",
+    "concept": "smoking"
   },
   {
     "id": "M115",
@@ -1197,7 +1296,8 @@
       "Continue because setting the handbrake is the only requirement",
       "Release the handbrake to reduce strain"
     ],
-    "why": "The rule requires both a securely set handbrake and other reasonable precautions against movement."
+    "why": "The rule requires both a securely set handbrake and other reasonable precautions against movement.",
+    "concept": "177.834(e)"
   },
   {
     "id": "M116",
@@ -1209,7 +1309,8 @@
       "Keep both 4 B:C extinguishers because their ratings can be added",
       "Replace them with one 5 B:C extinguisher"
     ],
-    "why": "A placard-required shipment requires an individual extinguisher rated 10 B:C or higher."
+    "why": "A placard-required shipment requires an individual extinguisher rated 10 B:C or higher.",
+    "concept": "393.95(a)"
   },
   {
     "id": "M117",
@@ -1221,7 +1322,8 @@
       "Leave it loose so it can be removed faster",
       "Secure it inside a locked cargo compartment"
     ],
-    "why": "The extinguisher must be accessible and restrained against movement."
+    "why": "The extinguisher must be accessible and restrained against movement.",
+    "concept": "393.95(a)"
   },
   {
     "id": "M118",
@@ -1233,7 +1335,8 @@
       "The reflective triangles",
       "Neither, because the cargo tank is empty"
     ],
-    "why": "The prohibition on carrying flame-producing signals applies to gasoline cargo tank vehicles even when empty."
+    "why": "The prohibition on carrying flame-producing signals applies to gasoline cargo tank vehicles even when empty.",
+    "concept": "393.95(g)"
   },
   {
     "id": "M119",
@@ -1245,7 +1348,8 @@
       "Continue to the original destination with the package isolated",
       "Return it to the shipper without correcting its unsafe condition"
     ],
-    "why": "An unsafe package must be held safely pending proper disposition; involve qualified personnel."
+    "why": "An unsafe package must be held safely pending proper disposition; involve qualified personnel.",
+    "concept": "177.854(e)"
   },
   {
     "id": "M120",
@@ -1257,7 +1361,8 @@
       "Only to the original destination",
       "Only to the original shipper"
     ],
-    "why": "The salvage provision permits either destination when applicable salvage packaging requirements are met."
+    "why": "The salvage provision permits either destination when applicable salvage packaging requirements are met.",
+    "concept": "177.854(c)"
   },
   {
     "id": "M121",
@@ -1269,7 +1374,8 @@
       "Allow it if the parking brake is set",
       "Allow it if the tank is less than half full"
     ],
-    "why": "The containment-system repair restriction prohibits heat, flame and spark-producing devices on covered vehicles."
+    "why": "The containment-system repair restriction prohibits heat, flame and spark-producing devices on covered vehicles.",
+    "concept": "177.854(g)"
   },
   {
     "id": "M122",
@@ -1281,7 +1387,8 @@
       "No, populated areas are prohibited without exception",
       "Yes, whenever the deviation reduces mileage"
     ],
-    "why": "A necessary reasonable deviation to reach unloading facilities is permitted; convenience alone is not sufficient."
+    "why": "A necessary reasonable deviation to reach unloading facilities is permitted; convenience alone is not sufficient.",
+    "concept": "397.67(b)"
   },
   {
     "id": "M123",
@@ -1293,7 +1400,8 @@
       "The downtown route because it is faster",
       "Either route solely at the driver's convenience"
     ],
-    "why": "Operating convenience does not establish that an alternative is impracticable."
+    "why": "Operating convenience does not establish that an alternative is impracticable.",
+    "concept": "397.67(c)"
   },
   {
     "id": "M124",
@@ -1305,7 +1413,8 @@
       "The truck must always wait for the original road to reopen",
       "The detour permanently cancels all hazmat routing rules"
     ],
-    "why": "Emergency conditions can justify a reasonable deviation under the routing rule."
+    "why": "Emergency conditions can justify a reasonable deviation under the routing rule.",
+    "concept": "397.67(b)"
   },
   {
     "id": "M125",
@@ -1317,7 +1426,8 @@
       "Keep the markings visible because the drum once held solvent",
       "Cover only the identification number and leave the hazard labels exposed"
     ],
-    "why": "The exception requires removal or effective concealment of hazard indicators in this situation."
+    "why": "The exception requires removal or effective concealment of hazard indicators in this situation.",
+    "concept": "173.29(b)"
   },
   {
     "id": "M126",
@@ -1329,7 +1439,8 @@
       "Yes, all 500 kg must count",
       "Yes, residue drums always require placards regardless of weight"
     ],
-    "why": "Eligible residue-only nonbulk packages can be excluded from the placarding calculation."
+    "why": "Eligible residue-only nonbulk packages can be excluded from the placarding calculation.",
+    "concept": "placard-weight"
   },
   {
     "id": "M127",
@@ -1341,7 +1452,8 @@
       "Yes, both gas placards are always mandatory",
       "No, neither placard is required when gases are mixed"
     ],
-    "why": "The nonflammable gas placard can be omitted when the vehicle also contains flammable gas and is properly placarded for it."
+    "why": "The nonflammable gas placard can be omitted when the vehicle also contains flammable gas and is properly placarded for it.",
+    "concept": "172.504(f)"
   },
   {
     "id": "M128",
@@ -1353,7 +1465,8 @@
       "FLAMMABLE GAS",
       "OXIDIZER"
     ],
-    "why": "The oxygen-specific placard is an authorized domestic alternative."
+    "why": "The oxygen-specific placard is an authorized domestic alternative.",
+    "concept": "172.504(f)"
   },
   {
     "id": "M129",
@@ -1365,7 +1478,8 @@
       "No, the substitution is allowed only on nonbulk boxes",
       "No, a Class 9 placard must be used instead"
     ],
-    "why": "The rule expressly permits the flammable placard substitution on cargo and portable tanks."
+    "why": "The rule expressly permits the flammable placard substitution on cargo and portable tanks.",
+    "concept": "172.504(f)"
   },
   {
     "id": "M130",
@@ -1377,7 +1491,8 @@
       "Keep it because the placard is securely attached",
       "Rely on the readable placard on the opposite side"
     ],
-    "why": "Secure attachment alone is insufficient; required placards must remain legible and visible."
+    "why": "Secure attachment alone is insufficient; required placards must remain legible and visible.",
+    "concept": "172.516(c)"
   },
   {
     "id": "M131",
@@ -1389,7 +1504,8 @@
       "Use a border matching the vehicle color",
       "Rotate the placard to change its appearance"
     ],
-    "why": "A contrasting outer border is an alternative to a contrasting mounting background."
+    "why": "A contrasting outer border is an alternative to a contrasting mounting background.",
+    "concept": "172.516(c)"
   },
   {
     "id": "M132",
@@ -1401,7 +1517,8 @@
       "RQ in place of the packing group",
       "RQ in place of the identification number"
     ],
-    "why": "The hazardous substance notation supplements the basic description rather than replacing its elements."
+    "why": "The hazardous substance notation supplements the basic description rather than replacing its elements.",
+    "concept": "172.203(c)"
   },
   {
     "id": "M133",
@@ -1413,7 +1530,8 @@
       "Replace the proper shipping name with Limited Quantity",
       "Add Limited Quantity instead of the hazard class"
     ],
-    "why": "The limited-quantity notation follows the basic description when a shipping paper is required."
+    "why": "The limited-quantity notation follows the basic description when a shipping paper is required.",
+    "concept": "172.203(b)"
   },
   {
     "id": "M134",
@@ -1425,7 +1543,8 @@
       "Quantity unknown",
       "Bulk liquid without any quantity indication"
     ],
-    "why": "Bulk packages may use a count or other indication of total quantity rather than a measured mass or volume."
+    "why": "Bulk packages may use a count or other indication of total quantity rather than a measured mass or volume.",
+    "concept": "172.202(a)"
   },
   {
     "id": "M135",
@@ -1437,7 +1556,8 @@
       "Yes, PG I must be added",
       "Yes, PG III must be added"
     ],
-    "why": "Entries without an assigned packing group are excepted from the packing-group entry requirement."
+    "why": "Entries without an assigned packing group are excepted from the packing-group entry requirement.",
+    "concept": "172.202(a)"
   },
   {
     "id": "M136",
@@ -1449,7 +1569,8 @@
       "No, the engine must always be stopped",
       "Yes, solely because the truck has a diesel engine"
     ],
-    "why": "The pump-operation exception applies independently of the cold-weather diesel exception."
+    "why": "The pump-operation exception applies independently of the cold-weather diesel exception.",
+    "concept": "177.837(a)"
   },
   {
     "id": "M137",
@@ -1461,7 +1582,8 @@
       "The engine may run only if the temperature rises above 10°F",
       "Only gasoline engines may remain running"
     ],
-    "why": "The cold-weather diesel exception applies at or below 10°F."
+    "why": "The cold-weather diesel exception applies at or below 10°F.",
+    "concept": "177.837(a)"
   },
   {
     "id": "M138",
@@ -1473,7 +1595,8 @@
       "As soon as liquid flow stops",
       "As soon as the first filling hole is closed"
     ],
-    "why": "The required electrical bond remains connected until all filling holes are closed."
+    "why": "The required electrical bond remains connected until all filling holes are closed.",
+    "concept": "177.837(c)"
   },
   {
     "id": "M139",
@@ -1485,7 +1608,8 @@
       "While liquid is still flowing at a reduced rate",
       "Immediately after the pump is switched on"
     ],
-    "why": "The closed connection must remain intact until transfer flow is finished."
+    "why": "The closed connection must remain intact until transfer flow is finished.",
+    "concept": "177.837(c)"
   },
   {
     "id": "M140",
@@ -1497,7 +1621,8 @@
       "Move within 25 feet of the tank but keep ten-minute checks",
       "Observe only the receiving container every five minutes"
     ],
-    "why": "The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes."
+    "why": "The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes.",
+    "concept": "177.837(d)"
   },
   {
     "id": "M141",
@@ -1509,7 +1634,8 @@
       "DOT-E followed by the truck registration",
       "The permit number in place of the UN number"
     ],
-    "why": "A current special permit requires its designated notation linked to the shipment description."
+    "why": "A current special permit requires its designated notation linked to the shipment description.",
+    "concept": "172.203(a)"
   },
   {
     "id": "M142",
@@ -1521,7 +1647,8 @@
       "The manufacturer's name in parentheses",
       "The driver's name beside RQ"
     ],
-    "why": "RQ does not replace the required identification of the substance."
+    "why": "RQ does not replace the required identification of the substance.",
+    "concept": "172.203(c)"
   },
   {
     "id": "M143",
@@ -1533,7 +1660,8 @@
       "The substances with 100- and 1,000-pound reportable quantities",
       "Any two selected by the driver"
     ],
-    "why": "The two substances with the smallest reportable quantities must be included."
+    "why": "The two substances with the smallest reportable quantities must be included.",
+    "concept": "172.203(c)"
   },
   {
     "id": "M144",
@@ -1545,7 +1673,8 @@
       "The radiation detector brand",
       "The driver's exposure history"
     ],
-    "why": "Radioactive shipping descriptions include the applicable radionuclide identity."
+    "why": "Radioactive shipping descriptions include the applicable radionuclide identity.",
+    "concept": "172.203(d)"
   },
   {
     "id": "M145",
@@ -1557,7 +1686,8 @@
       "Exclusive use",
       "Limited quantity"
     ],
-    "why": "Special-form status must be stated unless already included in the proper shipping name."
+    "why": "Special-form status must be stated unless already included in the proper shipping name.",
+    "concept": "172.203(d)"
   },
   {
     "id": "M146",
@@ -1569,79 +1699,86 @@
       "Replace activity with package gross weight",
       "Keep curies alone because the shipment is domestic"
     ],
-    "why": "The required activity entry uses SI units; customary units may supplement them."
+    "why": "The required activity entry uses SI units; customary units may supplement them.",
+    "concept": "172.203(d)"
   },
   {
     "id": "M147",
-    "topic": "B",
-    "ref": "177.842(a)",
-    "q": "A nonexclusive-use truck carries radioactive packages with transport indexes of 18, 17 and 16. May the driver accept all three in that vehicle?",
-    "correct": "No, their combined index is 51, above the limit",
+    "topic": "L",
+    "ref": "177.834(a)",
+    "q": "A driver finds heavy freight positioned so it could strike secured hazardous material packages during braking. What should be corrected?",
+    "correct": "Secure the freight to prevent damaging movement",
     "alternatives": [
-      "Yes, because each package is below 50",
-      "Yes, because the average index is 17"
+      "Move the shipping papers closer to the driver",
+      "Add a second placard to the trailer"
     ],
-    "why": "For this operation the combined transport index cannot exceed 50."
+    "why": "Packages must be secured against movement and protected against damage under normal transportation conditions.",
+    "concept": "177.834(a)"
   },
   {
     "id": "M148",
-    "topic": "B",
-    "ref": "177.842(b)(1)",
-    "q": "Two RADIOACTIVE YELLOW-II packages have transport indexes of 2 and 4. Which index should be used to determine separation from an occupied cab?",
-    "correct": "6",
+    "topic": "P",
+    "ref": "172.604(a)(2)",
+    "q": "A driver calls the emergency response number and reaches a person who cannot provide information or immediately connect to someone who can. What is wrong?",
+    "correct": "The number must reach a knowledgeable person or someone with immediate access to one",
     "alternatives": [
-      "4",
-      "3"
+      "The number must reach the consignee personally",
+      "The number must reach the driver's supervisor personally"
     ],
-    "why": "Use the sum of the indexes, not the highest or average."
+    "why": "The emergency telephone number must provide access to knowledgeable emergency response assistance.",
+    "concept": "172.604(a)"
   },
   {
     "id": "M149",
-    "topic": "B",
-    "ref": "177.842(b)",
-    "q": "A truck carries RADIOACTIVE YELLOW-III packages with a combined transport index of 8. The nearest package is two feet from the continuously occupied cab. What minimum separation is required by the table?",
-    "correct": "Three feet",
+    "topic": "E",
+    "ref": "172.602(a)(7)",
+    "q": "A driver's emergency response information lists health hazards but omits preliminary first aid measures. What is missing?",
+    "correct": "Preliminary first aid measures",
     "alternatives": [
-      "Two feet",
-      "Six feet"
+      "The driver's medical examination record",
+      "The consignee's employee training schedule"
     ],
-    "why": "The table's 5.1–10.0 index band requires three feet from occupied areas."
+    "why": "Preliminary first aid measures are required emergency response information.",
+    "concept": "172.602(a)"
   },
   {
     "id": "M150",
-    "topic": "B",
-    "ref": "177.842(b)",
-    "q": "A radioactive shipment has a total transport index of 3 and will travel six hours beside a marked package of undeveloped film. What minimum separation does the table specify?",
-    "correct": "Six feet",
+    "topic": "E",
+    "ref": "172.602(a)(5)",
+    "q": "A driver receives emergency response information that covers fire and spill control but omits immediate precautions in the event of an accident. What should be requested?",
+    "correct": "Immediate precautions to take in an accident or incident",
     "alternatives": [
-      "Two feet",
-      "Four feet"
+      "The consignee's inventory reconciliation procedure",
+      "The manufacturer's product warranty"
     ],
-    "why": "Use the 1.1–5.0 index band and the four-to-eight-hour transit column."
+    "why": "Emergency response information must include immediate precautions in the event of an accident or incident.",
+    "concept": "172.602(a)"
   },
   {
     "id": "M151",
-    "topic": "B",
-    "ref": "177.842(b)",
-    "q": "A truck carrying RADIOACTIVE YELLOW-II packages has an animal in a continuously occupied area near the cargo. Does the separation table apply to that area?",
-    "correct": "Yes, occupied animal areas are included",
+    "topic": "E",
+    "ref": "172.602(a)(3)",
+    "q": "Emergency response information for a hazardous material describes its immediate health hazards but not its fire or explosion risks. Which information is missing?",
+    "correct": "Risks of fire or explosion",
     "alternatives": [
-      "No, it applies only to the driver's seat",
-      "No, it applies only to undeveloped film"
+      "The original purchase price",
+      "The package manufacturer's address"
     ],
-    "why": "The separation rule protects occupied areas including those occupied by animals."
+    "why": "Required emergency response information includes risks of fire or explosion.",
+    "concept": "172.602(a)"
   },
   {
     "id": "M152",
     "topic": "L",
-    "ref": "177.842(c)",
-    "q": "A shipment of low specific activity radioactive material contains loose material that could scatter if improperly loaded. What loading objective applies?",
-    "correct": "Prevent spillage and scattering",
+    "ref": "177.834(b)",
+    "q": "A driver finds packages bearing required orientation arrows loaded upside down. The closures are intact. What must happen before transport?",
+    "correct": "Reorient the packages as indicated by the arrows",
     "alternatives": [
-      "Keep the load near the cab for observation",
-      "Allow loose material to spread evenly"
+      "Leave them inverted if the closures are tight",
+      "Remove the arrows if the packages are secured"
     ],
-    "why": "The loading arrangement must prevent dispersal of loose material."
+    "why": "Packages bearing required orientation markings must be loaded in the indicated orientation.",
+    "concept": "177.834(b)"
   },
   {
     "id": "M153",
@@ -1653,7 +1790,8 @@
       "Only a second copy of the contact list",
       "A generic delivery schedule"
     ],
-    "why": "The required instructions cover cargo nature, contacts and emergency precautions."
+    "why": "The required instructions cover cargo nature, contacts and emergency precautions.",
+    "concept": "397.19(a)"
   },
   {
     "id": "M154",
@@ -1665,7 +1803,8 @@
       "Yes, if dispatch can read them over the phone",
       "Yes, if the route plan remains in the cab"
     ],
-    "why": "The rule requires possession as well as familiarity and compliance."
+    "why": "The rule requires possession as well as familiarity and compliance.",
+    "concept": "397.19(c)"
   },
   {
     "id": "M155",
@@ -1677,7 +1816,8 @@
       "Yes, whenever the engine is running",
       "Yes, whenever the vehicle contains hazardous materials"
     ],
-    "why": "The definition excludes a vehicle safely halted off or beside the highway."
+    "why": "The definition excludes a vehicle safely halted off or beside the highway.",
+    "concept": "392.80(c)"
   },
   {
     "id": "M156",
@@ -1689,7 +1829,8 @@
       "Yes, because the engine is off",
       "Yes, if the call ends before the light changes"
     ],
-    "why": "A temporary stop at a traffic signal does not remove the hand-held phone restriction."
+    "why": "A temporary stop at a traffic signal does not remove the hand-held phone restriction.",
+    "concept": "392.82(b)"
   },
   {
     "id": "M157",
@@ -1701,7 +1842,8 @@
       "Sending a routine delivery update to dispatch",
       "Sending a customer an estimated arrival time"
     ],
-    "why": "The exception is limited to necessary communication with law enforcement or emergency services; stop safely whenever possible."
+    "why": "The exception is limited to necessary communication with law enforcement or emergency services; stop safely whenever possible.",
+    "concept": "392.80(d)"
   },
   {
     "id": "M158",
@@ -1713,7 +1855,8 @@
       "No, unless a person is hospitalized",
       "No, unless a highway closes for an hour"
     ],
-    "why": "Radioactive-material breakage independently triggers the telephone report."
+    "why": "Radioactive-material breakage independently triggers the telephone report.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M159",
@@ -1725,7 +1868,8 @@
       "No, unless evacuation lasts an hour",
       "No, unless the shipment is radioactive"
     ],
-    "why": "The infectious-substance spill criterion does not depend on evacuation."
+    "why": "The infectious-substance spill criterion does not depend on evacuation.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M160",
@@ -1737,7 +1881,8 @@
       "No, the threshold is 1,000 liters",
       "No, marine pollutant reporting applies only at sea"
     ],
-    "why": "The transportation incident rule includes liquid marine pollutant releases above 450 liters."
+    "why": "The transportation incident rule includes liquid marine pollutant releases above 450 liters.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M161",
@@ -1749,7 +1894,8 @@
       "Wait until a listed numerical threshold is reached",
       "Report only to the consignee"
     ],
-    "why": "The judgment-based reporting provision covers serious incidents outside the other listed criteria."
+    "why": "The judgment-based reporting provision covers serious incidents outside the other listed criteria.",
+    "concept": "171.15(b)"
   },
   {
     "id": "M162",
@@ -1761,7 +1907,8 @@
       "Yes, if the NRC issues a reference number",
       "Yes, if no injury occurred"
     ],
-    "why": "The telephone report and detailed report are separate obligations."
+    "why": "The telephone report and detailed report are separate obligations.",
+    "concept": "171.15(c)"
   },
   {
     "id": "M163",
@@ -1773,7 +1920,8 @@
       "Yes, all for-hire shipments require certification",
       "Yes, the exception applies only to nonbulk packages"
     ],
-    "why": "Non-waste bulk shipments in a cargo tank supplied by the carrier qualify for the certification exception."
+    "why": "Non-waste bulk shipments in a cargo tank supplied by the carrier qualify for the certification exception.",
+    "concept": "177.817(b)"
   },
   {
     "id": "M164",
@@ -1785,7 +1933,8 @@
       "Yes, if the package weighs less than 454 kg",
       "Yes, if the package is not bulk"
     ],
-    "why": "The ordinary weight exemption is restricted to Table 2 materials."
+    "why": "The ordinary weight exemption is restricted to Table 2 materials.",
+    "concept": "placard-table"
   },
   {
     "id": "M165",
@@ -1797,6 +1946,7 @@
       "DANGEROUS",
       "CLASS 9"
     ],
-    "why": "The Table 1 radioactive category includes packages requiring the YELLOW-III label."
+    "why": "The Table 1 radioactive category includes packages requiring the YELLOW-III label.",
+    "concept": "placard-table"
   }
 ]

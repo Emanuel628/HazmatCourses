@@ -9,7 +9,8 @@
       "Class 2",
       "Class 8"
     ],
-    "why": "Class 3 is the liquid fire hazard class. Class 2 covers gases and Class 8 covers corrosives."
+    "why": "Class 3 is the liquid fire hazard class. Class 2 covers gases and Class 8 covers corrosives.",
+    "concept": "173.120(a)"
   },
   {
     "id": "E002",
@@ -21,7 +22,8 @@
       "Vehicle inspection report",
       "Written route plan"
     ],
-    "why": "The shipping paper carries the required load description. A route plan tells you where to drive."
+    "why": "The shipping paper carries the required load description. A route plan tells you where to drive.",
+    "concept": "177.817(a)"
   },
   {
     "id": "E003",
@@ -33,7 +35,8 @@
       "Class 5",
       "Class 7"
     ],
-    "why": "Class 8 covers corrosives. They can destroy skin tissue or, in some cases, severely corrode metal."
+    "why": "Class 8 covers corrosives. They can destroy skin tissue or, in some cases, severely corrode metal.",
+    "concept": "173.136(a)"
   },
   {
     "id": "E004",
@@ -45,7 +48,8 @@
       "The total weight of the load",
       "The packing group of each package"
     ],
-    "why": "A placard gives a visible warning about a hazard. Look to the shipping paper for shipment details."
+    "why": "A placard gives a visible warning about a hazard. Look to the shipping paper for shipment details.",
+    "concept": "172.504(a)"
   },
   {
     "id": "E006",
@@ -57,7 +61,8 @@
       "Class 3",
       "Class 4"
     ],
-    "why": "The three divisions of Class 2 distinguish gas hazards, including fire and poison risks."
+    "why": "The three divisions of Class 2 distinguish gas hazards, including fire and poison risks.",
+    "concept": "173.115"
   },
   {
     "id": "E007",
@@ -69,7 +74,8 @@
       "5.2",
       "4.1"
     ],
-    "why": "An oxidizer can help other materials burn. Division 5.2 covers organic peroxides."
+    "why": "An oxidizer can help other materials burn. Division 5.2 covers organic peroxides.",
+    "concept": "173.127(a)"
   },
   {
     "id": "E008",
@@ -81,7 +87,8 @@
       "Class 6",
       "Class 9"
     ],
-    "why": "The class table lists radioactive material under Class 7. A radiation reading alone cannot settle classification."
+    "why": "The class table lists radioactive material under Class 7. A radiation reading alone cannot settle classification.",
+    "concept": "173.2"
   },
   {
     "id": "E009",
@@ -93,7 +100,8 @@
       "The design of the shipping container",
       "The transport company’s registration"
     ],
-    "why": "The number points to a material entry in column 4. Some entries cover more than one product."
+    "why": "The number points to a material entry in column 4. Some entries cover more than one product.",
+    "concept": "172.101(e)"
   },
   {
     "id": "E010",
@@ -105,7 +113,8 @@
       "6 drums",
       "Packing Group II"
     ],
-    "why": "120 liters expresses volume with a unit of measurement. The general highway quantity rule permits mass or volume, subject to applicable exceptions; package count is a separate entry."
+    "why": "120 liters expresses volume with a unit of measurement. The general highway quantity rule permits mass or volume, subject to applicable exceptions; package count is a separate entry.",
+    "concept": "172.202(a)"
   },
   {
     "id": "E011",
@@ -117,7 +126,8 @@
       "6.1",
       "2.3"
     ],
-    "why": "Division 6.2 covers materials known or reasonably expected to contain pathogens. Division 6.1 is for poisons."
+    "why": "Division 6.2 covers materials known or reasonably expected to contain pathogens. Division 6.1 is for poisons.",
+    "concept": "173.134(a)"
   },
   {
     "id": "E012",
@@ -129,7 +139,8 @@
       "2.2",
       "2.3"
     ],
-    "why": "A 2.1 entry warns of a gas that can catch fire. The other gas divisions describe different hazards."
+    "why": "A 2.1 entry warns of a gas that can catch fire. The other gas divisions describe different hazards.",
+    "concept": "173.115(a)"
   },
   {
     "id": "E013",
@@ -141,7 +152,8 @@
       "Put it directly behind the inspection report",
       "File it by delivery time with other papers"
     ],
-    "why": "Responders need to find the right paper quickly. Sorting by delivery time gives them no clear signal."
+    "why": "Responders need to find the right paper quickly. Sorting by delivery time gives them no clear signal.",
+    "concept": "177.817(e)"
   },
   {
     "id": "E014",
@@ -153,7 +165,8 @@
       "The driver’s medical history",
       "Annual workplace injury rates"
     ],
-    "why": "Responders need to know what harm exposure to this material could cause right away."
+    "why": "Responders need to know what harm exposure to this material could cause right away.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E015",
@@ -165,7 +178,8 @@
       "Type of container",
       "Maximum shipment weight"
     ],
-    "why": "The group describes danger. The package design and allowed quantity are separate checks."
+    "why": "The group describes danger. The package design and allowed quantity are separate checks.",
+    "concept": "171.8"
   },
   {
     "id": "E016",
@@ -177,7 +191,8 @@
       "5.1",
       "4.2"
     ],
-    "why": "Organic peroxides belong in Division 5.2. Do not group them with 5.1 oxidizers just because both are in Class 5."
+    "why": "Organic peroxides belong in Division 5.2. Do not group them with 5.1 oxidizers just because both are in Class 5.",
+    "concept": "173.128(a)"
   },
   {
     "id": "E017",
@@ -189,7 +204,8 @@
       "Class 7",
       "Class 5"
     ],
-    "why": "Class 9 covers certain transport hazards outside the other classes. It does not mean harmless."
+    "why": "Class 9 covers certain transport hazards outside the other classes. It does not mean harmless.",
+    "concept": "173.140"
   },
   {
     "id": "E018",
@@ -201,7 +217,8 @@
       "Ignore it unless a package is visibly leaking",
       "Wait until the next scheduled training session"
     ],
-    "why": "Security awareness includes recognizing and responding to potential transportation security threats. Drivers should follow their carrier's procedures promptly."
+    "why": "Security awareness includes recognizing and responding to potential transportation security threats. Drivers should follow their carrier's procedures promptly.",
+    "concept": "172.704(a)"
   },
   {
     "id": "E019",
@@ -213,7 +230,8 @@
       "Only against movement toward the cab",
       "Only against tipping while parked"
     ],
-    "why": "Braking and turns can shift cargo in several directions. Protect the packages and fittings against damage."
+    "why": "Braking and turns can shift cargo in several directions. Protect the packages and fittings against damage.",
+    "concept": "177.834(a)"
   },
   {
     "id": "E020",
@@ -225,7 +243,8 @@
       "Does this load need a shipping paper?",
       "Which packing group applies to the load?"
     ],
-    "why": "Compare the hazards in the table before loading. Other rules may impose further limits."
+    "why": "Compare the hazards in the table before loading. Other rules may impose further limits.",
+    "concept": "177.848(d)"
   },
   {
     "id": "E021",
@@ -237,7 +256,8 @@
       "Class 4",
       "Class 5"
     ],
-    "why": "The class table groups explosives under Class 1. The division gives more detail about the hazard."
+    "why": "The class table groups explosives under Class 1. The division gives more detail about the hazard.",
+    "concept": "173.2"
   },
   {
     "id": "E022",
@@ -249,7 +269,8 @@
       "6.2",
       "2.3"
     ],
-    "why": "Division 2.3 covers gases poisonous by inhalation. Division 6.2 is for infectious substances."
+    "why": "Division 2.3 covers gases poisonous by inhalation. Division 6.2 is for infectious substances.",
+    "concept": "173.132(a)"
   },
   {
     "id": "E023",
@@ -261,7 +282,8 @@
       "Column 3",
       "Column 4"
     ],
-    "why": "Read the applicable name in upright type in column 2. Column 4 gives the identification number."
+    "why": "Read the applicable name in upright type in column 2. Column 4 gives the identification number.",
+    "concept": "172.101(c)"
   },
   {
     "id": "E024",
@@ -273,7 +295,8 @@
       "A return call from a trained person within one hour",
       "A recording that lists the shipper’s office hours"
     ],
-    "why": "A callback can delay emergency help. The person answering must have the knowledge and information or immediate access to someone who does."
+    "why": "A callback can delay emergency help. The person answering must have the knowledge and information or immediate access to someone who does.",
+    "concept": "172.604(a)"
   },
   {
     "id": "E026",
@@ -285,7 +308,8 @@
       "2.1",
       "2.3"
     ],
-    "why": "Division 2.2 distinguishes these gases from flammable gases and gases poisonous by inhalation. Pressure can still be dangerous."
+    "why": "Division 2.2 distinguishes these gases from flammable gases and gases poisonous by inhalation. Pressure can still be dangerous.",
+    "concept": "173.115(b)"
   },
   {
     "id": "E027",
@@ -297,7 +321,8 @@
       "2.1",
       "6.1"
     ],
-    "why": "The material is a gas, so use the Class 2 divisions. Division 2.3 flags the poisoning risk."
+    "why": "The material is a gas, so use the Class 2 divisions. Division 2.3 flags the poisoning risk.",
+    "concept": "173.115(c)"
   },
   {
     "id": "E028",
@@ -309,7 +334,8 @@
       "4.1",
       "4.3"
     ],
-    "why": "A Division 4.2 material may heat or ignite on its own under the conditions in the rule."
+    "why": "A Division 4.2 material may heat or ignite on its own under the conditions in the rule.",
+    "concept": "173.124(b)"
   },
   {
     "id": "E029",
@@ -321,7 +347,8 @@
       "4.2",
       "5.1"
     ],
-    "why": "Water contact can release dangerous gas from these materials. That is the distinctive hazard of 4.3."
+    "why": "Water contact can release dangerous gas from these materials. That is the distinctive hazard of 4.3.",
+    "concept": "173.124(c)"
   },
   {
     "id": "E030",
@@ -333,7 +360,8 @@
       "II",
       "III"
     ],
-    "why": "Group I is the highest danger level in this three-group system. Class numbers work differently."
+    "why": "Group I is the highest danger level in this three-group system. Class numbers work differently.",
+    "concept": "171.8"
   },
   {
     "id": "E031",
@@ -345,7 +373,8 @@
       "I",
       "II"
     ],
-    "why": "Group III is the lowest of the three degrees. Shipping requirements still apply."
+    "why": "Group III is the lowest of the three degrees. Shipping requirements still apply.",
+    "concept": "171.8"
   },
   {
     "id": "E032",
@@ -357,7 +386,8 @@
       "I",
       "III"
     ],
-    "why": "The middle group is II. Group I indicates greater danger and III indicates less."
+    "why": "The middle group is II. Group I indicates greater danger and III indicates less.",
+    "concept": "171.8"
   },
   {
     "id": "E033",
@@ -369,7 +399,8 @@
       "NA",
       "ID"
     ],
-    "why": "UN precedes the four digits. NA is a different prefix used for certain North American entries."
+    "why": "UN precedes the four digits. NA is a different prefix used for certain North American entries.",
+    "concept": "172.101(e)"
   },
   {
     "id": "E034",
@@ -381,7 +412,8 @@
       "Packing group",
       "Total quantity"
     ],
-    "why": "Read identification number, name, class or division, then packing group. Quantity is separate."
+    "why": "Read identification number, name, class or division, then packing group. Quantity is separate.",
+    "concept": "172.202(b)"
   },
   {
     "id": "E035",
@@ -393,7 +425,8 @@
       "Proper shipping name",
       "Hazard class"
     ],
-    "why": "The number comes before the name. Any separate HM column sits outside the basic description."
+    "why": "The number comes before the name. Any separate HM column sits outside the basic description.",
+    "concept": "172.202(b)"
   },
   {
     "id": "E036",
@@ -405,7 +438,8 @@
       "Product brand",
       "Carrier’s trade name"
     ],
-    "why": "The required name matches the regulated description. A brand alone may cover many different formulas."
+    "why": "The required name matches the regulated description. A brand alone may cover many different formulas.",
+    "concept": "172.301(a)"
   },
   {
     "id": "E037",
@@ -417,7 +451,8 @@
       "Vehicle placard",
       "Packing group mark alone"
     ],
-    "why": "A label warns about the contents of a package. A vehicle placard serves a different purpose."
+    "why": "A label warns about the contents of a package. A vehicle placard serves a different purpose.",
+    "concept": "172.400(a)"
   },
   {
     "id": "E038",
@@ -429,7 +464,8 @@
       "Only its class number",
       "Only its upper symbol"
     ],
-    "why": "Keep the whole label visible. The symbol and number both help identify the hazard."
+    "why": "Keep the whole label visible. The symbol and number both help identify the hazard.",
+    "concept": "172.406(f)"
   },
   {
     "id": "E039",
@@ -441,7 +477,8 @@
       "Square standing on a flat side",
       "Triangle with its point up"
     ],
-    "why": "A diamond label is a square turned so a corner points up. Special handling labels can differ."
+    "why": "A diamond label is a square turned so a corner points up. Special handling labels can differ.",
+    "concept": "172.407(c)"
   },
   {
     "id": "E040",
@@ -453,7 +490,8 @@
       "Behind a narrow ladder rail",
       "Under the edge of a rolled tarp"
     ],
-    "why": "Fittings can hide a warning. Mount the placard clear of these obstructions."
+    "why": "Fittings can hide a warning. Mount the placard clear of these obstructions.",
+    "concept": "172.516(c)"
   },
   {
     "id": "E041",
@@ -465,7 +503,8 @@
       "The receiver at destination",
       "The vehicle leasing company"
     ],
-    "why": "The offeror supplies the placards before or when offering the material. The carrier checks the display."
+    "why": "The offeror supplies the placards before or when offering the material. The carrier checks the display.",
+    "concept": "172.506(a)"
   },
   {
     "id": "E042",
@@ -477,7 +516,8 @@
       "The driver has loose placards in the cab",
       "The placards will be fitted at the first stop"
     ],
-    "why": "Carrying loose signs does not warn others. The required display must be in place before transport."
+    "why": "Carrying loose signs does not warn others. The required display must be in place before transport.",
+    "concept": "172.506(a)"
   },
   {
     "id": "E043",
@@ -489,7 +529,8 @@
       "Allow the cap to loosen as the load vibrates",
       "Rely on the outer wrap to hold the cap shut"
     ],
-    "why": "A closure must stay effective through normal movement and changes in temperature and pressure."
+    "why": "A closure must stay effective through normal movement and changes in temperature and pressure.",
+    "concept": "173.24(f)"
   },
   {
     "id": "E045",
@@ -501,7 +542,8 @@
       "Load it upright with absorbent pads below it",
       "Add stretch wrap and put it near the door"
     ],
-    "why": "The leaking drum cannot go as an ordinary intact package. Keep clear and notify trained staff. A pad or wrap cannot restore containment."
+    "why": "The leaking drum cannot go as an ordinary intact package. Keep clear and notify trained staff. A pad or wrap cannot restore containment.",
+    "concept": "173.24(b)"
   },
   {
     "id": "E046",
@@ -513,7 +555,8 @@
       "One designed to support the package base",
       "One designed to protect the drum rim"
     ],
-    "why": "Loading and unloading tools must not damage the container or impair its closure. Either kind of damage can compromise containment."
+    "why": "Loading and unloading tools must not damage the container or impair its closure. Either kind of damage can compromise containment.",
+    "concept": "177.834(f)"
   },
   {
     "id": "E047",
@@ -525,7 +568,8 @@
       "Separate them with an empty pallet",
       "Place them at opposite ends of the trailer"
     ],
-    "why": "X bars the combination under the table rule. Distance inside one trailer does not resolve it."
+    "why": "X bars the combination under the table rule. Distance inside one trailer does not resolve it.",
+    "concept": "177.848(e)"
   },
   {
     "id": "E048",
@@ -537,7 +581,8 @@
       "A different shipping paper for each product",
       "A separate vehicle in every case"
     ],
-    "why": "O allows joint loading only under the required separation conditions. Read the full rule for special cases."
+    "why": "O allows joint loading only under the required separation conditions. Read the full rule for special cases.",
+    "concept": "177.848(e)"
   },
   {
     "id": "E054",
@@ -549,7 +594,8 @@
       "The nearest fire station’s staffing level",
       "The date of the last warehouse fire drill"
     ],
-    "why": "Responders need material-specific fire guidance. This information alone does not train a driver to fight a fire."
+    "why": "Responders need material-specific fire guidance. This information alone does not train a driver to fight a fire.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E055",
@@ -561,7 +607,8 @@
       "The final cleanup invoice process",
       "The carrier’s annual incident totals"
     ],
-    "why": "The information guides the initial response. Follow your emergency procedures and stay within your training."
+    "why": "The information guides the initial response. Follow your emergency procedures and stay within your training.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E056",
@@ -573,7 +620,8 @@
       "A list of the driver’s medications",
       "Long-term treatment schedules"
     ],
-    "why": "First aid concerns the first steps after exposure. Long-term care is a separate matter."
+    "why": "First aid concerns the first steps after exposure. Long-term care is a separate matter.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E057",
@@ -585,7 +633,8 @@
       "Only while the truck is moving",
       "Only during the shipper’s business hours"
     ],
-    "why": "An incident can occur during a transport stop. The number must work during those periods too."
+    "why": "An incident can occur during a transport stop. The number must work during those periods too.",
+    "concept": "172.604(a)"
   },
   {
     "id": "E058",
@@ -597,7 +646,8 @@
       "Within reach after unbuckling and standing",
       "In a locked box behind the seat"
     ],
-    "why": "The driver must be able to reach it while restrained. It must also be visible to someone entering or in the inside driver’s door holder."
+    "why": "The driver must be able to reach it while restrained. It must also be visible to someone entering or in the inside driver’s door holder.",
+    "concept": "papers-driving"
   },
   {
     "id": "E059",
@@ -609,7 +659,8 @@
       "On the passenger seat or in the glove box",
       "In the sleeper or on the dashboard"
     ],
-    "why": "Responders have two specified places to check when the driver is away."
+    "why": "Responders have two specified places to check when the driver is away.",
+    "concept": "177.817(e)"
   },
   {
     "id": "E060",
@@ -621,7 +672,8 @@
       "List hazardous entries last without any other indication",
       "Sort all entries by weight without any other indication"
     ],
-    "why": "Putting hazmat first is one allowed method. Contrasting color or the prescribed HM column can also work."
+    "why": "Putting hazmat first is one allowed method. Contrasting color or the prescribed HM column can also work.",
+    "concept": "172.201(a)"
   },
   {
     "id": "E061",
@@ -633,7 +685,8 @@
       "PG",
       "UN"
     ],
-    "why": "An X flags the entry before its description. RQ may replace it when appropriate."
+    "why": "An X flags the entry before its description. RQ may replace it when appropriate.",
+    "concept": "172.201(a)"
   },
   {
     "id": "E062",
@@ -645,7 +698,8 @@
       "Carrier terminal code",
       "Shipper’s internal extension alone"
     ],
-    "why": "The caller may be outside the local area. A local number without its area code falls short."
+    "why": "The caller may be outside the local area. A local number without its area code falls short.",
+    "concept": "172.604(a)"
   },
   {
     "id": "E063",
@@ -657,7 +711,8 @@
       "The shortest route on a standard map",
       "The receiver’s preferred route in every case"
     ],
-    "why": "A delivery preference cannot override an applicable hazmat routing designation."
+    "why": "A delivery preference cannot override an applicable hazmat routing designation.",
+    "concept": "397.67(a)"
   },
   {
     "id": "E064",
@@ -669,7 +724,8 @@
       "Check only the direction of scheduled trains",
       "Start across when the truck ahead moves"
     ],
-    "why": "Check both directions yourself. A clear lane ahead does not tell you a train is absent."
+    "why": "Check both directions yourself. A clear lane ahead does not tell you a train is absent.",
+    "concept": "rail-stop"
   },
   {
     "id": "E065",
@@ -681,7 +737,8 @@
       "5 to 10 feet",
       "60 to 100 feet"
     ],
-    "why": "The range has two limits. Do not stop closer than 15 feet or farther than 50 feet."
+    "why": "The range has two limits. Do not stop closer than 15 feet or farther than 50 feet.",
+    "concept": "rail-stop"
   },
   {
     "id": "E066",
@@ -693,7 +750,8 @@
       "Shift up after the front axle crosses",
       "Shift down between the rails"
     ],
-    "why": "Select the gear before crossing. A shift on the tracks can interrupt movement."
+    "why": "Select the gear before crossing. A shift on the tracks can interrupt movement.",
+    "concept": "rail-stop"
   },
   {
     "id": "E067",
@@ -705,7 +763,8 @@
       "Engine idling with someone at the fill point",
       "Engine off with the driver watching from the cab"
     ],
-    "why": "Both conditions matter. A shut-down engine does not replace control at the fill point."
+    "why": "Both conditions matter. A shut-down engine does not replace control at the fill point.",
+    "concept": "397.15"
   },
   {
     "id": "E068",
@@ -717,7 +776,8 @@
       "On the vehicle and within 10 feet",
       "Only inside the cab and cargo area"
     ],
-    "why": "The restriction extends outside the vehicle. It also covers carrying a lighted cigarette, cigar or pipe."
+    "why": "The restriction extends outside the vehicle. It also covers carrying a lighted cigarette, cigar or pipe.",
+    "concept": "smoking"
   },
   {
     "id": "E069",
@@ -729,7 +789,8 @@
       "Only before the first trip of the week",
       "Only after driving a fixed number of miles"
     ],
-    "why": "Parking triggers another check. A mileage schedule alone can miss a required inspection."
+    "why": "Parking triggers another check. A mileage schedule alone can miss a required inspection.",
+    "concept": "tire-inspection"
   },
   {
     "id": "E070",
@@ -741,7 +802,8 @@
       "Wait until the tire feels cool",
       "Record the tire number and continue"
     ],
-    "why": "Have the hot tire removed immediately and placed safely away. Do not drive again until the cause has been corrected."
+    "why": "Have the hot tire removed immediately and placed safely away. Do not drive again until the cause has been corrected.",
+    "concept": "tire-inspection"
   },
   {
     "id": "E076",
@@ -753,7 +815,8 @@
       "Within 200 feet",
       "Within 300 feet"
     ],
-    "why": "Both distance and an unobstructed view matter. Being nearby behind a building does not count."
+    "why": "Both distance and an unobstructed view matter. Being nearby behind a building does not count.",
+    "concept": "attendance-definition"
   },
   {
     "id": "E077",
@@ -765,7 +828,8 @@
       "Awake in the sleeper berth",
       "Asleep in the driver’s seat"
     ],
-    "why": "The person on board must be awake and out of the sleeper berth."
+    "why": "The person on board must be awake and out of the sleeper berth.",
+    "concept": "attendance-definition"
   },
   {
     "id": "E078",
@@ -777,7 +841,8 @@
       "An invitation from the property owner",
       "A carrier sign designating truck parking"
     ],
-    "why": "A safe haven requires specific written approval from local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions must also be met."
+    "why": "A safe haven requires specific written approval from local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions must also be met.",
+    "concept": "397.5(d)"
   },
   {
     "id": "E079",
@@ -789,7 +854,8 @@
       "At least 3 feet",
       "Exactly 5 feet"
     ],
-    "why": "The restriction covers the traveled portion and the area within five feet. Other parking limits still apply."
+    "why": "The restriction covers the traveled portion and the area within five feet. Other parking limits still apply.",
+    "concept": "397.7(a)"
   },
   {
     "id": "E080",
@@ -801,7 +867,8 @@
       "Within 100 feet",
       "Within 25 feet"
     ],
-    "why": "The parking limit is 300 feet. The shorter distances apply to other rules."
+    "why": "The parking limit is 300 feet. The shorter distances apply to other rules.",
+    "concept": "397.11(b)"
   },
   {
     "id": "E081",
@@ -813,7 +880,8 @@
       "A fire crew can see the placards",
       "The shipment is below full tank capacity"
     ],
-    "why": "Check that you can pass safely without a stop near the fire. A visible placard does not make the road safe."
+    "why": "Check that you can pass safely without a stop near the fire. A visible placard does not make the road safe.",
+    "concept": "397.11(a)"
   },
   {
     "id": "E082",
@@ -825,7 +893,8 @@
       "On the two sides only",
       "At the front and rear only"
     ],
-    "why": "People approaching from any direction need a warning. Check exceptions for the vehicle involved."
+    "why": "People approaching from any direction need a warning. Check exceptions for the vehicle involved.",
+    "concept": "172.504(a)"
   },
   {
     "id": "E083",
@@ -837,7 +906,8 @@
       "Only on the rear of the trailer",
       "Inside the driver’s door"
     ],
-    "why": "A tractor can carry the front warning instead of or in addition to the front of the trailer."
+    "why": "A tractor can carry the front warning instead of or in addition to the front of the trailer.",
+    "concept": "172.516(b)"
   },
   {
     "id": "E084",
@@ -849,7 +919,8 @@
       "The placard printer",
       "The receiver"
     ],
-    "why": "Dirt and damage can hide a hazard. The carrier must maintain the display during the trip."
+    "why": "Dirt and damage can hide a hazard. The carrier must maintain the display during the trip.",
+    "concept": "172.516(c)"
   },
   {
     "id": "E085",
@@ -861,7 +932,8 @@
       "Vertically from bottom to top",
       "Along the sloping edge"
     ],
-    "why": "The diamond tilts but the words and authorized numbers read horizontally."
+    "why": "The diamond tilts but the words and authorized numbers read horizontally.",
+    "concept": "172.516(c)"
   },
   {
     "id": "E086",
@@ -873,7 +945,8 @@
       "On opposite ends only",
       "On different packages"
     ],
-    "why": "Required primary and subsidiary labels must be next to each other. Placement within 6 inches (150 mm) satisfies this requirement."
+    "why": "Required primary and subsidiary labels must be next to each other. Placement within 6 inches (150 mm) satisfies this requirement.",
+    "concept": "172.406(c)"
   },
   {
     "id": "E087",
@@ -885,7 +958,8 @@
       "A Class 9 placard is required on every load",
       "A DANGEROUS placard must always replace it"
     ],
-    "why": "This domestic placard exception does not remove required bulk identification numbers."
+    "why": "This domestic placard exception does not remove required bulk identification numbers.",
+    "concept": "172.504(f)"
   },
   {
     "id": "E088",
@@ -897,7 +971,8 @@
       "Face the arrows toward the rear doors",
       "Use the arrows only during loading"
     ],
-    "why": "The package must stay correctly oriented for the entire trip."
+    "why": "The package must stay correctly oriented for the entire trip.",
+    "concept": "177.834(b)"
   },
   {
     "id": "E089",
@@ -909,7 +984,8 @@
       "Shift to neutral and rely on the dock surface",
       "Leave the brake released for dock adjustments"
     ],
-    "why": "A truck that moves during transfer can damage hoses or packages. The brake is part of the required precautions."
+    "why": "A truck that moves during transfer can damage hoses or packages. The brake is part of the required precautions.",
+    "concept": "177.834(e)"
   },
   {
     "id": "E090",
@@ -921,7 +997,8 @@
       "The materials must be in separate vehicles",
       "Both materials are exempt from all rules"
     ],
-    "why": "A blank cell answers only the table question. Check other restrictions before loading."
+    "why": "A blank cell answers only the table question. Check other restrictions before loading.",
+    "concept": "177.848(e)"
   },
   {
     "id": "E091",
@@ -933,7 +1010,8 @@
       "The packing group column",
       "The placarding weight table"
     ],
-    "why": "Class 1 combinations need a compatibility check. Placard weight cannot settle it."
+    "why": "Class 1 combinations need a compatibility check. Placard weight cannot settle it.",
+    "concept": "177.848(e)"
   },
   {
     "id": "E092",
@@ -945,7 +1023,8 @@
       "State licensing office",
       "Nearest weigh station"
     ],
-    "why": "This federal report is separate from getting emergency help at the scene."
+    "why": "This federal report is separate from getting emergency help at the scene.",
+    "concept": "171.15(a)"
   },
   {
     "id": "E093",
@@ -957,7 +1036,8 @@
       "Within 24 hours of returning to the terminal",
       "Within 30 days of discovery"
     ],
-    "why": "Twelve hours is the outer limit for the call. Do not wait for the written report."
+    "why": "Twelve hours is the outer limit for the call. Do not wait for the written report.",
+    "concept": "171.15(a)"
   },
   {
     "id": "E094",
@@ -969,7 +1049,8 @@
       "Within 90 days of delivery",
       "By the next annual inspection"
     ],
-    "why": "The detailed report has a separate deadline. An immediate telephone notice may also be required."
+    "why": "The detailed report has a separate deadline. An immediate telephone notice may also be required.",
+    "concept": "171.16(a)"
   },
   {
     "id": "E095",
@@ -981,7 +1062,8 @@
       "At the next scheduled fuel stop",
       "At the end of the route"
     ],
-    "why": "Repair, replace or properly inflate the tire before driving. The rule permits movement to the nearest safe place for that work; it does not permit continuing the normal route."
+    "why": "Repair, replace or properly inflate the tire before driving. The rule permits movement to the nearest safe place for that work; it does not permit continuing the normal route.",
+    "concept": "tire-inspection"
   },
   {
     "id": "E096",
@@ -993,7 +1075,8 @@
       "Annual facility audit",
       "Warehouse inventory count"
     ],
-    "why": "Drivers must know how to check the vehicle before starting a trip."
+    "why": "Drivers must know how to check the vehicle before starting a trip.",
+    "concept": "177.816(a)"
   },
   {
     "id": "E097",
@@ -1005,7 +1088,8 @@
       "Class 3 liquid alone",
       "Division 2.2 gas alone"
     ],
-    "why": "The written plan rule identifies Divisions 1.1, 1.2 and 1.3. Other routing rules may still apply."
+    "why": "The written plan rule identifies Divisions 1.1, 1.2 and 1.3. Other routing rules may still apply.",
+    "concept": "397.67(d)"
   },
   {
     "id": "E098",
@@ -1017,7 +1101,8 @@
       "Only the height of the cab",
       "The distance to the next fuel stop"
     ],
-    "why": "Section 177.804(b)(1) requires compliance with §392.12: ensure enough space beyond the tracks for the entire commercial motor vehicle to cross without stopping."
+    "why": "Section 177.804(b)(1) requires compliance with §392.12: ensure enough space beyond the tracks for the entire commercial motor vehicle to cross without stopping.",
+    "concept": "177.804(b)"
   },
   {
     "id": "E099",
@@ -1029,7 +1114,8 @@
       "Like an unused clean drum",
       "Like an overpack with no contents"
     ],
-    "why": "Residue can still pose a hazard after unloading. Check the full empty packaging rule."
+    "why": "Residue can still pose a hazard after unloading. Check the full empty packaging rule.",
+    "concept": "173.29(a)"
   },
   {
     "id": "E112",
@@ -1041,7 +1127,8 @@
       "The final receiver",
       "The vehicle maintenance shop"
     ],
-    "why": "Waiting until delivery misses the acceptance check."
+    "why": "Waiting until delivery misses the acceptance check.",
+    "concept": "177.817(b)"
   },
   {
     "id": "E114",
@@ -1053,7 +1140,8 @@
       "Designing a cargo tank",
       "Manufacturing a drum"
     ],
-    "why": "Drivers need to know how cargo is handled and kept in place."
+    "why": "Drivers need to know how cargo is handled and kept in place.",
+    "concept": "177.816(a)"
   },
   {
     "id": "E115",
@@ -1065,7 +1153,8 @@
       "Any delivery with a paper invoice",
       "Every trip by a driver who holds an endorsement"
     ],
-    "why": "The rule turns on the operation and load. Having an endorsement does not make an empty delivery van subject to it."
+    "why": "The rule turns on the operation and load. Having an endorsement does not make an empty delivery van subject to it.",
+    "concept": "397.1(a)"
   },
   {
     "id": "E116",
@@ -1077,7 +1166,8 @@
       "Carry a copy instead of learning the rules",
       "Wait for an inspector to explain the rules"
     ],
-    "why": "Keeping reference material does not replace the duty to understand and follow the rules."
+    "why": "Keeping reference material does not replace the duty to understand and follow the rules.",
+    "concept": "397.1(b)"
   },
   {
     "id": "E117",
@@ -1089,7 +1179,8 @@
       "1.2",
       "1.4"
     ],
-    "why": "A mass explosion affects almost the whole load at once. Division 1.2 has a projection hazard instead."
+    "why": "A mass explosion affects almost the whole load at once. Division 1.2 has a projection hazard instead.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E118",
@@ -1101,7 +1192,8 @@
       "1.1",
       "1.5"
     ],
-    "why": "The key feature of 1.2 is dangerous flying material without a mass explosion."
+    "why": "The key feature of 1.2 is dangerous flying material without a mass explosion.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E119",
@@ -1113,7 +1205,8 @@
       "1.1",
       "1.6"
     ],
-    "why": "The fire hazard combined with minor blast or projection effects distinguishes 1.3."
+    "why": "The fire hazard combined with minor blast or projection effects distinguishes 1.3.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E120",
@@ -1125,7 +1218,8 @@
       "1.2",
       "1.5"
     ],
-    "why": "The package generally limits the effects. Minor still means a hazard exists."
+    "why": "The package generally limits the effects. Minor still means a hazard exists.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E121",
@@ -1137,7 +1231,8 @@
       "1.6",
       "1.4"
     ],
-    "why": "Low sensitivity affects how easily an event starts. It does not rule out a mass explosion."
+    "why": "Low sensitivity affects how easily an event starts. It does not rule out a mass explosion.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E122",
@@ -1149,7 +1244,8 @@
       "1.5",
       "1.1"
     ],
-    "why": "Division 1.5 retains a mass explosion hazard. Division 1.6 does not."
+    "why": "Division 1.5 retains a mass explosion hazard. Division 1.6 does not.",
+    "concept": "173.50(b)"
   },
   {
     "id": "E123",
@@ -1161,7 +1257,8 @@
       "4.2",
       "4.3"
     ],
-    "why": "Class 4 separates flammable solids from spontaneous heating and dangerous reactions with water."
+    "why": "Class 4 separates flammable solids from spontaneous heating and dangerous reactions with water.",
+    "concept": "173.124(a)"
   },
   {
     "id": "E127",
@@ -1173,7 +1270,8 @@
       "Any language the driver speaks",
       "Only the language used by the receiver"
     ],
-    "why": "A responder must be able to read the required English description on the transport copies."
+    "why": "A responder must be able to read the required English description on the transport copies.",
+    "concept": "172.201(a)"
   },
   {
     "id": "E128",
@@ -1185,7 +1283,8 @@
       "Whenever it fits a small form",
       "Whenever dispatch recognizes it"
     ],
-    "why": "Internal shorthand can hide the identity of a load from responders."
+    "why": "Internal shorthand can hide the identity of a load from responders.",
+    "concept": "172.201(a)"
   },
   {
     "id": "E129",
@@ -1197,7 +1296,8 @@
       "Number of remaining deliveries",
       "Number of pages containing only ordinary freight"
     ],
-    "why": "Number the pages in order and show the total on the first sheet so missing pages can be spotted."
+    "why": "Number the pages in order and show the total on the first sheet so missing pages can be spotted.",
+    "concept": "172.201(c)"
   },
   {
     "id": "E130",
@@ -1209,7 +1309,8 @@
       "The same ink for every entry with no other distinction",
       "A colored border around the whole sheet alone"
     ],
-    "why": "The basic description must contrast with ordinary freight descriptions when color is used. A reproduced shipping paper may use contrasting highlighting."
+    "why": "The basic description must contrast with ordinary freight descriptions when color is used. A reproduced shipping paper may use contrasting highlighting.",
+    "concept": "172.201(a)"
   },
   {
     "id": "E131",
@@ -1221,7 +1322,8 @@
       "Arabic numbers with a decimal",
       "A single performance letter such as Y"
     ],
-    "why": "Roman numerals identify the group. X, Y and Z on packaging describe test levels."
+    "why": "Roman numerals identify the group. X, Y and Z on packaging describe test levels.",
+    "concept": "172.202(a)"
   },
   {
     "id": "E140",
@@ -1233,7 +1335,8 @@
       "Vehicle weight limits",
       "Tank test pressures"
     ],
-    "why": "Read the label codes for the matching entry and check for exceptions."
+    "why": "Read the label codes for the matching entry and check for exceptions.",
+    "concept": "172.101(g)"
   },
   {
     "id": "E141",
@@ -1245,7 +1348,8 @@
       "Least severe hazard",
       "Packaging type"
     ],
-    "why": "The first code generally identifies the main hazard. Additional codes generally point to subsidiary hazards."
+    "why": "The first code generally identifies the main hazard. Additional codes generally point to subsidiary hazards.",
+    "concept": "172.101(g)"
   },
   {
     "id": "E142",
@@ -1257,7 +1361,8 @@
       "Top",
       "Vertical side"
     ],
-    "why": "The general rule excludes the bottom surface. Special provisions address tags, irregular packages and duplicate labels."
+    "why": "The general rule excludes the bottom surface. Special provisions address tags, irregular packages and duplicate labels.",
+    "concept": "172.406(a)"
   },
   {
     "id": "E143",
@@ -1269,7 +1374,8 @@
       "At the opposite end of the box",
       "On a different side facing away"
     ],
-    "why": "Keep the name and warning together when the box is large enough."
+    "why": "Keep the name and warning together when the box is large enough.",
+    "concept": "172.406(a)"
   },
   {
     "id": "E144",
@@ -1281,7 +1387,8 @@
       "A transparent film over its class number",
       "A second trade name inside the diamond"
     ],
-    "why": "The rule allows a contrasting background or an outer border to improve visibility."
+    "why": "The rule allows a contrasting background or an outer border to improve visibility.",
+    "concept": "172.406(d)"
   },
   {
     "id": "E145",
@@ -1293,7 +1400,8 @@
       "Only the top surface",
       "The top and the bottom only"
     ],
-    "why": "This package is among those requiring duplicate labels so a warning can be seen from more than one direction."
+    "why": "This package is among those requiring duplicate labels so a warning can be seen from more than one direction.",
+    "concept": "172.406(e)"
   },
   {
     "id": "E147",
@@ -1305,7 +1413,8 @@
       "A hazard from a past shipment",
       "Any hazard handled at the receiving dock"
     ],
-    "why": "Remove misleading labels. Responders may rely on the package warning."
+    "why": "Remove misleading labels. Responders may rely on the package warning.",
+    "concept": "172.401(a)"
   },
   {
     "id": "E151",
@@ -1317,7 +1426,8 @@
       "Two adjacent sides only",
       "The top and bottom"
     ],
-    "why": "Opposite upright faces let handlers see the proper position from either side."
+    "why": "Opposite upright faces let handlers see the proper position from either side.",
+    "concept": "172.312(a)"
   },
   {
     "id": "E154",
@@ -1329,7 +1439,8 @@
       "White",
       "Yellow"
     ],
-    "why": "Orange panels are one permitted display method. A white square on point is a different format."
+    "why": "Orange panels are one permitted display method. A white square on point is a different format.",
+    "concept": "172.332(a)"
   },
   {
     "id": "E155",
@@ -1341,7 +1452,8 @@
       "Rest it loose against a pallet",
       "Leave it on the cab floor"
     ],
-    "why": "A loose sign can move or fall. The display must stay in place."
+    "why": "A loose sign can move or fall. The display must stay in place.",
+    "concept": "172.516(c)"
   },
   {
     "id": "E166",
@@ -1353,7 +1465,8 @@
       "Exactly 450 liters",
       "More than 400 liters"
     ],
-    "why": "For this liquid receptacle, maximum capacity must exceed 450 L (119 gallons), regardless of actual fill level."
+    "why": "For this liquid receptacle, maximum capacity must exceed 450 L (119 gallons), regardless of actual fill level.",
+    "concept": "171.8"
   },
   {
     "id": "E167",
@@ -1365,7 +1478,8 @@
       "Maximum net mass of 400 kg and capacity of 500 L",
       "Maximum net mass of 500 kg and capacity of 450 L"
     ],
-    "why": "Both maximum net mass and maximum capacity must exceed their respective thresholds: 400 kg (882 pounds) and 450 L (119 gallons)."
+    "why": "Both maximum net mass and maximum capacity must exceed their respective thresholds: 400 kg (882 pounds) and 450 L (119 gallons).",
+    "concept": "171.8"
   },
   {
     "id": "E178",
@@ -1377,7 +1491,8 @@
       "With valves against the door",
       "With fittings supporting the upper row"
     ],
-    "why": "A damaged valve can release the contents even if the container stays upright."
+    "why": "A damaged valve can release the contents even if the container stays upright.",
+    "concept": "177.834(a)"
   },
   {
     "id": "E179",
@@ -1389,7 +1504,8 @@
       "Smoking allowed by the front bumper",
       "Smoking allowed if the engine is off"
     ],
-    "why": "Flammable vapor can travel beyond the opening. Keep ignition sources away."
+    "why": "Flammable vapor can travel beyond the opening. Keep ignition sources away.",
+    "concept": "smoking"
   },
   {
     "id": "E180",
@@ -1401,7 +1517,8 @@
       "All nonmetallic packaging",
       "Every paper document"
     ],
-    "why": "Careful handling includes keeping fire away during loading and unloading."
+    "why": "Careful handling includes keeping fire away during loading and unloading.",
+    "concept": "177.834(d)"
   },
   {
     "id": "E181",
@@ -1413,7 +1530,8 @@
       "Any employee at the start only",
       "An inspector after loading"
     ],
-    "why": "The person responsible for loading must ensure qualified attendance throughout loading. Section 177.834(i)(3) permits specified alternative attendance methods when their conditions are met."
+    "why": "The person responsible for loading must ensure qualified attendance throughout loading. Section 177.834(i)(3) permits specified alternative attendance methods when their conditions are met.",
+    "concept": "177.834(i)"
   },
   {
     "id": "E183",
@@ -1425,7 +1543,8 @@
       "Only the tank volume and fill rate",
       "Only the route and delivery time"
     ],
-    "why": "The attendant must know the material and emergency procedures. Authorization and means to move the tank are also required unless an applicable remote-monitoring or hose-inspection exception applies."
+    "why": "The attendant must know the material and emergency procedures. Authorization and means to move the tank are also required unless an applicable remote-monitoring or hose-inspection exception applies.",
+    "concept": "177.834(i)"
   },
   {
     "id": "E184",
@@ -1437,7 +1556,8 @@
       "Idle in neutral",
       "Keep the engine at road speed"
     ],
-    "why": "The special equipment exceptions do not apply to this dry van."
+    "why": "The special equipment exceptions do not apply to this dry van.",
+    "concept": "177.835(a)"
   },
   {
     "id": "E185",
@@ -1449,7 +1569,8 @@
       "A suitable padded nonmetallic support",
       "A suitable nonmetallic handhold"
     ],
-    "why": "The rule prohibits all bale hooks, not just metal ones, as well as other metal tools when handling Class 1 packages."
+    "why": "The rule prohibits all bale hooks, not just metal ones, as well as other metal tools when handling Class 1 packages.",
+    "concept": "177.835(b)"
   },
   {
     "id": "E186",
@@ -1461,7 +1582,8 @@
       "Boxes and cartons",
       "Bags and crates"
     ],
-    "why": "The shape exception does not allow throwing or dropping packages."
+    "why": "The shape exception does not allow throwing or dropping packages.",
+    "concept": "177.835(b)"
   },
   {
     "id": "E187",
@@ -1473,7 +1595,8 @@
       "Smooth interior panels",
       "A tight floor"
     ],
-    "why": "A protruding sharp edge can puncture a package."
+    "why": "A protruding sharp edge can puncture a package.",
+    "concept": "177.835(e)"
   },
   {
     "id": "E188",
@@ -1485,7 +1608,8 @@
       "A floor with open drainage gaps",
       "A loose slatted floor"
     ],
-    "why": "A tight floor is required. Check the separate lining conditions too."
+    "why": "A tight floor is required. Check the separate lining conditions too.",
+    "concept": "177.835(f)"
   },
   {
     "id": "E198",
@@ -1497,7 +1621,8 @@
       "All empty dry vans",
       "Every shipment of Class 9 boxes"
     ],
-    "why": "The continuous attendance rule names these explosive divisions. Check the limited exception separately."
+    "why": "The continuous attendance rule names these explosive divisions. Check the limited exception separately.",
+    "concept": "397.5(a)"
   },
   {
     "id": "E199",
@@ -1509,7 +1634,8 @@
       "Any parking attendant",
       "Any passing CDL driver"
     ],
-    "why": "Carrier designation is one requirement. The representative must also meet knowledge and movement requirements."
+    "why": "Carrier designation is one requirement. The representative must also meet knowledge and movement requirements.",
+    "concept": "397.5(d)"
   },
   {
     "id": "E200",
@@ -1521,7 +1647,8 @@
       "Only call the dispatcher for permission",
       "Only operate the trailer doors"
     ],
-    "why": "Being able to watch the truck is not enough if it must be moved."
+    "why": "Being able to watch the truck is not enough if it must be moved.",
+    "concept": "397.5(d)"
   },
   {
     "id": "E201",
@@ -1533,7 +1660,8 @@
       "Any nearby store employee",
       "A dispatcher watching GPS"
     ],
-    "why": "There is a limited exception for necessary operating duties. A personal errand does not qualify."
+    "why": "There is a limited exception for necessary operating duties. A personal errand does not qualify.",
+    "concept": "397.5(c)"
   },
   {
     "id": "E202",
@@ -1545,7 +1673,8 @@
       "Yes, if a representative watches",
       "Yes, during daylight"
     ],
-    "why": "Attendance and roadside warnings serve different purposes."
+    "why": "Attendance and roadside warnings serve different purposes.",
+    "concept": "397.5(e)"
   },
   {
     "id": "E203",
@@ -1557,7 +1686,8 @@
       "A public parking sign alone",
       "A receipt for fuel alone"
     ],
-    "why": "The person in charge must know the nature of the load and consent. Check the other limits too."
+    "why": "The person in charge must know the nature of the load and consent. Check the other limits too.",
+    "concept": "397.7(a)"
   },
   {
     "id": "E204",
@@ -1569,7 +1699,8 @@
       "Only within 25 feet of a dwelling",
       "Only inside the dwelling’s driveway"
     ],
-    "why": "The rule also addresses bridges, tunnels and places where people work or gather."
+    "why": "The rule also addresses bridges, tunnels and places where people work or gather.",
+    "concept": "397.7(a)"
   },
   {
     "id": "E205",
@@ -1581,7 +1712,8 @@
       "A preferred restaurant has a long line",
       "The stop lasts less than an hour"
     ],
-    "why": "Both necessity and lack of a practical alternative matter. Time alone is insufficient."
+    "why": "Both necessity and lack of a practical alternative matter. Time alone is insufficient.",
+    "concept": "397.7(b)"
   },
   {
     "id": "E206",
@@ -1593,7 +1725,8 @@
       "One used only for clean water",
       "One never placed in service"
     ],
-    "why": "The restriction explicitly includes certain empty tanks formerly used for Class 3 or Division 2.1."
+    "why": "The restriction explicitly includes certain empty tanks formerly used for Class 3 or Division 2.1.",
+    "concept": "smoking"
   },
   {
     "id": "E207",
@@ -1605,7 +1738,8 @@
       "In the driver’s seat",
       "Inside the cashier’s building"
     ],
-    "why": "The person must control the process at the fill point."
+    "why": "The person must control the process at the fill point.",
+    "concept": "397.15(b)"
   },
   {
     "id": "E208",
@@ -1617,7 +1751,8 @@
       "Ignore all local restrictions",
       "Follow only the carrier handbook"
     ],
-    "why": "Local rules apply unless they conflict with a stricter applicable DOT rule."
+    "why": "Local rules apply unless they conflict with a stricter applicable DOT rule.",
+    "concept": "397.3"
   },
   {
     "id": "E209",
@@ -1629,7 +1764,8 @@
       "Yes, with a passenger present",
       "Yes, below highway speed"
     ],
-    "why": "Routine dispatch messages do not qualify as emergency communications."
+    "why": "Routine dispatch messages do not qualify as emergency communications.",
+    "concept": "177.804(b)"
   },
   {
     "id": "E210",
@@ -1641,7 +1777,8 @@
       "Yes, for delivery updates",
       "Yes, on local roads"
     ],
-    "why": "A carrier cannot require hand-held phone use while driving under this rule."
+    "why": "A carrier cannot require hand-held phone use while driving under this rule.",
+    "concept": "177.804(b)"
   },
   {
     "id": "E211",
@@ -1653,7 +1790,8 @@
       "Only on an interstate",
       "Only if carrying explosives"
     ],
-    "why": "A traffic pause is different from pulling off the road and stopping safely."
+    "why": "A traffic pause is different from pulling off the road and stopping safely.",
+    "concept": "392.80(c)"
   },
   {
     "id": "E215",
@@ -1665,7 +1803,8 @@
       "Another waiting truck driver",
       "A dispatcher on the radio"
     ],
-    "why": "The direction must come from the proper person. Check that the crossing can be cleared safely."
+    "why": "The direction must come from the proper person. Check that the crossing can be cleared safely.",
+    "concept": "392.10(b)"
   },
   {
     "id": "E216",
@@ -1677,7 +1816,8 @@
       "A green light on the truck ahead",
       "A signal facing only the train crew"
     ],
-    "why": "The green indication must legally permit the commercial vehicle to cross without slowing or stopping."
+    "why": "The green indication must legally permit the commercial vehicle to cross without slowing or stopping.",
+    "concept": "392.10(b)"
   },
   {
     "id": "E217",
@@ -1689,7 +1829,8 @@
       "Rusted rails alone",
       "Weeds between the tracks"
     ],
-    "why": "Appearance alone cannot establish that the line is abandoned."
+    "why": "Appearance alone cannot establish that the line is abandoned.",
+    "concept": "392.10(b)"
   },
   {
     "id": "E218",
@@ -1701,7 +1842,8 @@
       "A speed advisory",
       "A loading zone sign"
     ],
-    "why": "The sign must be authorized. An industrial setting alone does not establish this exception."
+    "why": "The sign must be authorized. An industrial setting alone does not establish this exception.",
+    "concept": "392.10(b)"
   },
   {
     "id": "E219",
@@ -1713,7 +1855,8 @@
       "The driver licensing office",
       "The destination’s parking attendant"
     ],
-    "why": "The carrier must arrange the plan before allowing the covered trip."
+    "why": "The carrier must arrange the plan before allowing the covered trip.",
+    "concept": "397.67(d)"
   },
   {
     "id": "E220",
@@ -1725,7 +1868,8 @@
       "After the first delivery on any trip",
       "Only after crossing a state line"
     ],
-    "why": "An away-from-terminal start changes who may prepare the plan. It does not remove the requirement."
+    "why": "An away-from-terminal start changes who may prepare the plan. It does not remove the requirement.",
+    "concept": "397.67(d)"
   },
   {
     "id": "E224",
@@ -1737,7 +1881,8 @@
       "Delay at a weigh station",
       "Damage to delivery schedules"
     ],
-    "why": "Emergency crews need to know if the material can burn or explode."
+    "why": "Emergency crews need to know if the material can burn or explode.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E225",
@@ -1749,7 +1894,8 @@
       "Long-term repair plans",
       "Insurance reimbursement limits"
     ],
-    "why": "The first decisions concern immediate protection from the hazard."
+    "why": "The first decisions concern immediate protection from the hazard.",
+    "concept": "172.602(a)"
   },
   {
     "id": "E226",
@@ -1761,7 +1907,8 @@
       "Only the shipper’s preferred language",
       "A private code known to dispatch"
     ],
-    "why": "The response information has to be readable by those using it in an emergency."
+    "why": "The response information has to be readable by those using it in an emergency.",
+    "concept": "172.602(b)"
   },
   {
     "id": "E245",
@@ -1773,7 +1920,8 @@
       "The freight billing system",
       "The driver scheduling board"
     ],
-    "why": "These controls are part of specialized tank training."
+    "why": "These controls are part of specialized tank training.",
+    "concept": "177.816(b)"
   },
   {
     "id": "E246",
@@ -1785,7 +1933,8 @@
       "Outage",
       "Corrosion"
     ],
-    "why": "Surge is movement of liquid. Outage is space left for expansion."
+    "why": "Surge is movement of liquid. Outage is space left for expansion.",
+    "concept": "177.816(b)"
   },
   {
     "id": "E247",
@@ -1797,6 +1946,7 @@
       "Passenger seating inspection requirements",
       "Trailer advertising specifications"
     ],
-    "why": "The operator needs to understand the tank’s own inspection and test requirements."
+    "why": "The operator needs to understand the tank’s own inspection and test requirements.",
+    "concept": "177.816(b)"
   }
 ]
