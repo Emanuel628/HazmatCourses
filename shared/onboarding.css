@@ -70,3 +70,5 @@ html[data-size=double] .onboarding-icon{display:none}
 html[data-size=double] .onboarding-status{grid-column:2;justify-self:start}
 html[data-size=double] .onboarding-checkout{grid-template-columns:1fr}
 html[data-size=double] .onboarding-actions:has(#onboarding-next){display:flex;flex-wrap:wrap}
+
+.onboarding-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
