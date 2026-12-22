@@ -1,0 +1,22 @@
+.onboarding-shell{max-width:62rem;margin:2rem auto;color:var(--ink)}
+.onboarding-shell h1{text-align:center;font-size:clamp(1.875rem,3vw,2.25rem);margin:1.5rem 0 .5rem}
+.onboarding-intro{text-align:center;color:var(--muted);margin:0 auto 2rem;max-width:42rem}
+.onboarding-steps{display:flex;justify-content:center;gap:clamp(.5rem,4vw,3rem);list-style:none;padding:0;margin:0;font-weight:600;color:var(--muted)}
+.onboarding-steps li{padding:.65rem .25rem;border-bottom:3px solid var(--line)}
+.onboarding-steps [aria-current=step]{color:var(--ink);border-color:var(--accent)}
+.onboarding-list{border:0;padding:0;margin:1.5rem 0;display:grid;gap:.75rem;min-width:0}
+.onboarding-legend{font-weight:700;margin-bottom:.75rem}
+.onboarding-course{display:grid;grid-template-columns:1.5rem 2.5rem minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1.15rem;border:1px solid var(--line);border-radius:var(--ui-radius);background:white;cursor:pointer}
+.onboarding-course:has(input:checked){border-color:var(--ink);background:var(--pale)}
+.onboarding-course:has(input:disabled){cursor:default}
+.onboarding-course input{width:1.25rem;height:1.25rem;accent-color:var(--ink);margin:0}
+.onboarding-course small{display:block;color:var(--muted);margin-top:.3rem;line-height:1.5}
+.onboarding-status{font-size:.85rem;color:var(--muted);text-align:right}
+.onboarding-actions{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--line);padding-top:1.25rem;margin-top:2rem}
+.onboarding-actions>div{text-align:right}.onboarding-actions p{margin:0 0 .5rem;color:var(--muted)}
+.onboarding-shell a{color:var(--ui-link);font-weight:650}.onboarding-shell .action{background:var(--accent);color:var(--ink);font-weight:700;border:1px solid var(--ink);min-height:48px}
+.onboarding-shell button:disabled{opacity:.55;cursor:not-allowed}
+.onboarding-checkout{display:grid;grid-template-columns:1.2fr 1fr;gap:1.25rem}
+.onboarding-box{border:1px solid var(--line);border-radius:var(--ui-radius);padding:1.5rem;background:white;min-width:0}
+.onboarding-box h2{margin-top:0}.onboarding-order-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.75rem 0}
+@media(max-width:40rem){.onboarding-course{grid-template-columns:1.5rem minmax(0,1fr);gap:.65rem}.onboarding-icon{display:none}.onboarding-status{grid-column:2;text-align:left}.onboarding-checkout{grid-template-columns:1fr}.onboarding-actions{flex-wrap:wrap}.onboarding-actions>div{margin-left:auto}.onboarding-steps{font-size:.85rem}}
