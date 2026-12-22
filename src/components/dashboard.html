@@ -35,18 +35,9 @@
    <p id="examNotice">The full course and final exam are in development.</p>
   </div>
   <div data-dash-panel="courses" hidden>
-   <section class="learning-card"><h2>Assigned courses</h2><div id="myAssignments"></div></section>
-   <div class="learning-metrics">
-    <div class="metric metric-blue"><span>Pages reviewed</span><strong data-pages></strong><small>Includes lesson recaps</small></div>
-    <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Available lessons</small></div>
-    <div class="metric metric-amber"><span>Assessments passed</span><strong data-score></strong><small>80% to pass</small></div>
-   </div>
-   <section class="learning-card"><h2>49 CFR · Free preview</h2>
-    <div class="progress-label"><span>Preview progress</span><strong data-percent></strong></div>
-    <progress aria-label="Preview progress" max="100"></progress>
-    <div id="lessonStats"></div>
-    <a class="learning-secondary" data-resume href="#ground">Start learning</a>
-    <h3>Module assessments</h3><div id="assessmentList"></div>
+   <section class="my-courses" aria-labelledby="myCoursesTitle">
+    <h2 id="myCoursesTitle">My courses</h2>
+    <div id="myAssignments" class="course-list"></div>
    </section>
   </div>
   <div data-dash-panel="records" hidden>
