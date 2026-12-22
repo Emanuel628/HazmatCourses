@@ -1,0 +1,302 @@
+[
+  {
+    "id": "M001",
+    "topic": "R",
+    "ref": "172.704(c)(1)",
+    "q": "A warehouse employee changes to a hazmat loading job on June 1. Training for the new duties is incomplete. What arrangement permits the employee to begin those duties?",
+    "correct": "Direct supervision by a qualified trained employee, with training finished within 90 days of the change",
+    "alternatives": [
+      "Independent work until the next three-year refresher",
+      "Remote availability of a supervisor, with training finished within six months"
+    ],
+    "why": "A change of function triggers the initial training conditions."
+  },
+  {
+    "id": "M002",
+    "topic": "R",
+    "ref": "172.704(c)(3)",
+    "q": "A newly hired driver presents a current training record covering packaged freight but will also perform unfamiliar cargo tank duties. How should the employer use the record?",
+    "correct": "Credit relevant training and address the additional duties",
+    "alternatives": [
+      "Treat the record as covering every new duty",
+      "Reject all previous training solely because the employer changed"
+    ],
+    "why": "Previous training can count only where relevant; new functions still require coverage."
+  },
+  {
+    "id": "M003",
+    "topic": "R",
+    "ref": "172.704(b)",
+    "q": "A driver completed workplace chemical safety training that did not cover transportation paperwork. How should the employer handle that training?",
+    "correct": "Credit overlapping content and provide the missing transportation training",
+    "alternatives": [
+      "Count it as complete hazmat training",
+      "Repeat only the workplace chemical safety portion"
+    ],
+    "why": "Other programs can satisfy overlapping requirements, not missing components."
+  },
+  {
+    "id": "M004",
+    "topic": "R",
+    "ref": "172.704(c)(4)",
+    "q": "A trainee makes a regulated loading error during the initial training period. The employer argues that compliance is not required until training ends. Which statement is correct?",
+    "correct": "The employer remains responsible for compliance during training",
+    "alternatives": [
+      "Compliance begins on the training completion date",
+      "The trainee alone assumes the employer's compliance duties"
+    ],
+    "why": "The initial training allowance does not suspend employer obligations."
+  },
+  {
+    "id": "M005",
+    "topic": "R",
+    "ref": "172.704(d)",
+    "q": "A driver leaves hazmat duties and the company plans to destroy the current training record the next day. What should it do instead?",
+    "correct": "Keep the required record for another 90 days",
+    "alternatives": [
+      "Destroy it once the final paycheck is issued",
+      "Keep only the driver's CDL number"
+    ],
+    "why": "The retention period continues after hazmat employment ends."
+  },
+  {
+    "id": "M006",
+    "topic": "R",
+    "ref": "177.816(a)(3)",
+    "q": "A driver training program covers backing and parking but omits the effects of speed and curves on vehicle stability. What should be added?",
+    "correct": "Vehicle handling and stability instruction",
+    "alternatives": [
+      "Only additional paperwork instruction",
+      "Only a review of cargo labels"
+    ],
+    "why": "Safe operation training includes stability and handling."
+  },
+  {
+    "id": "M007",
+    "topic": "R",
+    "ref": "177.816(a)(4)",
+    "q": "A carrier prepares a driver for a new route involving bridges, tunnels and rail crossings. Which training topic directly addresses these features?",
+    "correct": "Safe maneuvering procedures for those crossings and structures",
+    "alternatives": [
+      "Packaging specification selection",
+      "Shipping paper retention"
+    ],
+    "why": "Driver training addresses route infrastructure hazards."
+  },
+  {
+    "id": "M008",
+    "topic": "R",
+    "ref": "177.816(b)(2)",
+    "q": "A driver transfers from packaged freight to a cargo tank. Which additional handling topic is especially relevant?",
+    "correct": "How liquid surge and partial loads affect stability",
+    "alternatives": [
+      "How to alphabetize shipping descriptions",
+      "How to select outer carton dimensions"
+    ],
+    "why": "Tank handling differs because moving liquid changes vehicle dynamics."
+  },
+  {
+    "id": "M009",
+    "topic": "R",
+    "ref": "177.816(b)(1)",
+    "q": "A cargo tank driver understands ordinary cab controls but has never learned the tank's emergency controls. Which instruction is needed?",
+    "correct": "Operation of the tank emergency control features",
+    "alternatives": [
+      "Only ordinary vehicle parking procedures",
+      "Only recognition of package labels"
+    ],
+    "why": "Specialized tank training includes emergency controls."
+  },
+  {
+    "id": "M010",
+    "topic": "S",
+    "ref": "172.704(a)(5)",
+    "q": "A driver handles materials covered by the employer's required security plan. The driver has completed general security awareness only. What additional training applies?",
+    "correct": "Training on the company's plan and the driver's assigned security duties",
+    "alternatives": [
+      "No further training because awareness is sufficient",
+      "Training only if the driver wrote the plan"
+    ],
+    "why": "Covered employees need plan-specific instruction."
+  },
+  {
+    "id": "M011",
+    "topic": "S",
+    "ref": "172.704(c)(2)",
+    "q": "A required security plan is revised one year after a covered driver's last in-depth security training. When must training on the revised plan be completed?",
+    "correct": "Within 90 days after the revised plan is implemented",
+    "alternatives": [
+      "At the next scheduled three-year refresher only",
+      "Before the next annual vehicle registration"
+    ],
+    "why": "A mid-cycle revision triggers an earlier training deadline."
+  },
+  {
+    "id": "M012",
+    "topic": "P",
+    "ref": "177.817(a)",
+    "q": "A shipper offers a non-excepted hazardous load and promises to send the required shipping paper after the truck departs. What should the carrier do?",
+    "correct": "Wait for a compliant shipping paper before accepting the load",
+    "alternatives": [
+      "Accept the load and obtain the paper at delivery",
+      "Accept the load if the packages have labels"
+    ],
+    "why": "Labels do not replace the required transport document."
+  },
+  {
+    "id": "M013",
+    "topic": "P",
+    "ref": "177.817(b)",
+    "q": "An initial carrier is offered non-waste hazmat for entirely private carriage. The shipping paper is otherwise compliant but has no shipper certification. Does this omission alone prohibit acceptance?",
+    "correct": "No, the private carriage exception applies",
+    "alternatives": [
+      "Yes, every initial carrier shipment needs certification",
+      "Yes, unless the material is a hazardous waste"
+    ],
+    "why": "The certification exception covers entirely private non-waste carriage."
+  },
+  {
+    "id": "M014",
+    "topic": "P",
+    "ref": "177.817(b)",
+    "q": "An initial carrier receives a hazardous waste shipment for entirely private carriage. The required shipper certification is absent. Can the carrier rely on the private carriage exception?",
+    "correct": "No, hazardous waste is excluded from that exception",
+    "alternatives": [
+      "Yes, private carriage always qualifies",
+      "Yes, if the trip stays within one state"
+    ],
+    "why": "The waste exclusion prevents use of this certification exception."
+  },
+  {
+    "id": "M015",
+    "topic": "P",
+    "ref": "177.817(a)",
+    "q": "A second motor carrier takes over a non-excepted hazmat shipment. Which paperwork requirement applies specifically to this subsequent carrier?",
+    "correct": "A compliant shipping paper must accompany the load, but shipper certification is not required by this provision",
+    "alternatives": [
+      "A new shipper certification is always mandatory",
+      "The first carrier's paperwork eliminates the need for accompanying papers"
+    ],
+    "why": "The subsequent-carrier rule retains the document requirement but excepts certification."
+  },
+  {
+    "id": "M016",
+    "topic": "P",
+    "ref": "177.817(c)",
+    "q": "A motor carrier delivers a placarded freight container to a rail carrier for onward transport. What additional information must the motor carrier record on the shipping paper?",
+    "correct": "A description of the container and the kind of placard attached",
+    "alternatives": [
+      "Only the rail carrier's name and address",
+      "Only the driver's license and tractor number"
+    ],
+    "why": "The interlining rule requires container identification by description and placard type."
+  },
+  {
+    "id": "M017",
+    "topic": "P",
+    "ref": "177.817(e)(2)(i)",
+    "q": "While driving, a driver keeps the required shipping paper in an opaque closed compartment within belted reach, not in a driver-door holder. What change is needed?",
+    "correct": "Make it readily visible to someone entering the cab or use the driver-door holder",
+    "alternatives": [
+      "Leave it there because reach alone is sufficient",
+      "Move it to a locked compartment behind the seat"
+    ],
+    "why": "Accessibility at the controls involves visibility as well as reach."
+  },
+  {
+    "id": "M018",
+    "topic": "P",
+    "ref": "177.817(f)",
+    "q": "A carrier uses an unchanged shipping paper for repeated shipments of the same shipping name and identification number. What allows it to retain one paper instead of a separate copy for every trip?",
+    "correct": "Keep a record of each shipment including name, ID, quantity and shipment date",
+    "alternatives": [
+      "Keep only a monthly total weight",
+      "Keep only the first and last delivery receipts"
+    ],
+    "why": "The single-copy option requires individual shipment records."
+  },
+  {
+    "id": "M019",
+    "topic": "P",
+    "ref": "172.201(a)(4)",
+    "q": "A shipper adds an internal product reference that does not conflict with the required basic description. Where should it normally appear, absent a specific exception?",
+    "correct": "After the basic description",
+    "alternatives": [
+      "Between the identification number and proper shipping name",
+      "In place of the proper shipping name"
+    ],
+    "why": "Supplementary information normally follows the required description."
+  },
+  {
+    "id": "M020",
+    "topic": "P",
+    "ref": "172.201(c)",
+    "q": "A three-page shipping paper has sequential page numbers but its first page does not indicate the total page count. What correction is required?",
+    "correct": "Indicate on the first page that there are three pages",
+    "alternatives": [
+      "Remove page numbers from the remaining pages",
+      "Put the total page count only on the last page"
+    ],
+    "why": "The first page must identify the document's full length."
+  },
+  {
+    "id": "M021",
+    "topic": "P",
+    "ref": "172.202(a)(3)",
+    "q": "A material requires a subsidiary hazard label. Its primary class is 3 and subsidiary class is 8. Which class entry correctly communicates both hazards for this ordinary shipment?",
+    "correct": "3 (8)",
+    "alternatives": [
+      "8 (3)",
+      "3 only"
+    ],
+    "why": "The required subsidiary class follows the primary class in parentheses."
+  },
+  {
+    "id": "M022",
+    "topic": "P",
+    "ref": "172.202(a)(5)(iii)(B)",
+    "q": "A highway shipment consists of filled gas cylinders. The shipping description is otherwise complete. Which quantity entry can satisfy the cylinder quantity exception?",
+    "correct": "12 cylinders",
+    "alternatives": [
+      "Gas shipment",
+      "Quantity available on request"
+    ],
+    "why": "A cylinder count is an allowed indication of quantity."
+  },
+  {
+    "id": "M023",
+    "topic": "P",
+    "ref": "172.202(a)(5)(ii)",
+    "q": "A damaged package has been placed in authorized salvage packaging for highway transport. The exact remaining amount is unknown. What quantity information is acceptable under the salvage provision?",
+    "correct": "An estimate of the total quantity",
+    "alternatives": [
+      "No quantity information at all",
+      "The original amount stated as exact regardless of loss"
+    ],
+    "why": "The salvage provision allows an estimated quantity."
+  },
+  {
+    "id": "M024",
+    "topic": "E",
+    "ref": "172.604(a)(1)",
+    "q": "A non-excepted hazmat shipment is held overnight in storage incidental to transportation. The emergency information line closes at 5 p.m. What is needed?",
+    "correct": "Emergency telephone coverage throughout the overnight storage",
+    "alternatives": [
+      "Coverage only while the truck is moving",
+      "Coverage only during the shipper's business hours"
+    ],
+    "why": "The monitoring requirement continues during incidental storage."
+  },
+  {
+    "id": "M025",
+    "topic": "E",
+    "ref": "172.604(a)(3)(ii)",
+    "q": "A shipping paper lists several non-excepted hazardous materials. A single emergency number applies to all of them. How may it be displayed once instead of after every description?",
+    "correct": "Prominently identified as the emergency contact",
+    "alternatives": [
+      "As an unlabeled number among billing details",
+      "Only on a separate invoice not accompanying the shipment"
+    ],
+    "why": "A shared number may appear once if clearly identifiable and applicable to every listed hazardous material."
+  }
+]
