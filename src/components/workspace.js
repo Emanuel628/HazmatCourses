@@ -97,6 +97,9 @@ function renderDashboard(){
  renderPreparation()
  renderFinal()
  const person=learners().find(p=>p.id===learner.id)||learner
+ const identity=dash.querySelector('[data-learner]')
+ identity.textContent=person.name
+ identity.hidden=!person.id
  dash.querySelectorAll('progress').forEach(p=>{p.value=percent;p.textContent=percent+'%'})
  const first=requiredPages.find(route=>!done.has(route))
  const pendingExam=pending?.route

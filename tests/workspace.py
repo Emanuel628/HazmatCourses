@@ -219,6 +219,7 @@ with sync_playwright() as w:
             assert p.evaluate('r=>reviewed.has(r)',route)==success
             if not success:form.locator('button[type=reset]').click()
     p.goto(base+'#student-dashboard')
+    p.goto(base+'#student-progress')
     p.wait_for_selector('#previewComplete')
     assert p.evaluate('stats(learner).records.length===moduleExams.length')
     assert p.locator('#practiceHistory tbody tr').count()==sum(not g.get('completion') for g in groups)
@@ -238,6 +239,8 @@ with sync_playwright() as w:
       }))}
       renderDashboard()
     }"""
+    p.goto(base+'#student-progress')
+    p.wait_for_selector('#finalStart',state='attached')
     p.evaluate(fixture)
     p.click('#finalStart')
     for i,choice in enumerate('AAABB'):
