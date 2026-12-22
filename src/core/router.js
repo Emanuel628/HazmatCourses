@@ -8,7 +8,8 @@ async function showRoute(event){
  activeRoute=null;
  const hash=location.hash.slice(1)
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.hash='student-login';return}
- const studentSignedIn=demoPortalSessions.has('student');
+ const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout)$/.test(hash)||hash==='module-record';
+ const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
  document.body.toggleAttribute('data-student-session',studentSignedIn);
  for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
  document.querySelector('.learning-sidebar').hidden=studentSignedIn;

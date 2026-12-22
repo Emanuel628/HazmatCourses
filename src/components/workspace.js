@@ -85,7 +85,6 @@ function renderDashboard(){
  $id('previewComplete').hidden=status!=='Available training complete'
  const pending=exams.find(e=>!e.passed)
  const set=(selector,value)=>dash.querySelectorAll(selector).forEach(el=>el.textContent=value)
- set('[data-learner]',learner.name)
  set('[data-percent]',percent+'%')
  set('[data-pages]',pages+' / '+requiredPages.length)
  set('[data-lessons]',lessons+' / '+lessonGroups.length)

@@ -111,3 +111,5 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 body>header #siteLinks a[hidden],#student-dashboard .learning-sidebar[hidden]{display:none!important}
 @media screen{body[data-student-session][data-page=lesson] #siteLinks a[data-student-nav]:not([hidden]){display:flex}}
 @media screen and (min-width:62.01rem){body[data-student-session]>header #siteLinks{gap:clamp(.4rem,1vw,1rem);font-size:clamp(.8rem,1vw,1rem);flex-wrap:wrap;justify-content:flex-end}body[data-student-session]>header #siteLinks a{min-height:44px}}
+
+#student-dashboard .learning-sidebar{display:none!important}
