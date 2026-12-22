@@ -22,6 +22,9 @@ async function showRoute(event){
  target.querySelector('h1').textContent=browse?'Browse Courses':'Choose your training';
  target.querySelector('[data-onboarding-skip]').textContent=browse?'Back to My Learning':'Skip for now';
  target.classList.toggle('catalog-browse',browse);
+ target.querySelector('.onboarding-steps').hidden=browse;
+ document.querySelector('#student-checkout .onboarding-steps').hidden=browse;
+ document.querySelector('#student-checkout [data-onboarding-skip]').textContent=browse?'Back to My Learning':'Skip for now';
  document.getElementById('onboarding-back').href=browse?'#student-browse':'#student-onboarding';
  }
  if(target.id==='student-dashboard')renderDashboard()
