@@ -87,3 +87,13 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 @media(max-width:36rem){#cdlResults .cdl-result-actions{flex-direction:column;gap:.85rem}#cdlResults .cdl-result-actions>*{width:100%}}
 @media(prefers-reduced-motion:reduce){#cdlRingFill{transition:none!important}#cdlResults .cdl-register-pulse{animation:none}}
 }
+
+@media screen{
+#cdlResults #cdlReview{display:grid;gap:1.5rem}
+#cdlResults #cdlReview .cdl-review-item{box-sizing:border-box;border:1px solid var(--line,#ccd9e5);border-radius:var(--ui-radius,.625rem);padding:0 1.25rem 1.25rem;margin:0;overflow:hidden;background:white}
+#cdlResults #cdlReview .cdl-review-item h3{background:var(--pale,#edf5fc);border-bottom:1px solid var(--line,#ccd9e5);margin:0 -1.25rem 1.25rem;padding:1rem 1.25rem;color:var(--ink,#132d49);font-size:1.125rem;line-height:1.5}
+#cdlResults #cdlReview .cdl-review-item p{margin:.65rem 0}
+#cdlResults #cdlReview .cdl-review-item .cdl-explanation{margin:1.1rem 0 .65rem}
+#cdlResults #cdlReview .cdl-review-item a{display:inline-block;margin-top:.25rem}
+@media(max-width:36rem){#cdlResults #cdlReview{gap:1rem}#cdlResults #cdlReview .cdl-review-item{padding:0 .85rem 1rem}#cdlResults #cdlReview .cdl-review-item h3{margin:0 -.85rem 1rem;padding:.85rem}}
+}
