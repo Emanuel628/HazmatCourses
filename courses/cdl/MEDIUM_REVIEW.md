@@ -63,3 +63,31 @@ Reviewed 65 items against retrieved Cornell LII CFR text: §§171.15, 172.602, 1
 - M139: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(c)(2). The closed connection must remain intact until transfer flow is finished.
 - M140: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(d). The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes.
 Structural checks passed for 390 items across four banks. Reviewed existing prompts for overlap; some related concepts intentionally tested through different conditions. Independent human signoff and application regression pending.
+
+## M141–M165 — 2026-12-22
+25 original scenario questions; AI author/reviewer. Retrieved Cornell LII text for cited sections during authoring. Structural validation passed across 415 items. State handbook alignment not independently checked this session; some radioactive shipping-description details may exceed ordinary CDL exam scope. Independent human review and regression pending.
+- M141: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(a). A current special permit requires its designated notation linked to the shipment description.
+- M142: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(c)(1). RQ does not replace the required identification of the substance.
+- M143: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(c)(1). The two substances with the smallest reportable quantities must be included.
+- M144: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(d)(1). Radioactive shipping descriptions include the applicable radionuclide identity.
+- M145: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(d)(2)(i). Special-form status must be stated unless already included in the proper shipping name.
+- M146: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(d)(3). The required activity entry uses SI units; customary units may supplement them.
+- M147: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(a). For this operation the combined transport index cannot exceed 50.
+- M148: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(b)(1). Use the sum of the indexes, not the highest or average.
+- M149: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(b). The table's 5.1–10.0 index band requires three feet from occupied areas.
+- M150: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(b). Use the 1.1–5.0 index band and the four-to-eight-hour transit column.
+- M151: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(b). The separation rule protects occupied areas including those occupied by animals.
+- M152: https://www.law.cornell.edu/cfr/text/49/177.842 — §177.842(c). The loading arrangement must prevent dispersal of loose material.
+- M153: https://www.law.cornell.edu/cfr/text/49/397.19 — §397.19(a)(3). The required instructions cover cargo nature, contacts and emergency precautions.
+- M154: https://www.law.cornell.edu/cfr/text/49/397.19 — §397.19(c). The rule requires possession as well as familiarity and compliance.
+- M155: https://www.law.cornell.edu/cfr/text/49/392.80 — §392.80(c). The definition excludes a vehicle safely halted off or beside the highway.
+- M156: https://www.law.cornell.edu/cfr/text/49/392.82 — §392.82(b). A temporary stop at a traffic signal does not remove the hand-held phone restriction.
+- M157: https://www.law.cornell.edu/cfr/text/49/392.80 — §392.80(d). The exception is limited to necessary communication with law enforcement or emergency services; stop safely whenever possible.
+- M158: https://www.law.cornell.edu/cfr/text/49/171.15 — §171.15(b)(2). Radioactive-material breakage independently triggers the telephone report.
+- M159: https://www.law.cornell.edu/cfr/text/49/171.15 — §171.15(b)(3). The infectious-substance spill criterion does not depend on evacuation.
+- M160: https://www.law.cornell.edu/cfr/text/49/171.15 — §171.15(b)(4). The transportation incident rule includes liquid marine pollutant releases above 450 liters.
+- M161: https://www.law.cornell.edu/cfr/text/49/171.15 — §171.15(b)(5). The judgment-based reporting provision covers serious incidents outside the other listed criteria.
+- M162: https://www.law.cornell.edu/cfr/text/49/171.15 — §171.15(c). The telephone report and detailed report are separate obligations.
+- M163: https://www.law.cornell.edu/cfr/text/49/177.817 — §177.817(b). Non-waste bulk shipments in a cargo tank supplied by the carrier qualify for the certification exception.
+- M164: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(e). The ordinary weight exemption is restricted to Table 2 materials.
+- M165: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(e). The Table 1 radioactive category includes packages requiring the YELLOW-III label.

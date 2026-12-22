@@ -1498,5 +1498,305 @@
       "Observe only the receiving container every five minutes"
     ],
     "why": "The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes."
+  },
+  {
+    "id": "M141",
+    "topic": "P",
+    "ref": "172.203(a)",
+    "q": "A shipment travels under a newly issued DOT special permit, with no applicable notation exception. Its paper lists the permit number only as an internal order number. What notation should the driver request?",
+    "correct": "DOT-SP followed by the permit number, associated with the applicable description",
+    "alternatives": [
+      "DOT-E followed by the truck registration",
+      "The permit number in place of the UN number"
+    ],
+    "why": "A current special permit requires its designated notation linked to the shipment description."
+  },
+  {
+    "id": "M142",
+    "topic": "P",
+    "ref": "172.203(c)(1)",
+    "q": "A nonradioactive hazardous substance has a generic proper shipping name that does not identify the substance. The paper already shows RQ. What additional information is required?",
+    "correct": "The hazardous substance name in parentheses associated with the basic description",
+    "alternatives": [
+      "The manufacturer's name in parentheses",
+      "The driver's name beside RQ"
+    ],
+    "why": "RQ does not replace the required identification of the substance."
+  },
+  {
+    "id": "M143",
+    "topic": "P",
+    "ref": "172.203(c)(1)",
+    "q": "A nonradioactive mixture contains three hazardous substances not identified by its proper shipping name. Their reportable quantities are 10, 100 and 1,000 pounds. Which two must at minimum be named?",
+    "correct": "The substances with 10- and 100-pound reportable quantities",
+    "alternatives": [
+      "The substances with 100- and 1,000-pound reportable quantities",
+      "Any two selected by the driver"
+    ],
+    "why": "The two substances with the smallest reportable quantities must be included."
+  },
+  {
+    "id": "M144",
+    "topic": "P",
+    "ref": "172.203(d)(1)",
+    "q": "A shipment of a single listed radionuclide has a complete basic radioactive-material description but omits the radionuclide identity. What additional entry is needed?",
+    "correct": "The radionuclide name",
+    "alternatives": [
+      "The radiation detector brand",
+      "The driver's exposure history"
+    ],
+    "why": "Radioactive shipping descriptions include the applicable radionuclide identity."
+  },
+  {
+    "id": "M145",
+    "topic": "P",
+    "ref": "172.203(d)(2)(i)",
+    "q": "A radioactive shipment is certified as special form, but its proper shipping name does not include those words. What must the description add?",
+    "correct": "Special form",
+    "alternatives": [
+      "Exclusive use",
+      "Limited quantity"
+    ],
+    "why": "Special-form status must be stated unless already included in the proper shipping name."
+  },
+  {
+    "id": "M146",
+    "topic": "P",
+    "ref": "172.203(d)(3)",
+    "q": "A radioactive package's shipping description gives its activity only in curies. What correction is required?",
+    "correct": "State activity in appropriate SI units, with curies optional in parentheses",
+    "alternatives": [
+      "Replace activity with package gross weight",
+      "Keep curies alone because the shipment is domestic"
+    ],
+    "why": "The required activity entry uses SI units; customary units may supplement them."
+  },
+  {
+    "id": "M147",
+    "topic": "B",
+    "ref": "177.842(a)",
+    "q": "A nonexclusive-use truck carries radioactive packages with transport indexes of 18, 17 and 16. May the driver accept all three in that vehicle?",
+    "correct": "No, their combined index is 51, above the limit",
+    "alternatives": [
+      "Yes, because each package is below 50",
+      "Yes, because the average index is 17"
+    ],
+    "why": "For this operation the combined transport index cannot exceed 50."
+  },
+  {
+    "id": "M148",
+    "topic": "B",
+    "ref": "177.842(b)(1)",
+    "q": "Two RADIOACTIVE YELLOW-II packages have transport indexes of 2 and 4. Which index should be used to determine separation from an occupied cab?",
+    "correct": "6",
+    "alternatives": [
+      "4",
+      "3"
+    ],
+    "why": "Use the sum of the indexes, not the highest or average."
+  },
+  {
+    "id": "M149",
+    "topic": "B",
+    "ref": "177.842(b)",
+    "q": "A truck carries RADIOACTIVE YELLOW-III packages with a combined transport index of 8. The nearest package is two feet from the continuously occupied cab. What minimum separation is required by the table?",
+    "correct": "Three feet",
+    "alternatives": [
+      "Two feet",
+      "Six feet"
+    ],
+    "why": "The table's 5.1–10.0 index band requires three feet from occupied areas."
+  },
+  {
+    "id": "M150",
+    "topic": "B",
+    "ref": "177.842(b)",
+    "q": "A radioactive shipment has a total transport index of 3 and will travel six hours beside a marked package of undeveloped film. What minimum separation does the table specify?",
+    "correct": "Six feet",
+    "alternatives": [
+      "Two feet",
+      "Four feet"
+    ],
+    "why": "Use the 1.1–5.0 index band and the four-to-eight-hour transit column."
+  },
+  {
+    "id": "M151",
+    "topic": "B",
+    "ref": "177.842(b)",
+    "q": "A truck carrying RADIOACTIVE YELLOW-II packages has an animal in a continuously occupied area near the cargo. Does the separation table apply to that area?",
+    "correct": "Yes, occupied animal areas are included",
+    "alternatives": [
+      "No, it applies only to the driver's seat",
+      "No, it applies only to undeveloped film"
+    ],
+    "why": "The separation rule protects occupied areas including those occupied by animals."
+  },
+  {
+    "id": "M152",
+    "topic": "L",
+    "ref": "177.842(c)",
+    "q": "A shipment of low specific activity radioactive material contains loose material that could scatter if improperly loaded. What loading objective applies?",
+    "correct": "Prevent spillage and scattering",
+    "alternatives": [
+      "Keep the load near the cab for observation",
+      "Allow loose material to spread evenly"
+    ],
+    "why": "The loading arrangement must prevent dispersal of loose material."
+  },
+  {
+    "id": "M153",
+    "topic": "D",
+    "ref": "397.19(a)(3)",
+    "q": "A driver assigned Division 1.2 explosives receives accident instructions listing emergency contacts but no precautions for fires or leakage. What must the carrier supply?",
+    "correct": "Instructions including emergency precautions and the nature of the explosives",
+    "alternatives": [
+      "Only a second copy of the contact list",
+      "A generic delivery schedule"
+    ],
+    "why": "The required instructions cover cargo nature, contacts and emergency precautions."
+  },
+  {
+    "id": "M154",
+    "topic": "D",
+    "ref": "397.19(c)",
+    "q": "A Division 1.3 driver has read the required emergency instructions but leaves them at dispatch. Is familiarity alone sufficient?",
+    "correct": "No, the driver must also possess and comply with the documents",
+    "alternatives": [
+      "Yes, if dispatch can read them over the phone",
+      "Yes, if the route plan remains in the cab"
+    ],
+    "why": "The rule requires possession as well as familiarity and compliance."
+  },
+  {
+    "id": "M155",
+    "topic": "D",
+    "ref": "392.80(c)",
+    "q": "A hazmat driver needs to send a routine dispatch text. The truck is safely parked off the highway with the engine running. Does the federal texting prohibition treat this as driving?",
+    "correct": "No, the safely stationary off-highway situation is excluded",
+    "alternatives": [
+      "Yes, whenever the engine is running",
+      "Yes, whenever the vehicle contains hazardous materials"
+    ],
+    "why": "The definition excludes a vehicle safely halted off or beside the highway."
+  },
+  {
+    "id": "M156",
+    "topic": "D",
+    "ref": "392.82(b)",
+    "q": "A hazmat driver stops at a red light and switches off the engine. May the driver make a routine hand-held phone call while waiting?",
+    "correct": "No, a temporary traffic-control stop remains driving",
+    "alternatives": [
+      "Yes, because the engine is off",
+      "Yes, if the call ends before the light changes"
+    ],
+    "why": "A temporary stop at a traffic signal does not remove the hand-held phone restriction."
+  },
+  {
+    "id": "M157",
+    "topic": "E",
+    "ref": "392.80(d)",
+    "q": "A driver needs to communicate with emergency services during an immediate emergency. Which purpose can qualify for the federal texting exception?",
+    "correct": "Necessary communication with emergency services",
+    "alternatives": [
+      "Sending a routine delivery update to dispatch",
+      "Sending a customer an estimated arrival time"
+    ],
+    "why": "The exception is limited to necessary communication with law enforcement or emergency services; stop safely whenever possible."
+  },
+  {
+    "id": "M158",
+    "topic": "E",
+    "ref": "171.15(b)(2)",
+    "q": "A radioactive package breaks during commercial highway transportation, but nobody is injured. Does the breakage trigger immediate federal notice?",
+    "correct": "Yes, radioactive-material breakage is a listed trigger",
+    "alternatives": [
+      "No, unless a person is hospitalized",
+      "No, unless a highway closes for an hour"
+    ],
+    "why": "Radioactive-material breakage independently triggers the telephone report."
+  },
+  {
+    "id": "M159",
+    "topic": "E",
+    "ref": "171.15(b)(3)",
+    "q": "A package of infectious substance other than regulated medical waste spills during highway transportation. No public evacuation occurs. Is immediate federal notice required?",
+    "correct": "Yes, the spill independently triggers notice",
+    "alternatives": [
+      "No, unless evacuation lasts an hour",
+      "No, unless the shipment is radioactive"
+    ],
+    "why": "The infectious-substance spill criterion does not depend on evacuation."
+  },
+  {
+    "id": "M160",
+    "topic": "E",
+    "ref": "171.15(b)(4)",
+    "q": "A regulated liquid marine pollutant spills 500 liters during highway transportation. No injury occurs. Does the quantity trigger immediate notice?",
+    "correct": "Yes, it exceeds 450 liters",
+    "alternatives": [
+      "No, the threshold is 1,000 liters",
+      "No, marine pollutant reporting applies only at sea"
+    ],
+    "why": "The transportation incident rule includes liquid marine pollutant releases above 450 liters."
+  },
+  {
+    "id": "M161",
+    "topic": "E",
+    "ref": "171.15(b)(5)",
+    "q": "A hazmat incident does not meet the listed injury, evacuation or quantity triggers, but the person in possession judges that a continuing danger to life warrants reporting. What is required?",
+    "correct": "Report the incident to the NRC",
+    "alternatives": [
+      "Wait until a listed numerical threshold is reached",
+      "Report only to the consignee"
+    ],
+    "why": "The judgment-based reporting provision covers serious incidents outside the other listed criteria."
+  },
+  {
+    "id": "M162",
+    "topic": "E",
+    "ref": "171.15(c)",
+    "q": "A carrier has made the required immediate NRC report. Does that telephone report replace the required detailed incident report?",
+    "correct": "No, the separate report under section 171.16 is also required",
+    "alternatives": [
+      "Yes, if the NRC issues a reference number",
+      "Yes, if no injury occurred"
+    ],
+    "why": "The telephone report and detailed report are separate obligations."
+  },
+  {
+    "id": "M163",
+    "topic": "P",
+    "ref": "177.817(b)",
+    "q": "An initial for-hire carrier supplies its own cargo tank for a non-waste bulk hazmat shipment. The otherwise compliant paper lacks shipper certification. Does that omission alone prevent acceptance?",
+    "correct": "No, the carrier-supplied cargo tank exception applies",
+    "alternatives": [
+      "Yes, all for-hire shipments require certification",
+      "Yes, the exception applies only to nonbulk packages"
+    ],
+    "why": "Non-waste bulk shipments in a cargo tank supplied by the carrier qualify for the certification exception."
+  },
+  {
+    "id": "M164",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "A highway vehicle carries only a small fully regulated Division 4.3 package, with no applicable placarding exception. Can the ordinary Table 2 weight exemption be used?",
+    "correct": "No, Division 4.3 is listed in Table 1",
+    "alternatives": [
+      "Yes, if the package weighs less than 454 kg",
+      "Yes, if the package is not bulk"
+    ],
+    "why": "The ordinary weight exemption is restricted to Table 2 materials."
+  },
+  {
+    "id": "M165",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "A vehicle carries a fully regulated RADIOACTIVE YELLOW-III package with no applicable placarding exception. Which placard is specified?",
+    "correct": "RADIOACTIVE",
+    "alternatives": [
+      "DANGEROUS",
+      "CLASS 9"
+    ],
+    "why": "The Table 1 radioactive category includes packages requiring the YELLOW-III label."
   }
 ]
