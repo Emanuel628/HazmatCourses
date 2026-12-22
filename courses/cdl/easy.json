@@ -976,12 +976,12 @@
     "topic": "I",
     "ref": "397.17(b)",
     "q": "A tire is flat on a vehicle subject to Part 397. When must the defect be corrected?",
-    "correct": "Before the vehicle is driven",
+    "correct": "Before driving, except movement to the nearest safe place for correction",
     "alternatives": [
       "At the next scheduled fuel stop",
       "At the end of the route"
     ],
-    "why": "Arrange repair, replacement or inflation as appropriate before driving. An inspection entry alone does not correct a defect."
+    "why": "Repair, replace or properly inflate the tire before driving. The rule permits movement to the nearest safe place for that work; it does not permit continuing the normal route."
   },
   {
     "id": "E096",
@@ -1046,7 +1046,7 @@
   {
     "id": "E114",
     "topic": "R",
-    "ref": "177.816(a)(6)",
+    "ref": "177.816(a)(6)(iii)",
     "q": "Which loading skill is part of required hazmat driver training?",
     "correct": "Securing the load",
     "alternatives": [
