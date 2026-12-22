@@ -538,5 +538,65 @@
       "Enter the crossing if the warning lights are off"
     ],
     "why": "Sufficient space for the complete vehicle to cross without stopping is required."
+  },
+  {
+    "id": "D046",
+    "topic": "I",
+    "ref": "393.95(a)(1)(i)",
+    "q": "During a pre-trip inspection for a placarded load, you find two extinguishers rated 5 B:C each. Do these satisfy the minimum rating requirement?",
+    "correct": "No, at least one extinguisher must be rated 10 B:C or higher",
+    "alternatives": [
+      "Yes, the two ratings can be added together",
+      "Yes, provided both extinguishers are fully charged"
+    ],
+    "why": "A placarded load requires an individual extinguisher rated at least 10 B:C."
+  },
+  {
+    "id": "D047",
+    "topic": "I",
+    "ref": "393.95(a)(4)",
+    "q": "A fully charged 10 B:C extinguisher is mounted behind freight that must be unloaded to reach it. What must change before transporting a placarded load?",
+    "correct": "Relocate it to a readily accessible position and secure it",
+    "alternatives": [
+      "Leave it mounted and add a location sign",
+      "Leave it mounted if another driver knows its location"
+    ],
+    "why": "The extinguisher must be accessible for use as well as securely mounted."
+  },
+  {
+    "id": "D048",
+    "topic": "E",
+    "ref": "177.854(d)(2)",
+    "q": "A damaged package has been repaired during transit, but the repair cannot prevent hazardous mixing with other cargo. May it be carried to the nearest disposal location under the repaired-package rule?",
+    "correct": "No, the repair must prevent hazardous mixing and contamination",
+    "alternatives": [
+      "Yes, if the disposal location is nearby",
+      "Yes, if the consignee is notified"
+    ],
+    "why": "The repaired-package rule requires safe transport and adequate protection against contamination or hazardous mixing."
+  },
+  {
+    "id": "D049",
+    "topic": "E",
+    "ref": "177.854(a)",
+    "q": "A hazmat truck breaks down on a highway shoulder. Beyond displaying required warning devices, what additional duty applies to its cargo?",
+    "correct": "Protect the vehicle and load against hazards and make a special effort to move it to a suitable safe location",
+    "alternatives": [
+      "Leave the load unattended once warning devices are placed",
+      "Arrange ordinary towing without considering the cargo hazards"
+    ],
+    "why": "A disabled hazmat vehicle requires special precautions for the vehicle and cargo and efforts to relocate it safely."
+  },
+  {
+    "id": "D050",
+    "topic": "E",
+    "ref": "177.854(g)(1)",
+    "q": "A mechanic proposes spark-producing work on the fuel containment system of a truck required to display CORROSIVE placards. The cargo tank is not being repaired. Does the restriction still apply?",
+    "correct": "Yes, it covers the fuel containment system as well as the cargo containment system",
+    "alternatives": [
+      "No, it covers only the cargo containment system",
+      "No, it covers only vehicles displaying FLAMMABLE placards"
+    ],
+    "why": "The restriction covers both cargo and fuel containment systems of vehicles required to be placarded other than COMBUSTIBLE."
   }
 ]

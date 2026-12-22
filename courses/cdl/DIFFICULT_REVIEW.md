@@ -4,3 +4,6 @@ D001–D030 authored against retrieved text of 49 CFR 177.817, 172.504 (includin
 
 ## D031–D045
 December 22, 2026: answer and explanation checks against retrieved regulatory text: https://www.law.cornell.edu/cfr/text/49/397.7 (D031–33), https://www.law.cornell.edu/cfr/text/49/397.11 (D034–35), https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/xhtml/CFR-2025-title49-vol5-part397.html and archived eCFR Part 397 (D036–38), https://www.law.cornell.edu/cfr/text/49/397.17 (D039–41), https://ecfr.io/Title-49/Section-392.10 (D042–44), https://www.law.cornell.edu/cfr/text/49/392.12 (D045). Exact ID/prompt uniqueness and distinct choices passed. Conceptual repetition across difficulties, distractor quality, state handbook alignment, independent review and application regression remain pending. Bank not enabled.
+
+## D046–D050
+December 22, 2026: checked new items against retrieved text of https://www.law.cornell.edu/cfr/text/49/393.95 and https://www.law.cornell.edu/cfr/text/49/177.854. Exact normalized prompt and ID uniqueness passed across all banks. 50 difficult items authored. Earlier review claims are not independently substantiated by this pass. Conceptual overlap, nationwide handbook alignment, full regulatory audit and regression remain pending. Student access remains disabled.

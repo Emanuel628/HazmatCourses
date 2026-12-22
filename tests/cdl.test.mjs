@@ -43,8 +43,8 @@ for(const size of [5,15,35])test('CDL '+size+' question selection and passing bo
 })
 
  test('CDL and archived banks preserve unique IDs and prompts',()=>{
- const banks=['courses/cdl/easy.json','courses/cdl/medium.json','courses/cdl/easy-reserve.json','courses/warehouse/cdl-reuse.json'].map(p=>JSON.parse(read(p)))
- const all=banks.flat(); assert.equal(new Set(all.map(q=>q.id)).size,all.length); assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length); assert.ok(banks[1].length<=150)
+ const banks=['courses/cdl/easy.json','courses/cdl/medium.json','courses/cdl/difficult.json','courses/cdl/easy-reserve.json','courses/warehouse/cdl-reuse.json'].map(p=>JSON.parse(read(p)))
+ const all=banks.flat(); assert.equal(new Set(all.map(q=>q.id)).size,all.length); assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length); assert.equal(banks[1].length,150); assert.equal(banks[2].length,50)
  })
 
 test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
@@ -56,8 +56,7 @@ test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
 
  test('mixed final selects ten per difficulty and passes at 24 of 30',()=>{
  const medium=JSON.parse(read('courses/cdl/medium.json'));
- // Synthetic fixtures exercise selection only, not regulatory content.
- const difficult=pool.slice(0,50).map((q,i)=>({...q,id:'fixture-'+i}));
+ const difficult=JSON.parse(read('courses/cdl/difficult.json'));
  const banks={easy:pool,medium,difficult};
  let prior=[];
  for(let i=0;i<25;i++){
