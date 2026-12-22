@@ -159,7 +159,7 @@
     "id": "M021",
     "topic": "P",
     "ref": "172.202(a)(3)",
-    "q": "A non-combustible-liquid hazardous materials entry has primary Class 3 and requires a subsidiary Class 8 label. Which numerical hazard class entry correctly communicates both hazards?",
+    "q": "A shipment is regulated as a Class 3 flammable liquid, not as a combustible liquid, and requires a subsidiary Class 8 label. Which numerical hazard entry correctly describes both hazards?",
     "correct": "3 (8)",
     "alternatives": [
       "8 (3)",
