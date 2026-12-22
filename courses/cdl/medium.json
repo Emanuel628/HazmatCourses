@@ -1029,7 +1029,7 @@
       "Continue at reduced flow until the camera reconnects",
       "Continue if the receiving tank has spare capacity"
     ],
-    "why": "Stop the transfer immediately and have a qualified person immediately resume in-person attendance under paragraph (i)(3)(i)."
+    "why": "Under paragraph (i)(3)(ii)(C), immediately stop loading or unloading when remote monitoring fails. Paragraph (i)(3)(ii)(E) also requires a qualified person to immediately resume in-person attendance."
   },
   {
     "id": "M102",
@@ -1065,7 +1065,7 @@
       "Whether the lot offers overnight discounts",
       "Whether the fence is taller than the trailer"
     ],
-    "why": "A safe haven requires specific written governmental approval."
+    "why": "A safe haven must be specifically approved in writing by local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions in paragraph (b) must also be met."
   },
   {
     "id": "M105",
