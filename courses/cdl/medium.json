@@ -898,5 +898,305 @@
       "Calculating the shipper's freight charges"
     ],
     "why": "Security awareness training includes recognizing and responding to possible security threats."
+  },
+  {
+    "id": "M091",
+    "topic": "L",
+    "ref": "177.848(c)",
+    "q": "A driver is offered cyanide packages and acid packages whose contents would generate hydrogen cyanide if mixed. No exception applies. Can both shipments travel in the same trailer?",
+    "correct": "No, they must not be transported together",
+    "alternatives": [
+      "Yes, if each shipment has its own pallet",
+      "Yes, if the trailer has ventilation"
+    ],
+    "why": "The specific cyanide and acid restriction prohibits this combination."
+  },
+  {
+    "id": "M092",
+    "topic": "L",
+    "ref": "177.848(c)",
+    "q": "A proposed load includes Division 4.2 packages and Class 8 liquid packages subject to highway segregation. Can a partition alone make this combination permissible?",
+    "correct": "No, the specific prohibition still applies",
+    "alternatives": [
+      "Yes, if the partition is waterproof",
+      "Yes, if the corrosive liquid is below the placarding threshold"
+    ],
+    "why": "The specific segregation restriction prohibits transporting these materials together."
+  },
+  {
+    "id": "M093",
+    "topic": "L",
+    "ref": "177.848(e)(4)",
+    "q": "A driver checks two explosive divisions in the segregation table and finds an asterisk. What is the next step?",
+    "correct": "Consult the explosive compatibility table",
+    "alternatives": [
+      "Treat the asterisk as permission to load together",
+      "Use the placarding weight threshold to decide compatibility"
+    ],
+    "why": "An asterisk directs the reader to the Class 1 compatibility rules."
+  },
+  {
+    "id": "M094",
+    "topic": "L",
+    "ref": "177.848(e)(6)",
+    "q": "Two packages have different primary hazards that permit joint loading, but a required subsidiary hazard label introduces a more restrictive segregation rule. No exception applies. Which rule governs?",
+    "correct": "The more restrictive subsidiary hazard segregation rule",
+    "alternatives": [
+      "Only the primary hazard rule",
+      "Whichever rule permits the larger shipment"
+    ],
+    "why": "Required subsidiary hazards must be considered when they impose stricter segregation."
+  },
+  {
+    "id": "M095",
+    "topic": "L",
+    "ref": "177.848(e)(3)",
+    "q": "A driver finds corrosive liquid packages directly above oxidizer packages. The special truckload exception does not apply. What change is needed?",
+    "correct": "Move the corrosive liquids away from positions above or adjacent to the oxidizers and meet applicable separation rules",
+    "alternatives": [
+      "Add absorbent material but leave the liquids directly above",
+      "Leave the arrangement if both pallets are wrapped"
+    ],
+    "why": "The placement restriction applies even when other separation measures are used."
+  },
+  {
+    "id": "M096",
+    "topic": "L",
+    "ref": "177.834(a)",
+    "q": "Gas cylinders are secured against movement, but their exposed fittings could be struck by neighboring freight. What should the driver request?",
+    "correct": "Rearrange the freight to minimize potential fitting damage",
+    "alternatives": [
+      "Keep the arrangement because the cylinders cannot roll",
+      "Remove the cylinder hazard labels to avoid abrasion"
+    ],
+    "why": "Securement does not eliminate the separate obligation to protect fittings from damage."
+  },
+  {
+    "id": "M097",
+    "topic": "L",
+    "ref": "177.834(c)",
+    "q": "A worker argues that smoking during loading of Division 5.1 material is allowed because oxidizers are not Class 3 liquids. What should the driver explain?",
+    "correct": "The loading-area smoking prohibition also covers Class 5 materials",
+    "alternatives": [
+      "Smoking is allowed for all nonflammable materials",
+      "Smoking is allowed whenever packages are unopened"
+    ],
+    "why": "The smoking prohibition expressly includes Class 5."
+  },
+  {
+    "id": "M098",
+    "topic": "L",
+    "ref": "177.834(h)",
+    "q": "During a trip, a driver is asked to dispense product from an ordinary packaged hazmat shipment at an unscheduled stop before its billed destination. No exception applies. What should the driver do?",
+    "correct": "Decline the discharge during transit",
+    "alternatives": [
+      "Dispense a small amount if the package is resealed",
+      "Dispense it if the customer signs a receipt"
+    ],
+    "why": "The general transit rule prohibits unauthorized discharge between origin and billed destination."
+  },
+  {
+    "id": "M099",
+    "topic": "L",
+    "ref": "177.834(i)(1)",
+    "q": "A cargo tank loading operation is about to start, but the qualified attendant has not arrived. What is the appropriate decision?",
+    "correct": "Wait until qualified attendance is available",
+    "alternatives": [
+      "Begin loading at a low flow rate",
+      "Begin loading if the tank has a pressure gauge"
+    ],
+    "why": "Qualified attendance is required throughout cargo tank loading."
+  },
+  {
+    "id": "M100",
+    "topic": "L",
+    "ref": "177.834(i)(3)(i)",
+    "q": "A qualified attendant monitoring ordinary cargo tank unloading in person moves 40 feet away. No special attendance alternative applies. What must change?",
+    "correct": "Restore attendance within 25 feet and maintain the required observation",
+    "alternatives": [
+      "Remain at 40 feet if carrying a radio",
+      "Move to any location within 100 feet"
+    ],
+    "why": "Ordinary in-person transfer attendance requires proximity within 25 feet."
+  },
+  {
+    "id": "M101",
+    "topic": "L",
+    "ref": "177.834(i)(3)(ii)(C)",
+    "q": "A cargo tank transfer uses an authorized remote video attendance system. The video feed fails during transfer. What must happen immediately?",
+    "correct": "Terminate the transfer",
+    "alternatives": [
+      "Continue at reduced flow until the camera reconnects",
+      "Continue if the receiving tank has spare capacity"
+    ],
+    "why": "Loss of the required monitoring capability requires immediate termination of the operation."
+  },
+  {
+    "id": "M102",
+    "topic": "D",
+    "ref": "397.5(d)(1)",
+    "q": "A driver responsible for attending a covered vehicle remains inside its sleeper berth. Does being physically inside the vehicle alone satisfy attendance?",
+    "correct": "No, the on-vehicle attendance condition excludes the sleeper berth",
+    "alternatives": [
+      "Yes, if the driver has the keys",
+      "Yes, if the parking brake is set"
+    ],
+    "why": "Onboard attendance requires the person to be awake and outside the sleeper berth."
+  },
+  {
+    "id": "M103",
+    "topic": "D",
+    "ref": "397.5(d)(2)",
+    "q": "A carrier asks a worker to attend a vehicle carrying covered explosives. The worker understands the cargo but is not authorized or able to move the truck. Is the worker qualified under the attendance rule?",
+    "correct": "No, the representative must also be authorized and able to move the vehicle",
+    "alternatives": [
+      "Yes, cargo knowledge is the only qualification",
+      "Yes, if the worker can call dispatch"
+    ],
+    "why": "A qualified representative must meet all specified conditions, including vehicle movement capability."
+  },
+  {
+    "id": "M104",
+    "topic": "D",
+    "ref": "397.5(d)(3)",
+    "q": "A driver is told that a privately owned truck lot is a safe haven for unattended explosive vehicles solely because it has a fence. What should the driver verify?",
+    "correct": "Written approval by an appropriate government authority",
+    "alternatives": [
+      "Whether the lot offers overnight discounts",
+      "Whether the fence is taller than the trailer"
+    ],
+    "why": "A safe haven requires specific written governmental approval."
+  },
+  {
+    "id": "M105",
+    "topic": "D",
+    "ref": "397.5(e)",
+    "q": "A hazmat truck stops on a highway and the driver remains in attendance. Does attendance eliminate any otherwise applicable warning-device requirement?",
+    "correct": "No, applicable warning-device duties still apply",
+    "alternatives": [
+      "Yes, if the driver is wearing a reflective vest",
+      "Yes, if the vehicle is placarded"
+    ],
+    "why": "Attendance does not replace separate stopped-vehicle warning obligations."
+  },
+  {
+    "id": "M106",
+    "topic": "D",
+    "ref": "397.5(b)",
+    "q": "A vehicle containing Division 1.3 explosives is parked at the consignee's property. The lawful bailee has not been instructed in emergency procedures. Can the carrier rely on the unattended parking exception solely because of the location?",
+    "correct": "No, the other conditions of the exception must also be met",
+    "alternatives": [
+      "Yes, consignee property alone qualifies",
+      "Yes, if the vehicle is locked"
+    ],
+    "why": "The exception requires more than an eligible parking location, including emergency instruction for the lawful bailee."
+  },
+  {
+    "id": "M107",
+    "topic": "L",
+    "ref": "177.848(d)",
+    "q": "A driver is offered fully regulated Division 2.1 gas and Division 2.3 Zone A gas for the same trailer. No exception applies. What does the segregation table require?",
+    "correct": "Do not transport the two together in the same vehicle",
+    "alternatives": [
+      "Transport them together if each cylinder is upright",
+      "Transport them together if their gross weight is below 454 kg"
+    ],
+    "why": "The table marks this combination X, prohibiting joint transportation."
+  },
+  {
+    "id": "M108",
+    "topic": "L",
+    "ref": "177.848(e)(1)",
+    "q": "A driver finds a blank intersection for two hazards in the highway segregation table. Does that alone establish that every other loading requirement is satisfied?",
+    "correct": "No, other applicable loading and segregation provisions must still be checked",
+    "alternatives": [
+      "Yes, a blank overrides all other loading rules",
+      "Yes, if neither package is bulk"
+    ],
+    "why": "A blank indicates no restriction from that table intersection, not a waiver of other applicable provisions."
+  },
+  {
+    "id": "M109",
+    "topic": "L",
+    "ref": "177.834(d)",
+    "q": "During unloading of Division 4.3 material, a worker approaches the vehicle carrying a lighted torch. What should the driver do?",
+    "correct": "Keep the flame away and stop unsafe unloading conditions",
+    "alternatives": [
+      "Allow the torch if the material is not visibly leaking",
+      "Allow the torch if the truck engine is off"
+    ],
+    "why": "The loading and unloading fire precautions include Class 4 materials."
+  },
+  {
+    "id": "M110",
+    "topic": "L",
+    "ref": "177.834(b)",
+    "q": "A correctly oriented hazmat carton shifts and tips during transit. At a safe stop the driver discovers it is no longer in the position required by its arrows. What must be addressed before continuing?",
+    "correct": "Restore the indicated orientation and secure the carton",
+    "alternatives": [
+      "Leave it tipped because it was upright at departure",
+      "Remove the orientation markings"
+    ],
+    "why": "Required orientation must be maintained during transportation, not just at loading."
+  },
+  {
+    "id": "M111",
+    "topic": "D",
+    "ref": "397.5(a)",
+    "q": "A driver carrying Division 1.2 explosives plans to leave the truck at an ordinary rest area with no qualified representative present and no applicable exception. What should the driver do?",
+    "correct": "Maintain required attendance",
+    "alternatives": [
+      "Leave if the cab is locked",
+      "Leave if the stop is shorter than ten minutes"
+    ],
+    "why": "Covered explosive vehicles generally require continuous attendance by the driver or a qualified representative."
+  },
+  {
+    "id": "M112",
+    "topic": "L",
+    "ref": "177.848(b)",
+    "q": "A driver delivers a loaded hazmat trailer for onward transportation aboard a cargo vessel that is not a ferry. Is compliance with highway segregation alone sufficient?",
+    "correct": "No, applicable vessel stowage and segregation rules must also be met",
+    "alternatives": [
+      "Yes, because the cargo remains inside a highway trailer",
+      "Yes, if the trailer has four placards"
+    ],
+    "why": "The highway rule expressly requires applicable vessel segregation for this onward movement."
+  },
+  {
+    "id": "M113",
+    "topic": "L",
+    "ref": "177.834(h)",
+    "q": "A driver discovers that packaged hazardous materials are being exposed to excessive heat during transit. What is the appropriate response?",
+    "correct": "Take reasonable precautions to prevent undue temperature rise",
+    "alternatives": [
+      "Ignore the heat if the shipping papers are correct",
+      "Open the packages to vent them without authorization"
+    ],
+    "why": "The transit rule calls for reasonable care against excessive heating and prohibits tampering."
+  },
+  {
+    "id": "M114",
+    "topic": "L",
+    "ref": "177.834(c)",
+    "q": "A worker wants to smoke beside a truck while Division 2.1 cylinders are being unloaded. The cylinders have no visible leaks. What should the driver do?",
+    "correct": "Prohibit smoking during the unloading operation",
+    "alternatives": [
+      "Permit smoking if the cylinders are capped",
+      "Permit smoking if the worker stands behind the truck"
+    ],
+    "why": "The loading and unloading smoking prohibition includes flammable gases."
+  },
+  {
+    "id": "M115",
+    "topic": "L",
+    "ref": "177.834(e)",
+    "q": "A truck is being loaded on a sloped dock approach. Its handbrake is set, but the driver identifies a remaining risk of movement. What should happen?",
+    "correct": "Take additional reasonable precautions against movement before loading",
+    "alternatives": [
+      "Continue because setting the handbrake is the only requirement",
+      "Release the handbrake to reduce strain"
+    ],
+    "why": "The rule requires both a securely set handbrake and other reasonable precautions against movement."
   }
 ]
