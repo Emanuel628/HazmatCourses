@@ -141,12 +141,25 @@ def check_accessibility(p):
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
-        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","student-register","employer-register","cdl-practice","cdl-exams","employers","contact","student-dashboard","team","module-record"):
+        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","student-register","employer-register","student-onboarding","student-checkout","cdl-practice","cdl-exams","employers","contact","student-dashboard","team","module-record"):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
             issues=p.evaluate("async () => (await axe.run()).violations.map(v => [v.id,v.nodes.map(n=>n.target)])")
             assert not issues, (width,route,issues)
+    p.evaluate("location.hash='student-onboarding'")
+    p.locator('#student-onboarding').wait_for(state='visible')
+    for course in ('ground','air','sea'):
+        p.locator('[data-onboarding-course][value='+course+']').check()
+    p.locator('#onboarding-next').click()
+    p.locator('#student-checkout').wait_for(state='visible')
+    assert p.locator('#onboarding-total').inner_text() == '$599.00'
+    assert p.locator('#onboarding-discount').is_visible()
+    p.locator('#onboarding-order button').first.focus()
+    p.keyboard.press('Enter')
+    assert p.locator('#onboarding-total').inner_text() == '$478.00'
+    assert not p.locator('#onboarding-discount').is_visible()
+    assert p.locator('#onboarding-order button').first.evaluate('(el)=>el===document.activeElement')
     for width in (1360, 390, 320):
         p.set_viewport_size({"width": width, "height": 850})
         for route in routes:
