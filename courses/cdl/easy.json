@@ -777,7 +777,7 @@
       "An invitation from the property owner",
       "A carrier sign designating truck parking"
     ],
-    "why": "Safe haven is a specific legal designation. A private parking agreement alone cannot create one."
+    "why": "A safe haven requires specific written approval from local, state or federal authorities for unattended vehicles carrying Division 1.1, 1.2 or 1.3 materials. The other applicable attendance exception conditions must also be met."
   },
   {
     "id": "E079",
@@ -873,7 +873,7 @@
       "On opposite ends only",
       "On different packages"
     ],
-    "why": "Keep the warnings together so the reader can see both hazards."
+    "why": "Required primary and subsidiary labels must be next to each other. Placement within 6 inches (150 mm) satisfies this requirement."
   },
   {
     "id": "E087",
