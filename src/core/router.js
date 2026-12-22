@@ -35,6 +35,7 @@ async function showRoute(event){
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
  else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
+ if(target.id==='cdl-exams')window.startGuestCdlExam();
  if(activePage){
   activeRoute=hash;
   window.scrollTo(0,positions.get(hash)||0);
