@@ -24,7 +24,7 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 .records-table th{background:var(--pale)}
 .records-table small{display:block}
 #team .ed-fields :is(input,select),.account-form input{border-radius:.5rem;border-color:var(--line)}
-.account-links a,.field-help{color:var(--ui-link);font-weight:700}
+.account-links a,.field-help{color:var(--ui-link);font-weight:600}
 .path-card{padding:0;overflow:hidden;gap:.65rem}
 .path-card>*:not(.path-photo){margin-inline:1rem;width:calc(100% - 2rem)}
 .path-card .path-link{padding-bottom:1rem}

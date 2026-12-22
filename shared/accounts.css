@@ -17,3 +17,19 @@
  .account-shell{grid-template-columns:minmax(0,1fr);max-width:32rem;margin-block:.5rem}
  .account-panel{padding:1rem}
 }
+
+/* Account form rhythm: group labels, controls and recovery links. */
+.account-panel>h1{text-align:center;line-height:1.2}
+.account-panel>p{text-align:center;margin:.65rem 0 1.5rem}
+.account-form{gap:1rem}
+.account-field{display:grid;gap:.375rem;min-width:0}
+.account-field label{margin:0;line-height:1.4}
+.account-field input,.password-field{margin:0}
+.account-field .field-help{justify-self:end;justify-content:flex-end;min-height:44px;font-size:.875rem;line-height:1.3;text-align:right}
+.account-form>button[type=submit]{margin:0;min-height:48px;width:100%}
+.account-form>.form-status{margin:0;font-size:.9rem}
+.account-form>.form-status:empty{display:none}
+.account-links{margin-top:1rem;gap:.25rem;text-align:center;justify-items:center}
+.account-links p{margin:0;line-height:1.5}
+.account-links a{justify-content:center}
+.account-field small{margin:0;line-height:1.4}
