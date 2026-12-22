@@ -358,5 +358,185 @@
       "Yes, if the vehicle is locked"
     ],
     "why": "Being on the vehicle is not sufficient unless the person is awake and outside the sleeper berth."
+  },
+  {
+    "id": "D031",
+    "topic": "D",
+    "ref": "397.7(a)(2)",
+    "q": "A restaurant manager permits a Division 1.2 truck to park on the property but does not know what it carries. What else is necessary?",
+    "correct": "Inform the person in charge of the nature of the hazardous materials and obtain informed consent",
+    "alternatives": [
+      "Obtain consent from another truck driver",
+      "Display placards without discussing the load"
+    ],
+    "why": "Private-property parking requires informed permission from the person in charge."
+  },
+  {
+    "id": "D032",
+    "topic": "D",
+    "ref": "397.7(a)(3)",
+    "q": "During an ordinary meal break, where may a Division 1.1 driver park, assuming all other parking and attendance rules are met?",
+    "correct": "350 feet from the nearest occupied workplace",
+    "alternatives": [
+      "250 feet from a bridge",
+      "200 feet from a dwelling"
+    ],
+    "why": "Ordinary breaks do not qualify for the operational necessity exception to the 300-foot restriction."
+  },
+  {
+    "id": "D033",
+    "topic": "D",
+    "ref": "397.7(b)",
+    "q": "A nonexplosive hazmat truck must briefly stop four feet from the traveled roadway because no other location is practicable. Which condition permits this parking under the distance rule?",
+    "correct": "The stop is required by operational necessity",
+    "alternatives": [
+      "The driver remains in the cab",
+      "The truck has its hazard lights on"
+    ],
+    "why": "The exception requires both a brief operationally necessary stop and impracticability of another location."
+  },
+  {
+    "id": "D034",
+    "topic": "D",
+    "ref": "397.11(a)",
+    "q": "A driver approaching an open fire sees traffic backed up alongside it. What must the driver establish before passing the fire?",
+    "correct": "That the truck can pass safely without stopping",
+    "alternatives": [
+      "That the truck can stop beside the fire if needed",
+      "That the fire is at least 25 feet from the cab"
+    ],
+    "why": "The driver must establish safe uninterrupted passage before operating near an open fire."
+  },
+  {
+    "id": "D035",
+    "topic": "D",
+    "ref": "397.11(b)",
+    "q": "A hazmat driver wants to park 250 feet from an open fire. The truck carries corrosive liquid rather than flammable liquid. Is this allowed under the fire parking rule?",
+    "correct": "No, the restriction applies to hazardous materials generally",
+    "alternatives": [
+      "Yes, because the cargo is not Class 3",
+      "Yes, if the driver stays with the truck"
+    ],
+    "why": "The 300-foot open-fire parking restriction is not limited to flammable cargo."
+  },
+  {
+    "id": "D036",
+    "topic": "D",
+    "ref": "397.13(b)",
+    "q": "An empty tank truck previously carried placarded flammable gas. Which smoking restriction still applies under Part 397?",
+    "correct": "No smoking on or within 25 feet of the vehicle",
+    "alternatives": [
+      "No smoking within 15 feet of the vehicle",
+      "No smoking only while the tank is being filled"
+    ],
+    "why": "The rule includes empty tank vehicles previously used for qualifying flammable gas or liquid shipments."
+  },
+  {
+    "id": "D037",
+    "topic": "D",
+    "ref": "397.13(a)",
+    "q": "A driver carrying Class 5 oxidizers sees someone smoking 20 feet from the truck during a rest stop. Which rule applies?",
+    "correct": "Smoking is prohibited at that distance",
+    "alternatives": [
+      "Smoking is prohibited only during loading",
+      "Smoking is allowed because oxidizers are not flammable liquids"
+    ],
+    "why": "Class 5 is expressly included in the 25-foot smoking restriction."
+  },
+  {
+    "id": "D038",
+    "topic": "D",
+    "ref": "397.15",
+    "q": "A hazmat truck is being refueled. The engine is off, but the person controlling the fuel nozzle walks away. What is required?",
+    "correct": "A person must control fueling at the filling point",
+    "alternatives": [
+      "The engine may be restarted to monitor fuel level",
+      "The person may monitor fueling from inside the cab"
+    ],
+    "why": "Both engine shutdown and control of fueling at the filling point are required."
+  },
+  {
+    "id": "D039",
+    "topic": "I",
+    "ref": "397.17(a)",
+    "q": "A driver inspected every tire before departure and has since parked twice. When is another tire examination required?",
+    "correct": "Each time the vehicle is parked",
+    "alternatives": [
+      "Only at the next scheduled fuel stop",
+      "Only at the end of the trip"
+    ],
+    "why": "The examination requirement applies at trip start and every parking stop."
+  },
+  {
+    "id": "D040",
+    "topic": "I",
+    "ref": "397.17(b)",
+    "q": "A driver discovers a leaking tire at a location where repair cannot safely be performed. How far may the vehicle be driven under the tire rule?",
+    "correct": "To the nearest safe location for correction",
+    "alternatives": [
+      "To the nearest company terminal regardless of distance",
+      "To the scheduled delivery if pressure remains adequate"
+    ],
+    "why": "The limited exception allows movement to the nearest safe place for the required correction."
+  },
+  {
+    "id": "D041",
+    "topic": "I",
+    "ref": "397.17(c)",
+    "q": "An overheated tire has been removed and placed safely away from the hazmat truck. A replacement is installed but the cause of overheating remains unknown and uncorrected. May the driver resume driving?",
+    "correct": "No, the cause must be corrected first",
+    "alternatives": [
+      "Yes, if the replacement is properly inflated",
+      "Yes, if the driver reduces speed"
+    ],
+    "why": "Replacing the tire does not remove the requirement to correct the overheating cause."
+  },
+  {
+    "id": "D042",
+    "topic": "T",
+    "ref": "392.10(a)(4)",
+    "q": "An empty cargo tank used to transport hazardous materials approaches an ordinary railroad grade crossing. No stopping exception applies. Must the driver stop?",
+    "correct": "Yes, the rule covers loaded and empty hazmat cargo tanks",
+    "alternatives": [
+      "No, empty tanks are excluded",
+      "Only if the tank contains more than 1,001 pounds of residue"
+    ],
+    "why": "The cargo-tank stopping requirement expressly covers empty vehicles."
+  },
+  {
+    "id": "D043",
+    "topic": "T",
+    "ref": "392.10(a)",
+    "q": "A driver required to stop at a railroad crossing stops 12 feet from the tracks. What is wrong with the stopping position?",
+    "correct": "It is closer than the permitted minimum",
+    "alternatives": [
+      "It is farther than the permitted maximum",
+      "Nothing, because the driver stopped before the tracks"
+    ],
+    "why": "The required stop is between 15 and 50 feet from the tracks."
+  },
+  {
+    "id": "D044",
+    "topic": "T",
+    "ref": "392.10(a)",
+    "q": "A hazmat driver has stopped at a railroad crossing and confirmed no train is approaching. Which gear should be selected before crossing?",
+    "correct": "A gear that permits completing the crossing without shifting",
+    "alternatives": [
+      "A gear that requires shifting midway across",
+      "Neutral until the front axle reaches the tracks"
+    ],
+    "why": "The driver must select a gear that allows the entire crossing without a gear change."
+  },
+  {
+    "id": "D045",
+    "topic": "T",
+    "ref": "392.12",
+    "q": "A railroad crossing is clear of trains, but traffic beyond it leaves room for only the tractor, not the trailer. What should the driver do?",
+    "correct": "Wait until the entire combination can clear the crossing",
+    "alternatives": [
+      "Proceed until the tractor reaches the far side",
+      "Enter the crossing if the warning lights are off"
+    ],
+    "why": "Sufficient space for the complete vehicle to cross without stopping is required."
   }
 ]
