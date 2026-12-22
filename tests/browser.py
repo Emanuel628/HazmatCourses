@@ -105,7 +105,14 @@ def check_guest_exam(p):
         assert p.inner_text('#cdlCounter') == f'Question {number} of 5'
         questions.append(p.inner_text('#cdlQuestion legend'))
         p.locator('#cdlQuestion input').first.check()
+        if number==1:
+            p.check('#cdlFlag')
         if number==2:
+            p.click('#cdlFlags button')
+            assert p.is_checked('#cdlFlag')
+            p.uncheck('#cdlFlag')
+            assert p.is_hidden('#cdlFlags')
+            p.click('#cdlNext')
             p.click('#cdlPrev')
             assert p.locator('#cdlQuestion input').first.is_checked()
             p.click('#cdlNext')
@@ -123,6 +130,8 @@ def check_guest_exam(p):
     p.click('#cdlRetry')
     assert p.inner_text('#cdlCounter')=='Question 1 of 5'
     assert not p.locator('#cdlQuestion input:checked').count()
+    assert p.inner_text('#cdlQuestion legend') not in questions
+    assert p.is_hidden('#cdlSetup')
 
 def check_accessibility(p):
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")

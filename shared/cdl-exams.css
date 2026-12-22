@@ -117,3 +117,7 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 @media(prefers-reduced-motion:reduce){.cdl-subject-fill{transition:none}}
 @media(forced-colors:active){.cdl-subject-track{border:1px solid CanvasText}.cdl-subject-fill{background:Highlight;forced-color-adjust:none}}
 }
+
+#cdlTest .cdl-flag{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
+#cdlFlag{width:1.2rem;height:1.2rem}
+#cdlFlags button{background:white;color:#132d49;border:1px solid #234b65;border-radius:6px;margin:.25rem;padding:.65rem;min-height:44px}

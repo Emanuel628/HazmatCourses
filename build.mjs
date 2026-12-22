@@ -265,7 +265,8 @@ ${read('src/components/local-employer.js')}
 ${read('src/components/navigation.js')}
 ${read('src/components/employer.js')}
 ${read('src/components/final.js')}
-${read('src/components/cdl-exams.js')}
+${read('src/components/cdl-engine.js')}
+${read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json'))}
 ${read('src/core/router.js')}
 ${read('src/components/course-filter.js')}
 
