@@ -153,7 +153,7 @@
       "Yes, every initial carrier shipment needs certification",
       "Yes, unless the material is a hazardous waste"
     ],
-    "why": "The certification exception covers entirely private non-waste carriage."
+    "why": "For non-waste shipments, §177.817(b) excepts entirely private carriage and bulk shipments in a carrier-supplied cargo tank from shipper certification. Other shipping paper requirements still apply."
   },
   {
     "id": "M014",
@@ -165,7 +165,7 @@
       "Yes, private carriage always qualifies",
       "Yes, if the trip stays within one state"
     ],
-    "why": "The waste exclusion prevents use of this certification exception."
+    "why": "Hazardous waste is excluded from the private-carriage and carrier-supplied cargo tank certification exceptions in §177.817(b)."
   },
   {
     "id": "M015",
@@ -177,7 +177,7 @@
       "A new shipper certification is always mandatory",
       "The first carrier's paperwork eliminates the need for accompanying papers"
     ],
-    "why": "The subsequent-carrier rule retains the document requirement but excepts certification."
+    "why": "The subsequent carrier must have an accompanying Part 172 shipping paper, but §177.817(a) specifically excepts the §172.204 certification requirement."
   },
   {
     "id": "M016",
@@ -196,12 +196,12 @@
     "topic": "P",
     "ref": "177.817(e)(2)(i)",
     "q": "While driving, a driver keeps the required shipping paper in an opaque closed compartment within belted reach, not in a driver-door holder. What change is needed?",
-    "correct": "Make it readily visible to someone entering the cab or use the driver-door holder",
+    "correct": "Keep it within immediate belted reach and either readily visible to someone entering the cab or in the driver-door holder",
     "alternatives": [
       "Leave it there because reach alone is sufficient",
       "Move it to a locked compartment behind the seat"
     ],
-    "why": "Accessibility at the controls involves visibility as well as reach."
+    "why": "Both immediate reach while lap-belted and either visibility to someone entering the cab or placement in the driver-door holder are required at the controls."
   },
   {
     "id": "M018",
@@ -243,13 +243,13 @@
     "id": "M021",
     "topic": "P",
     "ref": "172.202(a)(3)",
-    "q": "A material requires a subsidiary hazard label. Its primary class is 3 and subsidiary class is 8. Which class entry correctly communicates both hazards for this ordinary shipment?",
+    "q": "A non-combustible-liquid hazardous materials entry has primary Class 3 and requires a subsidiary Class 8 label. Which numerical hazard class entry correctly communicates both hazards?",
     "correct": "3 (8)",
     "alternatives": [
       "8 (3)",
       "3 only"
     ],
-    "why": "The required subsidiary class follows the primary class in parentheses."
+    "why": "For this entry, the subsidiary class number belongs in parentheses immediately after the primary class number. Combustible liquids have a separate exception."
   },
   {
     "id": "M022",
@@ -292,11 +292,11 @@
     "topic": "E",
     "ref": "172.604(a)(3)(ii)",
     "q": "A shipping paper lists several non-excepted hazardous materials. A single emergency number applies to all of them. How may it be displayed once instead of after every description?",
-    "correct": "Prominently identified as the emergency contact",
+    "correct": "Clearly identify it as the emergency response number and display it prominently where it is easy to find",
     "alternatives": [
       "As an unlabeled number among billing details",
       "Only on a separate invoice not accompanying the shipment"
     ],
-    "why": "A shared number may appear once if clearly identifiable and applicable to every listed hazardous material."
+    "why": "A single number may be used when it applies to every hazardous material on the paper and is clearly visible and identifiable as the emergency response number. The provider identification requirements of paragraph (b) also apply."
   }
 ]

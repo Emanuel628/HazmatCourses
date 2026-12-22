@@ -13,3 +13,6 @@ M001–M025: editorial and regulatory comparison by ChatGPT, 2026-12-22. Source 
 | M024–M025 | [172.604](https://www.ecfr.gov/current/title-49/section-172.604) | Emergency contact coverage and placement |
 
 Mechanical validation: 25 sequential IDs, three distinct options each, no exact normalized prompt duplicates across Easy and Medium. Conceptual overlap with Easy is intentional where application replaces recall; independent review remains necessary. No claim of full regression execution.
+
+## Targeted second review — 2026-12-22
+Direct eCFR text, displayed current through 2026-12-18: §§177.817(a)–(b), 172.201(a)(4), 172.202(a)(3), 172.604(a)(1), (a)(3)(ii). M012, M019 and M024 confirmed unchanged. M013–M015 explanations clarified; M017 answer and explanation tightened; M021 scope and explanation clarified; M025 answer and explanation strengthened. All eight targeted items retain one correct option. Structural and normalized exact-prompt uniqueness checks passed across 275 items. Independent human sign-off and full regression remain pending. This targeted review does not constitute a new full audit of the other 17 items.
