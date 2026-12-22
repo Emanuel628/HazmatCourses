@@ -1449,7 +1449,7 @@
       "A suitable padded nonmetallic support",
       "A suitable nonmetallic handhold"
     ],
-    "why": "Metal tools and bale hooks can damage explosive packages."
+    "why": "The rule prohibits all bale hooks, not just metal ones, as well as other metal tools when handling Class 1 packages."
   },
   {
     "id": "E186",
@@ -1575,7 +1575,7 @@
     "id": "E205",
     "topic": "D",
     "ref": "397.7(b)",
-    "q": "For a covered nonexplosive load, when may a brief stop within five feet of the traveled roadway fit the parking exception?",
+    "q": "For a vehicle subject to Part 397 carrying hazardous materials other than Divisions 1.1, 1.2 or 1.3, when is brief parking within five feet of the traveled roadway permitted?",
     "correct": "Operating needs require it and another place is impractical",
     "alternatives": [
       "A preferred restaurant has a long line",
