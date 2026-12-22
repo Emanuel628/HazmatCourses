@@ -37,3 +37,14 @@
 /* Keep keyboard focus visible without overlapping the adjacent password toggle. */
 .account-form .password-field>input:focus,.account-form .password-field>button:focus{outline-offset:-3px}
 .account-form .password-field>input{flex:1;min-width:0}
+
+.password-feedback[hidden]{display:none}
+.password-feedback{display:grid;gap:.5rem;font-size:.875rem}
+.password-strength{display:grid;gap:.25rem}
+.password-strength meter{width:100%;height:.65rem}
+.password-rules{list-style:none;padding:0;margin:0;display:grid;gap:.2rem}
+.password-rules li:before{content:"○";margin-inline-end:.5rem}
+.password-rules li[data-met=true]:before{content:"✓"}
+.password-rules li[data-met=true],[data-password-match][data-valid=true]{color:#17643b}
+[data-password-match][data-valid=false]{color:#a32626}
+[data-password-match]:empty{display:none}

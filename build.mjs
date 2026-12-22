@@ -114,7 +114,7 @@ const preparationSources=Object.entries(fragments).filter(([,html])=>html.includ
 })
 const eye=icon('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z');
 const field=(id,label,type='text',auto='off',extra='')=>`<div class="account-field"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${auto}" required ${extra}></div>`;
-const password=(id,label,register=false)=>`<div class="account-field"><label for="${id}">${label}</label><div class="password-field"><input id="${id}" type="password" autocomplete="${register?'new-password':'current-password'}" required ${register?'minlength="15" maxlength="128" aria-describedby="'+id+'-hint"':''}><button type="button" data-password="${id}" aria-label="Show password" aria-pressed="false">${eye}</button></div>${register?'<small id="'+id+'-hint">15–128 characters. Spaces and passphrases are welcome.</small>':''}</div>`;
+const password=(id,label,register=false)=>`<div class="account-field"><label for="${id}">${label}</label><div class="password-field"><input id="${id}" type="password" autocomplete="${register?'new-password':'current-password'}" required ${register?'minlength="8" maxlength="128" aria-describedby="'+id+'-hint"':''}><button type="button" data-password="${id}" aria-label="Show password" aria-pressed="false">${eye}</button></div><div class="password-feedback" id="${id}-hint" data-password-feedback="${id}"${id.endsWith('-login-pw')?' hidden':''}>${id.endsWith('-confirm-pw')?'<small data-password-match aria-live="polite"></small>':'<div class="password-strength"><small>Password strength: <strong data-strength-label>Not entered</strong></small><meter min="0" max="5" value="0" aria-label="Estimated password strength"></meter></div>'+ (register?'<ul class="password-rules"><li data-rule="length">8–128 characters</li><li data-rule="upper">An uppercase letter</li><li data-rule="lower">A lowercase letter</li><li data-rule="number">A number</li><li data-rule="special">A special character</li></ul>':'')}</div></div>`;
 const accountPages=['student','employer'].flatMap(role=>{
  const title=role==='student'?'Student':'Employer';
  const form=(body,button)=>`<form class="account-form" data-preview-form${button==='Sign in'?' novalidate data-demo-login="'+role+'"':''}>${body}<button class="action" type="submit">${button}</button><p role="status" class="form-status"></p></form>`;
@@ -266,7 +266,25 @@ ${read('src/components/employer.js')}
 ${read('src/components/final.js')}
 ${read('src/core/router.js')}
 ${read('src/components/course-filter.js')}
-document.addEventListener('click',event=>{const toggle=event.target.closest('[data-password]');if(toggle){const input=document.getElementById(toggle.dataset.password);const show=input.type==='password';input.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Hide password':'Show password');}if(event.target.closest('[data-print-record]'))window.print();});document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('[data-preview-form]'))return;event.preventDefault();if(form.hasAttribute('data-demo-login')){form.reset();form.querySelectorAll('[data-password]').forEach(button=>{document.getElementById(button.dataset.password).type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Show password');});demoPortalSessions.add(form.dataset.demoLogin);location.hash=form.dataset.demoLogin==='employer'?'team':'student-dashboard';return;}const first=form.querySelector('[id$="-new-pw"]'),confirm=form.querySelector('[id$="-confirm-pw"]');if(first&&confirm&&first.value!==confirm.value){form.querySelector('.form-status').textContent='Passwords do not match.';confirm.focus();return;}form.reset();form.querySelector('.form-status').textContent='Account services are unavailable. No information was sent or saved.';});
+
+function updatePasswordFeedback(form){
+ const first=form.querySelector('[id$="-new-pw"]');
+ for(const panel of form.querySelectorAll('[data-password-feedback]')){
+  const input=document.getElementById(panel.dataset.passwordFeedback),value=input.value;
+  const match=panel.querySelector('[data-password-match]');
+  if(match){const same=!!value&&value===first?.value;match.textContent=value?(same?'Passwords match':'Passwords do not match'):'';match.dataset.valid=String(same);input.setCustomValidity(value&&!same?'Passwords do not match.':'');continue;}
+  const rules={length:value.length>=8&&value.length<=128,upper:/[A-Z]/.test(value),lower:/[a-z]/.test(value),number:/[0-9]/.test(value),special:/[^A-Za-z0-9\\s]/.test(value)};
+  const score=Object.values(rules).filter(Boolean).length;
+  const estimate=value?Math.min(score,value.length<8?1:value.length<12?3:5):0;
+  panel.querySelector('meter').value=estimate;
+  panel.querySelector('[data-strength-label]').textContent=['Not entered','Weak','Weak','Fair','Good','Strong'][estimate];
+  for(const item of panel.querySelectorAll('[data-rule]'))item.dataset.met=String(rules[item.dataset.rule]);
+  if(input===first)input.setCustomValidity(value&&score<5?'Meet all password requirements.':'');
+ }
+}
+document.addEventListener('input',event=>{const form=event.target.closest('.account-form');if(form&&event.target.matches('[id$="-pw"]'))updatePasswordFeedback(form);});
+document.addEventListener('reset',event=>{if(event.target.matches('.account-form'))queueMicrotask(()=>updatePasswordFeedback(event.target));});
+document.addEventListener('click',event=>{const toggle=event.target.closest('[data-password]');if(toggle){const input=document.getElementById(toggle.dataset.password);const show=input.type==='password';input.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Hide password':'Show password');}if(event.target.closest('[data-print-record]'))window.print();});document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('[data-preview-form]'))return;event.preventDefault();if(form.hasAttribute('data-demo-login')){form.reset();form.querySelectorAll('[data-password]').forEach(button=>{document.getElementById(button.dataset.password).type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Show password');});demoPortalSessions.add(form.dataset.demoLogin);location.hash=form.dataset.demoLogin==='employer'?'team':'student-dashboard';return;}updatePasswordFeedback(form);if(!form.reportValidity())return;const first=form.querySelector('[id$="-new-pw"]'),confirm=form.querySelector('[id$="-confirm-pw"]');if(first&&confirm&&first.value!==confirm.value){form.querySelector('.form-status').textContent='Passwords do not match.';confirm.focus();return;}form.reset();form.querySelector('.form-status').textContent='Account services are unavailable. No information was sent or saved.';});
 </script>
 </body>
 </html>`);
