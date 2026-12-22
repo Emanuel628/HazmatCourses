@@ -67,7 +67,7 @@ function renderRenewals(){
  }
  const entries=[...latest.values()].filter(a=>a.due&&renewalDays(a.due)!==null).sort((a,b)=>a.due.localeCompare(b.due))
  box.replaceChildren()
- if(!entries.length){box.append(node('p','No upcoming renewals. Renewal dates will appear when eligible training records are issued.'));return}
+ if(!entries.length){const empty=node('p','No upcoming renewals');empty.className='renewal-empty';box.append(empty,node('p','Your renewal dates will appear here.'));return}
  for(const award of entries){
   const days=renewalDays(award.due),[color,status]=renewalStatus(days)
   const row=node('article','');row.className='renewal-row'
