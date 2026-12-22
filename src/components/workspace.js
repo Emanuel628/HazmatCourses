@@ -64,8 +64,6 @@ function renderDashboard(){
  renderPreparation()
  renderFinal()
  const person=learners().find(p=>p.id===learner.id)||learner
- $id('myAssignments').replaceChildren(...assignedCourses(person).map(c=>
-  routeLink(c.id==='ground'?'ground-overview':c.id,c.name+' - '+c.availability)))
  dash.querySelectorAll('progress').forEach(p=>{p.value=percent;p.textContent=percent+'%'})
  const resume=readRecord(bookmark,null)?.hash?.slice(1)
  const valid=courseRoutes.includes(resume)
@@ -92,30 +90,8 @@ function renderDashboard(){
   next.href='#'+first
   next.textContent='Next unfinished page · '+pageTitles[first]
  }
- const expanded=new Set([...$id('lessonStats').querySelectorAll('details[open]')].map(el=>el.dataset.module))
- $id('lessonStats').replaceChildren(...curriculum.modules.map(m=>{
-  const groups=lessonGroups.filter(g=>g.module===m.id)
-  const routes=groups.flatMap(g=>[...g.required,g.completion])
-  const count=routes.filter(x=>done.has(x)).length
-  const details=node('details','');details.dataset.module=String(m.id)
-  details.open=expanded.has(String(m.id))||group.module===m.id
-  details.append(node('summary',m.title+' · '+(routes.length?Math.round(100*count/routes.length):0)+'% reviewed'))
-  for(const g of groups){
-   const list=[...g.required,g.completion]
-   const line=node('p','')
-   line.append(routeLink(list.find(x=>!done.has(x))||list[0],g.title),' · '+list.filter(x=>done.has(x)).length+'/'+list.length)
-   details.append(line)
-  }
-  const exam=exams.find(e=>e.module===m.id)
-  if(exam)details.append(routeLink(exam.route,exam.title+' · '+(exam.passed?'Passed':exam.latest&&!passing(exam.latest)?'Failed':'Pending')))
-  return details
- }))
+ renderCourseList(person,{pages,lessons,percent,exams,status,route,first})
  $id('recordLink').hidden=!records.length
- $id('assessmentList').replaceChildren(...exams.map(e=>{
-  const line=node('p','')
-  line.append(routeLink(e.route,e.title),' · '+(e.passed?'Passed':e.latest&&!passing(e.latest)?'Failed':'Pending'))
-  return line
- }))
  const table=node('table','');table.className='records-table'
  const head=table.createTHead().insertRow()
  for(const label of ['Module','Latest result','Attempts','Action']){const th=node('th',label);th.scope='col';head.append(th)}
@@ -131,6 +107,31 @@ function renderDashboard(){
  }
  $id('practiceHistory').replaceChildren(table)
 
+}
+function renderCourseList(person,state){
+ const list=$id('myAssignments')
+ const assigned=assignedCourses(person)
+ const courses=[{id:'ground',name:'49 CFR — Ground Transportation',availability:'Free preview'},...assigned.filter(c=>c.id!=='ground')]
+ list.replaceChildren(...courses.map(c=>{
+  const row=node('article','');row.className='course-list-row'
+  const info=node('div','');info.className='course-list-info'
+  const ground=c.id==='ground'
+  info.append(node('h3',c.name),node('p',ground?'Free preview · '+state.status:c.availability))
+  const progress=node('div','');progress.className='course-list-progress'
+  if(ground){
+   const label=node('div','');label.className='course-list-label'
+   label.append(node('span','Reading progress'),node('strong',state.percent+'%'))
+   const bar=node('progress','');bar.max=100;bar.value=state.percent;bar.setAttribute('aria-label','49 CFR reading progress')
+   progress.append(label,bar,node('small',state.lessons+' of '+lessonGroups.length+' lessons completed · '+state.exams.filter(e=>e.passed).length+' of '+state.exams.length+' assessments passed'))
+  }else progress.append(node('span','Training not yet available'))
+  const actions=node('div','');actions.className='course-list-actions'
+  const link=routeLink(ground?state.route:c.id,ground?(state.status==='Preview complete'?'Review preview':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
+  link.className=ground?'course-list-primary':'course-list-secondary'
+  actions.append(link)
+  if(ground)actions.append(routeLink('ground-overview','Course outline'))
+  row.append(info,progress,actions)
+  return row
+ }))
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person,true)}))
