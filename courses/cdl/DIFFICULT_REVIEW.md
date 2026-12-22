@@ -1,0 +1,3 @@
+# Difficult bank review
+
+D001–D030 authored against retrieved text of 49 CFR 177.817, 172.504 (including Table 1 excerpt) and 397.5 (2024 GovInfo edition), December 22, 2026. Sources: https://www.law.cornell.edu/cfr/text/49/177.817 ; https://www.law.cornell.edu/cfr/text/49/172.504 ; https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol5/xhtml/CFR-2024-title49-vol5-part397.html . Exact normalized prompt and ID collision checks against existing banks passed. Conceptual overlap, nationwide handbook coverage, current eCFR comparison for Part 397, independent review and regression testing remain pending. Not enabled for students.

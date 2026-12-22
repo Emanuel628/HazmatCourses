@@ -1,0 +1,362 @@
+[
+  {
+    "id": "D001",
+    "topic": "P",
+    "ref": "177.817(e)(2)(i)",
+    "q": "While driving, your hazmat papers are visible on the passenger seat but cannot be reached with your lap belt fastened. What is wrong?",
+    "correct": "They must also be within immediate reach",
+    "alternatives": [
+      "They must be inside a closed glove box",
+      "They must be on the dashboard"
+    ],
+    "why": "Visibility alone does not satisfy the accessibility requirement."
+  },
+  {
+    "id": "D002",
+    "topic": "P",
+    "ref": "177.817(e)(1)",
+    "q": "Your hazmat shipping paper is third in a stack of ordinary freight papers. How can you leave it in that position?",
+    "correct": "Give it a distinctive tab",
+    "alternatives": [
+      "Write the trailer number on the first sheet",
+      "Keep the stack in a clear sleeve"
+    ],
+    "why": "A distinctive tab identifies the hazmat paper without requiring it to be first."
+  },
+  {
+    "id": "D003",
+    "topic": "P",
+    "ref": "177.817(e)(2)(ii)",
+    "q": "You leave the cab for a delivery. Which location is acceptable for the required hazmat shipping paper?",
+    "correct": "On the driver's seat",
+    "alternatives": [
+      "On the passenger seat",
+      "On the dashboard"
+    ],
+    "why": "When away from the controls, use the driver's seat or the inside driver's door holder."
+  },
+  {
+    "id": "D004",
+    "topic": "P",
+    "ref": "177.817(b)",
+    "q": "An initial for-hire carrier receives packaged hazardous waste without a shipper certification. What should the driver do?",
+    "correct": "Obtain the required certification before accepting it",
+    "alternatives": [
+      "Accept it if the waste is nonbulk",
+      "Accept it if the consignee will certify it"
+    ],
+    "why": "The initial carrier must obtain certification; the listed private carriage and carrier tank exceptions exclude hazardous waste."
+  },
+  {
+    "id": "D005",
+    "topic": "P",
+    "ref": "177.817(a)",
+    "q": "A second highway carrier receives a regulated hazmat load from the initial carrier. Which document requirement remains?",
+    "correct": "A compliant shipping paper must accompany the load",
+    "alternatives": [
+      "A new shipper certification is always required",
+      "A placard inventory can replace the shipping paper"
+    ],
+    "why": "Subsequent carriers still need shipping papers, although a shipper certification is not required by this paragraph."
+  },
+  {
+    "id": "D006",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A truck has 600 pounds of nonbulk Class 3 and 450 pounds of nonbulk Class 8, all fully regulated. No other exceptions apply. Are placards required?",
+    "correct": "Yes, the combined gross weight exceeds the threshold",
+    "alternatives": [
+      "No, each class is below the threshold",
+      "No, neither class reaches 2,205 pounds"
+    ],
+    "why": "The Table 2 exception uses combined gross weight, not separate class weights."
+  },
+  {
+    "id": "D007",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "Which small fully regulated nonbulk shipment requires placards even when it weighs only 40 pounds?",
+    "correct": "Division 4.3",
+    "alternatives": [
+      "Division 4.1",
+      "Class 8"
+    ],
+    "why": "Division 4.3 is listed in Table 1 and has no general Table 2 weight exception."
+  },
+  {
+    "id": "D008",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "A truck carries 700 pounds each of fully regulated nonbulk Class 3 and Class 8. Which single placard type can represent both?",
+    "correct": "DANGEROUS",
+    "alternatives": [
+      "FLAMMABLE",
+      "CORROSIVE"
+    ],
+    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative."
+  },
+  {
+    "id": "D009",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "At one facility a driver loads 2,300 pounds of Class 8 and 500 pounds of Class 3 in fully regulated nonbulk packages. Which specific placard cannot be replaced by DANGEROUS?",
+    "correct": "CORROSIVE",
+    "alternatives": [
+      "FLAMMABLE",
+      "Both specific placards"
+    ],
+    "why": "The Class 8 category alone exceeds the 2,205-pound single-facility threshold."
+  },
+  {
+    "id": "D010",
+    "topic": "M",
+    "ref": "172.504(d)(1)",
+    "q": "A trailer carries 800 pounds of fully regulated nonbulk Class 8 plus empty nonbulk Class 8 drums containing only residue. No special exceptions or subsidiary hazards apply. Must the residue drums be counted toward the general placarding threshold?",
+    "correct": "No",
+    "alternatives": [
+      "Yes, using their original filled weight",
+      "Yes, using their current gross weight"
+    ],
+    "why": "Table 2 nonbulk residue packages may be excluded unless subject to section 172.505."
+  },
+  {
+    "id": "D011",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A bulk cargo tank contains only 700 pounds of fully regulated Class 3 liquid. Does the general 1,001-pound placarding exception apply?",
+    "correct": "No, bulk packaging is excluded",
+    "alternatives": [
+      "Yes, if the tank is less than half full",
+      "Yes, if no other hazmat is carried"
+    ],
+    "why": "The general low-weight exception does not cover bulk packaging."
+  },
+  {
+    "id": "D012",
+    "topic": "D",
+    "ref": "397.5(d)(1)",
+    "q": "An explosives truck is parked and its driver is awake inside the sleeper berth. Does that alone qualify as attendance?",
+    "correct": "No, the person must not be in the sleeper berth",
+    "alternatives": [
+      "Yes, provided the driver is awake",
+      "Yes, provided the parking brake is set"
+    ],
+    "why": "Attendance on the vehicle requires being awake and outside the sleeper berth."
+  },
+  {
+    "id": "D013",
+    "topic": "D",
+    "ref": "397.5(d)(1)",
+    "q": "A driver attending an explosives truck stands 80 feet away but a building blocks the view. Is the vehicle attended?",
+    "correct": "No, an unobstructed view is also required",
+    "alternatives": [
+      "Yes, because the driver is within 100 feet",
+      "Yes, if the driver has a radio"
+    ],
+    "why": "Distance and unobstructed visibility are both required for attendance from outside the vehicle."
+  },
+  {
+    "id": "D014",
+    "topic": "D",
+    "ref": "397.5(c)",
+    "q": "A driver of a placarded nonexplosive hazmat truck stops on a public highway shoulder. When may the driver leave it unattended under the attendance rule?",
+    "correct": "While performing necessary duties incident to operating the vehicle",
+    "alternatives": [
+      "Whenever the stop lasts less than ten minutes",
+      "Whenever the hazard placards remain visible"
+    ],
+    "why": "The exception is for necessary operator duties, not a fixed time allowance."
+  },
+  {
+    "id": "D015",
+    "topic": "D",
+    "ref": "397.5(b)",
+    "q": "An explosives truck is parked at the consignee's property, but the lawful bailee has not been instructed in emergency procedures. Does the attendance exception apply?",
+    "correct": "No, emergency instruction is also required",
+    "alternatives": [
+      "Yes, consignee property is sufficient",
+      "Yes, if the truck is locked"
+    ],
+    "why": "The exception requires all listed conditions, including emergency instruction for the lawful bailee."
+  },
+  {
+    "id": "D016",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "Which pair consists entirely of Table 1 hazards?",
+    "correct": "Division 2.3 and Division 4.3",
+    "alternatives": [
+      "Division 2.1 and Division 4.3",
+      "Division 2.3 and Class 8"
+    ],
+    "why": "Poison gas and dangerous when wet are both Table 1 categories."
+  },
+  {
+    "id": "D017",
+    "topic": "M",
+    "ref": "172.504(a)",
+    "q": "A trailer requiring placards has them on both sides and the rear. Which additional location is required?",
+    "correct": "The front end",
+    "alternatives": [
+      "The roof",
+      "The driver's door"
+    ],
+    "why": "Required placards must appear on both sides and both ends."
+  },
+  {
+    "id": "D018",
+    "topic": "P",
+    "ref": "177.817(e)(2)(i)",
+    "q": "A driver keeps the hazmat papers in the inside driver's door holder. What other accessibility condition applies while driving?",
+    "correct": "They must be reachable with the lap belt fastened",
+    "alternatives": [
+      "They must be unfolded on the seat",
+      "They must be duplicated on the dashboard"
+    ],
+    "why": "The door holder is an acceptable location but immediate reach is still required."
+  },
+  {
+    "id": "D019",
+    "topic": "P",
+    "ref": "177.817(b)",
+    "q": "A private carrier transports its own non-waste hazmat entirely by private carriage. Which requirement may be waived under the certification rule?",
+    "correct": "The shipper certification",
+    "alternatives": [
+      "The required shipping paper itself",
+      "The required hazard description"
+    ],
+    "why": "Private carriage of non-waste material is an exception to certification, not automatically to shipping papers."
+  },
+  {
+    "id": "D020",
+    "topic": "P",
+    "ref": "177.817(a)",
+    "q": "A shipper says a regulated shipment needs no shipping paper because the truck is correctly placarded. No shipping paper exception applies. What should the driver do?",
+    "correct": "Refuse transport until a compliant shipping paper is received",
+    "alternatives": [
+      "Accept the load if all four placards match",
+      "Accept the load if the packages are labeled"
+    ],
+    "why": "Placards do not replace required shipping papers."
+  },
+  {
+    "id": "D021",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "Two fully regulated nonbulk Table 2 shipments weigh 500 pounds each, with no other hazmat aboard. No special placarding rules apply. Is the general weight exception available?",
+    "correct": "Yes, the combined weight is below 1,001 pounds",
+    "alternatives": [
+      "No, the combined weight reaches 1,000 pounds",
+      "No, two shipments always require placards"
+    ],
+    "why": "The general exception applies below the stated 1,001-pound threshold."
+  },
+  {
+    "id": "D022",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "A trailer carries only fully regulated nonbulk Class 8 material weighing 1,500 pounds. May DANGEROUS replace CORROSIVE under the mixed-load rule?",
+    "correct": "No, there must be at least two eligible categories",
+    "alternatives": [
+      "Yes, because the load is below 2,205 pounds",
+      "Yes, because the packages are nonbulk"
+    ],
+    "why": "The DANGEROUS alternative requires multiple Table 2 categories requiring different placards."
+  },
+  {
+    "id": "D023",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "A driver sees Division 1.3 on the shipping paper. Which placard corresponds to that division?",
+    "correct": "EXPLOSIVES 1.3",
+    "alternatives": [
+      "EXPLOSIVES 1.4",
+      "DANGEROUS"
+    ],
+    "why": "Division 1.3 has its own Table 1 explosives placard."
+  },
+  {
+    "id": "D024",
+    "topic": "D",
+    "ref": "397.5(a)",
+    "q": "Outside the listed attendance exceptions, who may attend a vehicle carrying Division 1.2 explosives?",
+    "correct": "The driver or a qualified carrier representative",
+    "alternatives": [
+      "Any licensed commercial driver",
+      "Any employee of the consignee"
+    ],
+    "why": "The attendance rule specifies the driver or a qualified representative of the operating carrier."
+  },
+  {
+    "id": "D025",
+    "topic": "D",
+    "ref": "397.5(b)(1)",
+    "q": "Which explosives load may qualify for the construction-site attendance exception if all other conditions are met?",
+    "correct": "50 pounds of Division 1.1",
+    "alternatives": [
+      "75 pounds of Division 1.1",
+      "100 pounds of Division 1.1"
+    ],
+    "why": "The construction or survey site provision is limited to 50 pounds or less."
+  },
+  {
+    "id": "D026",
+    "topic": "D",
+    "ref": "397.5(b)(3)",
+    "q": "At an eligible carrier property, an informed lawful bailee cannot see an explosives vehicle and it is not in a safe haven. Can the attendance exception apply?",
+    "correct": "No, visibility or safe-haven location is required",
+    "alternatives": [
+      "Yes, because the bailee is informed",
+      "Yes, because the carrier owns the property"
+    ],
+    "why": "Eligible property and informed custody do not remove the visibility or safe-haven condition."
+  },
+  {
+    "id": "D027",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "Which fully regulated hazard is in Table 1 rather than Table 2?",
+    "correct": "Division 2.3",
+    "alternatives": [
+      "Division 2.2",
+      "Division 2.1"
+    ],
+    "why": "Poison gas is listed in Table 1."
+  },
+  {
+    "id": "D028",
+    "topic": "P",
+    "ref": "177.817(e)(1)",
+    "q": "A driver carries hazmat papers together with maintenance records. Must the hazmat papers be distinguishable from those records?",
+    "correct": "Yes, by a distinctive tab or first position",
+    "alternatives": [
+      "No, only other freight papers count",
+      "No, if the records are in the same folder"
+    ],
+    "why": "The distinction requirement applies to other papers of any kind."
+  },
+  {
+    "id": "D029",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A fully regulated nonbulk Table 2 shipment weighs 1,001 pounds gross but only 850 pounds net. No other exception applies. Which weight determines the general placarding requirement?",
+    "correct": "1,001 pounds gross",
+    "alternatives": [
+      "850 pounds net",
+      "The weight excluding all packaging"
+    ],
+    "why": "The threshold uses aggregate gross weight."
+  },
+  {
+    "id": "D030",
+    "topic": "D",
+    "ref": "397.5(d)(1)",
+    "q": "A driver is asleep in the cab outside the sleeper berth while responsible for attending an explosives truck. Does this satisfy attendance?",
+    "correct": "No, the person must be awake",
+    "alternatives": [
+      "Yes, if the driver is outside the sleeper berth",
+      "Yes, if the vehicle is locked"
+    ],
+    "why": "Being on the vehicle is not sufficient unless the person is awake and outside the sleeper berth."
+  }
+]
