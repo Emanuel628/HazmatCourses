@@ -99,13 +99,13 @@
     "id": "E010",
     "topic": "P",
     "ref": "172.202(a)(5)",
-    "q": "A nonbulk liquid shipment must show total volume. Which entry gives that information?",
+    "q": "A shipping paper describes a nonbulk liquid shipment and expresses its total quantity by volume. Which entry gives that volume?",
     "correct": "120 liters",
     "alternatives": [
       "6 drums",
       "Packing Group II"
     ],
-    "why": "Liters measure liquid volume. The drum count tells you how many packages there are."
+    "why": "120 liters expresses volume with a unit of measurement. The general highway quantity rule permits mass or volume, subject to applicable exceptions; package count is a separate entry."
   },
   {
     "id": "E011",
