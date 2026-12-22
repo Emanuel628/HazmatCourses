@@ -153,16 +153,16 @@ html[data-contrast] .public-hero{padding-bottom:0}
 }
 
 /* Storefront elevation: transform only, so neighboring content never shifts. */
-#home :is(.action,.offer>a,.cdl-home-facts){
+#home :is(.action,.offer>a){
  transition:transform 180ms ease-out,box-shadow 180ms ease-out;
 }
 @media (hover:hover) and (pointer:fine){
  #home .action:hover{transform:translateY(-3px);box-shadow:0 5px 12px #142b4038}
- #home :is(.offer>a,.cdl-home-facts):hover{transform:translateY(-5px);box-shadow:0 10px 22px #142b4029}
+ #home .offer>a:hover{transform:translateY(-5px);box-shadow:0 10px 22px #142b4029}
  #home .action:active{transform:translateY(0);box-shadow:none}
 }
 #home .action:focus-visible{transform:translateY(-3px);box-shadow:0 5px 12px #142b4038}
 #home .offer>a:focus-visible{transform:translateY(-5px);box-shadow:0 10px 22px #142b4029}
 @media (prefers-reduced-motion:reduce){
- #home :is(.action,.offer>a,.cdl-home-facts){transition:none!important;transform:none!important}
+ #home :is(.action,.offer>a){transition:none!important;transform:none!important}
 }
