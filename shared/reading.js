@@ -14,7 +14,7 @@ function prepareTables(root){
   wrapper.tabIndex=0
   const label=table.caption?.textContent || table.querySelector('th')?.textContent || table.closest('article')?.querySelector('h1')?.textContent || 'Data'
   wrapper.setAttribute('aria-label',label+' table')
-  for(const th of table.querySelectorAll('th'))th.scope='col'
+  for(const th of table.querySelectorAll('thead th'))if(!th.hasAttribute('scope'))th.scope='col'
   const hint=document.createElement('p')
   hint.className='scroll-hint screen'
   hint.textContent='Scroll sideways or focus the table and use the left and right arrow keys to see more.'
@@ -53,7 +53,7 @@ function setupReading(){
  }
  function load(v){
   enabled.checked=v.enabled===true
-  size.value=['large','largest'].includes(v.size)?v.size:''
+  size.value=['large','largest','double'].includes(v.size)?v.size:''
   spacing.checked=!!v.spacing
   contrast.checked=!!v.contrast
   motion.checked=!!v.motion
