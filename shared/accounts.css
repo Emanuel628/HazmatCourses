@@ -48,3 +48,13 @@
 .password-rules li[data-met=true],[data-password-match][data-valid=true]{color:#17643b}
 [data-password-match][data-valid=false]{color:#a32626}
 [data-password-match]:empty{display:none}
+
+/* Four password strength levels, with native meter support across browsers. */
+.password-strength meter{--strength-color:#cbd5e1;appearance:none;-webkit-appearance:none;background:transparent}
+.password-strength meter[data-level=weak]{--strength-color:#d32f2f}
+.password-strength meter[data-level=fair]{--strength-color:#ed8500}
+.password-strength meter[data-level=good]{--strength-color:#e6c200}
+.password-strength meter[data-level=strong]{--strength-color:#218443}
+.password-strength meter::-webkit-meter-bar{background:#e4eaf0;border:0;border-radius:999px}
+.password-strength meter::-webkit-meter-optimum-value,.password-strength meter::-webkit-meter-suboptimum-value,.password-strength meter::-webkit-meter-even-less-good-value{background:var(--strength-color);border-radius:999px}
+.password-strength meter::-moz-meter-bar{background:var(--strength-color);border-radius:999px}

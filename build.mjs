@@ -276,7 +276,7 @@ function updatePasswordFeedback(form){
   const rules={length:value.length>=8&&value.length<=128,upper:/[A-Z]/.test(value),lower:/[a-z]/.test(value),number:/[0-9]/.test(value),special:/[^A-Za-z0-9\\s]/.test(value)};
   const score=Object.values(rules).filter(Boolean).length;
   const estimate=value?Math.min(score,value.length<8?1:value.length<12?3:5):0;
-  panel.querySelector('meter').value=estimate;
+  const meter=panel.querySelector('meter');meter.value=estimate;meter.dataset.level=estimate===0?'empty':estimate<=2?'weak':estimate===3?'fair':estimate===4?'good':'strong';
   panel.querySelector('[data-strength-label]').textContent=['Not entered','Weak','Weak','Fair','Good','Strong'][estimate];
   for(const item of panel.querySelectorAll('[data-rule]'))item.dataset.met=String(rules[item.dataset.rule]);
   if(input===first)input.setCustomValidity(value&&score<5?'Meet all password requirements.':'');
