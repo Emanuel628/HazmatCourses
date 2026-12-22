@@ -87,3 +87,5 @@ body[data-page=lesson]{--inner:none}
 :is(h1,h2)[tabindex="-1"]:focus-visible{outline:none;box-shadow:none;border-inline-start:3px solid currentColor;padding-inline-start:.35rem}
 html[data-contrast] :is(nav,aside) button[aria-pressed=true],button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:2px}
 @media(forced-colors:active){button[aria-pressed=true],a[aria-current]{border-bottom:3px solid ButtonText}progress{border:1px solid CanvasText}}
+
+html[data-size=double]{font-size:200%}
