@@ -13,7 +13,7 @@ const details = {
   "ground": {
     "image": "highway-detail",
     "alt": "Cargo truck traveling on a highway",
-    "action": "View DOT course outline",
+    "action": "Start training",
     "outline": "<p class=\"program-benefit\">Build confidence in everyday hazardous materials shipping decisions.</p><h2>Who should take it?</h2><p>Shipping, receiving, packaging, loading and logistics personnel whose duties affect transportation safety.</p><h2>What you will study</h2><ul><li>Recognize hazardous materials and understand the nine hazard classes</li><li>Navigate the U.S. Hazardous Materials Regulations and identify applicable requirements</li><li>Understand classification, packaging, marking, labeling, placarding and shipping documentation</li><li>Apply regulatory concepts through structured lessons, practical examples and assessments</li></ul><p class=\"program-note\">Employers must ensure training, testing and certification appropriate to each employee’s assigned functions.</p>"
   },
   "air": {
@@ -49,7 +49,7 @@ const details = {
 }
 export const catalog=items.map(([id,name,mode,status,audience,symbol])=>({
  id,name,mode,status,audience,symbol,...details[id],
- target:id==='ground'?'ground-overview':id,
+ target:id,
  preview:id==='ground'?'ground':null
 }))
 // Keep the legacy tuple interface for the preview and invitation code.

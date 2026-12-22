@@ -13,11 +13,11 @@ const book='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'
 const graduate='M1 9 12 3l11 6-11 6ZM6 12v6q6 5 12 0v-6M22 10v8'
 const forklift='M2 16v-5h4V4h7l2 9h2V2m0 16h6M3 16h12M6 11h8M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m7 1a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
 
-export function home(icon,asset){
+export function home(icon,asset,groundRoute){
  const photo=name=>asset(name+'.jpg','image/jpeg')
  const card=([id,image,title,description])=>{
   const c=catalog.find(item=>item.id===id)
-  return `<article class="offer"><a href="#${c.target}">
+  return `<article class="offer"><a href="#${id==='ground'?groundRoute:c.target}">
    <img src="${photo(image)}" alt="" width="860" height="300">
    <div class="subject">${icon(id==='forklift'?forklift:c.symbol,38)}
     <div><h3>${title}</h3><p>${description}</p></div>

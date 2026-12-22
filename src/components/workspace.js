@@ -153,7 +153,7 @@ function renderCourseList(person,state){
   const link=routeLink(ground?state.route:c.id,ground?(state.status==='Available training complete'?'Review training':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
   link.className=ground?'course-list-primary':'course-list-secondary'
   actions.append(link)
-  if(ground)actions.append(routeLink('ground-overview','Course outline'))
+
   row.append(info,progress,actions)
   if(ground){
    const outline=node('details','')
