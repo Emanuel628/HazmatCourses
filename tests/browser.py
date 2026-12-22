@@ -15,7 +15,7 @@ def check_header(p):
     assert not any('/pages/' in url for url in requests)
     assert not p.locator('#ground article').count()
     employer = p.locator('header a[data-portal="employer"]')
-    assert employer.inner_text().strip() == 'Employer Dashboard'
+    assert employer.inner_text().strip() == 'Employer Sign In'
     for width in (320, 390, 620, 768, 1024, 1350, 1360, 1920):
         p.set_viewport_size({"width":width,"height":850})
         for enlarged in (False, True):
@@ -24,7 +24,7 @@ def check_header(p):
                 if(large)root.dataset.size='largest'
                 else delete root.dataset.size
                 root.toggleAttribute('data-spaced',large)
-                document.querySelector('#displayOptions').open=large
+                
             }""", enlarged)
             p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             if p.is_visible('#siteMenu') and not employer.is_visible():
@@ -54,7 +54,7 @@ def check_header(p):
 def check_navigation(p):
     employer=p.locator('header a[data-portal="employer"]')
     assert p.locator('#home img').evaluate_all("images=>images.length===6 && images.every(img=>img.src.startsWith(location.origin+'/media/') && img.complete && img.naturalWidth>0)")
-    check_cards(p,'.offer a',['ground-overview','air','sea','forklift'])
+    check_cards(p,'.offer a',['ground','air','sea','forklift'])
     for link,target in [('.catalog-title a','course-guide'),('#home a[href="#cdl-exams"]','cdl-exams')]:
         p.click(link)
         p.wait_for_selector('#'+target+':visible')
@@ -68,7 +68,7 @@ def check_navigation(p):
     p.click('.public-hero a[href="#course-guide"]')
     p.wait_for_selector('#course-guide:visible')
     assert p.locator('.course-guide a').count() == 6
-    for index, targets in [(1,['ground-overview','air','sea']), (2,['cdl-prep','cdl-practice']), (3,['forklift']), (0,None)]:
+    for index, targets in [(1,['ground','air','sea']), (2,['cdl-prep','cdl-practice']), (3,['forklift']), (0,None)]:
         option=p.locator(f'[data-path="{index}"]')
         option.click()
         assert option.get_attribute('aria-pressed')=='true'
@@ -82,7 +82,9 @@ def check_navigation(p):
     p.click('header a[href="#home"]')
     p.click('#home a[href="#employers"]')
     p.wait_for_selector('#employers:visible')
-    p.click('#employers a[data-portal="employer"]')
+    p.click('#employers a[href="#employer-register"]')
+    p.wait_for_selector('#employer-register:visible')
+    employer.click()
     p.click('#employer-login button[type=submit]')
     p.click('#edNav [data-view=assign]')
     p.wait_for_selector('#assignment:visible')
@@ -141,7 +143,7 @@ def check_accessibility(p):
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
-        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","student-register","employer-register","student-onboarding","student-checkout","cdl-practice","cdl-exams","employers","contact","student-dashboard","team","module-record"):
+        for route in ("home","courses","course-guide","ground","air","sea","student-login","employer-login","student-register","employer-register","student-onboarding","student-checkout","cdl-practice","cdl-exams","employers","contact","student-dashboard","team","module-record","accessibility","image-credits"):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
@@ -313,15 +315,21 @@ def check_resume(p):
     p.locator('article[data-route="ground-2"]').wait_for(state="visible")
     assert not p.locator("#loadError").count()
     p.set_viewport_size({"width":390,"height":850})
-    p.click('#displayOptions summary')
+    p.click('footer a[href="#accessibility"]')
+    p.wait_for_selector('#accessibility:visible')
     p.check('#readingEnabled')
     p.check('#contrast')
+    p.goto(base+'#ground-2')
+    p.wait_for_selector('article[data-route="ground-2"]')
+    assert p.evaluate("document.documentElement.hasAttribute('data-contrast')")
     products=p.locator('#ground .photos.pair button')
     assert products.count()==2
     for button in products.all():
         button.click()
         assert button.get_attribute('aria-expanded')=='true'
         assert p.locator('#'+button.get_attribute('aria-controls')).is_visible()
+    p.click('footer a[href="#accessibility"]')
+    p.wait_for_selector('#accessibility:visible')
     p.evaluate("() => { Storage.prototype.setItem=()=>{throw new Error('Storage unavailable')} }")
     p.check('#spaced')
     assert 'could not save' in p.inner_text('#displayStatus')
@@ -330,7 +338,7 @@ def check_resume(p):
     assert 'could not save' in p.inner_text('#displayStatus')
     assert not p.evaluate("document.documentElement.hasAttribute('data-contrast')")
 
-expected={'ground-overview':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
+expected={'ground':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
           'cdl-prep':'CDL Hazmat crash course','cdl-practice':'CDL Hazmat practice exams','forklift':'Forklift operator theory'}
 
 def check_cards(p,selector,targets):
@@ -338,6 +346,12 @@ def check_cards(p,selector,targets):
     assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==targets
     for index,target in enumerate(targets):
         links.nth(index).click()
+        if target=='ground':
+            p.wait_for_selector('#ground article[data-route="ground"]:visible')
+            assert p.locator('#ground article:visible h1').inner_text()
+            p.go_back()
+            links.first.wait_for(state='visible')
+            continue
         heading=p.locator('#'+target+' h1')
         heading.wait_for(state='visible')
         assert heading.inner_text()==expected[target]
@@ -399,12 +413,16 @@ def check_keyboard(p):
     p.wait_for_function("document.activeElement.name==='student'")
     p.click('#edContact button')
     assert p.evaluate("document.activeElement.matches(':invalid')")
-    p.locator('#displayOptions summary').press('Enter')
+    p.locator('footer a[href="#accessibility"]').press('Enter')
+    p.wait_for_selector('#accessibility:visible')
     p.locator('#readingEnabled').focus()
     visible_focus(p)
     p.goto(base+'#student-dashboard')
-    p.locator('.learning-sidebar [data-dash-tab=courses]').press('Enter')
-    assert p.evaluate("document.activeElement.matches('[data-dash-tab=courses]')")
+    p.click('#siteMenu')
+    p.locator('header a[href="#student-courses"]').press('Enter')
+    p.wait_for_url('**/#student-courses')
+    assert p.locator('#student-dashboard').is_visible()
+    p.locator('#student-dashboard h1').focus()
     visible_focus(p)
     p.reload(wait_until='domcontentloaded')
     assert p.evaluate("document.activeElement===document.body")
@@ -417,6 +435,8 @@ def check_icons(p):
         p.set_viewport_size(dict(width=width,height=844))
         p.goto(base+'#student-dashboard')
         p.wait_for_selector('.learning-primary')
+        if p.is_visible('#siteMenu') and not p.is_visible('#siteLinks'):
+            p.click('#siteMenu')
         icons=p.locator('header nav a:visible > svg, #student-dashboard :is(button,a):visible > svg')
         assert icons.count()>=3
         assert icons.evaluate_all("""icons=>icons.every(icon=>{

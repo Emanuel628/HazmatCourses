@@ -71,6 +71,11 @@ const symbols={
 symbols['course-guide']=symbols.courses;
 symbols['student-login']=symbols['student-dashboard'];
 symbols['employer-login']=symbols.team;
+symbols['student-courses']=symbols.courses;
+symbols['student-progress']='M3 3v18h18M7 16v-4m5 4V8m5 8V4';
+symbols['student-records']=symbols.records;
+symbols['student-browse']=symbols.courses;
+symbols['student-signout']='M10 3H3v18h7m4-14 5 5-5 5m-7-5h12';
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={

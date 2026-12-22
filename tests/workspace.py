@@ -50,7 +50,8 @@ with sync_playwright() as w:
         q.locator('input[value="'+q.get_attribute('data-correct')+'"]').check()
     p.click('#module1assessment button[type=submit]')
     p.evaluate("location.hash='student-dashboard'")
-    p.click('.learning-sidebar [data-dash-tab=records]')
+    p.evaluate("location.hash='student-records'")
+    p.wait_for_selector('#recordLink:visible')
     p.click('#recordLink')
     p.wait_for_selector('#localRecord button')
     ref=p.evaluate('stats(learner).records[0].id')
@@ -176,7 +177,8 @@ with sync_playwright() as w:
     assert p.locator('#edDirectory tbody tr').count()==1
     assert 'Awaiting release' in p.inner_text('#edDirectory')
     p.click('#edDirectory button')
-    p.click('.learning-sidebar [data-dash-tab=courses]')
+    p.evaluate("location.hash='student-courses'")
+    p.wait_for_selector('#myAssignments:visible')
     assert p.locator('#myAssignments .course-list-row').count()==6
     p.click('.student-outline > summary')
     assert p.locator('.student-outline details').count()==sum('completion' not in g for g in groups)
@@ -190,9 +192,11 @@ with sync_playwright() as w:
     visit('ground-module1-exam')
     p.click('#module1assessment button[type=reset]')
     assert not p.evaluate('stats(learner).records.length')
+    p.evaluate("location.hash='student-signout'")
+    p.wait_for_selector('#home:visible')
     p.click('header .student-link')
     p.click('#student-login button[type=submit]')
-    p.wait_for_selector('#examNotice')
+    p.wait_for_selector('#examNotice',state='attached')
     assert p.is_hidden('#finalStart') and p.is_hidden('#finalStats')
     assert p.is_disabled('#finalStart')
     assert p.locator('#finalStats dd').first.inner_text()=='0'
