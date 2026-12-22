@@ -91,3 +91,5 @@ html[data-contrast] :is(nav,aside) button[aria-pressed=true],button[aria-pressed
 html[data-size=double]{font-size:200%}
 
 #accessibility .reading #displayOptions .access-panel{width:100%;max-width:48rem;box-shadow:none;margin:1.25rem 0} .footer-accessibility{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+
+#accessibility>h1{text-align:center;margin-inline:auto}#accessibility .reading{width:100%;display:flex;justify-content:center}#accessibility #displayOptions{width:min(100%,48rem)}#accessibility .reading #displayOptions .access-panel{margin:1.25rem auto;text-align:left}
