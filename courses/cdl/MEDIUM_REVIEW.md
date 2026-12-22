@@ -34,3 +34,32 @@ ChatGPT compared M026–M050 with eCFR text current through 2026-12-18: §§173.
 
 ## Second regulatory audit M051–M115 (2026-12-22)
 Reviewed 65 items against retrieved Cornell LII CFR text: §§171.15, 172.602, 172.704, 172.802, 172.516, 177.817, 177.834, 177.835, 177.837, 177.848, 392.10, 392.12, 397.5, 397.7, 397.11, 397.13, 397.15, 397.17, 397.67. Source URLs follow https://www.law.cornell.edu/cfr/text/49/{section}. Updated 18 items: M053, M054, M060, M061, M066, M067, M068, M071, M072, M076, M077, M078, M079, M080, M086, M100, M101, M103. Corrections include tire safe-location exception, attendance and fire citations, railroad exceptions, smoking/engine citations, emergency information and placard citations, parking boundaries, remote monitoring response. Remaining items unchanged after comparison. Structural validation across 365 items passed. State handbook alignment, conceptual overlap, independent signoff and full regression still pending.
+
+## M116–M140 — 2026-12-22
+25 original scenario questions. Author/reviewer: AI. Directly inspected retrieved Cornell LII CFR text on this date for each cited paragraph; CDL relevance cross-checked at topic level against California DMV CDL handbook section 9 (https://www.dmv.ca.gov/portal/file/california-commercial-driver-handbook-pdf/). Handbook edition contains obsolete material; current CFR controls. Individual source links and rationales:
+- M116: https://www.law.cornell.edu/cfr/text/49/393.95 — §393.95(a)(1)(i). A placard-required shipment requires an individual extinguisher rated 10 B:C or higher.
+- M117: https://www.law.cornell.edu/cfr/text/49/393.95 — §393.95(a)(4). The extinguisher must be accessible and restrained against movement.
+- M118: https://www.law.cornell.edu/cfr/text/49/393.95 — §393.95(g). The prohibition on carrying flame-producing signals applies to gasoline cargo tank vehicles even when empty.
+- M119: https://www.law.cornell.edu/cfr/text/49/177.854 — §177.854(e). An unsafe package must be held safely pending proper disposition; involve qualified personnel.
+- M120: https://www.law.cornell.edu/cfr/text/49/177.854 — §177.854(c)(2). The salvage provision permits either destination when applicable salvage packaging requirements are met.
+- M121: https://www.law.cornell.edu/cfr/text/49/177.854 — §177.854(g)(1). The containment-system repair restriction prohibits heat, flame and spark-producing devices on covered vehicles.
+- M122: https://www.law.cornell.edu/cfr/text/49/397.67 — §397.67(b)(2). A necessary reasonable deviation to reach unloading facilities is permitted; convenience alone is not sufficient.
+- M123: https://www.law.cornell.edu/cfr/text/49/397.67 — §397.67(c). Operating convenience does not establish that an alternative is impracticable.
+- M124: https://www.law.cornell.edu/cfr/text/49/397.67 — §397.67(b)(3). Emergency conditions can justify a reasonable deviation under the routing rule.
+- M125: https://www.law.cornell.edu/cfr/text/49/173.29 — §173.29(b). The exception requires removal or effective concealment of hazard indicators in this situation.
+- M126: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(d)(1). Eligible residue-only nonbulk packages can be excluded from the placarding calculation.
+- M127: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(f)(3). The nonflammable gas placard can be omitted when the vehicle also contains flammable gas and is properly placarded for it.
+- M128: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(f)(7). The oxygen-specific placard is an authorized domestic alternative.
+- M129: https://www.law.cornell.edu/cfr/text/49/172.504 — §172.504(f)(2)(i). The rule expressly permits the flammable placard substitution on cargo and portable tanks.
+- M130: https://www.law.cornell.edu/cfr/text/49/172.516 — §172.516(c)(6). Secure attachment alone is insufficient; required placards must remain legible and visible.
+- M131: https://www.law.cornell.edu/cfr/text/49/172.516 — §172.516(c)(7). A contrasting outer border is an alternative to a contrasting mounting background.
+- M132: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(c)(2). The hazardous substance notation supplements the basic description rather than replacing its elements.
+- M133: https://www.law.cornell.edu/cfr/text/49/172.203 — §172.203(b). The limited-quantity notation follows the basic description when a shipping paper is required.
+- M134: https://www.law.cornell.edu/cfr/text/49/172.202 — §172.202(a)(5)(iii)(A). Bulk packages may use a count or other indication of total quantity rather than a measured mass or volume.
+- M135: https://www.law.cornell.edu/cfr/text/49/172.202 — §172.202(a)(4). Entries without an assigned packing group are excepted from the packing-group entry requirement.
+- M136: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(a). The pump-operation exception applies independently of the cold-weather diesel exception.
+- M137: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(a). The cold-weather diesel exception applies at or below 10°F.
+- M138: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(c)(1). The required electrical bond remains connected until all filling holes are closed.
+- M139: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(c)(2). The closed connection must remain intact until transfer flow is finished.
+- M140: https://www.law.cornell.edu/cfr/text/49/177.837 — §177.837(d). The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes.
+Structural checks passed for 390 items across four banks. Reviewed existing prompts for overlap; some related concepts intentionally tested through different conditions. Independent human signoff and application regression pending.

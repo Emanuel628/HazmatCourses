@@ -1198,5 +1198,305 @@
       "Release the handbrake to reduce strain"
     ],
     "why": "The rule requires both a securely set handbrake and other reasonable precautions against movement."
+  },
+  {
+    "id": "M116",
+    "topic": "I",
+    "ref": "393.95(a)(1)(i)",
+    "q": "A tractor assigned to a placard-required shipment has two extinguishers rated 4 B:C each. What equipment change is required?",
+    "correct": "Provide an extinguisher rated at least 10 B:C",
+    "alternatives": [
+      "Keep both 4 B:C extinguishers because their ratings can be added",
+      "Replace them with one 5 B:C extinguisher"
+    ],
+    "why": "A placard-required shipment requires an individual extinguisher rated 10 B:C or higher."
+  },
+  {
+    "id": "M117",
+    "topic": "I",
+    "ref": "393.95(a)(4)",
+    "q": "A tractor has a correctly rated, charged extinguisher, but it rolls freely behind the seat. What must be corrected?",
+    "correct": "Mount it securely in a readily accessible location",
+    "alternatives": [
+      "Leave it loose so it can be removed faster",
+      "Secure it inside a locked cargo compartment"
+    ],
+    "why": "The extinguisher must be accessible and restrained against movement."
+  },
+  {
+    "id": "M118",
+    "topic": "E",
+    "ref": "393.95(g)",
+    "q": "An empty gasoline cargo tank truck carries reflective triangles and flame-producing road flares. Which equipment must be removed before the trip?",
+    "correct": "The flame-producing flares",
+    "alternatives": [
+      "The reflective triangles",
+      "Neither, because the cargo tank is empty"
+    ],
+    "why": "The prohibition on carrying flame-producing signals applies to gasoline cargo tank vehicles even when empty."
+  },
+  {
+    "id": "M119",
+    "topic": "E",
+    "ref": "177.854(e)",
+    "q": "A damaged hazmat package discovered in transit cannot be safely repaired or transported. Which disposition is appropriate?",
+    "correct": "Arrange safe storage pending proper disposition",
+    "alternatives": [
+      "Continue to the original destination with the package isolated",
+      "Return it to the shipper without correcting its unsafe condition"
+    ],
+    "why": "An unsafe package must be held safely pending proper disposition; involve qualified personnel."
+  },
+  {
+    "id": "M120",
+    "topic": "E",
+    "ref": "177.854(c)(2)",
+    "q": "Qualified personnel find a damaged package during transit and determine it can safely travel in authorized salvage packaging. Where may it be forwarded?",
+    "correct": "To its destination or back to the shipper",
+    "alternatives": [
+      "Only to the original destination",
+      "Only to the original shipper"
+    ],
+    "why": "The salvage provision permits either destination when applicable salvage packaging requirements are met."
+  },
+  {
+    "id": "M121",
+    "topic": "I",
+    "ref": "177.854(g)(1)",
+    "q": "A placarded flammable-liquid cargo tank needs a repair to its cargo containment system. A mechanic proposes a spark-producing tool. What should the carrier do?",
+    "correct": "Reject the spark-producing repair method",
+    "alternatives": [
+      "Allow it if the parking brake is set",
+      "Allow it if the tank is less than half full"
+    ],
+    "why": "The containment-system repair restriction prohibits heat, flame and spark-producing devices on covered vehicles."
+  },
+  {
+    "id": "M122",
+    "topic": "T",
+    "ref": "397.67(b)(2)",
+    "q": "A placard-required nonradioactive load has no applicable designated hazmat route. Reaching its delivery dock requires a reasonable deviation through a populated area. May the carrier authorize it?",
+    "correct": "Yes, when reasonably necessary to reach the unloading point",
+    "alternatives": [
+      "No, populated areas are prohibited without exception",
+      "Yes, whenever the deviation reduces mileage"
+    ],
+    "why": "A necessary reasonable deviation to reach unloading facilities is permitted; convenience alone is not sufficient."
+  },
+  {
+    "id": "M123",
+    "topic": "T",
+    "ref": "397.67(c)",
+    "q": "A carrier has a practicable bypass around a crowded downtown area for a placard-required load with no applicable routing designation. The downtown route saves ten minutes. Which route should it choose?",
+    "correct": "The bypass",
+    "alternatives": [
+      "The downtown route because it is faster",
+      "Either route solely at the driver's convenience"
+    ],
+    "why": "Operating convenience does not establish that an alternative is impracticable."
+  },
+  {
+    "id": "M124",
+    "topic": "T",
+    "ref": "397.67(b)(3)",
+    "q": "A highway authority establishes an emergency detour through a populated area for a placard-required load not subject to designated hazmat routing. What may the carrier determine?",
+    "correct": "A reasonable emergency deviation is justified",
+    "alternatives": [
+      "The truck must always wait for the original road to reopen",
+      "The detour permanently cancels all hazmat routing rules"
+    ],
+    "why": "Emergency conditions can justify a reasonable deviation under the routing rule."
+  },
+  {
+    "id": "M125",
+    "topic": "B",
+    "ref": "173.29(b)",
+    "q": "A solvent drum has been cleaned and purged of all hazards, contains no hazardous substance, waste or marine pollutant, and will travel visibly on a flatbed. Old hazard markings remain exposed. What is needed to use the empty-packaging exception?",
+    "correct": "Remove, obliterate or securely cover the old hazard markings and labels",
+    "alternatives": [
+      "Keep the markings visible because the drum once held solvent",
+      "Cover only the identification number and leave the hazard labels exposed"
+    ],
+    "why": "The exception requires removal or effective concealment of hazard indicators in this situation."
+  },
+  {
+    "id": "M126",
+    "topic": "M",
+    "ref": "172.504(d)(1)",
+    "q": "A truck carries 400 kg gross of full nonbulk Class 8 packages and 100 kg gross of residue-only nonbulk Class 8 drums. No subsidiary placarding or other special rule applies. Are placards required by the Table 2 weight rule?",
+    "correct": "No, only the 400 kg of full packages must count",
+    "alternatives": [
+      "Yes, all 500 kg must count",
+      "Yes, residue drums always require placards regardless of weight"
+    ],
+    "why": "Eligible residue-only nonbulk packages can be excluded from the placarding calculation."
+  },
+  {
+    "id": "M127",
+    "topic": "M",
+    "ref": "172.504(f)(3)",
+    "q": "A lawful mixed gas load requires FLAMMABLE GAS placards and also contains Division 2.2 gas. Does the ordinary nonflammable gas placard also have to be displayed?",
+    "correct": "No, the specified flammable gas placard exception applies",
+    "alternatives": [
+      "Yes, both gas placards are always mandatory",
+      "No, neither placard is required when gases are mixed"
+    ],
+    "why": "The nonflammable gas placard can be omitted when the vehicle also contains flammable gas and is properly placarded for it."
+  },
+  {
+    "id": "M128",
+    "topic": "M",
+    "ref": "172.504(f)(7)",
+    "q": "A domestic truckload of compressed oxygen requires placarding. Which alternative to NON-FLAMMABLE GAS is permitted?",
+    "correct": "OXYGEN",
+    "alternatives": [
+      "FLAMMABLE GAS",
+      "OXIDIZER"
+    ],
+    "why": "The oxygen-specific placard is an authorized domestic alternative."
+  },
+  {
+    "id": "M129",
+    "topic": "M",
+    "ref": "172.504(f)(2)(i)",
+    "q": "A cargo tank carrying regulated combustible liquid requires a placard. The carrier has a compliant FLAMMABLE placard instead of COMBUSTIBLE. Is this substitution allowed?",
+    "correct": "Yes, for a cargo tank",
+    "alternatives": [
+      "No, the substitution is allowed only on nonbulk boxes",
+      "No, a Class 9 placard must be used instead"
+    ],
+    "why": "The rule expressly permits the flammable placard substitution on cargo and portable tanks."
+  },
+  {
+    "id": "M130",
+    "topic": "M",
+    "ref": "172.516(c)(6)",
+    "q": "A required placard remains attached but road grime has made its wording and color substantially unreadable. What must the carrier do before continuing?",
+    "correct": "Restore its legibility and visibility or replace it",
+    "alternatives": [
+      "Keep it because the placard is securely attached",
+      "Rely on the readable placard on the opposite side"
+    ],
+    "why": "Secure attachment alone is insufficient; required placards must remain legible and visible."
+  },
+  {
+    "id": "M131",
+    "topic": "M",
+    "ref": "172.516(c)(7)",
+    "q": "A required placard blends into the vehicle's background color. The carrier cannot relocate it. Which adjustment can satisfy the contrast requirement?",
+    "correct": "Use a contrasting solid or dotted outer border",
+    "alternatives": [
+      "Use a border matching the vehicle color",
+      "Rotate the placard to change its appearance"
+    ],
+    "why": "A contrasting outer border is an alternative to a contrasting mounting background."
+  },
+  {
+    "id": "M132",
+    "topic": "P",
+    "ref": "172.203(c)(2)",
+    "q": "A nonradioactive shipment meets the hazardous substance definition. Its otherwise complete shipping description lacks RQ. What must be added?",
+    "correct": "RQ before or after the basic description",
+    "alternatives": [
+      "RQ in place of the packing group",
+      "RQ in place of the identification number"
+    ],
+    "why": "The hazardous substance notation supplements the basic description rather than replacing its elements."
+  },
+  {
+    "id": "M133",
+    "topic": "P",
+    "ref": "172.203(b)",
+    "q": "A highway limited-quantity shipment requires a shipping paper. The basic description is complete but omits its limited-quantity status. What correction is required?",
+    "correct": "Add Limited Quantity or Ltd Qty after the basic description",
+    "alternatives": [
+      "Replace the proper shipping name with Limited Quantity",
+      "Add Limited Quantity instead of the hazard class"
+    ],
+    "why": "The limited-quantity notation follows the basic description when a shipping paper is required."
+  },
+  {
+    "id": "M134",
+    "topic": "P",
+    "ref": "172.202(a)(5)(iii)(A)",
+    "q": "A highway shipping paper for a single loaded cargo tank has a complete basic description but no measured volume. Which quantity entry can satisfy the bulk quantity exception?",
+    "correct": "1 cargo tank",
+    "alternatives": [
+      "Quantity unknown",
+      "Bulk liquid without any quantity indication"
+    ],
+    "why": "Bulk packages may use a count or other indication of total quantity rather than a measured mass or volume."
+  },
+  {
+    "id": "M135",
+    "topic": "P",
+    "ref": "172.202(a)(4)",
+    "q": "A driver reviews a Class 7 shipping description with no assigned packing group. All applicable radioactive-material entries are present. Is a packing group missing?",
+    "correct": "No, an unassigned packing group is not required",
+    "alternatives": [
+      "Yes, PG I must be added",
+      "Yes, PG III must be added"
+    ],
+    "why": "Entries without an assigned packing group are excepted from the packing-group entry requirement."
+  },
+  {
+    "id": "M136",
+    "topic": "B",
+    "ref": "177.837(a)",
+    "q": "At 50°F, a gasoline cargo tank is being unloaded using a pump powered by the truck engine. Is running the engine permitted under the Class 3 engine rule?",
+    "correct": "Yes, when the engine operates the pump",
+    "alternatives": [
+      "No, the engine must always be stopped",
+      "Yes, solely because the truck has a diesel engine"
+    ],
+    "why": "The pump-operation exception applies independently of the cold-weather diesel exception."
+  },
+  {
+    "id": "M137",
+    "topic": "B",
+    "ref": "177.837(a)",
+    "q": "At 5°F ambient temperature, a diesel cargo tank truck is unloading Class 3 liquid without an engine-driven pump. What does the specific engine rule permit?",
+    "correct": "The diesel engine may remain running",
+    "alternatives": [
+      "The engine may run only if the temperature rises above 10°F",
+      "Only gasoline engines may remain running"
+    ],
+    "why": "The cold-weather diesel exception applies at or below 10°F."
+  },
+  {
+    "id": "M138",
+    "topic": "B",
+    "ref": "177.837(c)(1)",
+    "q": "During open-hole loading of a Class 3 cargo tank, the operator plans to remove the required bonding connection while the final filling hole remains open. When may it be removed?",
+    "correct": "After the last filling hole is closed",
+    "alternatives": [
+      "As soon as liquid flow stops",
+      "As soon as the first filling hole is closed"
+    ],
+    "why": "The required electrical bond remains connected until all filling holes are closed."
+  },
+  {
+    "id": "M139",
+    "topic": "B",
+    "ref": "177.837(c)(2)",
+    "q": "A Class 3 cargo tank uses a vapor-tight connection with no vapor release where a spark could occur. When may the closed connection be broken?",
+    "correct": "After liquid flow is complete",
+    "alternatives": [
+      "While liquid is still flowing at a reduced rate",
+      "Immediately after the pump is switched on"
+    ],
+    "why": "The closed connection must remain intact until transfer flow is finished."
+  },
+  {
+    "id": "M140",
+    "topic": "B",
+    "ref": "177.837(d)",
+    "q": "During a covered combustible-liquid cargo tank unloading lasting 20 minutes, the qualified attendant stays 100 feet from the tank and 15 feet from the delivery hose but observes the tank and receiver only every ten minutes. What must change?",
+    "correct": "Observe both at least every five minutes",
+    "alternatives": [
+      "Move within 25 feet of the tank but keep ten-minute checks",
+      "Observe only the receiving container every five minutes"
+    ],
+    "why": "The specific combustible-liquid provision allows those distances but requires observation of both containers at least every five minutes."
   }
 ]
