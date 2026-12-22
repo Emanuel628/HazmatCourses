@@ -219,7 +219,7 @@
     "id": "M027",
     "topic": "H",
     "ref": "173.120(b)(1)",
-    "q": "A liquid has a flash point of 75°C and meets no other hazard class definition. Which classification fits the domestic combustible liquid definition?",
+    "q": "A liquid that sustains combustion has a flash point of 75°C, is transported below its flash point and meets no other hazard class definition. Which domestic classification fits?",
     "correct": "Combustible liquid",
     "alternatives": [
       "Division 4.1",
@@ -291,7 +291,7 @@
     "id": "M039",
     "topic": "M",
     "ref": "172.504(c)",
-    "q": "A truck carries 454 kg aggregate gross weight of fully regulated nonbulk Class 8 packages and no other hazardous materials. Does the general weight exception apply?",
+    "q": "A truck carries 454 kg aggregate gross weight of fully regulated nonbulk Class 8 packages containing more than residue, with no other hazardous materials. Does the general weight exception apply?",
     "correct": "No, the load reaches the threshold",
     "alternatives": [
       "Yes, the exception includes 454 kg",
@@ -357,7 +357,7 @@
       "OXIDIZER",
       "FLAMMABLE SOLID"
     ],
-    "why": "The Class 8 category exceeds the 1,000 kg single-facility threshold; the DANGEROUS placard does not replace that category's required placard."
+    "why": "The Class 8 category reaches or exceeds the 1,000 kg aggregate gross weight threshold at one loading facility, so its specific CORROSIVE placard is required."
   },
   {
     "id": "M045",
