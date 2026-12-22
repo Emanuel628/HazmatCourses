@@ -91,3 +91,14 @@ html[data-size=double] .onboarding-actions:has(#onboarding-next){display:flex;fl
 html[data-size=double] .onboarding-order-row{grid-template-columns:minmax(0,1fr) max-content}
 html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 @media(max-width:340px){.onboarding-order-row{padding-inline:0;gap:.5rem}.onboarding-order-row>button{padding-inline:.5rem}}
+
+/* Checkout visual hierarchy and breathing room. */
+.onboarding-checkout #onboarding-order{display:grid;gap:.65rem;margin-block:.75rem 1.25rem}
+.onboarding-checkout .onboarding-order-row{background:#f5f9fc;border:1px solid #d2e0eb;border-left:3px solid #32658c;border-radius:.5rem;padding:.8rem;gap:.55rem .75rem}
+.onboarding-checkout .onboarding-order-row>strong{color:#194e80;font-size:1.08em;font-weight:750;line-height:1.35}
+.onboarding-checkout .onboarding-order-row>span{color:#40566c;font-size:.95em;font-weight:600}
+.onboarding-checkout #onboarding-discount:not([hidden]){margin-block:1rem .75rem}
+.onboarding-checkout p:has(>#onboarding-total){margin-block:.75rem 1rem}
+.onboarding-checkout .onboarding-box:has(#onboarding-order)>.action{margin-block:.25rem 0}
+@media(max-width:340px){.onboarding-checkout .onboarding-order-row{padding:.6rem}}
+@media(forced-colors:active){.onboarding-checkout .onboarding-order-row{border-color:CanvasText}}
