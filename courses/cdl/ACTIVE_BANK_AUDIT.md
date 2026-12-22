@@ -1,3 +1,9 @@
 # Active CDL bank audit
 
 2026-12-22 — Batch 1, first 15 active Easy items: E001, E002, E003, E004, E006, E007, E008, E009, E010, E011, E012, E013, E014, E015, E016. Reviewed actual prompts, options and explanations. E010 corrected to distinguish permitted mass or volume from a requirement to use volume. Sources retrieved: https://www.law.cornell.edu/cfr/text/49/172.202, https://www.law.cornell.edu/cfr/text/49/172.101, https://www.law.cornell.edu/cfr/text/49/177.817, https://www.law.cornell.edu/cfr/text/49/172.602, https://www.law.cornell.edu/cfr/text/49/173.2. Class recognition checked against the class table. E004 placard provision, E015 packing group definition and exact classification definition subsections still need direct checks; state handbook alignment pending. No final approval. Remaining 235 items not yet reviewed in this audit.
+
+## Batch 2 retrospective status
+E017–E032 excluding E025: initial review reported in conversation; direct checks and driver relevance review remain open. E019, E020 and E023 now supported by §§177.834(a), 177.848(d), 172.101(c) retrieved during batch 3. Do not mark batch 2 fully approved.
+
+## Batch 3 — 2026-12-22
+E033, E034, E035, E036, E037, E038, E039, E040, E041, E042, E043, E045, E046, E047, E048. All 15 answers and cited provisions checked against retrieved Cornell LII CFR text: §§172.101(e), 172.202(b), 172.301(a)(1), 172.400(a), 172.406(f), 172.407(c)(1), 172.516(c)(2), 172.506(a), 173.24(b)(1), 173.24(f)(1), 177.834(f), 177.848(e)(2)–(3). Source URLs https://www.law.cornell.edu/cfr/text/49/ followed by section number. E046 expanded answer and explanation to cover damage to package as well as closure. Other 14 unchanged. CDL handbook alignment and cross-bank conceptual duplication review remain pending. Initial coverage 45/250. No final release approval.

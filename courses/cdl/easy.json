@@ -508,12 +508,12 @@
     "topic": "L",
     "ref": "177.834(f)",
     "q": "Which loading tool must be kept away from a hazmat package?",
-    "correct": "One likely to damage the closure",
+    "correct": "One likely to damage the package or compromise its closure",
     "alternatives": [
       "One designed to support the package base",
       "One designed to protect the drum rim"
     ],
-    "why": "A damaged closure can leak. Choose tools that protect the container and seal."
+    "why": "Loading and unloading tools must not damage the container or impair its closure. Either kind of damage can compromise containment."
   },
   {
     "id": "E047",
