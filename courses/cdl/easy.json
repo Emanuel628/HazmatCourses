@@ -675,7 +675,7 @@
     "id": "E065",
     "topic": "T",
     "ref": "392.10(a)",
-    "q": "When a railroad stop is required, how far from the tracks must the driver stop?",
+    "q": "When a railroad stop is required, how far from the nearest rail must the driver stop?",
     "correct": "15 to 50 feet",
     "alternatives": [
       "5 to 10 feet",
@@ -699,7 +699,7 @@
     "id": "E067",
     "topic": "D",
     "ref": "397.15",
-    "q": "Under Part 397, how must a truck be fueled?",
+    "q": "When fueling a vehicle carrying hazardous materials and subject to Part 397, which two conditions must be met?",
     "correct": "Engine off with a person controlling fueling at the fill point",
     "alternatives": [
       "Engine idling with someone at the fill point",
