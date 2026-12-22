@@ -1,26 +1,26 @@
 const groups = [
   {
     title: 'Prepare hazardous materials for shipment',
-    intro: 'Follow the shipment from pickup to delivery. A package that travels by truck and plane may involve both sets of rules. Confirm which tasks you perform with your supervisor.',
+    intro: 'Build the knowledge needed to prepare hazardous materials for transportation. Choose training based on your shipping methods and job responsibilities. If your shipments travel by multiple modes, more than one course may apply.',
     cards: [
-      ['ground', 'Ship by highway', 'Start here if you pack, label or load hazardous materials for U.S. highway shipments. The available course introduces everyday products, hazards and risks. It does not certify you.'],
-      ['air', 'Ship by air', 'Choose this path if you prepare dangerous goods for an airline. Air shipments have specific packing instructions, quantity limits and paperwork.'],
-      ['sea', 'Ship by vessel', 'Choose this path for packaged dangerous goods sent by sea. The International Maritime Dangerous Goods Code covers packing, stowage and separation of incompatible goods.']
+      ['ground', 'Ship by highway', 'Develop a practical understanding of U.S. hazardous materials transportation regulations. Explore hazard identification, classification, packaging, markings, labels, placards and shipping documentation through structured lessons, practical examples and knowledge assessments.'],
+      ['air', 'Ship by air', 'For personnel preparing dangerous goods for air transport. Study the principles of classification, packing instructions, quantity limitations, marking, labeling and documentation under the ICAO Technical Instructions and IATA Dangerous Goods Regulations.'],
+      ['sea', 'Ship by vessel', 'For personnel preparing packaged dangerous goods for vessel transport. Explore classification, marine pollutants, packaging, marking, labeling, dangerous goods documentation, stowage and segregation under the IMDG Code.']
     ]
   },
   {
     title: 'Study for a driver endorsement',
-    intro: 'Preparing for the hazardous materials endorsement on a commercial driver’s license (CDL)? These study aids do not replace required Entry-Level Driver Training or the state knowledge test.',
+    intro: 'Prepare for your CDL hazardous materials endorsement knowledge test with focused study and practice. These study aids complement your preparation and do not replace required Entry-Level Driver Training or state testing.',
     cards: [
-      ['cdl-prep', 'Learn the material', 'Choose the review course if you want to study driver duties, shipping papers, placards and emergency awareness before practicing.'],
-      ['cdl-practice', 'Practice exam questions', 'Choose practice exams if you have studied the material and want to check your understanding and identify topics to revisit.']
+      ['cdl-prep', 'Learn the material', 'Build your knowledge of driver responsibilities, hazard identification, shipping papers, placards, loading and unloading, safe transportation practices and emergency procedures. Focus your study on the subjects relevant to the hazardous materials endorsement knowledge test.'],
+      ['cdl-practice', 'Practice exam questions', 'Practice with 350 original multiple-choice questions across three difficulty levels. Start with a free five-question exam or use the student practice area to select 5, 15 or 35 questions, or a randomized 30-question final practice exam. Review answer explanations and subject-level results to identify areas for improvement.']
     ]
   },
   {
     title: 'Operate warehouse equipment',
-    intro: 'Forklift operation is a separate job skill. A worker who also prepares hazardous materials for transport may need both types of training.',
+    intro: 'Build a foundation in safe powered industrial truck operation. Choose forklift theory training to complement supervised practical instruction and workplace evaluation.',
     cards: [
-      ['forklift', 'Operate a forklift', 'Review truck stability, load capacity and pedestrian safety. Online theory alone cannot qualify an operator. Practical training and a workplace performance evaluation are also required.']
+      ['forklift', 'Operate a forklift', 'Develop foundational knowledge of equipment inspections, operating controls, load capacity, stability, pedestrian safety, loading docks and workplace hazards. Online theory supports, but does not replace, required practical training and workplace performance evaluation.']
     ]
   }
 ]
@@ -28,7 +28,7 @@ const groups = [
 export function courseGuide(routes,icon,asset){
   const catalog=new Map(routes.map(route=>[route.id,route]))
   return `<div class="pathway">
-    <p class="path-lead">Choose the work you do. If you have several duties, check each group that applies to you.</p>
+    <p class="path-lead">Find the right training for your responsibilities and professional goals. Explore hazardous materials transportation, CDL endorsement preparation and forklift safety courses in one place.</p>
     <div class="path-filters" role="group" aria-label="Filter by task">
       ${['All courses','Prepare shipments','Study for a CDL endorsement','Operate a forklift'].map((label,i)=>
         `<button type="button" aria-pressed="${i===0}" data-path="${i}">${label}</button>`).join('')}
