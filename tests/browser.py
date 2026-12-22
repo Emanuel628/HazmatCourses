@@ -115,10 +115,11 @@ def check_guest_exam(p):
             report.close()
             assert p.locator('#cdlQuestion input').first.is_checked()
         if number==2:
-            p.click('#cdlNext')
             p.click('#cdlPrev')
+            assert p.inner_text('#cdlCounter')=='Question 1 of 5'
             assert p.locator('#cdlQuestion input').first.is_checked()
             p.click('#cdlNext')
+            assert p.inner_text('#cdlCounter')=='Question 2 of 5'
             assert p.locator('#cdlQuestion input').first.is_checked()
         p.click('#cdlNext')
     assert len(set(questions))==5
