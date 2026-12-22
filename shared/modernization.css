@@ -83,3 +83,17 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 @media screen{main>#account.wrap.page{width:calc(100% - 2rem);max-width:64rem;margin-inline:auto;text-align:center;box-sizing:border-box}main>#account>h1,main>#account>.account-choice-intro{text-align:center;margin-inline:auto}main>#account>.account-choice{width:100%;margin-inline:auto;justify-content:center}main>#account .account-option{text-align:center}}
 
 @media screen{main>.page .account-shell{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;margin:2rem auto;box-sizing:border-box}main>.page .account-shell .account-panel{width:100%;box-sizing:border-box;padding:clamp(1.25rem,4vw,2rem)}main>.page .account-shell .account-form,main>.page .account-shell .account-links{width:100%;max-width:none;margin-inline:auto}}
+
+/* Tablet and mobile header: balanced navigation without wrapped active underlines. */
+@media screen and (max-width:62rem){
+ body>header #siteLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:.375rem .75rem;margin:0;padding:.5rem 0 .75rem;align-items:stretch}
+ body>header #siteLinks a{display:flex;align-items:center;justify-content:flex-start;gap:.65rem;min-height:44px;padding:.65rem .75rem;line-height:1.35;text-decoration:none;border:1px solid transparent;border-radius:.375rem;overflow-wrap:normal}
+ body>header #siteLinks a>svg{flex-shrink:0}
+ body>header #siteLinks a[aria-current=page]{background:var(--pale);border-color:var(--line);box-shadow:inset 3px 0 #ce7800;text-decoration:none}
+ body>header #siteLinks a:hover{text-decoration:none;background:var(--pale)}
+ body>header #siteLinks .student-link{grid-column:1/-1;justify-content:center;background:var(--ink);color:white;border-color:var(--ink)}
+ body>header #siteLinks .student-link:hover{background:#234d76;color:white}
+ body>header #siteLinks .student-link[aria-current=page]{background:var(--ink);color:white;box-shadow:inset 3px 0 var(--accent)}
+ body>header #siteLinks[hidden]{display:none}
+}
+@media screen and (max-width:36rem){body>header #siteLinks{grid-template-columns:minmax(0,1fr)}body>header .brand{min-width:0}body>header #siteMenu{flex-shrink:0}}
