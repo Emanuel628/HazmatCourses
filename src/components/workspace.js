@@ -38,7 +38,7 @@ function stats(person,fromStorage=false){
   return {...exam,latest,passed,history,record}
  })
  const records=exams.flatMap(e=>e.record?[e.record]:[])
- const status=pages===requiredPages.length?(exams.every(e=>e.passed)?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
+ const status=pages===requiredPages.length?(exams.every(e=>e.passed)?'Available training complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
  return {done,pages,lessons,percent,attempts,exams,records,status}
 }
 function recordAttempt(detail,route){
@@ -52,7 +52,7 @@ function warnStorage(){
 function renderDashboard(){
  const dash=$id('student-dashboard')
  const {pages,lessons,percent,exams,done,records,status}=stats(learner)
- $id('previewComplete').hidden=status!=='Preview complete'
+ $id('previewComplete').hidden=status!=='Available training complete'
  const pending=exams.find(e=>!e.passed)
  const set=(selector,value)=>dash.querySelectorAll(selector).forEach(el=>el.textContent=value)
  set('[data-learner]',learner.name)
@@ -110,7 +110,7 @@ function renderCourseList(person,state){
    progress.append(label,bar,node('small',state.lessons+' of '+lessonGroups.length+' lessons completed · '+state.exams.filter(e=>e.passed).length+' of '+state.exams.length+' assessments passed'))
   }else progress.append(node('span','Training not yet available'))
   const actions=node('div','');actions.className='course-list-actions'
-  const link=routeLink(ground?state.route:c.id,ground?(state.status==='Preview complete'?'Review training':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
+  const link=routeLink(ground?state.route:c.id,ground?(state.status==='Available training complete'?'Review training':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
   link.className=ground?'course-list-primary':'course-list-secondary'
   actions.append(link)
   if(ground)actions.append(routeLink('ground-overview','Course outline'))

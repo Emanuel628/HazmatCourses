@@ -35,7 +35,7 @@ function localEmployer({table,button,metrics}){
   $id('edDialog').showModal()
  }
  function roster(id,rows,actions){
-  const headers=['Student','Course','Status','Preview reading','Assessments']
+  const headers=['Student','Course','Status','Reading progress','Assessments']
   if(actions)headers.push('Student view')
   table(id,headers,rows.map(({person,course,status,percent,exams})=>{
    const results=exams?.filter(e=>e.latest).map(e=>'M'+e.module+' · '+(e.passed?resultText(e.latest):passing(e.latest)?'Retry started':resultText(e.latest)))

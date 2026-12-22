@@ -72,7 +72,7 @@ const renderEmployer=(()=>{
    const th=node('th',label)
    th.setAttribute('role','columnheader')
    th.scope='col'
-   if(['Progress','Preview reading','Paid','Score'].includes(label))th.className='numeric'
+   if(['Progress','Reading progress','Paid','Score'].includes(label))th.className='numeric'
    head.append(th)
   })
   const body=t.createTBody()
@@ -87,7 +87,7 @@ const renderEmployer=(()=>{
     label.className='cell-key'
     label.setAttribute('aria-hidden','true')
     cell.append(label)
-    if(['Progress','Preview reading','Paid','Score'].includes(headers[i]))cell.className='numeric'
+    if(['Progress','Reading progress','Paid','Score'].includes(headers[i]))cell.className='numeric'
     cell.append(value)
    })
   }
@@ -135,9 +135,9 @@ const renderEmployer=(()=>{
   const dialog=$id('edDialog')
   const paper=$id('edPaper')
   const controls=$id('edEndorse')
-  const title=node('h2',order?'Demo receipt':isLocal()?'Course completion':'Sample certificate of completion')
+  const title=node('h2',order?'Illustrative receipt':isLocal()?'Course completion':'Sample certificate of completion')
   title.id='edDocTitle'
-  paper.replaceChildren(node('strong',isLocal()?'LOCAL RECORD · NOT EMPLOYER CERTIFICATION':'DEMONSTRATION ONLY · NO OFFICIAL VALIDITY'),title,node('p',isLocal()?local.company():state.company))
+  paper.replaceChildren(node('strong',isLocal()?'LOCAL RECORD · NOT EMPLOYER CERTIFICATION':'NOT VALID FOR COMPLIANCE'),title,node('p',isLocal()?local.company():state.company))
   controls.replaceChildren()
   if(order){
    const item=state.orders[index]
@@ -147,14 +147,14 @@ const renderEmployer=(()=>{
    const confirmed=state.endorsements.includes(index)
    paper.append(node('h3',r.name),node('p',r.course),node('p','Date awarded · '+date(r.completed)),
     node('p','Expiration date · '+(r.due?date(r.due):'Not specified')))
-   if(!isLocal())paper.append(node('p','Employer endorsement · '+(confirmed?'Confirmed in demo':'Pending')),
+   if(!isLocal())paper.append(node('p','Employer endorsement · '+(confirmed?'Recorded for illustration':'Pending')),
     node('p','Sample record only. This does not certify any employee or establish compliance.'))
    if(!isLocal()&&!confirmed){
     const label=node('label','')
     const check=document.createElement('input')
     check.type='checkbox'
     label.append(check,' For this example, I confirm the employee met the applicable training and testing requirements for their duties.')
-    const confirm=button('Record demo endorsement',()=>{
+    const confirm=button('Record illustrative endorsement',()=>{
      if(check.checked&&save({endorsements:[...state.endorsements,index]})){
       documentView(index)
       $id('edClose').focus()
@@ -208,8 +208,8 @@ const renderEmployer=(()=>{
   if(active&&!$id('employer-orders').hidden)show('overview',$id('edMode'))
   for(const el of root.querySelectorAll('[data-local]'))el.hidden=!active
   for(const el of root.querySelectorAll('[data-demo]'))el.hidden=active
-  $id('edContext').textContent=active?'On this device · Practice only':'Demonstration data · December 21, 2026'
-  const statuses=active?['Preview complete','Reading complete','In progress','Not started','Awaiting release','With practice records']:['Completed','In progress','Not started']
+  $id('edContext').textContent=active?'On this device · Practice only':'Fictional employee records'
+  const statuses=active?['Available training complete','Reading complete','In progress','Not started','Awaiting release','With practice records']:['Completed','In progress','Not started']
   $id('edStatus').replaceChildren(new Option('All statuses',''),...statuses.map(label=>new Option(label)))
   for(const id of ['edSearch','edCourse','edFind'])$id(id).value=''
   for(const id of ['edSaved','edMessage','teamStatus'])$id(id).textContent=''
@@ -248,7 +248,7 @@ const renderEmployer=(()=>{
   certificates()
   table('edOrders',['Order','Date','Employee','Course','Paid','Receipt'],state.orders.map((r,i)=>
    ['DEMO-'+(i+1),date(snapshot),r.name,r.course,'$0.00',button('View receipt',()=>documentView(i,true))]).reverse())
-  if(!state.orders.length)$id('edOrders').textContent='No demo purchases yet. Use Assign Training to create your first order.'
+  if(!state.orders.length)$id('edOrders').textContent='No illustrative orders yet.'
  }
  $id('edAssign').onsubmit=e=>{
   e.preventDefault()
@@ -261,7 +261,7 @@ const renderEmployer=(()=>{
   if(rows().some(r=>r.name===name&&r.course===course)){message.textContent='This employee is already enrolled in that course.';return}
   if(save({orders:[...state.orders,{name,course}]})){
    fields.employee.value=''
-   message.textContent=name+' enrolled in '+course+'. Demo receipt saved in Purchase History.'
+   message.textContent=name+' enrolled in '+course+'. Illustrative receipt saved in Purchase History.'
   }else message.textContent='Could not save enrollment. Check browser storage and try again.'
  }
  $id('edSettings').onsubmit=e=>{

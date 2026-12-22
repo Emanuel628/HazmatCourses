@@ -1,8 +1,8 @@
 <div class="ed">
  <div class="ed-line">
-  <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span id="edContext">Demonstration data · December 21, 2026</span></div>
+  <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span id="edContext">Fictional employee records</span></div>
   <label>Workspace
-   <select id="edMode"><option value="local">On this browser</option><option value="demo">Sample company</option></select>
+   <select id="edMode"><option value="local">On this browser</option><option value="demo">Fictional company</option></select>
   </label>
   <button class="ed-primary" data-view="assign">Assign training</button>
  </div>
@@ -20,7 +20,7 @@
   <div data-local class="ed-box">
    <div class="ed-line"><h2>Assignment summary</h2><button data-view="people">View all students →</button></div>
    <div id="localSummary"></div>
-   <p>Reading progress and practice scores are saved in this browser. Use test aliases only. The preview does not issue official certificates or renewal dates.</p>
+   <p>Reading progress and practice scores are saved in this browser. Use test aliases only. Official certificates and renewal dates are not issued here.</p>
   </div>
   <div data-demo class="ed-grid">
    <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
@@ -67,12 +67,12 @@
  <section data-panel="certs" class="ed-box" hidden>
   <h2>Certificates</h2>
   <p data-local>Find all course certificates awarded to a student. </p><button data-local data-view="people" data-records>View practice records</button>
-  <p data-demo>Sample awards and dates for the demonstration roster only.</p>
+  <p data-demo>Illustrative records — not employee credentials.</p>
   <label>Search by student name<input id="edFind" type="search" placeholder="First or last name"></label>
   <div id="edCertificates"></div>
  </section>
  <section data-panel="orders" class="ed-box" hidden>
-  <h2>Purchase history</h2><p data-local>No orders or charges are created in this workspace.</p><p data-demo>Sample orders only. No payments have been collected.</p>
+  <h2>Purchase history</h2><p data-local>No orders or charges are created in this workspace.</p><p data-demo>Illustrative orders. No payments have been collected.</p>
   <div data-demo id="edOrders"></div>
  </section>
  <section data-panel="settings" class="ed-box" hidden>
