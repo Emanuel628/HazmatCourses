@@ -1,4 +1,4 @@
-body{font-family:"Segoe UI",system-ui,sans-serif}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
 body>header .brand,.site-footer .footer-wordmark{font-weight:760;line-height:1.12;letter-spacing:-.035em}
 body>header nav a{display:flex}
 #student-dashboard :is(button,a):has(>svg){display:inline-flex}

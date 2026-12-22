@@ -92,11 +92,23 @@ function renderDashboard(){
   next.href='#'+first
   next.textContent='Next unfinished page · '+pageTitles[first]
  }
- $id('lessonStats').replaceChildren(...lessonGroups.map(g=>{
-  const list=[...g.required,g.completion]
-  const line=node('p','')
-  line.append(routeLink(list.find(x=>!done.has(x))||list[0],g.title),' · '+list.filter(x=>done.has(x)).length+'/'+list.length)
-  return line
+ const expanded=new Set([...$id('lessonStats').querySelectorAll('details[open]')].map(el=>el.dataset.module))
+ $id('lessonStats').replaceChildren(...curriculum.modules.map(m=>{
+  const groups=lessonGroups.filter(g=>g.module===m.id)
+  const routes=groups.flatMap(g=>[...g.required,g.completion])
+  const count=routes.filter(x=>done.has(x)).length
+  const details=node('details','');details.dataset.module=String(m.id)
+  details.open=expanded.has(String(m.id))||group.module===m.id
+  details.append(node('summary',m.title+' · '+(routes.length?Math.round(100*count/routes.length):0)+'% reviewed'))
+  for(const g of groups){
+   const list=[...g.required,g.completion]
+   const line=node('p','')
+   line.append(routeLink(list.find(x=>!done.has(x))||list[0],g.title),' · '+list.filter(x=>done.has(x)).length+'/'+list.length)
+   details.append(line)
+  }
+  const exam=exams.find(e=>e.module===m.id)
+  if(exam)details.append(routeLink(exam.route,exam.title+' · '+(exam.passed?'Passed':exam.latest&&!passing(exam.latest)?'Failed':'Pending')))
+  return details
  }))
  $id('recordLink').hidden=!records.length
  $id('assessmentList').replaceChildren(...exams.map(e=>{
@@ -104,16 +116,21 @@ function renderDashboard(){
   line.append(routeLink(e.route,e.title),' · '+(e.passed?'Passed':e.latest&&!passing(e.latest)?'Failed':'Pending'))
   return line
  }))
- $id('practiceHistory').replaceChildren(...exams.map(e=>{
-  const section=node('section','')
-  section.append(node('h3',e.title),node('p','Attempts: '+e.history.length))
-  for(const attempt of [...e.history].reverse()){
-   section.append(node('p',new Date(attempt.date).toLocaleString()+' · '+resultText(attempt)))
-  }
-  if(e.passed&&!e.record)section.append(node('p','Finish the module reading to unlock the printable practice record.'))
-  section.append(routeLink(e.route,e.passed?'Review assessment':e.latest?'Retry assessment':'Start assessment'))
-  return section
- }))
+ const table=node('table','');table.className='records-table'
+ const head=table.createTHead().insertRow()
+ for(const label of ['Module','Latest result','Attempts','Action']){const th=node('th',label);th.scope='col';head.append(th)}
+ const tbody=table.createTBody()
+ for(const e of exams){
+  const row=tbody.insertRow()
+  row.insertCell().textContent=e.title
+  row.insertCell().textContent=e.latest?resultText(e.latest):'Pending'
+  const attempts=row.insertCell();attempts.textContent=String(e.history.length)
+  if(e.history.length){const history=node('details','');history.append(node('summary','History'));for(const a of [...e.history].reverse())history.append(node('p',new Date(a.date).toLocaleString()+' · '+resultText(a)));attempts.append(history)}
+  const action=row.insertCell();action.append(routeLink(e.route,e.passed?'Review assessment':e.latest?'Retry assessment':'Start assessment'))
+  if(e.passed&&!e.record)action.append(node('small','Finish reading to unlock record.'))
+ }
+ $id('practiceHistory').replaceChildren(table)
+
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person,true)}))

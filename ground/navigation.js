@@ -2,7 +2,8 @@ const courseMenu=document.getElementById('courseMenu'),courseSidebar=document.ge
 const progressKey=revisionKey('49-course-reviewed-v2');
 const prior=readRecord(progressKey,[]);
 const reviewed=new Set(Array.isArray(prior)?prior.filter(route=>courseRoutes.includes(route)):[]);
-function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));if(!courseMenu.hidden)courseMenu.focus({preventScroll:true})}
+function revealActiveCoursePage(){const a=courseSidebar.querySelector('[aria-current=page]');if(!a||courseSidebar.hidden)return;const r=a.getBoundingClientRect(),s=courseSidebar.getBoundingClientRect();if(r.top<s.top||r.bottom>s.bottom)courseSidebar.scrollTop+=r.top-s.top-(s.height-r.height)/2}
+function setCourseMenu(open){courseSidebar.hidden=!open;courseMenu.setAttribute('aria-expanded',String(open));if(!courseMenu.hidden)courseMenu.focus({preventScroll:true});if(open)revealActiveCoursePage()}
 courseMenu.onclick=()=>setCourseMenu(courseSidebar.hidden);
 // Every module uses the same renderer, hierarchy and progress indicators.
 for(const module of curriculum.modules){
@@ -51,7 +52,7 @@ function refreshCompletion(route,award=false){
 }
 function markReviewed(route){if(completionRoutes.has(route)){refreshCompletion(route);return;}reviewed.add(route);writeRecord(progressKey,[...reviewed])}
 for(const route of completionRoutes.keys())refreshCompletion(route);
-function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;a.closest('details').parentElement.open=true}else a.removeAttribute('aria-current')}}
+function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;a.closest('details').parentElement.open=true}else a.removeAttribute('aria-current')}revealActiveCoursePage()}
 function setupWorkCase(page,route){
  const box=page.querySelector('.work-case');
  if(!box)return;
