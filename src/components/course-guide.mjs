@@ -47,9 +47,7 @@ export function courseGuide(routes,icon,asset){
         </a>`
       }).join('')}</div>
     </section>`).join('')}
-    </div>
-    <div class="path-callout"><div><h2>Planning for several employees?</h2><p>Match training to each person’s duties and explore the employer workspace.</p></div><a class="action" href="#employers">Training for teams</a></div>
-    <details class="path-sources"><summary>Training rules and industry references</summary>
+    </div><details class="path-sources"><summary>Training rules and industry references</summary>
       <a href="https://www.phmsa.dot.gov/about-phmsa/hazardous-materials-training-requirements">U.S. hazmat training requirements</a>
       <a href="https://www.icao.int/dangerous-goods/Technical-Instructions">International Civil Aviation Organization (ICAO) Technical Instructions</a>
       <a href="https://www.iata.org/dgr">International Air Transport Association (IATA) Dangerous Goods Regulations</a>

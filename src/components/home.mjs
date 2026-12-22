@@ -33,7 +33,6 @@ export function home(icon,asset){
    <p class="intro">Learn to recognize hazardous materials and read federal shipping rules with warehouse examples.</p>
    <div class="hero-actions">
     <a class="action" href="#course-guide">${icon('M2 3h20v18H2ZM10 8v8l6-4Z',22)}Browse Courses</a>
-    <a class="action outline" href="#ground">Explore 49 CFR Training</a>
    </div>
    <ul class="benefits">
     <li>${icon(graduate,40)}Hazmat<br>regulations</li>
@@ -47,15 +46,11 @@ export function home(icon,asset){
   <div class="offers">${featured.map(card).join('')}</div>
  </section>
  <div class="team-band">
-  <section><img src="${photo('truck')}" alt=""><div>
-   <h2>${icon(person,38)}For Individual Students</h2>
-   <p>Compare training for road, air and sea shipments, forklift work and the CDL hazmat exam.</p>
-   <a class="action" href="#course-guide">Find Your Course <span aria-hidden="true">→</span></a>
-  </div></section>
+  
   <section><img src="${photo('reports')}" alt=""><div>
-   <h2>${icon(group,42)}<a href="#employers">For Employers</a></h2>
-   <p>Try assigning a course and see which students finished reading or passed practice tests.</p>
-   <a class="action" href="#team">Employer Dashboard <span aria-hidden="true">→</span></a>
+   <h2>${icon(group,42)}For Employers</h2>
+   <p>Plan training for your employees and track their learning progress.</p>
+   <a class="action" href="#employers">Training for Employers <span aria-hidden="true">→</span></a>
   </div></section>
  </div>`
 }

@@ -67,7 +67,8 @@ panelControls($id('student-dashboard'),document.querySelector('.learning-sidebar
   if(bounds.bottom>innerHeight-16||summary.getBoundingClientRect().top<0)summary.scrollIntoView({block:'start'})
  }
  access.addEventListener('toggle',reveal)
- $id('accessJump').onclick=()=>{
+ const accessJump=$id('accessJump')
+ if(accessJump)accessJump.onclick=()=>{
   close()
   access.open=true
   access.querySelector('summary').focus({preventScroll:true})

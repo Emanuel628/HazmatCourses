@@ -64,13 +64,12 @@ function previewOutline(curriculum,summary){
  return `<p>The available course includes ${summary}. It does not issue certification.</p>
  <a class="action" href="#${curriculum.groups[0].pages[0]}">Start training</a>
  <h2>Available now</h2>${modules.join('')}
- <p>Review each lesson and its recap. Pass each module assessment with at least 80% to complete the preview. Lesson knowledge checks are optional. You can retry module assessments and print practice records.</p>`
+ <p>Review each lesson and its recap. Pass each module assessment with at least 80% to complete the available training. Lesson knowledge checks are optional. You can retry module assessments and print practice records.</p>`
 }
 
 export function courseDetails(c,asset,curriculum,summary){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?previewOutline(curriculum,summary):''}
  <div class="course-detail"><div>${c.outline}</div>
- <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>
- <a class="path-link" href="#course-guide">Compare training by task</a>`
+ <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>`
 }

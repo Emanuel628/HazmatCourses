@@ -69,32 +69,19 @@ function renderDashboard(){
  const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
  const pendingExam=pending?.route
- const route=first?(valid?resume:first):(pendingExam||requiredPages.at(-1))
+ const route=first||pendingExam||requiredPages.at(-1)
  const group=curriculum.groups.find(g=>g.pages.includes(route))
  set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
- $id('overviewRecord').hidden=!records.length
- const action=$id('practiceAction')
- action.hidden=!pending||route===pendingExam
- if(pending){
-  action.href='#'+pending.route
-  action.textContent=pending.title
- }
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
-  a.textContent=assessmentRoutes.includes(route)?'Open '+group.title+' →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
+  a.textContent=assessmentRoutes.includes(route)?'Open '+group.title+' →':!first?'Review training →':pages?'Continue learning →':'Start learning →'
  })
- const next=dash.querySelector('[data-next]')
- next.hidden=!first||first===route
- if(first){
-  next.href='#'+first
-  next.textContent='Next unfinished page · '+pageTitles[first]
- }
  renderCourseList(person,{pages,lessons,percent,exams,status,route,first})
  $id('recordLink').hidden=!records.length
  const table=node('table','');table.className='records-table'
  const head=table.createTHead().insertRow()
- for(const label of ['Module','Latest result','Attempts','Action']){const th=node('th',label);th.scope='col';head.append(th)}
+ for(const label of ['Module','Latest result','Attempts']){const th=node('th',label);th.scope='col';head.append(th)}
  const tbody=table.createTBody()
  for(const e of exams){
   const row=tbody.insertRow()
@@ -102,8 +89,7 @@ function renderDashboard(){
   row.insertCell().textContent=e.latest?resultText(e.latest):'Pending'
   const attempts=row.insertCell();attempts.textContent=String(e.history.length)
   if(e.history.length){const history=node('details','');history.append(node('summary','History'));for(const a of [...e.history].reverse())history.append(node('p',new Date(a.date).toLocaleString()+' · '+resultText(a)));attempts.append(history)}
-  const action=row.insertCell();action.append(routeLink(e.route,e.passed?'Review assessment':e.latest?'Retry assessment':'Start assessment'))
-  if(e.passed&&!e.record)action.append(node('small','Finish reading to unlock record.'))
+  if(e.passed&&!e.record)attempts.append(node('small','Finish reading to unlock record.'))
  }
  $id('practiceHistory').replaceChildren(table)
 
@@ -125,7 +111,7 @@ function renderCourseList(person,state){
    progress.append(label,bar,node('small',state.lessons+' of '+lessonGroups.length+' lessons completed · '+state.exams.filter(e=>e.passed).length+' of '+state.exams.length+' assessments passed'))
   }else progress.append(node('span','Training not yet available'))
   const actions=node('div','');actions.className='course-list-actions'
-  const link=routeLink(ground?state.route:c.id,ground?(state.status==='Preview complete'?'Review preview':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
+  const link=routeLink(ground?state.route:c.id,ground?(state.status==='Preview complete'?'Review training':state.status==='Not started'?'Start learning':'Continue learning'):'View course')
   link.className=ground?'course-list-primary':'course-list-secondary'
   actions.append(link)
   if(ground)actions.append(routeLink('ground-overview','Course outline'))
