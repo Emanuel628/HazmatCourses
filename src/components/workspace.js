@@ -49,7 +49,37 @@ function recordAttempt(detail,route){
 function warnStorage(){
  $id('storageWarning').textContent='This browser could not save the change. Check storage settings and try again.'
 }
+// Renewal dates come from issued records, not purchases or practice assessments.
+function renewalDays(due,now=new Date()){
+ const parts=due.split('-').map(Number)
+ const date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]))
+ if(date.toISOString().slice(0,10)!==due)return null
+ return Math.round((date.getTime()-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000)
+}
+function renewalStatus(days){
+ return days<0?['red','Overdue']:days<=7?['red',days===0?'Due today':'Urgent']:days<=30?['yellow','Renew soon']:['green','Current']
+}
+function renderRenewals(){
+ const box=$id('student-renewals')
+ const latest=new Map()
+ for(const award of courseAwards().filter(a=>a.person===learner.id&&['ground','air','sea'].includes(a.courseId))){
+  if(!latest.has(award.courseId)||latest.get(award.courseId).completed<=award.completed)latest.set(award.courseId,award)
+ }
+ const entries=[...latest.values()].filter(a=>a.due&&renewalDays(a.due)!==null).sort((a,b)=>a.due.localeCompare(b.due))
+ box.replaceChildren()
+ if(!entries.length){box.append(node('p','No upcoming renewals. Renewal dates will appear when eligible training records are issued.'));return}
+ for(const award of entries){
+  const days=renewalDays(award.due),[color,status]=renewalStatus(days)
+  const row=node('article','');row.className='renewal-row'
+  const badge=node('div','');badge.className='renewal-status renewal-'+color
+  badge.append(node('strong',status),node('span',days<0?Math.abs(days)+' days overdue':days===0?'Due today':days+' days remaining'))
+  const link=routeLink('student-browse','Renew training');link.className='action';link.dataset.renewCourse=award.courseId
+  row.append(node('h3',award.course),badge,node('p','Renewal due: '+new Date(award.due+'T00:00:00').toLocaleDateString('en-US',{dateStyle:'medium'})),link)
+  box.append(row)
+ }
+}
 function renderDashboard(){
+ renderRenewals()
  const dash=$id('student-dashboard')
  const {pages,lessons,percent,exams,done,records,status}=stats(learner)
  $id('previewComplete').hidden=status!=='Available training complete'
