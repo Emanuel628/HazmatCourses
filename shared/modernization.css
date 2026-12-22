@@ -98,4 +98,4 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 }
 @media screen and (max-width:36rem){body>header #siteLinks{grid-template-columns:minmax(0,1fr)}body>header .brand{min-width:0}body>header #siteMenu{flex-shrink:0}}
 
-@media screen{main>#student-register .account-panel>h1,main>#employer-register .account-panel>h1{width:100%;max-width:none;margin-inline:auto;text-align:center}}
+@media screen{main>.page .account-shell .account-panel>h1,main>.page .account-shell .account-panel>p{width:100%;max-width:none;margin-inline:auto;text-align:center}}
