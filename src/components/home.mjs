@@ -46,6 +46,7 @@ export function home(icon,asset){
   <div class="catalog-title"><h2>Our Training Courses</h2><a href="#course-guide">View All Courses <span aria-hidden="true">→</span></a></div>
   <div class="offers">${featured.map(card).join('')}</div>
  </section>
+ <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Start with a five-question knowledge check without an account.</p><p>Our planned full exam library includes three difficulty levels and 25- and 50-question tests for registered students.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
  <div class="team-band">
   
   <section><img src="${photo('reports')}" alt=""><div>

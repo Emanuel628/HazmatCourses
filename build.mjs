@@ -149,6 +149,7 @@ const certificate=`<div class="certificate-actions"><a href="#student-dashboard"
 
 const pages = [
  ['course-guide','Find my course',courseGuide(catalog,icon,asset)],
+ ['cdl-exams','CDL Hazmat Practice Exams',read('src/components/cdl-exams.html')],
  ['team','Employer Dashboard',read('src/components/employer.html').replace('<!--LOCAL-->',read('src/components/team.html'))],
  ['module-record','Module practice records','<div id="localRecord"></div><a href="#student-dashboard">Back to My learning</a>'],
  ...accountPages,
@@ -193,7 +194,7 @@ ${read('shared/programs.css')}${read('shared/navigation.css')}
 ${read('shared/pathways.css')}
 ${read('shared/employer.css')}
 ${read('shared/accounts.css')}${read('shared/student.css')}${read('shared/certificate.css')}${read('shared/workspace.css')}${read('shared/identity.css')}@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
-${read('shared/home.css')}${read('shared/modernization.css')}</style>
+${read('shared/home.css')}${read('shared/modernization.css')}${read('shared/cdl-exams.css')}</style>
 </head>
 <body>
 <a class="skip" href="#app">Skip to main content</a>
@@ -264,6 +265,7 @@ ${read('src/components/local-employer.js')}
 ${read('src/components/navigation.js')}
 ${read('src/components/employer.js')}
 ${read('src/components/final.js')}
+${read('src/components/cdl-exams.js')}
 ${read('src/core/router.js')}
 ${read('src/components/course-filter.js')}
 
