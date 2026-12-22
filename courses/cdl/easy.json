@@ -195,13 +195,13 @@
     "id": "E018",
     "topic": "S",
     "ref": "172.704(a)(4)",
-    "q": "Which training teaches employees to recognize possible transport security threats?",
-    "correct": "Security awareness",
+    "q": "What should a hazmat driver do upon noticing a possible transportation security threat?",
+    "correct": "Follow the carrier's security reporting and response procedures",
     "alternatives": [
-      "Package testing",
-      "Driver maneuvering"
+      "Ignore it unless a package is visibly leaking",
+      "Wait until the next scheduled training session"
     ],
-    "why": "Security awareness covers risks and how to recognize and respond to possible threats."
+    "why": "Security awareness includes recognizing and responding to potential transportation security threats. Drivers should follow their carrier's procedures promptly."
   },
   {
     "id": "E019",
