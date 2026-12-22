@@ -598,5 +598,305 @@
       "Yes, if the delivery is nearby"
     ],
     "why": "The vehicle must not be operated until the cause of overheating is corrected."
+  },
+  {
+    "id": "M066",
+    "topic": "D",
+    "ref": "397.7(b)",
+    "q": "A driver carrying a covered nonexplosive hazmat load wants to take a meal break with the truck parked three feet from the traveled roadway. No operational necessity requires this location. What should the driver do?",
+    "correct": "Find a lawful parking location farther from the traveled roadway",
+    "alternatives": [
+      "Park there if the hazard flashers are on",
+      "Park there if the meal takes less than 30 minutes"
+    ],
+    "why": "The exception to the five-foot restriction requires an operational necessity, not merely convenience."
+  },
+  {
+    "id": "M067",
+    "topic": "D",
+    "ref": "397.11(b)",
+    "q": "A covered hazmat truck is approaching an open fire. The driver cannot determine whether passing it would endanger the cargo. What should the driver do?",
+    "correct": "Do not operate near the fire until safe passage can be established",
+    "alternatives": [
+      "Pass quickly to minimize exposure",
+      "Pass if the windows are closed"
+    ],
+    "why": "Operation near an open fire is prohibited unless the driver first takes precautions to establish safe passage."
+  },
+  {
+    "id": "M068",
+    "topic": "D",
+    "ref": "397.11(a)",
+    "q": "A driver chooses a parking spot 200 feet from an open fire while transporting a load subject to Part 397. What is the appropriate action?",
+    "correct": "Choose a location at least 300 feet from the fire",
+    "alternatives": [
+      "Park there if the cargo is sealed",
+      "Park there if the engine is off"
+    ],
+    "why": "Part 397 prohibits parking within 300 feet of an open fire."
+  },
+  {
+    "id": "M069",
+    "topic": "D",
+    "ref": "397.5(c)",
+    "q": "A covered nonexplosive hazmat truck is parked on a public highway shoulder. No applicable exception exists. The driver wants to leave it unattended while buying food. What should the driver do?",
+    "correct": "Remain in attendance or move to an appropriate lawful location before leaving",
+    "alternatives": [
+      "Leave it unattended if the doors are locked",
+      "Leave it unattended if dispatch knows the location"
+    ],
+    "why": "A covered nonexplosive vehicle on a public street or highway or its shoulder generally requires attendance by its driver."
+  },
+  {
+    "id": "M070",
+    "topic": "D",
+    "ref": "397.15(b)",
+    "q": "During fueling of a covered hazmat truck, the person controlling the fuel nozzle wants to go inside the station. What should happen?",
+    "correct": "Keep the person controlling fueling at the point where the fuel tank is filled",
+    "alternatives": [
+      "Allow the person to leave if the nozzle has an automatic shutoff",
+      "Allow the person to leave if the truck is empty of passengers"
+    ],
+    "why": "The person controlling fueling must remain at the filling point."
+  },
+  {
+    "id": "M071",
+    "topic": "T",
+    "ref": "392.10(b)(1)",
+    "q": "A police officer directs a placarded hazmat truck through a railroad crossing without stopping. No other hazard prevents crossing. Does the federal railroad stop rule permit this?",
+    "correct": "Yes, direction by a police officer is an exception",
+    "alternatives": [
+      "No, a placarded truck must stop despite the officer's direction",
+      "Yes, but only if the truck carries Class 9 material"
+    ],
+    "why": "The railroad stop rule includes an exception when a police officer or crossing flagman directs traffic to proceed."
+  },
+  {
+    "id": "M072",
+    "topic": "T",
+    "ref": "392.10(b)(2)",
+    "q": "A railroad crossing has a functioning highway traffic signal displaying green and local law permits crossing without stopping. What may a driver otherwise subject to the federal stop rule do?",
+    "correct": "Proceed without the otherwise required stop when safe",
+    "alternatives": [
+      "Proceed only after stopping for 60 seconds",
+      "Treat any green light on a nearby building as permission"
+    ],
+    "why": "The exception applies to a functioning highway traffic signal transmitting green when local law permits proceeding without stopping."
+  },
+  {
+    "id": "M073",
+    "topic": "T",
+    "ref": "397.67(d)",
+    "q": "A carrier dispatches a driver with Division 1.1 explosives but has not supplied the required written route plan. The driver is not acting as the carrier's authorized route-planning agent. What should happen?",
+    "correct": "Obtain the required written route plan before operating the shipment",
+    "alternatives": [
+      "Depart and ask for the plan at the destination",
+      "Use a personal navigation app instead of the required plan"
+    ],
+    "why": "The carrier must prepare the required written route plan and furnish it to the driver before operation."
+  },
+  {
+    "id": "M074",
+    "topic": "L",
+    "ref": "177.834(b)",
+    "q": "A driver finds a liquid hazmat carton with required orientation arrows pointing sideways in the trailer. What should be done before departure?",
+    "correct": "Position the carton so the arrows point upward",
+    "alternatives": [
+      "Leave it sideways if the carton is strapped down",
+      "Turn it so the arrows point toward the trailer doors"
+    ],
+    "why": "Packages bearing required orientation markings must be loaded in the indicated upright position."
+  },
+  {
+    "id": "M075",
+    "topic": "L",
+    "ref": "177.834(f)",
+    "q": "A worker proposes using a tool likely to puncture a hazardous material package while moving it onto the truck. What should the driver do?",
+    "correct": "Stop use of that tool and arrange safe handling",
+    "alternatives": [
+      "Allow it if the package has a hazard label",
+      "Allow it if the package will be unloaded soon"
+    ],
+    "why": "Tools likely to damage hazardous material packages must not be used in loading or unloading."
+  },
+  {
+    "id": "M076",
+    "topic": "L",
+    "ref": "177.835(a)",
+    "q": "During loading of ordinary boxed Class 1 explosives, a worker lights a cigarette beside the vehicle. What action is appropriate?",
+    "correct": "Stop the smoking and eliminate the ignition hazard before continuing",
+    "alternatives": [
+      "Continue loading if the explosives are in sealed boxes",
+      "Continue loading if the smoker stands near the cab rather than the trailer"
+    ],
+    "why": "Smoking and ignition sources are prohibited in the vicinity during loading or unloading of Class 1 materials."
+  },
+  {
+    "id": "M077",
+    "topic": "L",
+    "ref": "177.835(b)",
+    "q": "A driver is loading ordinary boxed explosives into a dry van and leaves the truck engine running solely for cab comfort. No exception applies. What should happen?",
+    "correct": "Turn off the engine during loading",
+    "alternatives": [
+      "Leave the engine running if the transmission is in neutral",
+      "Leave the engine running if the cargo is below the placarding threshold"
+    ],
+    "why": "The general Class 1 loading and unloading rule requires the engine to be stopped."
+  },
+  {
+    "id": "M078",
+    "topic": "L",
+    "ref": "177.837(a)",
+    "q": "A driver observes smoking beside a truck while Class 3 flammable liquid is being unloaded. What should happen?",
+    "correct": "Stop the smoking before continuing the unloading operation",
+    "alternatives": [
+      "Continue unloading if the liquid is in closed containers",
+      "Continue unloading if the smoker is outside the cab"
+    ],
+    "why": "Smoking is prohibited in the vicinity of a vehicle while Class 3 material is being loaded or unloaded."
+  },
+  {
+    "id": "M079",
+    "topic": "L",
+    "ref": "177.834(i)(2)",
+    "q": "A cargo tank is being unloaded and the qualified attendant leaves without another qualified attendant taking over. No alternative attendance provision applies. What should happen?",
+    "correct": "Suspend unloading until required attendance is restored",
+    "alternatives": [
+      "Continue if the transfer is nearly finished",
+      "Continue if the delivery paperwork is signed"
+    ],
+    "why": "Cargo tank unloading is subject to qualified attendance requirements."
+  },
+  {
+    "id": "M080",
+    "topic": "E",
+    "ref": "172.602(a)(4)",
+    "q": "A driver finds that the required emergency response information explains fire hazards but gives no guidance for a spill without fire. What information is missing?",
+    "correct": "Initial methods for handling spills or leaks without fire",
+    "alternatives": [
+      "The manufacturer's sales contact",
+      "The estimated resale value of the cargo"
+    ],
+    "why": "Emergency response information must address initial methods for handling spills or leaks in the absence of fire."
+  },
+  {
+    "id": "M081",
+    "topic": "E",
+    "ref": "172.602(c)(1)",
+    "q": "A driver has required emergency response information stored where it cannot be accessed during transportation. What should be corrected?",
+    "correct": "Maintain it so it is immediately available for use at all times during transportation",
+    "alternatives": [
+      "Leave it inaccessible until reaching the consignee",
+      "Keep only the material's trade name available"
+    ],
+    "why": "Carriers must maintain required emergency response information immediately available for use during transportation."
+  },
+  {
+    "id": "M082",
+    "topic": "E",
+    "ref": "171.15(b)(1)(iii)",
+    "q": "A hazmat incident directly causes the public to be evacuated for 90 minutes. Which federal notification requirement is triggered by that duration?",
+    "correct": "Immediate notice under section 171.15",
+    "alternatives": [
+      "No immediate notice because evacuation lasted less than two hours",
+      "Only notice when evacuation exceeds 24 hours"
+    ],
+    "why": "A public evacuation of one hour or more directly resulting from hazardous material is an immediate-notice trigger."
+  },
+  {
+    "id": "M083",
+    "topic": "E",
+    "ref": "171.15(b)(1)(iv)",
+    "q": "A hazmat incident directly closes a major highway for 75 minutes. Which federal reporting requirement is triggered by the closure?",
+    "correct": "Immediate notice under section 171.15",
+    "alternatives": [
+      "No immediate notice unless the closure lasts a full day",
+      "Only a report to the consignee"
+    ],
+    "why": "Closure of a major transportation artery for one hour or more directly resulting from hazardous material is a listed trigger."
+  },
+  {
+    "id": "M084",
+    "topic": "P",
+    "ref": "177.817(e)(2)(ii)",
+    "q": "A driver leaves the cab at a rest stop with required hazmat shipping papers in a bag on the passenger-side floor. Where should the papers be left instead?",
+    "correct": "In the driver-door holder or on the driver's seat",
+    "alternatives": [
+      "In the sleeper berth under a blanket",
+      "In the trailer with the cargo"
+    ],
+    "why": "When the driver is not at the controls, the required papers must be in the driver-door holder or on the driver's seat."
+  },
+  {
+    "id": "M085",
+    "topic": "P",
+    "ref": "177.817(e)(1)",
+    "q": "A driver has a stack of shipping papers for separate shipments. The hazmat shipping paper is buried among ordinary freight papers and has no distinctive tab. How should the driver arrange it?",
+    "correct": "Place it on top of the stack or distinguish it by a tab",
+    "alternatives": [
+      "Place it at the bottom to protect it",
+      "Arrange all papers alphabetically regardless of visibility"
+    ],
+    "why": "The hazmat shipping paper must be distinguishable by a tab or appear first in the stack."
+  },
+  {
+    "id": "M086",
+    "topic": "M",
+    "ref": "172.516(c)(3)",
+    "q": "A driver notices a required vehicle placard partly covered by a loose tarpaulin. What should be done?",
+    "correct": "Reposition the tarpaulin so the placard is unobstructed",
+    "alternatives": [
+      "Leave it if the placard color is visible",
+      "Cover the opposite placard to match"
+    ],
+    "why": "Required placards must be maintained free from attachments or devices that obscure their visibility."
+  },
+  {
+    "id": "M087",
+    "topic": "M",
+    "ref": "172.516(c)(4)",
+    "q": "A carrier places an advertisement two inches from a required placard, and the advertisement could substantially reduce the placard's effectiveness. What minimum separation is required?",
+    "correct": "Three inches",
+    "alternatives": [
+      "One inch",
+      "Twelve inches"
+    ],
+    "why": "A placard must be at least three inches from advertising that could substantially reduce its effectiveness."
+  },
+  {
+    "id": "M088",
+    "topic": "M",
+    "ref": "172.516(b)",
+    "q": "A tractor-trailer requires a front placard. The driver finds it properly displayed on the front of the tractor rather than the front of the trailer. Is this placement permitted?",
+    "correct": "Yes, the front placard may be on the front of the tractor",
+    "alternatives": [
+      "No, it must always be on the trailer",
+      "Yes, but only if the rear placard is removed"
+    ],
+    "why": "For a tractor-trailer combination, the required front placard may be displayed on the front of the truck tractor."
+  },
+  {
+    "id": "M089",
+    "topic": "I",
+    "ref": "397.17(a)",
+    "q": "A driver inspected the tires before departure and has now parked a vehicle subject to Part 397 for a rest break. Is another tire inspection required?",
+    "correct": "Yes, inspect each tire each time the vehicle is parked",
+    "alternatives": [
+      "No, the pretrip inspection covers the entire day",
+      "Only if a tire warning light appears"
+    ],
+    "why": "The driver must examine each tire at the beginning of the trip and each time the vehicle is parked."
+  },
+  {
+    "id": "M090",
+    "topic": "S",
+    "ref": "172.704(a)(4)",
+    "q": "A driver notices suspicious activity around a hazmat shipment and is unsure whether it presents a security threat. Which training objective is most relevant?",
+    "correct": "Recognizing and responding to possible security threats",
+    "alternatives": [
+      "Determining the chemical packing group",
+      "Calculating the shipper's freight charges"
+    ],
+    "why": "Security awareness training includes recognizing and responding to possible security threats."
   }
 ]

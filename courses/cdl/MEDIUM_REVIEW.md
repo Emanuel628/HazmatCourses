@@ -25,3 +25,6 @@ ChatGPT compared M026–M050 with eCFR text current through 2026-12-18: §§173.
 
 ## Driver-focused batch M051–M065
 15 scenario items added after relevance triage, bringing active Medium to 50. Editorial review by ChatGPT, 2026-12-22, using cited CFR provisions as reference targets. Current primary-source text and state CDL manual alignment have not been independently retrieved for this batch; second regulatory review required before release. Structural validation: 315 unique IDs and normalized prompts across active and archived banks, three distinct choices per new item. No public activation or full regression claim.
+
+## Driver-focused batch M066–M090
+25 new scenario questions, active Medium now 75. Editorial review by ChatGPT, 2026-12-22. CFR references are verification targets; current primary-source text and state CDL manual alignment have not been retrieved for this batch. Second regulatory review required before release. Structural validation passed across 340 active and archived items: unique IDs and normalized prompts, three distinct choices per new item. No full regression or public activation claimed.
