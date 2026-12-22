@@ -71,3 +71,8 @@ test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
  }
  assert.throws(()=>engine.selectFinal({...banks,difficult:[]}));
  })
+
+ test('balanced extended mixed exam',()=>{
+ const banks={easy:pool,medium:JSON.parse(read('courses/cdl/medium.json')),difficult:JSON.parse(read('courses/cdl/difficult.json'))};
+ for(const count of [30,50]){let prior=[];for(let i=0;i<20;i++){const exam=engine.selectFinal(banks,prior,count);assert.equal(exam.length,count);assert.equal(new Set(exam.map(q=>q.concept)).size,count);assert.equal(new Set(exam.map(q=>q.topic)).size,11);assert.equal(new Set([...prior,...exam].map(q=>q.id)).size,prior.length+count);prior=exam;}}
+ })

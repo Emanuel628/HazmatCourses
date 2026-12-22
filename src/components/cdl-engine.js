@@ -32,36 +32,52 @@ function cdlEngine(random = Math.random) {
     }
     return selected;
   }
-  function selectFinal(banks, previous = []) {
-    const pools = [banks.easy,banks.medium,banks.difficult];
-    if (pools.some(p=>!Array.isArray(p)||p.length<10)) throw Error('Final exam unavailable');
+  function selectFinal(banks, previous = [], count = 30) {
+    const pools=[banks.easy,banks.medium,banks.difficult];
+    const quotas=count===30?[10,10,10]:count===50?[17,17,16]:null;
+    if(!quotas||pools.some((p,i)=>!Array.isArray(p)||p.length<quotas[i]))throw Error('Final exam unavailable');
     const ids=pools.flat().map(q=>q.id);
-    if(new Set(ids).size!==ids.length) throw Error('Duplicate question IDs');
+    if(new Set(ids).size!==ids.length)throw Error('Duplicate question IDs');
     const recent=new Set(previous.map(q=>q.id));
     const concept=q=>q.concept||q.ref||q.id;
-    // Match ten slots per difficulty to globally distinct concepts.
-    const slots=pools.flatMap((pool,d)=>Array.from({length:10},()=>({d,pool})));
+    // Reserve one distinct concept per available subject, then augment
+    // the remaining difficulty slots. Optimize balance over random draws.
     function match(excludeRecent){
       const candidates=pools.map(pool=>shuffle(pool.filter(q=>!excludeRecent||!recent.has(q.id))));
-      const owners=new Map(), chosen=[];
+      const fixed=[], used=new Set(), remaining=[...quotas];
+      const subjects=shuffle(Object.keys(topics)).sort((a,b)=>candidates.flat().filter(q=>q.topic===a).length-candidates.flat().filter(q=>q.topic===b).length);
+      for(const t of subjects){
+        const options=shuffle(candidates.flatMap((p,d)=>p.filter(q=>q.topic===t&&!used.has(concept(q))&&remaining[d]>0).map(q=>({q,d}))));
+        if(!options.length)return null;
+        const {q,d}=options[0];fixed.push(q);used.add(concept(q));remaining[d]--;
+      }
+      const slots=remaining.flatMap((n,d)=>Array(n).fill(d)), owners=new Map(), chosen=[];
       function assign(i,seen){
-        for(const q of candidates[slots[i].d]){
+        for(const q of candidates[slots[i]]){
           const c=concept(q);
-          if(seen.has(c))continue;
+          if(used.has(c)||seen.has(c))continue;
           seen.add(c);
           const owner=owners.get(c);
-          if(owner===undefined||assign(owner,seen)){
-            owners.set(c,i);chosen[i]=q;return true;
-          }
+          if(owner===undefined||assign(owner,seen)){owners.set(c,i);chosen[i]=q;return true;}
         }
         return false;
       }
       for(const i of shuffle(slots.map((_,i)=>i)))if(!assign(i,new Set()))return null;
-      return chosen;
+      return [...fixed,...chosen];
     }
-    const chosen=match(true)||match(false);
-    if(!chosen)throw Error('Insufficient distinct exam concepts');
-    return shuffle(chosen.map(item=>{
+    let best=null,bestCost=Infinity;
+    for(const exclude of [true,false]){
+      for(let attempt=0;attempt<96;attempt++){
+        const chosen=match(exclude);if(!chosen)continue;
+        const counts=Object.fromEntries(Object.keys(topics).map(t=>[t,0]));
+        for(const q of chosen)counts[q.topic]++;
+        const cost=chosen.filter(q=>recent.has(q.id)).length*1000+Object.values(counts).reduce((s,n)=>s+n*n,0);
+        if(cost<bestCost){best=chosen;bestCost=cost;}
+      }
+      if(best)break;
+    }
+    if(!best)throw Error('Insufficient distinct concepts or subject coverage');
+    return shuffle(best.map(item=>{
       const a=shuffle([item.correct,...item.alternatives]);
       return {...item,topic:topics[item.topic],a,key:a.indexOf(item.correct)};
     }));
