@@ -203,3 +203,6 @@ html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast]
 
 /* Separate employer landing calls to action from preceding copy. */
 .business-landing .business-cta{margin-top:1.25rem}
+
+/* Keep the employer page heading clear of the hero card. */
+#employers.page>h1{margin-bottom:1.5rem}
