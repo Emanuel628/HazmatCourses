@@ -22,6 +22,17 @@ with sync_playwright() as w:
           images++
         }
         const form=article.querySelector('.knowledge-assessment,#module1assessment')
+        const task=article.querySelector('.work-case')
+        if(task){
+          const answer=task.querySelector('fieldset').dataset.solution
+          for(const input of task.querySelectorAll('input')){
+            input.click()
+            const message=task.querySelector('[role=status]').textContent
+            if(!message.startsWith(input.value===answer?'Correct.':'Try again.') ||
+               readRecord(revisionKey('work-case:'+route),null)!==input.value ||
+               location.hash!=='#'+route)throw Error(route+' practice')
+          }
+        }
         if(!form)continue
         const exam=assessmentRoutes.includes(route)
         if(exam)exams++

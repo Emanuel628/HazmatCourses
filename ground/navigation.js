@@ -52,7 +52,28 @@ function refreshCompletion(route,award=false){
 function markReviewed(route){if(completionRoutes.has(route)){refreshCompletion(route);return;}reviewed.add(route);writeRecord(progressKey,[...reviewed])}
 for(const route of completionRoutes.keys())refreshCompletion(route);
 function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(activeRoute,true);courseMenu.hidden=!activeRoute;if(!activeRoute&&!courseSidebar.hidden)setCourseMenu(false);for(const a of courseSidebar.querySelectorAll('a')){const route=a.hash.slice(1),done=reviewed.has(route);a.querySelector('.course-dot').classList.toggle('done',done);a.querySelector('.course-dot').textContent=done?'✓':'';a.setAttribute('aria-label',a.textContent.replace('✓','')+(done?' — reviewed':' — not reviewed'));if(route===activeRoute){a.setAttribute('aria-current','page');a.closest('details').open=true;a.closest('details').parentElement.open=true}else a.removeAttribute('aria-current')}}
+function setupWorkCase(page,route){
+ const box=page.querySelector('.work-case');
+ if(!box)return;
+ const key=revisionKey('work-case:'+route);
+ const solution=box.querySelector('fieldset').dataset.solution;
+ const explanation=box.querySelector('template').content.textContent;
+ const feedback=box.querySelector('[role="status"]');
+ function respond(choice){
+  const correct=choice.value===solution;
+  feedback.textContent=(correct?'Correct. ':'Try again. ')+explanation;
+ }
+ const savedChoice=readRecord(key,null);
+ for(const input of box.querySelectorAll('input')){
+  if(savedChoice===input.value){input.checked=true;respond(input)}
+  input.addEventListener('change',()=>{
+   respond(input);
+   if(!writeRecord(key,input.value))warnStorage();
+  });
+ }
+}
 function setupCoursePage(page,route){
+ setupWorkCase(page,route);
  compactLessonHeading(page);
  structureLesson(page);
  prepareTables(page);setupBookmark(page,route);setupOrders(page);

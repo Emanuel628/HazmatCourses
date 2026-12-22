@@ -1,5 +1,7 @@
 # Ground preview review · 22 December 2026
 
+> Historical findings for b029be7. See the [revision notes](README.md) for subsequent changes. The linked inventory reflects the current revision.
+
 **Decision — retain all five modules in preview.** Reviewed b029be7 against [blueprint v2.3](../standards/MASTER_MODULE_BLUEPRINT.md). No manuscript, key, grading or completion changes authorized by this review.
 
 The [rendered inventory](route-review.csv) covers 105 instructional screens, 25 recaps, 25 optional checks (76 questions) and five module assessments (56 questions). Counts are DOM elements in the rendered article, including hidden feedback. Counts do not measure instructional quality. Chrome opened each offline route at 1360, 390 and 320 CSS pixels with no document overflow. Mobile visual samples include ground-3, 5b, 21-3, 24-5, 31-2, 34-3, 46-1, 54-1 and 56-2. The definition and work orders require substantial scrolling. The two packaging screens have space for a worked example. Test task completion at enlarged text before deciding on splits.

@@ -1,6 +1,13 @@
 # Ground preview quality and release record
 
-Reviewed 2026-12-22 · manuscript baseline efa5c00 · course revision 7152cb3533273f69. **Preview only. Commercial release on hold for all five modules.** These are internal controls under the [governing blueprint](../standards/MASTER_MODULE_BLUEPRINT.md), separate from employer regulatory records.
+Reviewed 2026-12-22 · course revision 6da6bd40429c646d. **Preview only. Commercial release on hold for all five modules.** These are internal controls under the [governing blueprint](../standards/MASTER_MODULE_BLUEPRINT.md), separate from employer regulatory records.
+
+## December 22 teaching revision
+
+- The author requested a plain-language revision across all five existing modules. Lesson 1.1 retains its work orders and reading-only introduction. The other 24 lessons each have an ungraded case with two choices, immediate reasoning and saved responses. These exercises do not affect credit.
+- All 49 instruction pages in Modules 4 and 5 have task-specific goals. Added comparison tables on ground-43-1, ground-44-3 and ground-54-3. Ground-56-2 uses fictional parts for comparison only.
+- All 132 questions include an explanation. Each formal assessment in Modules 3–5 now puts three answers in each of the four positions. Verified that the correct answer text and question order stayed unchanged. The old revision’s browser data remains separate. Do not import answers by position.
+- Earlier audit ratings are historical. Full item-level distractor review, independent workplace performance, reading-level validation with beginners and release checks remain open. This revision does not add a certificate or a final course exam.
 
 ## Working registers
 
@@ -8,7 +15,7 @@ Reviewed 2026-12-22 · manuscript baseline efa5c00 · course revision 7152cb3533
 - [Competency matrix and learning continuity map](competencies.md) for the 25 lesson objectives, prior knowledge, transfer and next steps.
 - [Traceability](traceability.md) for 105 required instructional pages, 25 optional activities and 56 module assessment items. Item numbers refer to the version above.
 - [Instructional asset register](assets.md) for sources, licensing, adaptations, relevance and limitations.
-- [Lesson-by-lesson review and provisional ratings](modules-review.md) with [rendered evidence](route-review.csv).
+- [Prior lesson review and provisional ratings](modules-review.md) with [current rendered evidence](route-review.csv).
 
 For each new or substantially revised module, update these files in the same change as the approved manuscript. Keep IDs stable, record changes to evidence, and retain history in Git. Check source currency, affected items and licenses again at release. A missing row is an open item. Keep the approved text and page authorization workflow intact.
 
@@ -25,8 +32,8 @@ Reading earns credit on forward navigation and a recap after its prerequisites. 
 | 1 | ground-2 compares water and gasoline, ground-3 explores definitions, ground-4 addresses transport effects, ground-5b uses work orders. This is the benchmark for later modules. | Check whether operations staff can distinguish evidence from assumptions. Pilot the 4A/4B and 5A/5B sequence and confirm the early employer-duty item has sufficient preparation. |
 | 2 | ground-21-3 connects workplace sorting to pre-transport tasks. Lesson 2.2 builds citation navigation, followed by employee scope and training decisions. | Confirm each exception and effective date. Pilot the switch from recognizing a product to finding the applicable paragraph. Verify supervision and retention reasoning independently. |
 | 3 | ground-31-1 separates recognition and classification. Nine illustrations support comparison. Changed products and battery returns require escalation. | Check the evidence for each division and exception. Test independent application where a sign cannot settle classification. Confirm the visual examples cannot be mistaken for printable shipping artwork. |
-| 4 | ground-41-1 links verified classification to research. ground-46-1 asks for an actual acetone row. | Check generic entries, technical-name exceptions, exact table values and special provisions. The B/C/A sequence repeats four times in the assessment. Author review needed for response-position clues and explanations that repeat the key. |
-| 5 | Lessons progress from containment through marks and selection to closures and reuse. ground-56-2 asks whether hand tightening suffices. | ground-54-1 and ground-56-2 rely on brief reveal answers. An actual manufacturer instruction and a worked inspection with consequences would better meet the benchmark. The same B/C/A sequence recurs. No observed workplace signoff. |
+| 4 | ground-41-1 links verified classification to research. ground-46-1 asks for an actual acetone row. | Check generic entries, technical-name exceptions, exact table values and special provisions. Recheck the table lookup and IB2 example with beginners. |
+| 5 | Lessons progress from containment through marks and selection to closures and reuse. ground-56-2 asks whether hand tightening suffices. | The fictional D7 case teaches a mismatch. Observe an actual inspection with the correct manufacturer instructions before workplace signoff. |
 
 ## Verification and scoring
 

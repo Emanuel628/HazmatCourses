@@ -57,3 +57,7 @@ The [published CFR](https://www.govinfo.gov/app/collection/cfr) and [Federal Reg
 - M03-Q04. Reconcile flash point and initial boiling point together against § 173.121. Confirm exceptions before relying on the example.
 - M04-Q11 and M05-Q09. Cross-checked the named UN1090 row in § 172.101 against ground-46-1, including the packing group, special provisions and packaging references. This does not establish authorization for a particular shipment.
 - Recheck every table row, linked cross-reference, visual and item-specific citation before release. The index extracts explicit section references from instructional text. It does not infer citations for uncited claims.
+
+## December 22 teaching checks
+
+Reviewed [§ 172.101](https://www.law.cornell.edu/cfr/text/49/172.101) for the acetone row and generic names, [§ 172.102](https://www.law.cornell.edu/cfr/text/49/172.102) for IB2 and type 31A, [§ 172.704](https://www.law.cornell.edu/cfr/text/49/172.704) for supervision, [§ 173.121](https://www.law.cornell.edu/cfr/text/49/173.121) for the ordinary 23°C boundary, [§ 178.503](https://www.law.cornell.edu/cfr/text/49/178.503) for marks and [§ 178.2](https://www.law.cornell.edu/cfr/text/49/178.2) with [§ 173.22](https://www.law.cornell.edu/cfr/text/49/173.22) for closure instructions. These checks cover selected examples. The publication review above remains open.
