@@ -8,7 +8,7 @@ Reviewed 2026-12-22 · manuscript baseline efa5c00 · course revision 7152cb3533
 - [Competency matrix and learning continuity map](competencies.md) for the 25 lesson objectives, prior knowledge, transfer and next steps.
 - [Traceability](traceability.md) for 105 required instructional pages, 25 optional activities and 56 module assessment items. Item numbers refer to the version above.
 - [Instructional asset register](assets.md) for sources, licensing, adaptations, relevance and limitations.
-- Quality scoring, functional review and release decisions below.
+- [Lesson-by-lesson review and provisional ratings](modules-review.md) with [rendered evidence](route-review.csv).
 
 For each new or substantially revised module, update these files in the same change as the approved manuscript. Keep IDs stable, record changes to evidence, and retain history in Git. Check source currency, affected items and licenses again at release. A missing row is an open item. Keep the approved text and page authorization workflow intact.
 
@@ -37,6 +37,6 @@ Reading earns credit on forward navigation and a recap after its prerequisites. 
 | Instructional accuracy | Reviewed module sequences, sample pages, 17 rendered assets, classification and packaging examples | Full manuscript comparison, technical art review and comprehension pilot |
 | Assessment integrity | Indexed 76 optional questions and 56 module questions. Tested both response outcomes and threshold behavior. | Independent substantive check of every key, distractor, explanation, critical competency and remediation path |
 
-Scoring follows blueprint requirements 74–79. Accuracy 25, clarity and depth 20, application 15, progression 10, visuals 10, interaction 10, assessment 5 and accessibility 5. Score each category 0–5 and multiply the weight by rating divided by five. Require at least 90 overall, every category at least 4 and zero blockers. **Modules 1–5 are unscored** because evidence is incomplete. A missing score is neither zero nor approval.
+Scoring follows blueprint requirements 74–79. Accuracy 25, clarity and depth 20, application 15, progression 10, visuals 10, interaction 10, assessment 5 and accessibility 5. Score each category 0–5 and multiply the weight by rating divided by five. Require at least 90 overall, every category at least 4 and zero blockers. **Overall scores remain open** because evidence is incomplete. A missing score is neither zero nor approval.
 
 Hosted and offline builds were exercised. The workspace test traverses all reading and recaps, per-module fail and pass, retries, reload and printable records. Browser checks cover keyboard paths, resume, optional feedback and automated accessibility at 1360, 390 and 320 CSS pixels. Validate assistive technology, representative beginners, task performance, duration and applicable approvals before release. No claim of human validation or commercial readiness. Owner publication decision pending.

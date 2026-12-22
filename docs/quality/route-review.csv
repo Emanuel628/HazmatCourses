@@ -1,0 +1,161 @@
+Module,Group,Route,Type,Images,Inline SVG,Tables,Disclosures,Panel buttons,Radio inputs,Questions,Correct positions A/B/C/D,Overflow widths (CSS px)
+1,Lesson 1.1 — What Are Hazardous Materials?,ground,instruction,0,0,0,0,0,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-2,instruction,0,0,1,1,2,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-3,instruction,0,1,2,1,4,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-4,instruction,0,0,0,0,4,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-4b,instruction,0,0,1,2,0,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-5,instruction,1,0,0,0,0,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-5b,instruction,2,0,0,0,0,6,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-6,recap,0,0,0,0,0,0,0,,none
+1,Lesson 1.1 — What Are Hazardous Materials?,ground-1-check,optional,0,0,0,0,0,16,4,1/1/1/1,none
+1,Lesson 1.2 — Understanding Hazards and Risks,ground-12-1,instruction,1,0,1,1,0,0,0,,none
+1,Lesson 1.2 — Understanding Hazards and Risks,ground-12-2,instruction,0,0,1,1,0,0,0,,none
+1,Lesson 1.2 — Understanding Hazards and Risks,ground-12-3,instruction,1,0,1,1,0,0,0,,none
+1,Lesson 1.2 — Understanding Hazards and Risks,ground-12-4,recap,0,0,0,0,0,0,0,,none
+1,Lesson 1.2 — Understanding Hazards and Risks,ground-2-check,optional,0,0,0,0,0,12,3,1/2/0/0,none
+1,Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life,ground-13-1,instruction,0,0,1,0,0,0,0,,none
+1,Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life,ground-13-2,instruction,1,0,0,1,0,0,0,,none
+1,Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life,ground-13-3,instruction,0,0,0,1,0,0,0,,none
+1,Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life,ground-13-4,recap,0,0,0,0,0,0,0,,none
+1,Lesson 1.3 — Recognizing Hazardous Materials in Everyday Life,ground-3-check,optional,0,0,0,0,0,12,3,1/2/0/0,none
+1,Module 1 assessment,ground-module1-exam,assessment,0,0,0,0,0,32,8,2/2/2/2,none
+2,Lesson 2.1 — Introduction to 49 CFR,ground-21-1,instruction,1,0,1,1,0,0,0,,none
+2,Lesson 2.1 — Introduction to 49 CFR,ground-21-2,instruction,0,0,2,2,0,0,0,,none
+2,Lesson 2.1 — Introduction to 49 CFR,ground-21-3,instruction,1,0,3,2,2,0,0,,none
+2,Lesson 2.1 — Introduction to 49 CFR,ground-21-4,recap,0,0,0,0,0,0,0,,none
+2,Lesson 2.1 — Introduction to 49 CFR,ground-21-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-1,instruction,0,0,0,2,0,0,0,,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-2,instruction,1,0,1,1,3,0,0,,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-3,instruction,0,0,1,2,3,0,0,,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-4,instruction,0,0,1,2,0,0,0,,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-5,recap,0,0,0,0,0,0,0,,none
+2,Lesson 2.2 — Navigating the Regulations,ground-22-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-1,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-2,instruction,0,0,1,1,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-3,instruction,0,0,0,2,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-4,instruction,0,0,0,2,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-5,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-6,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-7,recap,0,0,0,1,0,0,0,,none
+2,Lesson 2.3 — Who Must Follow the Regulations?,ground-23-check,optional,0,0,0,0,0,12,3,0/1/1/1,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-1,instruction,0,0,1,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-2,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-3,instruction,0,0,1,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-4,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-5,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-6,instruction,0,0,0,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-7,instruction,0,0,0,2,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-8,recap,0,0,0,1,0,0,0,,none
+2,Lesson 2.4 — Training and Compliance Requirements,ground-24-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+2,Module 2 assessment,ground-module2-exam,assessment,0,0,0,0,0,48,12,3/4/3/2,none
+3,Lesson 3.1 — Fundamentals of hazard classification,ground-31-1,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.1 — Fundamentals of hazard classification,ground-31-2,instruction,9,0,0,1,0,0,0,,none
+3,Lesson 3.1 — Fundamentals of hazard classification,ground-31-3,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.1 — Fundamentals of hazard classification,ground-31-4,recap,0,0,0,0,0,0,0,,none
+3,Lesson 3.1 — Fundamentals of hazard classification,ground-31-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,Lesson 3.2 — Classes 1–3,ground-32-1,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.2 — Classes 1–3,ground-32-2,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.2 — Classes 1–3,ground-32-3,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.2 — Classes 1–3,ground-32-4,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.2 — Classes 1–3,ground-32-5,recap,0,0,0,0,0,0,0,,none
+3,Lesson 3.2 — Classes 1–3,ground-32-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,Lesson 3.3 — Classes 4–5,ground-33-1,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.3 — Classes 4–5,ground-33-2,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.3 — Classes 4–5,ground-33-3,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.3 — Classes 4–5,ground-33-4,recap,0,0,0,0,0,0,0,,none
+3,Lesson 3.3 — Classes 4–5,ground-33-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,Lesson 3.4 — Classes 6–9,ground-34-1,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-2,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-3,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-4,instruction,1,0,0,1,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-5,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-6,recap,0,0,0,0,0,0,0,,none
+3,Lesson 3.4 — Classes 6–9,ground-34-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-1,instruction,0,0,0,1,0,0,0,,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-2,instruction,0,0,0,1,0,0,0,,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-3,instruction,0,0,0,1,0,0,0,,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-4,instruction,0,0,0,1,0,0,0,,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-5,recap,0,0,0,0,0,0,0,,none
+3,"Lesson 3.5 — Primary hazards, subsidiary hazards and packing groups",ground-35-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-1,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-2,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-3,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-4,instruction,0,0,0,1,0,0,0,,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-5,recap,0,0,0,0,0,0,0,,none
+3,Lesson 3.6 — Applying classification knowledge,ground-36-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+3,Module 3 assessment,ground-module3-exam,assessment,0,0,0,0,0,48,12,2/6/4/0,none
+4,Lesson 4.1 — Introduction to the HMT,ground-41-1,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.1 — Introduction to the HMT,ground-41-2,instruction,0,0,0,11,0,0,0,,none
+4,Lesson 4.1 — Introduction to the HMT,ground-41-3,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.1 — Introduction to the HMT,ground-41-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-1,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-2,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-3,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-4,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-5,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.2 — Identifying the correct shipping entry,ground-42-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-1,instruction,0,0,0,7,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-2,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-3,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-4,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-5,instruction,0,0,1,1,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-6,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.3 — Understanding Columns 1–5,ground-43-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-1,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-2,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-3,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-4,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-5,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-6,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-7,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.4 — Understanding Columns 6–10,ground-44-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Lesson 4.5 — Special provisions and packaging references,ground-45-1,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.5 — Special provisions and packaging references,ground-45-2,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.5 — Special provisions and packaging references,ground-45-3,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.5 — Special provisions and packaging references,ground-45-4,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.5 — Special provisions and packaging references,ground-45-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Lesson 4.6 — Practical HMT research,ground-46-1,instruction,0,0,1,1,0,0,0,,none
+4,Lesson 4.6 — Practical HMT research,ground-46-2,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.6 — Practical HMT research,ground-46-3,instruction,0,0,0,1,0,0,0,,none
+4,Lesson 4.6 — Practical HMT research,ground-46-4,recap,0,0,0,0,0,0,0,,none
+4,Lesson 4.6 — Practical HMT research,ground-46-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+4,Module 4 assessment,ground-module4-exam,assessment,0,0,0,0,0,48,12,4/4/4/0,none
+5,Lesson 5.1 — Introduction to packaging,ground-51-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.1 — Introduction to packaging,ground-51-2,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.1 — Introduction to packaging,ground-51-3,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.1 — Introduction to packaging,ground-51-4,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.1 — Introduction to packaging,ground-51-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Lesson 5.2 — General packaging requirements,ground-52-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-2,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-3,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-4,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-5,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-6,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.2 — General packaging requirements,ground-52-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-2,instruction,0,2,0,1,0,0,0,,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-3,instruction,0,1,0,1,0,0,0,,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-4,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-5,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.3 — Packaging types and configurations,ground-53-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Lesson 5.4 — UN specification markings,ground-54-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-2,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-3,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-4,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-5,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-6,instruction,0,0,0,8,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-7,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.4 — UN specification markings,ground-54-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-2,instruction,0,0,1,2,0,0,0,,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-3,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-4,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-5,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.5 — Selecting authorized packaging,ground-55-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-1,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-2,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-3,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-4,instruction,0,0,0,1,0,0,0,,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-5,recap,0,0,0,0,0,0,0,,none
+5,Lesson 5.6 — Preparing and inspecting packages,ground-56-check,optional,0,0,0,0,0,12,3,1/1/1/0,none
+5,Module 5 assessment,ground-module5-exam,assessment,0,0,0,0,0,48,12,4/4/4/0,none

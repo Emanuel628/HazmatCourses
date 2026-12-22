@@ -55,7 +55,7 @@ function updateCourseNav(activeRoute,award=true){if(award)refreshCompletion(acti
 function setupCoursePage(page,route){
  compactLessonHeading(page);
  structureLesson(page);
- prepareTables(page);setupBookmark(page);setupOrders(page);
+ prepareTables(page);setupBookmark(page,route);setupOrders(page);
  for(const a of page.querySelectorAll('nav a'))if(courseRoutes.indexOf(a.hash.slice(1))>courseRoutes.indexOf(route))a.addEventListener('click',()=>{if(!page.querySelector('form.knowledge-assessment,#module1assessment'))markReviewed(route)});
  for(const form of page.querySelectorAll('.knowledge-assessment,#module1assessment')){
   setupAssessment(form,assessmentRoutes.includes(route));

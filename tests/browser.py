@@ -221,6 +221,14 @@ def check_assessments(p):
     assert not form.locator('input:checked').count()
 
 def check_resume(p):
+    p.goto(base+"#ground-54-6")
+    panel = p.locator('article[data-route="ground-54-6"] details').first
+    for expanded in (True, False):
+        panel.locator("summary").click()
+        p.wait_for_function("expected => JSON.parse(localStorage.getItem(bookmark))?.open.includes('details:ground-54-6:0') === expected", arg=expanded)
+        p.reload()
+        panel.wait_for(state="visible")
+        assert panel.evaluate("node => node.open") == expanded
     p.goto(base+"#ground")
     p.locator('article[data-route="ground"]').wait_for(state="visible")
     p.wait_for_function("Array.from(document.querySelectorAll(\'#ground article img\')).every(img => img.complete && img.naturalWidth > 0)")
