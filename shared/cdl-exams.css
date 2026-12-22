@@ -99,3 +99,21 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 }
 
 @media screen{#cdlResults .cdl-result-actions{gap:1.75rem}#cdlResults .cdl-register-pulse:is(:hover,:focus-visible){animation-play-state:paused}@media(max-width:36rem){#cdlResults .cdl-result-actions{gap:1.25rem}}}
+
+@media screen{
+#cdlResults #cdlSubjects{gap:1.25rem}
+#cdlResults .cdl-subject-row{gap:.55rem .75rem}
+.cdl-subject-track{grid-column:1/-1;height:.65rem;border-radius:999px;background:#e2e8ef;overflow:hidden;--subject-color:#b42318}
+.cdl-subject-track[data-level=orange]{--subject-color:#c45d13}
+.cdl-subject-track[data-level=yellow]{--subject-color:#b38a00}
+.cdl-subject-track[data-level=green]{--subject-color:#25834b}
+.cdl-subject-fill{display:block;height:100%;width:0;background:var(--subject-color);border-radius:inherit;transition:width 1.15s cubic-bezier(.2,.7,.25,1)}
+.cdl-subject-zero{background:#fceaea;box-shadow:inset 0 0 0 1px #b42318}
+.cdl-subject-row:has(.cdl-subject-track) strong{color:var(--ink,#132d49)}
+.cdl-subject-row:has([data-level=red]) strong{color:#b42318}
+.cdl-subject-row:has([data-level=orange]) strong{color:#a84c0d}
+.cdl-subject-row:has([data-level=yellow]) strong{color:#856500}
+.cdl-subject-row:has([data-level=green]) strong{color:#17643b}
+@media(prefers-reduced-motion:reduce){.cdl-subject-fill{transition:none}}
+@media(forced-colors:active){.cdl-subject-track{border:1px solid CanvasText}.cdl-subject-fill{background:Highlight;forced-color-adjust:none}}
+}
