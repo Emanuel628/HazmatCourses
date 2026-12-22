@@ -23,3 +23,16 @@
 .metric strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
 .metric small{font-size:.94rem}
 @media(max-width:32rem){.learning-sidebar button{padding:.5rem;font-size:.94rem}.learning-hero h2{font-size:1.25rem}}
+
+.learning-browse{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .875rem;font-weight:700;color:#194e80}
+.learning-hero{margin-bottom:1rem}
+.renewal-card{border-top:4px solid #32658c}
+.renewal-row{border:1px solid #cbd5e1;border-radius:.65rem;padding:1rem;margin-top:.75rem;display:grid;gap:.65rem}
+.renewal-row h3,.renewal-row p{margin:0}
+.renewal-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;padding:.75rem;border-radius:.5rem;font-weight:700}
+.renewal-green{background:#e3f4e9;color:#205d43;border:1px solid #a3cbb1}
+.renewal-yellow{background:#fff3df;color:#795000;border:1px solid #d9b56c}
+.renewal-red{background:#fdeaea;color:#a12828;border:1px solid #d99a9a}
+.learning-discover{background:#eaf5ff;border-color:#b8d4e9}
+.renewal-row .action{justify-self:start;max-width:100%;white-space:normal}
+@media(max-width:32rem){.learning-sidebar{gap:.4rem}.learning-sidebar button,.learning-browse{min-height:44px}.renewal-row .action{width:100%;text-align:center}}
