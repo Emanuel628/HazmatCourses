@@ -1,5 +1,5 @@
 const items = [
- ['ground','49 CFR','Ground transportation','Free preview','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
+ ['ground','49 CFR','Ground transportation','Training available','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
  ['air','IATA / ICAO','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
  ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
 ];
@@ -61,8 +61,8 @@ function previewOutline(curriculum,summary){
   return `<details><summary>${m.title}</summary><ul>${groups.map(g=>
    `<li><a href="#${g.pages[0]}">${g.title}</a></li>`).join('')}</ul></details>`
  })
- return `<p>The free preview includes ${summary}. It does not issue certification.</p>
- <a class="action" href="#${curriculum.groups[0].pages[0]}">Start free preview</a>
+ return `<p>The available course includes ${summary}. It does not issue certification.</p>
+ <a class="action" href="#${curriculum.groups[0].pages[0]}">Start training</a>
  <h2>Available now</h2>${modules.join('')}
  <p>Review each lesson and its recap. Pass each module assessment with at least 80% to complete the preview. Lesson knowledge checks are optional. You can retry module assessments and print practice records.</p>`
 }

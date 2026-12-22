@@ -111,12 +111,12 @@ function renderDashboard(){
 function renderCourseList(person,state){
  const list=$id('myAssignments')
  const assigned=assignedCourses(person)
- const courses=[{id:'ground',name:'49 CFR — Ground Transportation',availability:'Free preview'},...assigned.filter(c=>c.id!=='ground')]
+ const courses=[{id:'ground',name:'49 CFR — Ground Transportation',availability:'Training available'},...assigned.filter(c=>c.id!=='ground')]
  list.replaceChildren(...courses.map(c=>{
   const row=node('article','');row.className='course-list-row'
   const info=node('div','');info.className='course-list-info'
   const ground=c.id==='ground'
-  info.append(node('h3',c.name),node('p',ground?'Free preview · '+state.status:c.availability))
+  info.append(node('h3',c.name),node('p',ground?''+state.status:c.availability))
   const progress=node('div','');progress.className='course-list-progress'
   if(ground){
    const label=node('div','');label.className='course-list-label'

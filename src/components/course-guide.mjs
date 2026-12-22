@@ -3,7 +3,7 @@ const groups = [
     title: 'Prepare hazardous materials for shipment',
     intro: 'Follow the shipment from pickup to delivery. A package that travels by truck and plane may involve both sets of rules. Confirm which tasks you perform with your supervisor.',
     cards: [
-      ['ground', 'Ship by highway', 'Start here if you pack, label or load hazardous materials for U.S. highway shipments. The free preview introduces everyday products, hazards and risks. It does not certify you.'],
+      ['ground', 'Ship by highway', 'Start here if you pack, label or load hazardous materials for U.S. highway shipments. The available course introduces everyday products, hazards and risks. It does not certify you.'],
       ['air', 'Ship by air', 'Choose this path if you prepare dangerous goods for an airline. Air shipments have specific packing instructions, quantity limits and paperwork.'],
       ['sea', 'Ship by vessel', 'Choose this path for packaged dangerous goods sent by sea. The International Maritime Dangerous Goods Code covers packing, stowage and separation of incompatible goods.']
     ]
@@ -41,7 +41,7 @@ export function courseGuide(routes,icon,asset){
         const {name,status,symbol,target,action,image}=catalog.get(id)
         const preview=id==='ground'
         return `<a class="path-card" href="#${target}">
-          <img class="path-photo" src="${asset(image+'.jpg','image/jpeg')}" alt="" width="1000" height="560" loading="lazy"><span class="path-top">${icon(symbol,28)}<span class="path-status${preview?' available':''}">${preview?'Free DOT preview':status}</span></span>
+          <img class="path-photo" src="${asset(image+'.jpg','image/jpeg')}" alt="" width="1000" height="560" loading="lazy"><span class="path-top">${icon(symbol,28)}<span class="path-status${preview?' available':''}">${preview?'DOT training':status}</span></span>
           <h3>${task}</h3><strong>${name}</strong><span>${description}</span>
           <span class="path-link">${action} <span aria-hidden="true">→</span></span>
         </a>`

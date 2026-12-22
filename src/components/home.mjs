@@ -33,7 +33,7 @@ export function home(icon,asset){
    <p class="intro">Learn to recognize hazardous materials and read federal shipping rules with warehouse examples.</p>
    <div class="hero-actions">
     <a class="action" href="#course-guide">${icon('M2 3h20v18H2ZM10 8v8l6-4Z',22)}Browse Courses</a>
-    <a class="action outline" href="#ground">Try a Free Preview</a>
+    <a class="action outline" href="#ground">Explore 49 CFR Training</a>
    </div>
    <ul class="benefits">
     <li>${icon(graduate,40)}Hazmat<br>regulations</li>
