@@ -8,13 +8,14 @@ base = os.environ.get('COURSE_URL', 'http://127.0.0.1:3000')
 groups = json.loads(Path('courses/ground/curriculum.json').read_text('utf8'))['groups']
 with sync_playwright() as w:
     browser = w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-    context = browser.new_context()
+    context = browser.new_context(reduced_motion='reduce')
     p = context.new_page()
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.goto(base, wait_until='domcontentloaded')
     p.click('header .student-link')
+    p.click('#student-login button[type=submit]')
     p.wait_for_selector('#readingProgress')
     assert p.inner_text('.learning-hero [data-percent]') == '0%'
     p.click('.learning-primary')
@@ -93,7 +94,7 @@ with sync_playwright() as w:
     with p.expect_download() as cert:
         p.click('#edDownload')
     html=cert.value.path().read_text('utf8')
-    assert 'Confirmed in demo' in html and 'NO OFFICIAL VALIDITY' in html
+    assert 'Recorded for illustration' in html and 'NOT VALID FOR COMPLIANCE' in html
     p.emulate_media(media='print')
     assert p.is_visible('#edPaper') and not p.is_visible('#edNav')
     p.emulate_media(media='screen')
@@ -113,7 +114,7 @@ with sync_playwright() as w:
     panel('certs')
     p.fill('#edFind','rivera')
     p.click('#edCertificates button')
-    assert 'Confirmed' in p.inner_text('#edPaper')
+    assert 'Recorded for illustration' in p.inner_text('#edPaper')
     p.click('#edClose')
     p.fill('#edFind','CHEN')
     assert p.locator('#edCertificates tbody tr').count()==2
@@ -176,7 +177,10 @@ with sync_playwright() as w:
     assert 'Awaiting release' in p.inner_text('#edDirectory')
     p.click('#edDirectory button')
     p.click('.learning-sidebar [data-dash-tab=courses]')
-    assert p.locator('#myAssignments a').count()==6
+    assert p.locator('#myAssignments .course-list-row').count()==6
+    p.click('.student-outline > summary')
+    assert p.locator('.student-outline details').count()==sum('completion' not in g for g in groups)
+    assert p.locator('.student-outline li a').evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==[g['pages'][0] for g in groups]
     p.evaluate("location.hash='team'")
     panel('assign')
     p.click('#studentList summary')
@@ -187,6 +191,7 @@ with sync_playwright() as w:
     p.click('#module1assessment button[type=reset]')
     assert not p.evaluate('stats(learner).records.length')
     p.click('header .student-link')
+    p.click('#student-login button[type=submit]')
     p.wait_for_selector('#examNotice')
     assert p.is_hidden('#finalStart') and p.is_hidden('#finalStats')
     assert p.is_disabled('#finalStart')
@@ -212,7 +217,7 @@ with sync_playwright() as w:
     p.goto(base+'#student-dashboard')
     p.wait_for_selector('#previewComplete')
     assert p.evaluate('stats(learner).records.length===moduleExams.length')
-    assert p.locator('#practiceHistory section').count()==sum(not g.get('completion') for g in groups)
+    assert p.locator('#practiceHistory tbody tr').count()==sum(not g.get('completion') for g in groups)
     p.reload()
     p.wait_for_selector('#previewComplete')
     assert p.evaluate('stats(learner).exams.every(e=>e.history.length>=2&&e.passed)')

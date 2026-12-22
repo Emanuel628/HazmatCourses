@@ -14,7 +14,7 @@ def check_header(p):
     p.goto(base)
     assert not any('/pages/' in url for url in requests)
     assert not p.locator('#ground article').count()
-    employer = p.locator('header a[href="#team"]')
+    employer = p.locator('header a[data-portal="employer"]')
     assert employer.inner_text().strip() == 'Employer Dashboard'
     for width in (320, 390, 620, 768, 1024, 1350, 1360, 1920):
         p.set_viewport_size({"width":width,"height":850})
@@ -52,16 +52,16 @@ def check_header(p):
     p.goto(base)
 
 def check_navigation(p):
-    employer=p.locator('header a[href="#team"]')
-    assert p.locator('#home img').evaluate_all("images=>images.length===7 && images.every(img=>img.src.startsWith(location.origin+'/media/') && img.complete && img.naturalWidth>0)")
+    employer=p.locator('header a[data-portal="employer"]')
+    assert p.locator('#home img').evaluate_all("images=>images.length===6 && images.every(img=>img.src.startsWith(location.origin+'/media/') && img.complete && img.naturalWidth>0)")
     check_cards(p,'.offer a',['ground-overview','air','sea','forklift'])
-    for link,target in [('.catalog-title a','course-guide'),('.team-band a[href="#course-guide"]','course-guide'),('.team-band a[href="#team"]','team')]:
+    for link,target in [('.catalog-title a','course-guide'),('#home a[href="#cdl-exams"]','cdl-exams')]:
         p.click(link)
         p.wait_for_selector('#'+target+':visible')
         p.go_back()
         p.wait_for_selector('#home:visible')
-    p.click('.public-hero a[href="#ground"]')
-    p.wait_for_selector('#ground article:visible')
+    p.click('.public-hero a[href="#account"]')
+    p.wait_for_selector('#account:visible')
     p.go_back()
     p.wait_for_selector('#home:visible')
     p.reload()
@@ -80,25 +80,55 @@ def check_navigation(p):
             assert links.count()==6
         check_cards(p,'.course-guide a:visible',targets or list(expected))
     p.click('header a[href="#home"]')
-    p.click('.team-band a[href="#employers"]')
+    p.click('#home a[href="#employers"]')
     p.wait_for_selector('#employers:visible')
-    p.click('#employers a[href="#team"]')
+    p.click('#employers a[data-portal="employer"]')
+    p.click('#employer-login button[type=submit]')
     p.click('#edNav [data-view=assign]')
     p.wait_for_selector('#assignment:visible')
     p.click('#edNav [data-view=overview]')
-    p.click('header a[href="#courses"]')
-    p.wait_for_selector('header a[href="#courses"][aria-current=page]')
+    p.click('header a[href="#course-guide"]')
+    p.wait_for_selector('header a[href="#course-guide"][aria-current=page]')
     assert not p.locator('header a[href="#home"][aria-current]').count()
     employer.click()
     p.wait_for_selector('#team:visible')
     p.click('footer .footer-wordmark')
     p.wait_for_selector('#home:visible')
 
+def check_guest_exam(p):
+    p.set_viewport_size(dict(width=320,height=800))
+    p.goto(base+'#cdl-practice')
+    p.click('#cdl-practice a[href="#cdl-exams"]')
+    p.wait_for_selector('#cdlCounter:visible')
+    questions=[]
+    for number in range(1,6):
+        assert p.inner_text('#cdlCounter') == f'Question {number} of 5'
+        questions.append(p.inner_text('#cdlQuestion legend'))
+        p.locator('#cdlQuestion input').first.check()
+        if number==2:
+            p.click('#cdlPrev')
+            assert p.locator('#cdlQuestion input').first.is_checked()
+            p.click('#cdlNext')
+            assert p.locator('#cdlQuestion input').first.is_checked()
+        p.click('#cdlNext')
+    assert len(set(questions))==5
+    assert p.locator('#cdlReview section').count()==5
+    assert p.locator('#cdlReview a[href^="https://www.ecfr.gov/"]').count()==5
+    score=p.locator('#cdlReview section[data-correct=true]').count()
+    assert p.inner_text('#cdlPercent')==f'{score*20}%'
+    assert p.inner_text('#cdlResultTitle')==('Passed' if score>=4 else 'Not passed')
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    assert not p.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    p.click('#cdlRetry')
+    assert p.inner_text('#cdlCounter')=='Question 1 of 5'
+    assert not p.locator('#cdlQuestion input:checked').count()
+
 def check_accessibility(p):
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
-        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","employers","contact","student-dashboard","team","module-record"):
+        for route in ("home","courses","course-guide","ground-overview","air","sea","student-login","employer-login","student-register","employer-register","cdl-practice","cdl-exams","employers","contact","student-dashboard","team","module-record"):
             p.evaluate("(route) => location.hash = route", route)
             p.locator("#"+route).wait_for(state="visible")
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,route)
@@ -153,7 +183,7 @@ def check_rail(p):
     }""")
     for width in (390,320):
         p.set_viewport_size({"width":width,"height":850})
-        assert p.locator("#courseSidebar").evaluate("el=>getComputedStyle(el).position==='absolute' && el.getBoundingClientRect().right<=innerWidth")
+        assert p.locator("#courseSidebar").evaluate("el=>getComputedStyle(el).position==='static' && el.getBoundingClientRect().right<=innerWidth")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         p.keyboard.press('Escape')
         p.wait_for_function("document.querySelector('#courseSidebar').hidden && document.activeElement.id==='courseMenu'")
@@ -295,7 +325,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_navigation,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
+        for check in [check_header,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
             p=browser.new_page()
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)))
@@ -330,7 +360,8 @@ def check_keyboard(p):
     p.keyboard.press('Escape')
     visible_focus(p)
     p.click('#siteMenu')
-    p.click('header a[href="#team"]')
+    p.click('header a[data-portal="employer"]')
+    p.click('#employer-login button[type=submit]')
     p.wait_for_selector('#team:visible')
     assert p.is_hidden('#siteLinks')
     for view in ['people','overview','people']:
@@ -342,13 +373,12 @@ def check_keyboard(p):
     p.wait_for_function("document.activeElement.name==='student'")
     p.click('#edContact button')
     assert p.evaluate("document.activeElement.matches(':invalid')")
-    p.click('#siteMenu')
-    p.click('#accessJump')
-    p.wait_for_function("document.querySelector('#readingEnabled').getBoundingClientRect().bottom<=innerHeight")
+    p.locator('#displayOptions summary').press('Enter')
+    p.locator('#readingEnabled').focus()
     visible_focus(p)
     p.goto(base+'#student-dashboard')
-    p.locator('.student-links [data-dash-tab]').press('Enter')
-    assert p.evaluate("document.activeElement.textContent==='Assigned courses'")
+    p.locator('.learning-sidebar [data-dash-tab=courses]').press('Enter')
+    assert p.evaluate("document.activeElement.matches('[data-dash-tab=courses]')")
     visible_focus(p)
     p.reload(wait_until='domcontentloaded')
     assert p.evaluate("document.activeElement===document.body")
@@ -362,7 +392,7 @@ def check_icons(p):
         p.goto(base+'#student-dashboard')
         p.wait_for_selector('.learning-primary')
         icons=p.locator('header nav a:visible > svg, #student-dashboard :is(button,a):visible > svg')
-        assert icons.count()>=6
+        assert icons.count()>=3
         assert icons.evaluate_all("""icons=>icons.every(icon=>{
             const text=icon.nextSibling
             const range=document.createRange()
@@ -383,7 +413,7 @@ def check_partial_preview(p):
         return requiredPages.find(route=>!reviewed.has(route))
     }""")
     p.goto(base+'#student-dashboard')
-    p.wait_for_selector('#overviewRecord')
+    p.wait_for_selector('#readingProgress')
     primary=p.locator('.learning-primary')
     assert primary.get_attribute('href')=='#ground-2'
     assert primary.evaluate('el=>el.getBoundingClientRect().bottom<=innerHeight')

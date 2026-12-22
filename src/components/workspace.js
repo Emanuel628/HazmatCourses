@@ -68,9 +68,16 @@ function renderDashboard(){
  const first=requiredPages.find(route=>!done.has(route))
  const pendingExam=pending?.route
  const readyExam=exams.find(e=>!e.passed&&e.reading.every(r=>done.has(r)))
- const route=readyExam?.route||first||pendingExam||requiredPages.at(-1)
+ const savedRoute=readRecord(bookmark,null)?.hash?.slice(1)
+ const nextRoute=readyExam?.route||first||pendingExam||requiredPages.at(-1)
+ const route=first&&courseRoutes.includes(savedRoute)?savedRoute:nextRoute
+ const next=dash.querySelector('[data-next]')
+ next.hidden=route===nextRoute
+ next.href='#'+nextRoute
+ next.textContent=assessmentRoutes.includes(nextRoute)?'Next assessment · '+pageTitles[nextRoute]:'Next unread page · '+pageTitles[nextRoute]
  const group=curriculum.groups.find(g=>g.pages.includes(route))
- set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
+ const context=group.title.split(' — ')[0]
+ set('[data-context]',group.completion?'Module '+group.module+' · '+context:'Module '+group.module)
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
@@ -115,6 +122,34 @@ function renderCourseList(person,state){
   actions.append(link)
   if(ground)actions.append(routeLink('ground-overview','Course outline'))
   row.append(info,progress,actions)
+  if(ground){
+   const outline=node('details','')
+   outline.className='student-outline'
+   outline.append(node('summary','Browse modules and lessons'))
+   for(const module of curriculum.modules){
+    const section=node('details','')
+    const groups=lessonGroups.filter(g=>g.module===module.id)
+    const completed=groups.filter(g=>reviewed.has(g.completion)).length
+    section.append(node('summary',module.title+' · '+completed+' of '+groups.length+' lessons complete'))
+    const links=node('ul','')
+    for(const group of groups){
+     const item=node('li','')
+     item.append(routeLink(group.pages[0],group.title))
+     if(reviewed.has(group.completion))item.append(' · Complete')
+     links.append(item)
+    }
+    const exam=state.exams.find(e=>e.module===module.id)
+    if(exam){
+     const item=node('li','')
+     item.append(routeLink(exam.route,exam.title))
+     if(exam.passed)item.append(' · Passed')
+     links.append(item)
+    }
+    section.append(links)
+    outline.append(section)
+   }
+   row.append(outline)
+  }
   return row
  }))
 }

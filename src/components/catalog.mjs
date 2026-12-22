@@ -5,7 +5,7 @@ const items = [
 ];
 items.push(
  ['cdl-prep','CDL Hazmat crash course','Driver education','Coming soon','Study the knowledge needed for the hazardous materials endorsement, including driver responsibilities, shipping papers, placards and emergency awareness.','M3 5h18v14H3zM7 9h10M7 13h7'],
- ['cdl-practice','CDL Hazmat practice exams','Exam preparation','Coming soon','Practice original knowledge questions with explanations and review of weak subject areas.','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'],
+ ['cdl-practice','CDL Hazmat practice exams','Exam preparation','Free practice available','Practice original knowledge questions with explanations and review of weak subject areas.','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'],
  ['forklift','Forklift operator theory','Workplace safety','Coming soon','Learn about inspections, stability, load capacity, pedestrians and safe operating principles. Practical training and workplace evaluation are also required.','M3 17V5h9v12M12 13h5V3m0 14h5M5 19h1m8 0h1']
 );
 
@@ -38,7 +38,7 @@ const details = {
     "image": "study",
     "alt": "Student taking notes beside a laptop",
     "action": "View exam practice details",
-    "outline": "<p class=\"program-benefit\">Practice applying concepts instead of memorizing a single set of answers.</p><h2>Who should take it?</h2><p>For drivers who want to identify gaps in their knowledge before taking the endorsement examination.</p><h2>Planned learning topics</h2><ul><li>Original multiple-choice practice questions</li><li>Explanations for correct and incorrect answers</li><li>Planned randomized exam simulations</li><li>Review by subject and repeat practice</li></ul><p class=\"program-note\">Planned study tool; no official exam questions or guaranteed passing score.</p>"
+    "outline": "<p class=\"program-benefit\">Practice applying concepts instead of memorizing a single set of answers.</p><h2>Who should take it?</h2><p>For drivers who want to identify gaps in their knowledge before taking the endorsement examination.</p><h2>Planned learning topics</h2><ul><li>Original multiple-choice practice questions</li><li>Explanations for correct and incorrect answers</li><li>Planned randomized exam simulations</li><li>Review by subject and repeat practice</li></ul><p class=\"program-note\">The free practice exam has five questions. Longer exams are planned. These are study questions, not an official test.</p>"
   },
   "forklift": {
     "image": "flatbed",
@@ -70,6 +70,7 @@ function previewOutline(curriculum,summary){
 export function courseDetails(c,asset,curriculum,summary){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?previewOutline(curriculum,summary):''}
+ ${c.id==='cdl-practice'?'<a class="action" href="#cdl-exams">Take a practice exam</a>':''}
  <div class="course-detail"><div>${c.outline}</div>
  <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>`
 }
