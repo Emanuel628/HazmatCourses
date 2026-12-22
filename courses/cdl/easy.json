@@ -1672,12 +1672,12 @@
     "topic": "T",
     "ref": "392.10(b)(3)",
     "q": "Which green light can qualify for the railroad stop exception?",
-    "correct": "A working highway traffic signal allowing passage under local law",
+    "correct": "A functioning highway traffic signal permitting passage without slowing or stopping under local law",
     "alternatives": [
       "A green light on the truck ahead",
       "A signal facing only the train crew"
     ],
-    "why": "The signal must control highway traffic and legally allow the vehicle through."
+    "why": "The green indication must legally permit the commercial vehicle to cross without slowing or stopping."
   },
   {
     "id": "E217",
@@ -1707,7 +1707,7 @@
     "id": "E219",
     "topic": "T",
     "ref": "397.67(d)",
-    "q": "Who normally prepares a required explosive route plan and gives the driver a copy?",
+    "q": "Who normally prepares the required written route plan for a vehicle carrying Division 1.1, 1.2 or 1.3 explosives and gives the driver a copy?",
     "correct": "The carrier or its agent",
     "alternatives": [
       "The driver licensing office",
@@ -1719,7 +1719,7 @@
     "id": "E220",
     "topic": "T",
     "ref": "397.67(d)",
-    "q": "When may the driver prepare the explosive route plan as the carrier’s agent?",
+    "q": "For a required Division 1.1, 1.2 or 1.3 explosives route plan, when may the driver prepare it as the carrier’s agent?",
     "correct": "When the trip begins away from the carrier’s terminal",
     "alternatives": [
       "After the first delivery on any trip",
