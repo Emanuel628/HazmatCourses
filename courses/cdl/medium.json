@@ -434,14 +434,14 @@
   {
     "id": "M052",
     "topic": "D",
-    "ref": "397.13",
-    "q": "A driver carrying Class 3 flammable liquid sees a coworker smoking 15 feet from the truck. What should the driver tell the coworker?",
-    "correct": "Move outside the 25-foot no-smoking zone before smoking",
+    "ref": "397.13(a)",
+    "q": "A driver of a truck subject to Part 397 carrying Class 3 flammable liquid sees a coworker smoking 15 feet from the truck. What should the driver tell the coworker?",
+    "correct": "Stop smoking or move more than 25 feet from the vehicle before smoking",
     "alternatives": [
       "Continue smoking if the trailer doors are closed",
       "Continue smoking if standing upwind"
     ],
-    "why": "The smoking restriction applies within 25 feet of a vehicle carrying the specified materials."
+    "why": "For a covered vehicle carrying Class 3 flammable liquid, smoking and carrying lighted cigarettes, cigars or pipes are prohibited on or within 25 feet of the vehicle."
   },
   {
     "id": "M053",
@@ -460,12 +460,12 @@
     "topic": "D",
     "ref": "397.17(b)",
     "q": "During a required tire inspection at a safe repair location, a driver discovers a flat tire. The delivery point is two miles away. What should happen?",
-    "correct": "Repair or replace the tire before driving the vehicle",
+    "correct": "Repair, replace or properly inflate the tire as appropriate before driving",
     "alternatives": [
       "Drive slowly to the delivery point",
       "Continue if the other tires on the axle look sound"
     ],
-    "why": "Correct the defect before continuing. If the vehicle is not already at a safe repair location, the rule permits travel to the nearest safe place for correction."
+    "why": "At a safe repair location, correct the defect before driving. Otherwise, movement to the nearest safe place for correction is permitted."
   },
   {
     "id": "M055",
