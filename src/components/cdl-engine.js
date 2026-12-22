@@ -15,7 +15,7 @@ function cdlEngine(random = Math.random) {
     return copy;
   }
   function select(pool, count, previous = []) {
-    if (![5,25,50].includes(count) || pool.length<count) throw Error('Unavailable exam length');
+    if (![5,10,15,35].includes(count) || pool.length<count) throw Error('Unavailable exam length');
     const recent = new Set(previous.map(q=>q.id));
     const candidates = pool.filter(q=>!recent.has(q.id));
     const remaining = shuffle(candidates.length>=count ? candidates : pool);
@@ -32,11 +32,18 @@ function cdlEngine(random = Math.random) {
     }
     return selected;
   }
+  function selectFinal(banks, previous = []) {
+    const pools = [banks.easy,banks.medium,banks.difficult];
+    if (pools.some(p=>!Array.isArray(p)||p.length<10)) throw Error('Final exam unavailable');
+    const ids=pools.flat().map(q=>q.id);
+    if(new Set(ids).size!==ids.length) throw Error('Duplicate question IDs');
+    return shuffle(pools.flatMap(pool=>select(pool,10,previous)));
+  }
   function grade(bank, answers) {
     if (!bank.length || bank.some((q,i)=>!Number.isInteger(answers[i]) || !q.a[answers[i]]))
       throw Error('Answer every question before submitting.');
     const score = bank.filter((q,i)=>q.key===answers[i]).length;
     return {score,percent:Math.round(100*score/bank.length),passed:score*5>=bank.length*4};
   }
-  return {topics,select,grade};
+  return {topics,select,selectFinal,grade};
 }

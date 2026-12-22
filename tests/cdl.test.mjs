@@ -23,7 +23,7 @@ test('CDL Easy blueprint, references and unique questions',()=>{
   assert.ok(Object.values(counts).every(n=>n===0))
 })
 
-for(const size of [5,25,50])test('CDL '+size+' question selection and passing boundary',()=>{
+for(const size of [5,15,35])test('CDL '+size+' question selection and passing boundary',()=>{
   let prior=[]
   for(let n=0;n<25;n++){
     const exam=engine.select(pool,size,prior)
@@ -53,3 +53,21 @@ test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
   assert.match(css,/prefers-reduced-motion:reduce[^\n]*\.cdl-register-pulse\{animation:none\}/)
   assert.match(read('src/components/cdl-exams.html'),/class="action cdl-register-pulse"/)
 })
+
+ test('mixed final selects ten per difficulty and passes at 24 of 30',()=>{
+ const medium=JSON.parse(read('courses/cdl/medium.json'));
+ // Synthetic fixtures exercise selection only, not regulatory content.
+ const difficult=pool.slice(0,50).map((q,i)=>({...q,id:'fixture-'+i}));
+ const banks={easy:pool,medium,difficult};
+ let prior=[];
+ for(let i=0;i<25;i++){
+ const exam=engine.selectFinal(banks,prior);
+ assert.equal(exam.length,30);
+ assert.equal(new Set([...prior,...exam].map(q=>q.id)).size,prior.length+30);
+ for(const p of Object.values(banks))assert.equal(exam.filter(q=>p.some(x=>x.id===q.id)).length,10);
+ for(const q of exam)assert.equal(q.a[q.key],q.correct);
+ for(const score of [23,24,30])assert.equal(engine.grade(exam,exam.map((q,i)=>i<score?q.key:(q.key+1)%3)).passed,score>=24);
+ prior=exam;
+ }
+ assert.throws(()=>engine.selectFinal({...banks,difficult:[]}));
+ })
