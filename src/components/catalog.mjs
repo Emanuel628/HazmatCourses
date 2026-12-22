@@ -14,7 +14,7 @@ const details = {
     "image": "highway-detail",
     "alt": "Cargo truck traveling on a highway",
     "action": "View DOT course outline",
-    "outline": "<p class=\"program-benefit\">Understand the U.S. Hazardous Materials Regulations and how they apply to everyday shipping decisions.</p><h2>Who should take it?</h2><p>For shipping, receiving, packaging and logistics personnel who directly affect hazardous materials transportation safety.</p><h2>Planned full-course topics</h2><ul><li>Hazard classes and identification</li><li>Packaging selection and package markings</li><li>Labels, placards and shipping papers</li><li>Safety, security awareness and function-specific responsibilities</li></ul><p class=\"program-note\">Module 1 and the first two lessons of Module 2 are free to explore. Full training is in development; employers remain responsible for applicable training, testing, certification and records.</p>"
+    "outline": "<p class=\"program-benefit\">Understand the U.S. Hazardous Materials Regulations and how they apply to everyday shipping decisions.</p><h2>Who should take it?</h2><p>For shipping, receiving, packaging and logistics personnel who directly affect hazardous materials transportation safety.</p><h2>Planned full-course topics</h2><ul><li>Hazard classes and identification</li><li>Packaging selection and package markings</li><li>Labels, placards and shipping papers</li><li>Safety, security awareness and function-specific responsibilities</li></ul><p class=\"program-note\">Full training is in development; employers remain responsible for applicable training, testing, certification and records.</p>"
   },
   "air": {
     "image": "air",
@@ -55,9 +55,21 @@ export const catalog=items.map(([id,name,mode,status,audience,symbol])=>({
 // Keep the legacy tuple interface for the preview and invitation code.
 export const routes=catalog.map(c=>[c.id,c.name,c.mode,c.status,c.audience,c.symbol])
 
-export function courseDetails(c,asset){
+function previewOutline(curriculum,summary){
+ const modules=curriculum.modules.map(m=>{
+  const groups=curriculum.groups.filter(g=>g.module===m.id)
+  return `<details><summary>${m.title}</summary><ul>${groups.map(g=>
+   `<li><a href="#${g.pages[0]}">${g.title}</a></li>`).join('')}</ul></details>`
+ })
+ return `<p>The free preview includes ${summary}. It does not issue certification.</p>
+ <a class="action" href="#${curriculum.groups[0].pages[0]}">Start free preview</a>
+ <h2>Available now</h2>${modules.join('')}
+ <p>Review each lesson and its recap. Pass each module assessment with at least 80% to complete the preview. Lesson knowledge checks are optional. You can retry module assessments and print practice records.</p>`
+}
+
+export function courseDetails(c,asset,curriculum,summary){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
- ${c.preview?'<p>Explore Module 1 and lessons 2.1 and 2.2. This preview does not issue certification.</p><a class="action" href="#ground">Start free Module 1</a>':''}
+ ${c.preview?previewOutline(curriculum,summary):''}
  <div class="course-detail"><div>${c.outline}</div>
  <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>
  <a class="path-link" href="#course-guide">Compare training by task</a>`

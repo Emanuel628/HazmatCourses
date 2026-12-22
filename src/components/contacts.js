@@ -82,7 +82,7 @@ const refreshContacts=(()=>{
   const start=course.id==='ground'
   const url=location.origin+'/#'+course.id
   const subject='Training assignment: '+course.name
-  const text='Hello '+person.name+',\n\n'+(start?'Start the available Module 1 preview':'This course is planned. View its details')+' here:\n'+url
+  const text='Hello '+person.name+',\n\n'+(start?'Start the available course preview':'This course is planned. View its details')+' here:\n'+url
   const draft=node('a','Open email draft')
   draft.href='mailto:'+encodeURIComponent(person.email).replace('%40','@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text)
   const link=node('a',start?'Preview start link':'View course details')

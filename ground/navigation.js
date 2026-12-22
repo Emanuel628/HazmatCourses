@@ -28,13 +28,22 @@ function refreshCompletion(route,award=false){
  const page=pagesByRoute.get(route),heading=page?.querySelector('h1');
  const missing=required.filter(id=>!reviewed.has(id));
  const complete=missing.length===0&&(award||reviewed.has(route));
- const title=complete?completionTitles.get(route):completionTitles.get(route).replace('✓ Lesson Complete!','Lesson recap');
+ const title=complete?completionTitles.get(route):completionTitles.get(route).replace(/^(?:✓ )?Lesson Complete!?/i,'Lesson recap');
  if(heading){
   heading.textContent=title;
   page.classList.add('lesson-recap');
   page.dataset.completed=String(complete);
  }
- if(page)page.querySelector('.copy > p').textContent=complete?"You've successfully completed this lesson.":missing.length?'Review all instructional pages to complete this lesson. '+missing.length+' remaining.':'Open this recap to complete the lesson.';
+ if(page){
+  const copy=page.querySelector('.copy')
+  let message=copy.querySelector(':scope > p[data-completion-message]')
+  if(!message){
+   message=copy.firstElementChild?.matches('p')?copy.firstElementChild:document.createElement('p')
+   message.dataset.completionMessage=''
+   copy.prepend(message)
+  }
+  message.textContent=complete?"You've successfully completed this lesson.":missing.length?'Review all instructional pages to complete this lesson. '+missing.length+' remaining.':'Open this recap to complete the lesson.';
+ }
  if(complete)reviewed.add(route);else reviewed.delete(route);
  const link=courseSidebar.querySelector('a[href="#'+route+'"]');
  if(link)link.lastChild.textContent=title;
@@ -49,12 +58,12 @@ function setupCoursePage(page,route){
  prepareTables(page);setupBookmark(page);setupOrders(page);
  for(const a of page.querySelectorAll('nav a'))if(courseRoutes.indexOf(a.hash.slice(1))>courseRoutes.indexOf(route))a.addEventListener('click',()=>{if(!page.querySelector('form.knowledge-assessment,#module1assessment'))markReviewed(route)});
  for(const form of page.querySelectorAll('.knowledge-assessment,#module1assessment')){
-  setupAssessment(form);
+  setupAssessment(form,assessmentRoutes.includes(route));
   function syncAssessment(event){
    const result=event.detail;
-   const moduleExam=/^module\d+assessment$/.test(form.id);
+   const moduleExam=assessmentRoutes.includes(route);
    if(result && moduleExam)recordAttempt(result,route);
-   if(result && (!moduleExam||result.score/result.total>=.8)){
+   if(result && (!moduleExam||result.score/result.total>=examPolicy.minimum/100)){
     markReviewed(route);
    }else if(reviewed.delete(route)){
     writeRecord(progressKey,[...reviewed]);

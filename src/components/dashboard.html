@@ -15,9 +15,9 @@
     <progress id="readingProgress" max="100"></progress>
     <div class="student-links"><a data-next href="#ground"></a><button data-dash-tab="courses">View details →</button></div>
    </section>
-   <div class="student-links"><a href="#ground-module1-exam" id="practiceAction">Module 1 practice assessment</a>
+   <div class="student-links"><a id="practiceAction" hidden>Module assessment</a>
     <a href="#module-record" id="overviewRecord" hidden>View practice record</a></div>
-   <section id="previewComplete" class="learning-card" hidden><h2>Available lessons completed</h2><p>You have reviewed all currently available instructional pages. Return anytime to review the material or complete the Module 1 practice assessment. More lessons are in development.</p></section>
+   <section id="previewComplete" class="learning-card" hidden><h2>Available lessons completed</h2><p>You have reviewed the available lessons and passed their module assessments. More lessons are in development.</p></section>
    <section class="learning-card preparation"><h2>Preparation summary</h2><div id="preparation"></div></section>
    <section class="learning-card final-card" aria-labelledby="finalTitle">
     <div class="learning-card-head"><h2 id="finalTitle">49 CFR final exam</h2><span id="finalState">Locked</span></div>
@@ -34,19 +34,19 @@
    <div class="learning-metrics">
     <div class="metric metric-blue"><span>Pages reviewed</span><strong data-pages></strong><small>Includes lesson recaps</small></div>
     <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Available lessons</small></div>
-    <div class="metric metric-amber"><span>Module 1 assessment</span><strong data-score></strong><small>80% to pass</small></div>
+    <div class="metric metric-amber"><span>Assessments passed</span><strong data-score></strong><small>80% to pass</small></div>
    </div>
    <section class="learning-card"><h2>49 CFR · Free preview</h2>
     <div class="progress-label"><span>Preview progress</span><strong data-percent></strong></div>
     <progress aria-label="Preview progress" max="100"></progress>
     <div id="lessonStats"></div>
     <a class="learning-secondary" data-resume href="#ground">Start learning</a>
-    <a href="#ground-module1-exam">Practice assessment</a>
+    <h3>Module assessments</h3><div id="assessmentList"></div>
    </section>
   </div>
   <div data-dash-panel="records" hidden>
    <section class="learning-card"><h2>Training records</h2>
-    <p>Module 1 practice only. No official certificate has been issued.</p>
+    <p>Preview practice records only. No official certificate has been issued.</p>
     <div id="practiceHistory"></div>
     <a href="#module-record" class="learning-secondary" id="recordLink">View printable practice record</a>
     <p><a href="#student-certificate">Preview sample certificate design</a></p>

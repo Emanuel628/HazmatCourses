@@ -2,7 +2,7 @@
 
 ## Choose training
 
-The homepage starts with a free DOT / 49 CFR preview and a course finder. The preview covers Module 1 and the available portion of Module 2. It awards no certification. Use the catalog in `src/components/catalog.mjs` for details, finder results and destinations.
+The homepage starts with a free DOT / 49 CFR preview and a course finder. The curriculum manifest determines preview coverage. It awards no certification. Use the catalog in `src/components/catalog.mjs` for details, finder results and destinations.
 
 | Offering | Availability |
 | --- | --- |

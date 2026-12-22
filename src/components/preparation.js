@@ -15,7 +15,7 @@ function renderPreparation(){
  box.closest('.preparation').hidden=!submitted
  box.replaceChildren()
  if(!submitted){
-  box.append(node('p','Complete an optional knowledge check or the Module 1 practice assessment to see which subjects to review.'))
+  box.append(node('p','Complete an optional knowledge check or a module assessment to see which subjects to review.'))
   return
  }
  box.append(node('p',missed.size?'Review these subjects based on your latest submissions.':'You answered every question correctly on your latest submissions.'))

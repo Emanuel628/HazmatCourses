@@ -209,7 +209,7 @@ const renderEmployer=(()=>{
   for(const el of root.querySelectorAll('[data-local]'))el.hidden=!active
   for(const el of root.querySelectorAll('[data-demo]'))el.hidden=active
   $id('edContext').textContent=active?'On this device · Practice only':'Demonstration data · December 21, 2026'
-  const statuses=active?['Preview complete','Reading complete','In progress','Not started','Awaiting release','Module 1 practice passed']:['Completed','In progress','Not started']
+  const statuses=active?['Preview complete','Reading complete','In progress','Not started','Awaiting release','With practice records']:['Completed','In progress','Not started']
   $id('edStatus').replaceChildren(new Option('All statuses',''),...statuses.map(label=>new Option(label)))
   for(const id of ['edSearch','edCourse','edFind'])$id(id).value=''
   for(const id of ['edSaved','edMessage','teamStatus'])$id(id).textContent=''

@@ -1,18 +1,19 @@
 import {photos} from './src/components/photos.mjs';
 import {home} from './src/components/home.mjs';
 import {catalog,routes,courseDetails} from './src/components/catalog.mjs';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { courseGuide } from './src/components/course-guide.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const curriculum=JSON.parse(read('courses/ground/curriculum.json'));
-const lessonFiles=['1.1-01.html','1.1-02.html','1.1-03.html','1.1-04.html','1.1-05.html','module-1-remaining.html'].map(name=>'courses/ground/module-01/'+name);
-lessonFiles.push('courses/ground/module-02/2.1.html','courses/ground/module-02/2.2.html');
-lessonFiles.push('courses/ground/module-02/2.3.html','courses/ground/module-02/2.4.html','courses/ground/module-02/assessments.html');
-lessonFiles.push("courses/ground/module-03/3.1.html","courses/ground/module-03/3.2.html","courses/ground/module-03/3.3.html","courses/ground/module-03/3.4.html","courses/ground/module-03/3.5.html","courses/ground/module-03/3.6.html","courses/ground/module-03/assessment.html");
-lessonFiles.push("courses/ground/module-04/4.1.html","courses/ground/module-04/4.2.html","courses/ground/module-04/4.3.html","courses/ground/module-04/4.4.html","courses/ground/module-04/4.5.html","courses/ground/module-04/4.6.html","courses/ground/module-04/assessment.html");
-lessonFiles.push("courses/ground/module-05/5.1.html","courses/ground/module-05/5.2.html","courses/ground/module-05/5.3.html","courses/ground/module-05/5.4.html","courses/ground/module-05/5.5.html","courses/ground/module-05/5.6.html","courses/ground/module-05/assessment.html");
+const lessonFiles=curriculum.modules.flatMap(({id})=>{
+ const dir='courses/ground/module-'+String(id).padStart(2,'0')
+ return readdirSync(dir).filter(name=>name.endsWith('.html')).sort().map(name=>dir+'/'+name)
+})
+const lessons=curriculum.groups.filter(g=>g.completion)
+const exams=curriculum.groups.filter(g=>!g.completion)
+const previewSummary=curriculum.modules.length+' modules, '+lessons.length+' lessons and '+exams.length+' module assessments'
 const lessonSources=lessonFiles.map(read);
 const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
@@ -23,8 +24,26 @@ for(const group of curriculum.groups){
 }
 const offline=process.argv.includes('--offline');
 const asset=(name,mime='image/png')=>offline?'data:'+mime+';base64,'+readFileSync('media/'+name,'base64'):'media/'+name;
-const banner=asset('everyday-products.png')
-const markup=lessonSources.map((source,index)=>index===0?source.replace('PRODUCT_BANNER',banner):index===4?source.replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>'):source).join('')
+// Resolve legacy manuscript references without changing the learner revision.
+const originals={
+ 'Li_ion_laptop_battery.jpg':'laptop-pack.jpg',
+ 'pexels-photo-5905613.jpeg':'stationery.jpg',
+ 'Haycock_Petroleum_tanker_on_US_95.jpg':'us95.jpg',
+ 'Capital Area Food Bank (20160330-FNS-SLS-0174).jpg':'warehouse-sorting.jpg',
+ 'VMT-tanker.jpg':'valdez.jpg'
+}
+function localImage(tag,src){
+ const file=decodeURIComponent(src.split('?')[0].split('/').pop())
+ const name=originals[file]||file.replace(/(class_\d)\.(\d)/,'$1-$2')
+ if(!/^[\w-]+\.(jpg|svg|png)$/.test(name))throw Error('Register image '+src)
+ const mime=name.endsWith('.svg')?'image/svg+xml':name.endsWith('.jpg')?'image/jpeg':'image/png'
+ return tag.replace(src,asset(name,mime))
+}
+const markup=lessonSources.join('')
+ .replace(/<img\s+[^>]*?src="([^"]+)"/g,localImage)
+ // The USDA photograph shows a sorting bin, not workers.
+ .replaceAll('Workers sorting goods in a warehouse','Dry goods sorting bin in a warehouse')
+ .replace('<button disabled>Next Page →</button>','<a href="#ground-6">Next Page →</a>')
  .replace(/<p><a href="#[^"]+">Return to lesson completion<\/a><\/p>/g,'');
 const articles=[...markup.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
 const titles={}, fragments={};
@@ -83,7 +102,7 @@ module3assessment:["A supplier sends an SDS for CL-310A, but the order is CL-310
 const preparationSources=Object.entries(fragments).filter(([,html])=>html.includes('data-correct=')).map(([route,html])=>{
  const id=html.match(/<form id="([^"]+)"/)?.[1]||html.match(/aria-labelledby="([^"]+)"/)[1]
  const key=Array.from(html.matchAll(/<fieldset data-correct="(\d+)"/g),match=>match[1])
- const topics=subjects[id]
+ const topics=subjects[id]??key.map((_,i)=>titles[route]+' · Question '+(i+1))
  if(topics?.length!==key.length)throw Error('Check preparation subjects for '+id)
  return {id,key,topics,route}
 })
@@ -107,14 +126,14 @@ const certificate=`<div class="certificate-actions"><a href="#student-dashboard"
 const pages = [
  ['course-guide','Find my course',courseGuide(catalog,icon)],
  ['team','Employer Dashboard',read('src/components/employer.html').replace('<!--LOCAL-->',read('src/components/team.html'))],
- ['module-record','Module 1 practice record','<div id="localRecord"></div><a href="#student-dashboard">Back to My learning</a>'],
+ ['module-record','Module practice records','<div id="localRecord"></div><a href="#student-dashboard">Back to My learning</a>'],
  ...accountPages,
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
  ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
  ['account','Account','<p>Choose your portal.</p><p><a class="action" href="#student-dashboard">Student portal</a> <a class="action" href="#team">Manage local assignments</a></p>'],
  ['employers','Training for teams',read('src/components/employers.html')],
- ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c,asset)])
+ ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c,asset,curriculum,previewSummary)])
 ];
 writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
 <html lang="en">
@@ -146,7 +165,7 @@ ${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#home">Home</a><a hre
 <div id="home">
 ${home(icon,asset)}
 <div class="wrap references"><details><summary>Regulatory and training references</summary><div class="regulatory-grid"><div><h3>DOT / PHMSA</h3><p>U.S. hazardous materials regulations in 49 CFR address classification, packaging, communication and training for covered transportation functions.</p><a href="https://www.phmsa.dot.gov/training/hazmat">Official PHMSA resources</a></div><div><h3>ICAO and IATA</h3><p>International air transport requirements address dangerous goods acceptance, preparation and carriage by air.</p></div><div><h3>IMO / IMDG</h3><p>The IMDG Code addresses packaged dangerous goods carried by sea, including documentation, stowage and segregation.</p></div><div><h3>FMCSA</h3><p>Commercial driver licensing and entry-level driver training requirements apply to qualifying first-time hazmat endorsement applicants.</p><a href="https://tpr.fmcsa.dot.gov/">Training Provider Registry</a></div><div><h3>OSHA</h3><p>Powered industrial truck operator training includes formal instruction, practical training and workplace evaluation.</p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178">Official forklift standard</a></div></div></details></div>
-<section class="wrap public-faq"><h2>Frequently asked questions</h2><details><summary>Which course should I take?</summary><p>Choose training based on your job functions and transportation modes. Your employer should determine the training required for your responsibilities.</p></details><details><summary>What is available now?</summary><p>Modules 1 and 2 are available as a free preview. Air and sea courses are planned.</p></details><details><summary>Does the preview provide certification?</summary><p>No. The preview is introductory education, not a complete training program or certification.</p></details><details><summary>How often is hazmat retraining required?</summary><p>Under 49 CFR 172.704, recurrent hazmat employee training is generally required at least every three years. Other applicable rules may require different intervals.</p></details><details><summary>Can I earn a forklift certification entirely online?</summary><p>No. Formal instruction must be supplemented by practical training and workplace performance evaluation by a qualified person.</p></details><details><summary>Does CDL practice replace ELDT?</summary><p>No. Practice exams and crash courses are study aids, not a substitute for mandatory ELDT or the state knowledge test.</p></details><details><summary>Can employers enroll employees?</summary><p>Employer enrollment and team management are not available yet.</p></details></section>
+<section class="wrap public-faq"><h2>Frequently asked questions</h2><details><summary>Which course should I take?</summary><p>Choose training based on your job functions and transportation modes. Your employer should determine the training required for your responsibilities.</p></details><details><summary>What is available now?</summary><p>The free preview includes ${previewSummary}. Air and sea courses are planned.</p></details><details><summary>Does the preview provide certification?</summary><p>No. The preview is introductory education, not a complete training program or certification.</p></details><details><summary>How often is hazmat retraining required?</summary><p>Under 49 CFR 172.704, recurrent hazmat employee training is generally required at least every three years. Other applicable rules may require different intervals.</p></details><details><summary>Can I earn a forklift certification entirely online?</summary><p>No. Formal instruction must be supplemented by practical training and workplace performance evaluation by a qualified person.</p></details><details><summary>Does CDL practice replace ELDT?</summary><p>No. Practice exams and crash courses are study aids, not a substitute for mandatory ELDT or the state knowledge test.</p></details><details><summary>Can employers enroll employees?</summary><p>Employer enrollment and team management are not available yet.</p></details></section>
 </div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden><a href="#${catalog.some(c=>c.target===id)?'courses':'home'}">← ${catalog.some(c=>c.target===id)?'Course catalog':'Home'}</a>${(accountPages.some(p=>p[0]===id)||id==='student-dashboard')?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
 <div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
@@ -193,8 +212,9 @@ async function loadPage(route){
 ${read('src/core/bookmark.js')}
 ${read('ground/orders.js')}
 
-const preparationSources=${JSON.stringify(preparationSources)}
+const preparationSources=${JSON.stringify(preparationSources)};
 ${read('src/components/preparation.js')}
+${read('shared/exam.js')}
 ${read('src/components/assessment.js')}
 
 ${read('ground/navigation.js')}
@@ -203,7 +223,6 @@ ${read('src/components/contacts.js')}
 ${read('src/components/local-employer.js')}
 ${read('src/components/navigation.js')}
 ${read('src/components/employer.js')}
-${read('shared/exam.js')}
 ${read('src/components/final.js')}
 ${read('src/core/router.js')}
 ${read('src/components/course-filter.js')}

@@ -1,10 +1,17 @@
 const $id=id=>document.getElementById(id)
 const lessonGroups=curriculum.groups.filter(g=>g.completion)
 const requiredPages=lessonGroups.flatMap(g=>[...g.required,g.completion])
-const module1Pages=lessonGroups.filter(g=>g.module===1).flatMap(g=>[...g.required,g.completion])
-const assessmentRoutes=curriculum.groups.filter(g=>!g.completion).flatMap(g=>g.pages).filter(r=>/^ground-module\d+-exam$/.test(r))
-const assessmentRoute='ground-module1-exam'
+const moduleExams=curriculum.groups.filter(g=>!g.completion).map(group=>({
+ title:group.title,route:group.pages[0],module:group.module,
+ reading:lessonGroups.filter(g=>g.module===group.module).flatMap(g=>[...g.required,g.completion])
+}))
+const assessmentRoutes=moduleExams.map(exam=>exam.route)
+// Preserve earlier saves. Attempts without a route predate the second assessment.
 const historyKey='ground-module1-attempts'
+const passing=attempt=>attempt.score/attempt.total>=examPolicy.minimum/100
+function resultText(attempt){
+ return (passing(attempt)?'Passed':'Failed')+' · '+attempt.score+'/'+attempt.total+' ('+Math.round(100*attempt.score/attempt.total)+'%)'
+}
 function node(tag,text){
  const el=document.createElement(tag)
  el.textContent=text
@@ -22,13 +29,19 @@ function stats(person,fromStorage=false){
  const percent=Math.round(100*pages/requiredPages.length)
  const lessons=lessonGroups.filter(g=>done.has(g.completion)).length
  const history=readRecord(localKey(historyKey,person.id),[])
- const attempts=Array.isArray(history)?history.filter(a=>a&&a.total>0&&Number.isInteger(a.score)&&a.score<=a.total):[]
- const latest=done.has(assessmentRoute)?attempts.filter(a=>!a.route||a.route===assessmentRoute).at(-1):null
- const record=module1Pages.every(x=>done.has(x))&&latest&&latest.score/latest.total>=.8?latest:null
- const status=pages===requiredPages.length?(assessmentRoutes.every(r=>done.has(r))?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
- return {done,pages,lessons,percent,attempts,record,status}
+ const attempts=Array.isArray(history)?history.filter(a=>Number.isInteger(a?.total)&&a.total>0&&Number.isInteger(a.score)&&a.score>=0&&a.score<=a.total):[]
+ const exams=moduleExams.map(exam=>{
+  const history=attempts.filter(a=>(a.route||'ground-module1-exam')===exam.route)
+  const latest=history.at(-1)
+  const passed=Boolean(done.has(exam.route)&&latest&&passing(latest))
+  const record=passed&&exam.reading.every(r=>done.has(r))?{...latest,title:exam.title}:null
+  return {...exam,latest,passed,history,record}
+ })
+ const records=exams.flatMap(e=>e.record?[e.record]:[])
+ const status=pages===requiredPages.length?(exams.every(e=>e.passed)?'Preview complete':'Reading complete'):pages||attempts.length?'In progress':'Not started'
+ return {done,pages,lessons,percent,attempts,exams,records,status}
 }
-function recordAttempt(detail,route=assessmentRoute){
+function recordAttempt(detail,route){
  const attempts=stats(learner).attempts
  attempts.push({...detail,route,date:new Date().toISOString(),id:'P-'+localId()})
  if(!writeRecord(revisionKey(historyKey),attempts))warnStorage()
@@ -38,16 +51,16 @@ function warnStorage(){
 }
 function renderDashboard(){
  const dash=$id('student-dashboard')
- const {pages,lessons,percent,attempts,done,record}=stats(learner)
- $id('previewComplete').hidden=pages!==requiredPages.length||!assessmentRoutes.every(r=>done.has(r))
- const latest=attempts.at(-1)
+ const {pages,lessons,percent,exams,done,records,status}=stats(learner)
+ $id('previewComplete').hidden=status!=='Preview complete'
+ const pending=exams.find(e=>!e.passed)
  const set=(selector,value)=>dash.querySelectorAll(selector).forEach(el=>el.textContent=value)
  set('[data-learner]',learner.name)
  set('[data-percent]',percent+'%')
  set('[data-pages]',pages+' / '+requiredPages.length)
  set('[data-lessons]',lessons+' / '+lessonGroups.length)
- set('[data-score]',latest?latest.score+' / '+latest.total:done.has(assessmentRoute)?'Passed':'—')
- set('.metric-amber small',latest?attempts.length+' practice attempt'+(attempts.length===1?'':'s')+' · 80% to pass':'80% to pass')
+ set('[data-score]',exams.filter(e=>e.passed).length+' / '+exams.length)
+ set('.metric-amber small',examPolicy.minimum+'% to pass each assessment')
  renderPreparation()
  renderFinal()
  const person=learners().find(p=>p.id===learner.id)||learner
@@ -57,16 +70,21 @@ function renderDashboard(){
  const resume=readRecord(bookmark,null)?.hash?.slice(1)
  const valid=courseRoutes.includes(resume)
  const first=requiredPages.find(route=>!done.has(route))
- const pendingExam=assessmentRoutes.find(r=>!done.has(r))
+ const pendingExam=pending?.route
  const route=first?(valid?resume:first):(pendingExam||requiredPages.at(-1))
  const group=curriculum.groups.find(g=>g.pages.includes(route))
  set('[data-context]',(group.module?'Module '+group.module+' · ':'')+group.title)
- $id('overviewRecord').hidden=!record
- $id('practiceAction').hidden=route===assessmentRoute
+ $id('overviewRecord').hidden=!records.length
+ const action=$id('practiceAction')
+ action.hidden=!pending||route===pendingExam
+ if(pending){
+  action.href='#'+pending.route
+  action.textContent=pending.title
+ }
  set('[data-resume-title]',pageTitles[route])
  dash.querySelectorAll('[data-resume]').forEach(a=>{
   a.href='#'+route
-  a.textContent=route===assessmentRoute?'Open '+group.title+' →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
+  a.textContent=assessmentRoutes.includes(route)?'Open '+group.title+' →':!first?'Review preview →':valid?'Continue learning →':'Start learning →'
  })
  const next=dash.querySelector('[data-next]')
  next.hidden=!first||first===route
@@ -80,9 +98,22 @@ function renderDashboard(){
   line.append(routeLink(list.find(x=>!done.has(x))||list[0],g.title),' · '+list.filter(x=>done.has(x)).length+'/'+list.length)
   return line
  }))
- $id('recordLink').hidden=!record
- $id('practiceHistory').replaceChildren(node('p',pages+' of '+requiredPages.length+' reading pages reviewed. '+(record?'Practice record available.':'Review all Module 1 pages and pass its practice assessment for a printable practice record.')),
- ...attempts.slice().reverse().map(a=>node('p',new Date(a.date).toLocaleString()+' · '+a.score+'/'+a.total+' · '+(a.score/a.total>=.8?'Passed':'Below 80%'))))
+ $id('recordLink').hidden=!records.length
+ $id('assessmentList').replaceChildren(...exams.map(e=>{
+  const line=node('p','')
+  line.append(routeLink(e.route,e.title),' · '+(e.passed?'Passed':e.latest&&!passing(e.latest)?'Failed':'Pending'))
+  return line
+ }))
+ $id('practiceHistory').replaceChildren(...exams.map(e=>{
+  const section=node('section','')
+  section.append(node('h3',e.title),node('p','Attempts: '+e.history.length))
+  for(const attempt of [...e.history].reverse()){
+   section.append(node('p',new Date(attempt.date).toLocaleString()+' · '+resultText(attempt)))
+  }
+  if(e.passed&&!e.record)section.append(node('p','Finish the module reading to unlock the printable practice record.'))
+  section.append(routeLink(e.route,e.passed?'Review assessment':e.latest?'Retry assessment':'Start assessment'))
+  return section
+ }))
 }
 function teamRows(){
  return learners().map(person=>({person,...stats(person,true)}))
@@ -107,11 +138,15 @@ function renderTeam(){
  }))
 }
 function renderRecord(){
- const {record}=stats(learner)
+ const {records}=stats(learner)
  const box=$id('localRecord')
  box.replaceChildren(node('strong','Practice only · Not a certificate or verified training record'))
- if(!record)return box.append(node('p','Finish the Module 1 reading and pass its practice assessment first.'))
+ if(!records.length)return box.append(node('p','Finish a module’s reading and pass its assessment first.'))
+ box.append(node('h2',learner.name),node('p','Revision · '+courseRevision))
+ for(const record of records){
+  box.append(node('h3',record.title),node('p',resultText(record)+' · '+new Date(record.date).toLocaleString()),node('p','Local ID · '+record.id))
+ }
  const printButton=node('button','Print or save PDF')
  printButton.onclick=()=>window.print()
- box.append(node('h2',learner.name),node('p',curriculum.title),node('p','Practice assessment · '+record.score+'/'+record.total+' · '+new Date(record.date).toLocaleString()),node('p','Local ID · '+record.id),node('p','Revision · '+courseRevision),printButton)
+ box.append(printButton)
 }

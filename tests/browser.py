@@ -186,9 +186,10 @@ def check_assessments(p):
         p.reload()
         form.wait_for(state="visible")
         if route.endswith('-check'):
-            assert 'Failed' in form.locator('.knowledge-score').text_content()
+            assert form.locator('.knowledge-score').text_content().startswith('Score: 0 of ')
+            assert not form.locator('.knowledge-score').get_attribute('data-outcome')
             p.evaluate('renderPreparation()')
-            assert p.locator('#preparation li').count() == 3
+            assert p.locator('#preparation li').count() == form.locator('fieldset').count()
         assert form.locator(".question-result").count() == form.locator("fieldset").count()
         form.locator("button[type=reset]").click()
         assert form.locator(".question-result").count() == 0
@@ -199,7 +200,7 @@ def check_assessments(p):
                 correct = q.get_attribute('data-correct')
                 q.locator(f'input[value="{correct}"]').check()
             form.locator('button[type=submit]').click()
-            assert 'Passed' in form.locator('.knowledge-score').text_content()
+            assert '(100%)' in form.locator('.knowledge-score').text_content()
             p.evaluate('renderPreparation()')
             assert not p.locator('#preparation li').count()
             form.locator('button[type=reset]').click()
@@ -251,9 +252,12 @@ def check_resume(p):
     p.click('#displayOptions summary')
     p.check('#readingEnabled')
     p.check('#contrast')
-    products=p.locator('#ground .product')
+    products=p.locator('#ground .photos.pair button')
     assert products.count()==2
-    assert products.evaluate_all("(items)=>items.every(el=>getComputedStyle(el).backgroundImage.includes('forms.png'))")
+    for button in products.all():
+        button.click()
+        assert button.get_attribute('aria-expanded')=='true'
+        assert p.locator('#'+button.get_attribute('aria-controls')).is_visible()
     p.evaluate("() => { Storage.prototype.setItem=()=>{throw new Error('Storage unavailable')} }")
     p.check('#spaced')
     assert 'could not save' in p.inner_text('#displayStatus')
@@ -362,7 +366,7 @@ def check_icons(p):
 def check_partial_preview(p):
     p.set_viewport_size(dict(width=390,height=844))
     next_route=p.evaluate("""()=>{
-        const done=[...module1Pages,assessmentRoute]
+        const done=[...moduleExams[0].reading,moduleExams[0].route]
         done.forEach(route=>reviewed.add(route))
         writeRecord(progressKey,done)
         writeRecord(revisionKey(historyKey),[{id:'P-QA',score:8,total:8,date:new Date().toISOString()}])

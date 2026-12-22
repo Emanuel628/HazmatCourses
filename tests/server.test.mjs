@@ -40,7 +40,7 @@ before(async()=>{
  throw Error('Server failed to start');
 });
 after(()=>child?.kill());
-test('hosted HTML references external images',async()=>{
+test('hosted shell separates lessons and serves local instructional images',async()=>{
  const html=await (await fetch(base)).text();
  // Public program cards are articles. Lesson articles must load separately.
  const {headings}=JSON.parse(readFileSync('courses/ground/curriculum.json','utf8'));
@@ -49,7 +49,22 @@ test('hosted HTML references external images',async()=>{
  }
  const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
  const page=await (await fetch(base+'/pages/'+revision+'/ground.html')).text();
- assert.match(page,/media\/everyday-products\.png/);
+ const images=new Set()
+ for(const route of Object.keys(headings)){
+  const fragment=await (await fetch(base+'/pages/'+revision+'/'+route+'.html')).text()
+  for(const [,src] of fragment.matchAll(/<img[^>]*src="([^"]+)"/g)){
+   assert.match(src,/^media\/[\w-]+\.(jpg|svg|png)$/)
+   images.add(src)
+  }
+ }
+ const register=readFileSync('docs/quality/assets.md','utf8')
+ assert.ok(images.size>=17)
+ for(const src of images)assert.ok(register.includes(src.slice(6)),src+' missing from licensing register')
+ for(const src of images){
+  const res=await fetch(base+'/'+src)
+  assert.equal(res.status,200,src)
+  assert.match(res.headers.get('content-type'),/^image\//)
+ }
  assert.match(page,/<article\b/);
  assert.doesNotMatch(html,/data:image\/png;base64,/);
  assert.equal(html,readFileSync('Course.html','utf8'));
@@ -95,3 +110,26 @@ test('course revision endpoint matches the current shell and is not cached',asyn
  assert.equal(response.headers.get('cache-control'),'no-store');
  assert.equal(shell.headers.get('cache-control'),'no-store');
 });
+
+test('quality registers cover each lesson and module assessment item',()=>{
+ const {groups}=JSON.parse(readFileSync('courses/ground/curriculum.json','utf8'))
+ const matrix=readFileSync('docs/quality/competencies.md','utf8')
+ const trace=readFileSync('docs/quality/traceability.md','utf8').split('## Coverage limits')[0]
+ for(const group of groups){
+  if(group.completion){
+   const row=trace.split('\n').find(line=>line.split('|')[2]?.trim().split(', ').includes(group.required[0]))
+   assert.ok(row,group.title)
+   const objective=row.split('|')[1].trim()
+   assert.ok(matrix.includes('| '+objective+' |'),objective)
+   for(const route of group.pages.filter(r=>r!==group.completion))assert.ok(row.includes(route),route)
+  }else{
+   const page=readFileSync('generated/pages/'+group.pages[0]+'.html','utf8')
+   const count=(page.match(/<fieldset\b/g)||[]).length
+   assert.ok(count>0)
+   for(let i=1;i<=count;i++){
+    const id='M'+String(group.module).padStart(2,'0')+'-Q'+String(i).padStart(2,'0')
+    assert.ok(trace.includes(id),id+' missing from assessment map')
+   }
+  }
+ }
+})

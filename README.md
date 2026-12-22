@@ -1,18 +1,18 @@
 # Warehouse hazmat training
 
-The 49 CFR preview contains all three Module 1 lessons and Lessons 2.1–2.2, with optional knowledge checks and a Module 1 practice assessment. Air and sea courses are planned. No enrollment or verified certification is available. Browser storage is local preview state only.
+The free 49 CFR preview follows [the course manifest](courses/ground/curriculum.json). The course detail page lists every available lesson and module assessment. Air and sea courses are planned. See the [internal quality registers](docs/quality/README.md) for verification status.
 
 ## Development
 
-**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Preview progress counts required instructional screens and recaps from all available curriculum lessons. Module 1 practice records remain independent of Module 2 reading. Use Next on instructional pages and visit the recap after reading them. Optional checks and the practice assessment do not change the reading percentage. 
+**My learning** opens without sign-in. Continue learning returns to the last loaded page and scroll position. Preview progress counts required instructional screens and recaps from all available curriculum lessons. Each module has its own practice record. Use Next on instructional pages and visit the recap after reading them. Optional checks and module assessments do not change the reading percentage.
 
 **Employer** opens **My employer** by default. Assign any catalog course to fictional students under Assign Training. Use Employees to open student views and print practice records. Planned courses stay listed until release. Search Certificates by student name to see awards across courses. The overview includes the default browser student. The local roster updates across tabs. Everyone using this browser can view and change the data. Nothing syncs between devices. Clearing site data removes all records.
 
 Select **Sample company demo** to explore simulated purchases, endorsements, renewals and sample certificates. Those examples stay separate from local assignments and never issue credentials.
 
-Reading every required Module 1 screen and passing its practice assessment unlocks a printable practice record. Resetting or editing the assessment withdraws the current record and preserves past submissions. No official certificates are issued. The sample certificate remains a design preview.
+Reading every required screen in a module and passing its practice assessment unlocks a printable practice record. Resetting or editing the assessment withdraws only that module’s current record and preserves past submissions. No official certificates are issued. The sample certificate remains a design preview.
 
-Run `python tests/workspace.py` alongside the browser checks to test assignments, progress, records and resume behavior.
+Run `npm run build:offline` and `python tests/offline.py` to verify embedded images and independent assessment scoring. Run `python tests/workspace.py` alongside the browser checks to test assignments, progress, records and resume behavior.
 
 Use Node.js 24. Run `npm ci`, `npm run build`, then `npm start` and visit http://localhost:3000. Run `npm test` for build and HTTP regression checks. For browser regression, install Python Playwright and Chromium, start the server, and run `python tests/browser.py`. GitHub Actions runs both suites.
 
@@ -21,8 +21,7 @@ Railway builds with `npm run build`, starts with `npm start` and checks `/health
 ## Source organization
 
 - `courses/ground/curriculum.json`: stable route and heading metadata.
-- `courses/ground/module-01/`: authored Module 1 lesson HTML.
-- `courses/ground/module-02/`: authored Lessons 2.1 and 2.2.
+- `courses/ground/module-NN/` contains the approved HTML for each listed module.
 - `ground/`: ground-specific presentation and interactions.
 - `src/core/`: routing, storage and bookmarks.
 - `src/components/`: shared assessment behavior.

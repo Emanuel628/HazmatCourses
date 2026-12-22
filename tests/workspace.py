@@ -52,7 +52,7 @@ with sync_playwright() as w:
     p.click('.learning-sidebar [data-dash-tab=records]')
     p.click('#recordLink')
     p.wait_for_selector('#localRecord button')
-    ref=p.evaluate('stats(learner).record.id')
+    ref=p.evaluate('stats(learner).records[0].id')
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
     assert p.locator('#edStats dd:first-of-type').all_text_contents()==['1','1','0','0','0']
@@ -185,13 +185,37 @@ with sync_playwright() as w:
     assert p.inner_text('.learning-hero [data-percent]')=='100%'
     visit('ground-module1-exam')
     p.click('#module1assessment button[type=reset]')
-    assert not p.evaluate('stats(learner).record')
+    assert not p.evaluate('stats(learner).records.length')
     p.click('header .student-link')
     p.wait_for_selector('#examNotice')
     assert p.is_hidden('#finalStart') and p.is_hidden('#finalStats')
     assert p.is_disabled('#finalStart')
     assert p.locator('#finalStats dd').first.inner_text()=='0'
     # Simulate future content in this browser only.
+    # Exercise fail, retry, and pass independently for every available module.
+    for group in groups:
+        if group.get('completion'):continue
+        route=group['pages'][0]
+        visit(route)
+        form=p.locator('article:visible form')
+        for success in (False,True):
+            form.evaluate("""(form,success)=>{
+              for(const q of form.querySelectorAll('fieldset')){
+                const inputs=[...q.querySelectorAll('input')]
+                inputs.find(i=>(i.value===q.dataset.correct)===success).click()
+              }
+              form.requestSubmit()
+            }""",success)
+            assert ('Passed' if success else 'Failed') in form.locator('[role=status]').last.inner_text()
+            assert p.evaluate('r=>reviewed.has(r)',route)==success
+            if not success:form.locator('button[type=reset]').click()
+    p.goto(base+'#student-dashboard')
+    p.wait_for_selector('#previewComplete')
+    assert p.evaluate('stats(learner).records.length===moduleExams.length')
+    assert p.locator('#practiceHistory section').count()==sum(not g.get('completion') for g in groups)
+    p.reload()
+    p.wait_for_selector('#previewComplete')
+    assert p.evaluate('stats(learner).exams.every(e=>e.history.length>=2&&e.passed)')
     fixture = """() => {
       const modules=[[...completionRoutes.keys()]]
       for(let i=1;i<16;i++){

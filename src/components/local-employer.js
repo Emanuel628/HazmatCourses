@@ -24,10 +24,10 @@ function localEmployer({table,button,metrics}){
  function report(row){
   const {person,record}=row
   const paper=$id('edPaper')
-  const heading=node('h2','Module 1 practice record')
+  const heading=node('h2',record.title+' · Practice record')
   heading.id='edDocTitle'
   paper.replaceChildren(node('strong','Practice only · Not a certificate'),heading,
-   node('h3',person.name),node('p',curriculum.title),
+   node('h3',person.name),
    node('p',record.score+'/'+record.total+' · '+new Date(record.date).toLocaleString()),
    node('p','Local ID · '+record.id),node('p','Revision · '+courseRevision))
   $id('edEndorse').replaceChildren()
@@ -35,13 +35,13 @@ function localEmployer({table,button,metrics}){
   $id('edDialog').showModal()
  }
  function roster(id,rows,actions){
-  const headers=['Student','Course','Status','Preview reading','Module 1 practice']
+  const headers=['Student','Course','Status','Preview reading','Assessments']
   if(actions)headers.push('Student view')
-  table(id,headers,rows.map(({person,course,status,percent,attempts,record})=>{
-   const last=attempts.at(-1)
+  table(id,headers,rows.map(({person,course,status,percent,exams})=>{
+   const results=exams?.filter(e=>e.latest).map(e=>'M'+e.module+' · '+(e.passed?resultText(e.latest):passing(e.latest)?'Retry started':resultText(e.latest)))
    const badge=node('span',status)
    badge.className='ed-tag '+(percent===100?'done':percent?'started':'')
-   const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',record?'Passed · '+record.score+'/'+record.total:last?'Latest · '+last.score+'/'+last.total:'—']
+   const cells=[node('strong',person.name),course.name,badge,percent===null?'—':percent+'%',results?.join(' / ')||'—']
    if(actions)cells.push(button(person.id===learner.id?'My learning':'Open as student',()=>openLocalLearner(person)))
    return cells
   }))
@@ -50,13 +50,13 @@ function localEmployer({table,button,metrics}){
   const search=$id('edSearch').value.trim().toLowerCase()
   const filter=$id('edStatus').value
   const course=$id('edCourse').value
-  const matches=localAssignments().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter||(filter==='Module 1 practice passed'&&r.record))&&(!course||r.course.name===course))
+  const matches=localAssignments().filter(r=>r.person.name.toLowerCase().includes(search)&&(!filter||r.status===filter||(filter==='With practice records'&&r.records?.length))&&(!course||r.course.name===course))
   $id('edResults').textContent='Assignments found · '+matches.length
   roster('edDirectory',matches,true)
-  const completed=matches.filter(r=>r.record)
+  const completed=matches.flatMap(r=>(r.records||[]).map(record=>({...r,record})))
   if(!completed.length)$id('localRecords').textContent='No matching practice records.'
   else table('localRecords',['Student','Course','Score','Completed','Record'],completed.map(r=>[
-   r.person.name,r.course.name,r.record.score+'/'+r.record.total,new Date(r.record.date).toLocaleDateString(),button('View / print',()=>report(r))
+   r.person.name,r.course.name+' · '+r.record.title,r.record.score+'/'+r.record.total,new Date(r.record.date).toLocaleDateString(),button('View / print',()=>report(r))
   ]))
  }
  function render(){
@@ -64,7 +64,7 @@ function localEmployer({table,button,metrics}){
   const count=status=>list.filter(row=>row.status===status).length
   metrics([
    ['Students',learners().length,list.length+(list.length===1?' assignment':' assignments')],
-   ['Module 1 practice passed',list.filter(row=>row.record).length,'Practice records'],
+   ['With practice records',list.filter(row=>row.records?.length).length,'Assignments'],
    ['In progress',count('In progress'),'Assignments'],
    ['Not started',count('Not started'),'Available assignments'],
    ['Awaiting release',count('Awaiting release'),'Planned assignments']

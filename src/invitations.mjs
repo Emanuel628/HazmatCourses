@@ -27,7 +27,7 @@ export function invitations(catalog,env=process.env,send=fetch){
   if(!course||typeof email!=='string'||email.length>254||!/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email))return finish(400)
   if(Date.now()-windowStart>60000){windowStart=Date.now();count=0}
   if(++count>20)return finish(429)
-  const action=course.id==='ground'?'Start the available Module 1 preview':'This course is planned. View its details'
+  const action=course.id==='ground'?'Start the available course preview':'This course is planned. View its details'
   try{
    const response=await send('https://api.resend.com/emails',{
     method:'POST',signal:AbortSignal.timeout(10000),
