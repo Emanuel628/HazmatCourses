@@ -15,10 +15,8 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 .learning-sidebar button[aria-pressed=true],#edNav button[aria-pressed=true]{background:var(--pale);color:var(--ink);box-shadow:inset 0 -3px var(--accent)}
 #student-dashboard .learning-card a:not(.learning-primary),#student-dashboard .learning-card button:enabled:not(#finalStart):not([aria-pressed]):not([type=submit]){background:white;color:var(--ink);border-color:var(--line);border-radius:var(--ui-radius)}
 #student-dashboard .learning-primary,.account-form button[type=submit],#team button[type=submit]{background:var(--accent);color:var(--ink);font-weight:700;border:1px solid var(--ink)}
-#lessonStats details{border-bottom:1px solid var(--line);padding:.5rem 0}
-#lessonStats details p{margin:.25rem 0}
 #practiceHistory{overflow-x:auto;max-width:100%}
-#lessonStats summary,.records-table summary{cursor:pointer;padding:.5rem 0;font-weight:650}
+.records-table summary{cursor:pointer;padding:.5rem 0;font-weight:650}
 .records-table td:first-child{min-width:9rem}
 #student-dashboard [data-dash-panel=overview]>*{min-width:0}
 .records-table{width:100%;border-collapse:collapse;text-align:left}
@@ -43,4 +41,24 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 #courseSidebar a[aria-current=page]{background:var(--pale);outline:2px solid var(--ink);outline-offset:-2px}
 @media(min-width:64rem){#student-dashboard [data-dash-panel=overview]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;align-items:start}#student-dashboard [data-dash-panel=overview]>.learning-metrics{grid-template-columns:1fr;padding:0}#student-dashboard [data-dash-panel=overview]>:not(.learning-hero):not(.learning-metrics){grid-column:1/-1}}
 @media(max-width:63.999rem){#ground>.course-rail:has(#courseSidebar:not([hidden])){width:100%}#courseSidebar{position:static;width:100%;box-shadow:none;max-height:55vh}}
+}
+
+@media screen{
+#student-dashboard .my-courses{max-width:76rem;margin:1.75rem auto 2rem}
+#student-dashboard .my-courses h2{font-size:1.625rem;margin:0 0 1rem}
+.course-list{border-block:1px solid var(--line)}
+.course-list-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(10rem,auto);align-items:center;gap:1.5rem;padding:1.5rem .5rem;background:white}
+.course-list-row+ .course-list-row{border-top:1px solid var(--line)}
+.course-list-row>*{min-width:0}
+.course-list-info h3{font-size:1.125rem;line-height:1.4;margin:0}
+#student-dashboard .course-list-info p{margin:.35rem 0 0;color:var(--muted);font-size:.9rem}
+.course-list-label{display:flex;justify-content:space-between;gap:.5rem;font-size:.875rem}
+#student-dashboard .course-list-progress progress{display:block;width:100%;height:.5rem;margin:.55rem 0;accent-color:var(--ink)}
+.course-list-progress small{display:block;color:var(--muted);font-size:.875rem}
+.course-list-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}
+.course-list-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:650;text-align:center}
+.course-list-actions .course-list-primary{background:var(--accent);color:var(--ink);padding:.55rem 1rem;border:1px solid var(--ink);border-radius:.375rem;text-decoration:none}
+.course-list-actions .course-list-primary:hover{background:var(--ink);color:white}
+.course-list-actions .course-list-secondary{padding:.55rem 1rem;border:1px solid var(--line);border-radius:.375rem}
+@media(max-width:52rem){.course-list-row{grid-template-columns:1fr;gap:.85rem;padding:1.25rem .25rem}.course-list-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:1rem}}
 }
