@@ -722,14 +722,14 @@
   {
     "id": "M076",
     "topic": "L",
-    "ref": "177.834(c)",
+    "ref": "177.834(d)",
     "q": "During loading of ordinary boxed Class 1 explosives, a worker lights a cigarette beside the vehicle. What action is appropriate?",
     "correct": "Stop the smoking and eliminate the ignition hazard before continuing",
     "alternatives": [
       "Continue loading if the explosives are in sealed boxes",
       "Continue loading if the smoker stands near the cab rather than the trailer"
     ],
-    "why": "Smoking and ignition sources are prohibited in the vicinity during loading or unloading of Class 1 materials."
+    "why": "Keep fire away and prevent smoking and other open flames near Class 1 loading or unloading operations. Paragraph (c) also expressly prohibits smoking on or about the vehicle."
   },
   {
     "id": "M077",
@@ -765,7 +765,7 @@
       "Continue if the transfer is nearly finished",
       "Continue if the delivery paperwork is signed"
     ],
-    "why": "Cargo tank unloading is subject to qualified attendance requirements."
+    "why": "While the carrier retains responsibility, it must ensure qualified attendance throughout unloading. If required attendance is lost and no alternative applies, stop unloading until attendance is restored."
   },
   {
     "id": "M080",
@@ -801,7 +801,7 @@
       "No immediate notice because evacuation lasted less than two hours",
       "Only notice when evacuation exceeds 24 hours"
     ],
-    "why": "A public evacuation of one hour or more directly resulting from hazardous material is an immediate-notice trigger."
+    "why": "A public evacuation lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident."
   },
   {
     "id": "M083",
@@ -813,7 +813,7 @@
       "No immediate notice unless the closure lasts a full day",
       "Only a report to the consignee"
     ],
-    "why": "Closure of a major transportation artery for one hour or more directly resulting from hazardous material is a listed trigger."
+    "why": "A major transportation artery closure lasting at least one hour directly caused by hazardous material triggers telephone notice to the National Response Center as soon as practical, no later than 12 hours after the incident."
   },
   {
     "id": "M084",
