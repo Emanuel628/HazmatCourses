@@ -1017,7 +1017,7 @@
       "Only the height of the cab",
       "The distance to the next fuel stop"
     ],
-    "why": "Traffic beyond the tracks can trap a trailer. Leave enough room for the entire vehicle."
+    "why": "Section 177.804(b)(1) requires compliance with §392.12: ensure enough space beyond the tracks for the entire commercial motor vehicle to cross without stopping."
   },
   {
     "id": "E099",
