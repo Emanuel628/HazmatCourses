@@ -8,7 +8,7 @@ async function showRoute(event){
  activeRoute=null;
  const hash=location.hash.slice(1)
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.hash='student-login';return}
- const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout)$/.test(hash)||hash==='module-record';
+ const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
  document.body.toggleAttribute('data-student-session',studentSignedIn);
  for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
@@ -22,7 +22,7 @@ async function showRoute(event){
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
- const target=studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ const target=hash==='student-cdl-exams'?document.getElementById('cdl-exams'):studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
  if(target.id==='student-onboarding'){
  const browse=hash==='student-browse';
@@ -52,7 +52,7 @@ async function showRoute(event){
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
  else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
- if(target.id==='cdl-exams')window.startGuestCdlExam();
+ if(target.id==='cdl-exams'){if(hash==='student-cdl-exams')window.startStudentCdlExam();else window.startGuestCdlExam();}
  if(activePage){
   activeRoute=hash;
   window.scrollTo(0,positions.get(hash)||0);

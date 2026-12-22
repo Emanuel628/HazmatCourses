@@ -2,6 +2,9 @@
 const get=id=>document.getElementById(id)
 const engine=cdlEngine()
 const pool=/* EASY_BANK */ []
+const banks={easy:pool,medium:/* MEDIUM_BANK */ [],difficult:/* DIFFICULT_BANK */ []}
+let full=false
+const guestIntro=get('cdlIntro').textContent
 const test=get('cdlTest'),results=get('cdlResults')
 const flag=get('cdlFlag')
 let bank=[],index=0,answers=[]
@@ -30,18 +33,27 @@ function render(){
   legend.tabIndex=-1
   legend.focus()
 }
-function start(){
+function start(mode='guest'){
+  const selected=mode==='final'?engine.selectFinal(banks,bank):mode==='full'?engine.select(banks[get('cdlDifficulty').value.toLowerCase()],Number(get('cdlLength').value),bank):engine.select(pool,5,bank);
   get('cdlIntro').hidden=false
   get('cdlSetup').hidden=true
   results.hidden=true
   test.hidden=false
-  bank=engine.select(pool,5,bank)
+  bank=selected
   get('cdlProgress').max=bank.length
   index=0
   answers=[]
   render()
 }
-window.startGuestCdlExam=start
+function setup(){
+ full=true;
+ get('cdlIntro').textContent='Choose your difficulty and exam length, or take a randomized 30-question final practice exam. These are study aids, not official exam questions or qualifying ELDT training.';
+ get('cdlIntro').hidden=false;get('cdlSetup').hidden=false;test.hidden=true;results.hidden=true;
+}
+window.startGuestCdlExam=()=>{full=false;get('cdlIntro').textContent=guestIntro;start()}
+window.startStudentCdlExam=setup
+get('cdlSetup').onsubmit=e=>{e.preventDefault();if(full)start('full')}
+get('cdlFinal').onclick=()=>{if(full)start('final')}
 get('cdlPrev').onclick=()=>{if(index>0){index--;render()}}
 test.addEventListener('submit',e=>{
   e.preventDefault()
@@ -65,8 +77,9 @@ ring.style.strokeDasharray=percent+' '+(100-percent);
 get('cdlScore').textContent=score+' of '+bank.length+' correct';
 const account=results.querySelector('.cdl-account');
 const message=percent<80?['Build your confidence before test day','Need a little more practice? Create a FREE account to access longer exams, choose your difficulty and strengthen your knowledge before the real test.']:percent<90?['You passed. Keep building on your progress.','You reached the passing score! Create a FREE account to challenge yourself with longer exams and turn a passing score into a confident performance.']:['Great score! Take your knowledge further.','You’ve demonstrated a strong understanding. Create a FREE account to tackle more challenging questions and prepare for test day with longer practice exams.'];
-account.querySelector('h3').textContent=message[0];
-account.querySelector('p').textContent=message[1];
+account.querySelector('a').hidden=full;
+account.querySelector('h3').textContent=full?'Continue practicing':message[0];
+account.querySelector('p').textContent=full?'Choose another exam to keep building your knowledge.':message[1];
 const review=get('cdlReview');
 review.replaceChildren();
 const summary=new Map();
@@ -122,5 +135,5 @@ section.append(why,link);
 review.append(section)});
 window.scrollTo(0,0);
 get('cdlResultTitle').focus({preventScroll:true})});
-get('cdlRetry').onclick=start;
+get('cdlRetry').onclick=()=>full?setup():start();
 })();
