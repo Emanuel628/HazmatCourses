@@ -155,7 +155,7 @@ const pages = [
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
  ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
- ['account','Create account',`<p class="account-choice-intro">Creating an account is free. You only pay for the training courses you purchase.</p>
+ ['account','Create account',`<p class="account-choice-intro">Choose a student account to manage your own training, or an employer account to manage training for your team.</p>
  <div class="account-choice">
  <section class="account-option" aria-labelledby="student-choice-title">
  ${icon(symbols['student-dashboard'],42)}

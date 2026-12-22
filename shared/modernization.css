@@ -78,3 +78,6 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 #account .account-existing{margin:1rem 0 0;font-size:.9rem}
 #account .account-existing a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
 @media(max-width:42rem){#account .account-choice{grid-template-columns:1fr;max-width:26rem;gap:1rem}#account{padding-block:1.75rem}}
+
+/* Center the account chooser within the full main content area. */
+@media screen{main>#account.wrap.page{width:calc(100% - 2rem);max-width:64rem;margin-inline:auto;text-align:center;box-sizing:border-box}main>#account>h1,main>#account>.account-choice-intro{text-align:center;margin-inline:auto}main>#account>.account-choice{width:100%;margin-inline:auto;justify-content:center}main>#account .account-option{text-align:center}}
