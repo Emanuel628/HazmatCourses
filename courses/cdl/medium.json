@@ -298,5 +298,305 @@
       "Only on a separate invoice not accompanying the shipment"
     ],
     "why": "A single number may be used when it applies to every hazardous material on the paper and is clearly visible and identifiable as the emergency response number. The provider identification requirements of paragraph (b) also apply."
+  },
+  {
+    "id": "M026",
+    "topic": "H",
+    "ref": "173.120(a)",
+    "q": "A liquid has a flash point of 25°C and meets no exception to the flammable liquid definition. Which hazard class applies?",
+    "correct": "Class 3",
+    "alternatives": [
+      "Class 4",
+      "Class 9"
+    ],
+    "why": "The flash point is within the Class 3 range."
+  },
+  {
+    "id": "M027",
+    "topic": "H",
+    "ref": "173.120(b)(1)",
+    "q": "A liquid has a flash point of 75°C and meets no other hazard class definition. Which classification fits the domestic combustible liquid definition?",
+    "correct": "Combustible liquid",
+    "alternatives": [
+      "Division 4.1",
+      "Division 5.1"
+    ],
+    "why": "Its flash point is above 60°C but below 93°C."
+  },
+  {
+    "id": "M028",
+    "topic": "H",
+    "ref": "173.120(a)",
+    "q": "Two ordinary flammable liquids have flash points of 10°C and 40°C. Which can produce an ignitable vapor mixture at a lower temperature under the flash point test conditions?",
+    "correct": "The liquid with a flash point of 10°C",
+    "alternatives": [
+      "The liquid with a flash point of 40°C",
+      "Both necessarily at the same temperature"
+    ],
+    "why": "A lower flash point indicates ignition of vapor is possible at a lower test temperature."
+  },
+  {
+    "id": "M029",
+    "topic": "H",
+    "ref": "173.120(b)(2)",
+    "q": "A Class 3 liquid with a flash point of 45°C meets no other hazard class definition and will travel only by highway at ambient temperature. What classification option may be available?",
+    "correct": "Reclassification as a combustible liquid",
+    "alternatives": [
+      "Automatic classification as nonhazardous",
+      "Reclassification as a flammable solid"
+    ],
+    "why": "Domestic highway reclassification may apply at flash points of at least 38°C; it does not automatically remove all regulation."
+  },
+  {
+    "id": "M030",
+    "topic": "H",
+    "ref": "173.2a(a)",
+    "q": "A material meets multiple hazard class definitions and has no specifically listed name. How should its primary hazard be determined?",
+    "correct": "Apply the regulatory hazard precedence rules",
+    "alternatives": [
+      "Choose the hazard with the lowest class number",
+      "Choose whichever hazard label is already available"
+    ],
+    "why": "The precedence provisions govern classification of unnamed materials with multiple hazards."
+  },
+  {
+    "id": "M031",
+    "topic": "M",
+    "ref": "172.301(a)(1)",
+    "q": "A fully regulated nonbulk carton bears the correct proper shipping name but no identification number. What marking must be added?",
+    "correct": "The applicable identification number with its required prefix",
+    "alternatives": [
+      "The trailer registration number",
+      "The packing group alone"
+    ],
+    "why": "The package marking must communicate the shipping name and applicable identification number."
+  },
+  {
+    "id": "M032",
+    "topic": "M",
+    "ref": "172.301(d)",
+    "q": "A fully regulated nonbulk package is transported by highway from one company to another and no marking exception applies. Neither party's address appears on it. What is missing?",
+    "correct": "The name and address of the consignor or consignee",
+    "alternatives": [
+      "The driver's home address",
+      "The truck manufacturer's address"
+    ],
+    "why": "The general marking rule requires identification of at least one shipment party."
+  },
+  {
+    "id": "M033",
+    "topic": "M",
+    "ref": "172.406(a)(1)",
+    "q": "A carton has enough space for its hazard label on the same face as the proper shipping name. The label is placed on the opposite face. What placement should be used?",
+    "correct": "Place the label on the face bearing the shipping name, near that name",
+    "alternatives": [
+      "Keep it opposite the shipping name regardless of space",
+      "Place it on a separate shipping document"
+    ],
+    "why": "When package dimensions permit, the label belongs on the shipping-name surface near the name."
+  },
+  {
+    "id": "M034",
+    "topic": "M",
+    "ref": "172.406(c)",
+    "q": "A package needs primary and subsidiary hazard labels. Both fit on one face. The labels are separated by 20 inches. What adjustment is appropriate?",
+    "correct": "Move them within six inches of one another",
+    "alternatives": [
+      "Separate them by at least 24 inches",
+      "Remove the subsidiary label"
+    ],
+    "why": "Required multiple labels must be displayed close together."
+  },
+  {
+    "id": "M035",
+    "topic": "M",
+    "ref": "172.406(d)",
+    "q": "A hazard label on a package is partly hidden by a shipping pouch. What must be corrected?",
+    "correct": "Expose the entire label",
+    "alternatives": [
+      "Leave it covered if the class number remains visible",
+      "Cover the remaining portion to protect it"
+    ],
+    "why": "Required labels cannot be obscured by attachments."
+  },
+  {
+    "id": "M036",
+    "topic": "M",
+    "ref": "172.406(d)",
+    "q": "A required hazard label is difficult to distinguish from the package background. What can improve compliant visibility?",
+    "correct": "Use a contrasting background or the permitted contrasting outline",
+    "alternatives": [
+      "Use a smaller label of the same background color",
+      "Replace the label with handwritten hazard text"
+    ],
+    "why": "Contrast helps the label remain recognizable against the package."
+  },
+  {
+    "id": "M037",
+    "topic": "M",
+    "ref": "172.504(a)",
+    "q": "A trailer requires placards and has them on both sides and the rear only. What is missing?",
+    "correct": "A placard at the front",
+    "alternatives": [
+      "A placard on the roof",
+      "A placard inside the cab"
+    ],
+    "why": "Required vehicle placards must be displayed on each side and each end."
+  },
+  {
+    "id": "M038",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A truck carries only 400 kg aggregate gross weight of fully regulated nonbulk Class 8 packages, with no other placarding requirement. Are Class 8 placards required by the general weight rule?",
+    "correct": "No",
+    "alternatives": [
+      "Yes, because any Class 8 package requires placards",
+      "Yes, because the weight exceeds 100 kg"
+    ],
+    "why": "The Table 2 nonbulk exception applies below 454 kg aggregate gross weight."
+  },
+  {
+    "id": "M039",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A truck carries 454 kg aggregate gross weight of fully regulated nonbulk Class 8 packages and no other hazardous materials. Does the general weight exception apply?",
+    "correct": "No, the load reaches the threshold",
+    "alternatives": [
+      "Yes, the exception includes 454 kg",
+      "Yes, until the load reaches 1,000 kg"
+    ],
+    "why": "The exception is for quantities below 454 kg, not equal to it."
+  },
+  {
+    "id": "M040",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A truck carries 300 kg gross of nonbulk Class 3 packages and 200 kg gross of nonbulk Class 8 packages, all fully regulated. Can the driver use the Table 2 weight exception because each class weighs less than 454 kg?",
+    "correct": "No, the combined gross weight is 500 kg",
+    "alternatives": [
+      "Yes, each class is weighed independently for the exception",
+      "Yes, only the heavier class counts"
+    ],
+    "why": "The exception considers aggregate gross weight of the applicable materials."
+  },
+  {
+    "id": "M041",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A bulk packaging contains a regulated Class 8 material weighing less than 454 kg. Can the driver rely solely on the Table 2 nonbulk weight exception?",
+    "correct": "No, bulk packaging is excluded from that exception",
+    "alternatives": [
+      "Yes, all packaging qualifies below 454 kg",
+      "Yes, if the packaging is secured"
+    ],
+    "why": "The general small-load exception does not apply to bulk packaging."
+  },
+  {
+    "id": "M042",
+    "topic": "M",
+    "ref": "172.504(e)",
+    "q": "A truck carries a single fully regulated nonbulk package of Division 2.3 gas with no special exception. Does the Table 2 weight threshold excuse placarding?",
+    "correct": "No, Division 2.3 is in Table 1",
+    "alternatives": [
+      "Yes, if the package weighs less than 454 kg",
+      "Yes, if it is the only hazardous package"
+    ],
+    "why": "Table 1 materials are not covered by the general Table 2 weight exception."
+  },
+  {
+    "id": "M043",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "A trailer carries placardable quantities of nonbulk Class 3 and Class 8 materials, each below 1,000 kg loaded at one facility. No other special requirement applies. Which alternative may be used instead of separate class placards?",
+    "correct": "DANGEROUS placards",
+    "alternatives": [
+      "A Class 9 placard",
+      "A single FLAMMABLE placard"
+    ],
+    "why": "The mixed Table 2 nonbulk load qualifies for the DANGEROUS alternative."
+  },
+  {
+    "id": "M044",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "A mixed Table 2 nonbulk load includes 1,100 kg gross of Class 8 loaded at one facility. The carrier uses DANGEROUS placards. What additional placard is required for that quantity?",
+    "correct": "CORROSIVE",
+    "alternatives": [
+      "OXIDIZER",
+      "FLAMMABLE SOLID"
+    ],
+    "why": "A category reaching 1,000 kg at one loading facility requires its specific placard."
+  },
+  {
+    "id": "M045",
+    "topic": "M",
+    "ref": "172.504(f)(9)",
+    "q": "A highway vehicle carries only domestic Class 9 hazardous materials. Is a Class 9 placard required solely because of that classification?",
+    "correct": "No",
+    "alternatives": [
+      "Yes, whenever the load exceeds 454 kg",
+      "Yes, for every nonbulk package"
+    ],
+    "why": "Domestic transportation does not require a Class 9 placard; other applicable markings remain required."
+  },
+  {
+    "id": "M046",
+    "topic": "M",
+    "ref": "172.504(f)(2)",
+    "q": "A truck carries Division 1.1 and Division 1.2 explosives together, with no other special placarding condition. Which explosive division placard takes precedence?",
+    "correct": "Division 1.1",
+    "alternatives": [
+      "Division 1.2",
+      "Division 1.4"
+    ],
+    "why": "The explosive placarding precedence rule uses the lowest applicable division number among these divisions."
+  },
+  {
+    "id": "M047",
+    "topic": "M",
+    "ref": "172.400(a)",
+    "q": "A fully regulated nonbulk package requires a hazard label under the Hazardous Materials Table. The trailer is correctly placarded. Can the package label be omitted on that basis alone?",
+    "correct": "No, package labeling and vehicle placarding are separate requirements",
+    "alternatives": [
+      "Yes, vehicle placards replace package labels",
+      "Yes, if the shipping paper lists the hazard"
+    ],
+    "why": "A vehicle placard does not satisfy an independent package labeling obligation."
+  },
+  {
+    "id": "M048",
+    "topic": "M",
+    "ref": "172.301(a)(1)",
+    "q": "A fully regulated nonbulk package has the correct identification number but only a commercial brand name instead of its required proper shipping name. What should be corrected?",
+    "correct": "Add the required proper shipping name",
+    "alternatives": [
+      "Replace the identification number with the brand name",
+      "Add only the driver's name"
+    ],
+    "why": "A commercial name alone does not replace the required shipping name marking."
+  },
+  {
+    "id": "M049",
+    "topic": "M",
+    "ref": "172.406(a)(1)",
+    "q": "A package is too small to accommodate the required hazard label on its shipping-name face but another face can accommodate it. Does the same-face rule require enlarging the package solely for that reason?",
+    "correct": "No, the same-face placement requirement is conditional on package dimensions",
+    "alternatives": [
+      "Yes, labels must always share that face regardless of dimensions",
+      "No, the label may be omitted entirely"
+    ],
+    "why": "The placement rule accounts for available package dimensions; labeling remains required."
+  },
+  {
+    "id": "M050",
+    "topic": "M",
+    "ref": "172.504(c)",
+    "q": "A carrier calculates the Table 2 nonbulk placarding threshold using only net product weight, excluding packaging. What weight basis should be used instead?",
+    "correct": "Aggregate gross weight",
+    "alternatives": [
+      "Empty trailer weight",
+      "Net liquid volume converted to gallons"
+    ],
+    "why": "The general weight exception is based on gross weight of the applicable hazardous materials packages."
   }
 ]

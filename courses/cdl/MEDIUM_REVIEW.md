@@ -16,3 +16,6 @@ Mechanical validation: 25 sequential IDs, three distinct options each, no exact 
 
 ## Targeted second review — 2026-12-22
 Direct eCFR text, displayed current through 2026-12-18: §§177.817(a)–(b), 172.201(a)(4), 172.202(a)(3), 172.604(a)(1), (a)(3)(ii). M012, M019 and M024 confirmed unchanged. M013–M015 explanations clarified; M017 answer and explanation tightened; M021 scope and explanation clarified; M025 answer and explanation strengthened. All eight targeted items retain one correct option. Structural and normalized exact-prompt uniqueness checks passed across 275 items. Independent human sign-off and full regression remain pending. This targeted review does not constitute a new full audit of the other 17 items.
+
+## Batch 2 — M026–M050 — 2026-12-22
+25 original scenario questions: 5 hazard identification, 20 markings/labels/placards. Source pages consulted: 173.120, 173.2a, 172.301, 172.400, 172.406, 172.504 (eCFR snapshots December 16–18, 2026). Exact paragraph text still requires a separate verification pass before release; independent reviewer pending. Mechanical checks passed: 300 unique IDs and normalized prompts, three distinct choices for every new item. No full regression run or public activation.
