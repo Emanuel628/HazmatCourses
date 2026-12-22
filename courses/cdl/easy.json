@@ -1203,13 +1203,13 @@
     "id": "E130",
     "topic": "P",
     "ref": "172.201(a)(1)(ii)",
-    "q": "Which use of color can distinguish hazardous descriptions on a mixed shipping paper?",
+    "q": "Which use of color can distinguish the basic hazardous material description on a mixed shipping paper?",
     "correct": "A color clearly contrasting with nonhazardous descriptions",
     "alternatives": [
       "The same ink for every entry with no other distinction",
       "A colored border around the whole sheet alone"
     ],
-    "why": "The hazardous descriptions must stand out from ordinary entries if using color as the method."
+    "why": "The basic description must contrast with ordinary freight descriptions when color is used. A reproduced shipping paper may use contrasting highlighting."
   },
   {
     "id": "E131",
@@ -1251,13 +1251,13 @@
     "id": "E142",
     "topic": "M",
     "ref": "172.406(a)(1)(i)",
-    "q": "Which surface is normally excluded when placing a package hazard label?",
+    "q": "Under the general label placement rule, when no exception applies, which package surface must not carry the required hazard label?",
     "correct": "Bottom",
     "alternatives": [
       "Top",
       "Vertical side"
     ],
-    "why": "People need to see the warning without tipping or lifting the package."
+    "why": "The general rule excludes the bottom surface. Special provisions address tags, irregular packages and duplicate labels."
   },
   {
     "id": "E143",
