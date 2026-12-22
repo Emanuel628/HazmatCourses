@@ -50,3 +50,11 @@
 #onboarding-bundle:hover{animation-play-state:paused}
 @media(max-width:40rem){.onboarding-course{grid-template-columns:1.25rem 2.5rem minmax(0,1fr);gap:.65rem;padding:1rem .8rem}.onboarding-icon{display:grid}.onboarding-status{grid-column:3;justify-self:start;text-align:left}.onboarding-course small{line-height:1.45}}
 @media(prefers-reduced-motion:reduce){#onboarding-bundle{animation:none}.onboarding-course{transition:none}}
+
+/* Align the skip link with the checkout button, not the selection counter. */
+.onboarding-actions:has(#onboarding-next){align-items:flex-end}
+.onboarding-actions:has(#onboarding-next)>a{display:inline-flex;align-items:center;min-height:48px;flex-shrink:0}
+.onboarding-actions:has(#onboarding-next)>div{display:flex;flex-direction:column;align-items:flex-end;gap:.65rem}
+.onboarding-actions #onboarding-count{display:inline-flex;align-items:center;gap:.4rem;margin:0;padding:.4rem .75rem;border:1px solid #b8d4e9;border-radius:.5rem;background:#eaf5ff;color:#245b88;font-size:.85rem;font-weight:700;line-height:1.4}
+.onboarding-actions #onboarding-count::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;flex:none}
+@media(max-width:40rem){.onboarding-actions:has(#onboarding-next){display:grid;grid-template-columns:auto minmax(0,1fr);gap:.75rem;align-items:end}.onboarding-actions:has(#onboarding-next)>div{margin:0;min-width:0}.onboarding-actions #onboarding-next{width:100%;padding-inline:.75rem;white-space:normal}.onboarding-actions:has(#onboarding-next)>a{font-size:.9rem}}
