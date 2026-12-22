@@ -22,3 +22,5 @@ function renderOnboarding(){
 document.addEventListener('change',e=>{if(e.target.matches('[data-onboarding-course]'))renderOnboarding()});
 document.addEventListener('click',e=>{if(e.target.closest('#onboarding-next')&&!document.getElementById('onboarding-next').disabled){renderOnboarding();location.hash='student-checkout';}if(e.target.closest('[data-onboarding-skip]')){document.querySelectorAll('[data-onboarding-course]').forEach(input=>input.checked=false);renderOnboarding();}});
 renderOnboarding();
+
+document.addEventListener('click',e=>{const link=e.target.closest('[data-renew-course]');if(!link)return;document.querySelectorAll('[data-onboarding-course]').forEach(input=>input.checked=input.value===link.dataset.renewCourse);renderOnboarding();});
