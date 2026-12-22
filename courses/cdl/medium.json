@@ -446,7 +446,7 @@
   {
     "id": "M053",
     "topic": "D",
-    "ref": "397.5(d)(2)",
+    "ref": "397.5(d)(1)",
     "q": "A driver attending a vehicle from outside stands 80 feet away but a building blocks the view of the truck. Does this meet the outside attendance rule?",
     "correct": "No, the attendant must also have an unobstructed view",
     "alternatives": [
@@ -459,13 +459,13 @@
     "id": "M054",
     "topic": "D",
     "ref": "397.17(b)",
-    "q": "During a required tire inspection, a driver discovers a flat tire. The delivery point is only two miles away. What should happen?",
+    "q": "During a required tire inspection at a safe repair location, a driver discovers a flat tire. The delivery point is two miles away. What should happen?",
     "correct": "Repair or replace the tire before driving the vehicle",
     "alternatives": [
       "Drive slowly to the delivery point",
       "Continue if the other tires on the axle look sound"
     ],
-    "why": "A flat, leaking or improperly inflated tire must be corrected before driving."
+    "why": "Correct the defect before continuing. If the vehicle is not already at a safe repair location, the rule permits travel to the nearest safe place for correction."
   },
   {
     "id": "M055",
@@ -530,7 +530,7 @@
   {
     "id": "M060",
     "topic": "L",
-    "ref": "177.848(e)",
+    "ref": "177.848(e)(2)",
     "q": "Two hazardous materials have an X at their intersection in the highway segregation table. No exception applies. The shipper proposes placing them at opposite ends of the same trailer. Is this acceptable?",
     "correct": "No, the X prohibits their transportation together in the same vehicle",
     "alternatives": [
@@ -542,7 +542,7 @@
   {
     "id": "M061",
     "topic": "L",
-    "ref": "177.848(e)",
+    "ref": "177.848(e)(3)",
     "q": "The highway segregation table shows O for two materials. No exception applies. The driver finds them positioned so leakage from either could mix with the other. What should be done?",
     "correct": "Separate them so leakage under normal transportation conditions cannot mix",
     "alternatives": [
@@ -604,7 +604,7 @@
     "topic": "D",
     "ref": "397.7(b)",
     "q": "A driver carrying a covered nonexplosive hazmat load wants to take a meal break with the truck parked three feet from the traveled roadway. No operational necessity requires this location. What should the driver do?",
-    "correct": "Find a lawful parking location farther from the traveled roadway",
+    "correct": "Find a lawful parking location more than five feet from the traveled roadway",
     "alternatives": [
       "Park there if the hazard flashers are on",
       "Park there if the meal takes less than 30 minutes"
@@ -614,21 +614,21 @@
   {
     "id": "M067",
     "topic": "D",
-    "ref": "397.11(b)",
+    "ref": "397.11(a)",
     "q": "A covered hazmat truck is approaching an open fire. The driver cannot determine whether passing it would endanger the cargo. What should the driver do?",
     "correct": "Do not operate near the fire until safe passage can be established",
     "alternatives": [
       "Pass quickly to minimize exposure",
       "Pass if the windows are closed"
     ],
-    "why": "Operation near an open fire is prohibited unless the driver first takes precautions to establish safe passage."
+    "why": "Before passing an open fire, the driver must establish that the vehicle can pass safely without stopping."
   },
   {
     "id": "M068",
     "topic": "D",
-    "ref": "397.11(a)",
+    "ref": "397.11(b)",
     "q": "A driver chooses a parking spot 200 feet from an open fire while transporting a load subject to Part 397. What is the appropriate action?",
-    "correct": "Choose a location at least 300 feet from the fire",
+    "correct": "Choose a location more than 300 feet from the fire",
     "alternatives": [
       "Park there if the cargo is sealed",
       "Park there if the engine is off"
@@ -662,7 +662,7 @@
   {
     "id": "M071",
     "topic": "T",
-    "ref": "392.10(b)(1)",
+    "ref": "392.10(b)(2)",
     "q": "A police officer directs a placarded hazmat truck through a railroad crossing without stopping. No other hazard prevents crossing. Does the federal railroad stop rule permit this?",
     "correct": "Yes, direction by a police officer is an exception",
     "alternatives": [
@@ -674,7 +674,7 @@
   {
     "id": "M072",
     "topic": "T",
-    "ref": "392.10(b)(2)",
+    "ref": "392.10(b)(3)",
     "q": "A railroad crossing has a functioning highway traffic signal displaying green and local law permits crossing without stopping. What may a driver otherwise subject to the federal stop rule do?",
     "correct": "Proceed without the otherwise required stop when safe",
     "alternatives": [
@@ -722,7 +722,7 @@
   {
     "id": "M076",
     "topic": "L",
-    "ref": "177.835(a)",
+    "ref": "177.834(c)",
     "q": "During loading of ordinary boxed Class 1 explosives, a worker lights a cigarette beside the vehicle. What action is appropriate?",
     "correct": "Stop the smoking and eliminate the ignition hazard before continuing",
     "alternatives": [
@@ -734,7 +734,7 @@
   {
     "id": "M077",
     "topic": "L",
-    "ref": "177.835(b)",
+    "ref": "177.835(a)",
     "q": "A driver is loading ordinary boxed explosives into a dry van and leaves the truck engine running solely for cab comfort. No exception applies. What should happen?",
     "correct": "Turn off the engine during loading",
     "alternatives": [
@@ -746,7 +746,7 @@
   {
     "id": "M078",
     "topic": "L",
-    "ref": "177.837(a)",
+    "ref": "177.834(c)",
     "q": "A driver observes smoking beside a truck while Class 3 flammable liquid is being unloaded. What should happen?",
     "correct": "Stop the smoking before continuing the unloading operation",
     "alternatives": [
@@ -759,7 +759,7 @@
     "id": "M079",
     "topic": "L",
     "ref": "177.834(i)(2)",
-    "q": "A cargo tank is being unloaded and the qualified attendant leaves without another qualified attendant taking over. No alternative attendance provision applies. What should happen?",
+    "q": "A cargo tank is being unloaded while the carrier remains responsible for attendance. The qualified attendant leaves without a replacement. No alternative attendance provision applies. What should happen?",
     "correct": "Suspend unloading until required attendance is restored",
     "alternatives": [
       "Continue if the transfer is nearly finished",
@@ -770,7 +770,7 @@
   {
     "id": "M080",
     "topic": "E",
-    "ref": "172.602(a)(4)",
+    "ref": "172.602(a)(6)",
     "q": "A driver finds that the required emergency response information explains fire hazards but gives no guidance for a spill without fire. What information is missing?",
     "correct": "Initial methods for handling spills or leaks without fire",
     "alternatives": [
@@ -842,7 +842,7 @@
   {
     "id": "M086",
     "topic": "M",
-    "ref": "172.516(c)(3)",
+    "ref": "172.516(c)(2)",
     "q": "A driver notices a required vehicle placard partly covered by a loose tarpaulin. What should be done?",
     "correct": "Reposition the tarpaulin so the placard is unobstructed",
     "alternatives": [
@@ -1017,7 +1017,7 @@
       "Remain at 40 feet if carrying a radio",
       "Move to any location within 100 feet"
     ],
-    "why": "Ordinary in-person transfer attendance requires proximity within 25 feet."
+    "why": "For ordinary in-person attendance, remain within 25 feet; during unloading stay alert and maintain an unobstructed view of the tank and hose as far as practicable."
   },
   {
     "id": "M101",
@@ -1029,7 +1029,7 @@
       "Continue at reduced flow until the camera reconnects",
       "Continue if the receiving tank has spare capacity"
     ],
-    "why": "Loss of the required monitoring capability requires immediate termination of the operation."
+    "why": "Stop the transfer immediately and have a qualified person immediately resume in-person attendance under paragraph (i)(3)(i)."
   },
   {
     "id": "M102",
@@ -1046,7 +1046,7 @@
   {
     "id": "M103",
     "topic": "D",
-    "ref": "397.5(d)(2)",
+    "ref": "397.5(d)(2)(iv)",
     "q": "A carrier asks a worker to attend a vehicle carrying covered explosives. The worker understands the cargo but is not authorized or able to move the truck. Is the worker qualified under the attendance rule?",
     "correct": "No, the representative must also be authorized and able to move the vehicle",
     "alternatives": [
