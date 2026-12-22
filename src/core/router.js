@@ -1,3 +1,5 @@
+// UI-only demo state; never an authentication or authorization boundary.
+const demoPortalSessions=new Set();
 let routeSequence=0,activeRoute=null;
 async function showRoute(event){
  const initialLoad=routeSequence===0;
@@ -5,6 +7,7 @@ async function showRoute(event){
  clearTimeout(saveTimer);
  activeRoute=null;
  const hash=location.hash.slice(1)
+ for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;link.hash=demoPortalSessions.has(role)?(role==='employer'?'team':'student-dashboard'):role+'-login'}
  const main=document.querySelector('main')
  let activePage;
  if(courseRoutes.includes(hash)){

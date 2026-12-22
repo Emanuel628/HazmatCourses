@@ -68,6 +68,9 @@ const symbols={
  overview:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
  records:'M5 3h14v18H5ZM9 8h6M9 12h6M9 16h4'
 }
+symbols['course-guide']=symbols.courses;
+symbols['student-login']=symbols['student-dashboard'];
+symbols['employer-login']=symbols.team;
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
@@ -114,8 +117,8 @@ const field=(id,label,type='text',auto='off',extra='')=>`<label for="${id}">${la
 const password=(id,label,register=false)=>`<label for="${id}">${label}</label><div class="password-field"><input id="${id}" type="password" autocomplete="${register?'new-password':'current-password'}" required ${register?'minlength="15" maxlength="128" aria-describedby="'+id+'-hint"':''}><button type="button" data-password="${id}" aria-label="Show password" aria-pressed="false">${eye}</button></div>${register?'<small id="'+id+'-hint">15–128 characters. Spaces and passphrases are welcome.</small>':''}`;
 const accountPages=['student','employer'].flatMap(role=>{
  const title=role==='student'?'Student':'Employer';
- const form=(body,button)=>`<form class="account-form" data-preview-form${role==='student'&&button==='Sign in'?' novalidate data-demo-login':''}>${body}<button class="action" type="submit">${button}</button><p role="status" class="form-status"></p></form>`;
- const shell=(heading,desc,body,links)=>`<section class="account-shell"><div class="account-aside"><span class="portal-kicker">${title} portal</span><h2>Training that moves you forward.</h2><p>${role==='student'?'Learn at your own pace, track your progress and manage your training records.':'Manage employee training, assignments and compliance records in one place.'}</p></div><div class="account-panel"><h1>${heading}</h1><p>${desc}</p><p class="preview-notice">Demo only — no real account is created. Do not enter real credentials. ${role==='student'&&heading==='Student sign in'?'Select Sign in to open the sample dashboard.':'Accounts are not connected yet.'}</p>${body}<div class="account-links">${links}</div></div></section>`;
+ const form=(body,button)=>`<form class="account-form" data-preview-form${button==='Sign in'?' novalidate data-demo-login="'+role+'"':''}>${body}<button class="action" type="submit">${button}</button><p role="status" class="form-status"></p></form>`;
+ const shell=(heading,desc,body,links)=>`<section class="account-shell"><div class="account-aside"><span class="portal-kicker">${title} portal</span><h2>Training that moves you forward.</h2><p>${role==='student'?'Learn at your own pace, track your progress and manage your training records.':'Manage employee training, assignments and compliance records in one place.'}</p></div><div class="account-panel"><h1>${heading}</h1><p>${desc}</p><p class="preview-notice">Demo only — no real account is created. Do not enter real credentials. ${heading===title+' sign in'?'Select Sign in to open the sample dashboard.':'Accounts are not connected yet.'}</p>${body}<div class="account-links">${links}</div></div></section>`;
  return [
  [role+'-login',title+' sign in',shell(title+' sign in','Welcome back. Sign in to continue.',form(field(role+'-login-id','Email or username','text','username')+`<a class="field-help" href="#${role}-forgot-username">Forgot email or username?</a>`+password(role+'-login-pw','Password')+`<a class="field-help" href="#${role}-forgot-password">Forgot password?</a>`,'Sign in'),`<p>New here? <a href="#${role}-register">Create an account</a></p>`)],
  [role+'-register','Create '+role+' account',shell('Create your account','Enter your account details.',form(field(role+'-first','First name','text','given-name')+field(role+'-last','Last name','text','family-name')+(role==='employer'?field(role+'-company','Company name','text','organization'):'')+field(role+'-email','Email address','email','email')+field(role+'-username','Username','text','username')+password(role+'-new-pw','Password',true)+password(role+'-confirm-pw','Confirm password',true),'Create account'),`<p>Already registered? <a href="#${role}-login">Sign in</a></p>`)],
@@ -152,7 +155,7 @@ const pages = [
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
  ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
- ['account','Account','<p>Choose your portal.</p><p><a class="action" href="#student-dashboard">Student portal</a> <a class="action" href="#team">Manage local assignments</a></p>'],
+ ['account','Create account','<p>Choose the type of account you need.</p><div class="account-choice"><a class="action" href="#student-register">Student account</a><a class="action outline" href="#employer-register">Employer account</a></div>'],
  ['employers','Training for teams',read('src/components/employers.html')],
  ...catalog.map(c=>[c.target,c.preview?'DOT / 49 CFR training':c.name,courseDetails(c,asset,curriculum,previewSummary)])
 ];
@@ -180,7 +183,7 @@ ${read('shared/home.css')}${read('shared/modernization.css')}</style>
 <a class="skip" href="#app">Skip to main content</a>
 <div id="storageWarning" role="status"></div>
 <header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
-${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#course-guide">Courses</a><a href="#employers">For employers</a><a href="#contact">Contact</a><a href="#team">Employer Dashboard</a><a class="student-link" href="#student-dashboard">My learning</a></nav>')}
+${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#course-guide">Courses</a><a href="#employers">For employers</a><a href="#contact">Contact</a><a data-portal="employer" href="#employer-login">Employer Dashboard</a><a data-portal="student" class="student-link" href="#student-login">My learning</a></nav>')}
 </div></div></header>
 <main id="app" tabindex="-1">
 <div id="home">
@@ -193,7 +196,7 @@ ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${catalo
 </main>
 <footer class="site-footer"><div class="wrap"><div class="footer-main shell"><div class="footer-brand"><a class="footer-wordmark" href="#home">${mark}Hazmat Courses</a><p>Practical transportation safety education for individuals and teams.</p></div>
 <nav aria-label="Footer learning"><h2>Learning</h2>
-<a href="#student-dashboard">My learning</a><a href="#course-guide">All courses</a></nav>
+<a data-portal="student" href="#student-login">My learning</a><a href="#course-guide">All courses</a></nav>
 <nav aria-label="Footer support"><h2>Employers &amp; support</h2>
 <a href="#employers">Training for employers</a><a href="#contact">Contact</a></nav>
 </div><div class="footer-bottom shell"><span>© 2026 Hazmat Courses</span><div class="footer-utilities">${read('shared/reading.html')}<details class="photo-credits"><summary>Image credits</summary><small>Photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a></small></details></div></div></div></footer>
@@ -247,7 +250,7 @@ ${read('src/components/employer.js')}
 ${read('src/components/final.js')}
 ${read('src/core/router.js')}
 ${read('src/components/course-filter.js')}
-document.addEventListener('click',event=>{const toggle=event.target.closest('[data-password]');if(toggle){const input=document.getElementById(toggle.dataset.password);const show=input.type==='password';input.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Hide password':'Show password');}if(event.target.closest('[data-print-record]'))window.print();});document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('[data-preview-form]'))return;event.preventDefault();if(form.hasAttribute('data-demo-login')){form.reset();form.querySelectorAll('[data-password]').forEach(button=>{document.getElementById(button.dataset.password).type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Show password');});location.hash='student-dashboard';return;}const first=form.querySelector('[id$="-new-pw"]'),confirm=form.querySelector('[id$="-confirm-pw"]');if(first&&confirm&&first.value!==confirm.value){form.querySelector('.form-status').textContent='Passwords do not match.';confirm.focus();return;}form.reset();form.querySelector('.form-status').textContent='Preview only. No information was sent or saved.';});
+document.addEventListener('click',event=>{const toggle=event.target.closest('[data-password]');if(toggle){const input=document.getElementById(toggle.dataset.password);const show=input.type==='password';input.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Hide password':'Show password');}if(event.target.closest('[data-print-record]'))window.print();});document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('[data-preview-form]'))return;event.preventDefault();if(form.hasAttribute('data-demo-login')){form.reset();form.querySelectorAll('[data-password]').forEach(button=>{document.getElementById(button.dataset.password).type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Show password');});demoPortalSessions.add(form.dataset.demoLogin);location.hash=form.dataset.demoLogin==='employer'?'team':'student-dashboard';return;}const first=form.querySelector('[id$="-new-pw"]'),confirm=form.querySelector('[id$="-confirm-pw"]');if(first&&confirm&&first.value!==confirm.value){form.querySelector('.form-status').textContent='Passwords do not match.';confirm.focus();return;}form.reset();form.querySelector('.form-status').textContent='Preview only. No information was sent or saved.';});
 </script>
 </body>
 </html>`);

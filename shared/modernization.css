@@ -63,4 +63,6 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 @media(max-width:52rem){.course-list-row{grid-template-columns:1fr;gap:.85rem;padding:1.25rem .25rem}.course-list-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:1rem}}
 }
 
-@media screen{.account-form small[id$="-confirm-pw-hint"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-page=lesson] #siteLinks a:not([href="#student-dashboard"]){display:none}.team-band:has(>section:only-child){grid-template-columns:1fr}}
+@media screen{.account-form small[id$="-confirm-pw-hint"]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-page=lesson] #siteLinks a:not([data-portal="student"]){display:none}.team-band:has(>section:only-child){grid-template-columns:1fr}}
+
+.account-choice{display:flex;flex-wrap:wrap;gap:1rem;margin-block:1rem 2rem}.account-choice .action{min-height:44px;display:inline-flex;align-items:center}
