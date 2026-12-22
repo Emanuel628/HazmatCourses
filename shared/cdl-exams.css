@@ -82,7 +82,7 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 #cdlResults .cdl-result-actions>a,#cdlResults .cdl-result-actions>button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:.75rem 1.25rem;border-radius:.375rem;font-weight:700;font-size:1rem;line-height:1.4;text-align:center}
 #cdlResults #cdlRetry{background:white;color:var(--ink,#132d49);border:1px solid var(--ink,#132d49)}
 #cdlResults #cdlRetry:hover{background:var(--ink,#132d49);color:white}
-#cdlResults .cdl-register-pulse{animation:cdl-register-pulse 1.65s ease-in-out 2;transform-origin:center}
+#cdlResults .cdl-register-pulse{animation:cdl-register-pulse 1.65s ease-in-out infinite;transform-origin:center}
 @keyframes cdl-register-pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,179,52,.25),0 0 8px rgba(255,179,52,.45)}50%{transform:scale(1.045);box-shadow:0 0 0 5px rgba(255,179,52,.42),0 0 22px 5px rgba(255,179,52,.72)}}
 @media(max-width:36rem){#cdlResults .cdl-result-actions{flex-direction:column;gap:.85rem}#cdlResults .cdl-result-actions>*{width:100%}}
 @media(prefers-reduced-motion:reduce){#cdlRingFill{transition:none!important}#cdlResults .cdl-register-pulse{animation:none}}
