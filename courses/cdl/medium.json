@@ -1089,7 +1089,7 @@
       "Yes, consignee property alone qualifies",
       "Yes, if the vehicle is locked"
     ],
-    "why": "The exception requires more than an eligible parking location, including emergency instruction for the lawful bailee."
+    "why": "An eligible parking location alone is insufficient. The lawful bailee must know the nature of the explosives and emergency procedures, and the vehicle must be in the bailee's unobstructed view or in an approved safe haven."
   },
   {
     "id": "M107",
@@ -1161,7 +1161,7 @@
       "Yes, because the cargo remains inside a highway trailer",
       "Yes, if the trailer has four placards"
     ],
-    "why": "The highway rule expressly requires applicable vessel segregation for this onward movement."
+    "why": "For onward vessel transportation other than by ferry, §177.848(b) requires compliance with the vessel stowage and segregation provisions of §176.83(b)."
   },
   {
     "id": "M113",
