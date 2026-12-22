@@ -30,6 +30,9 @@ IDs E001–E075 correspond to the old array in order. All were edited. Compare t
 
 ## Acceptance
 
-The Easy bank counts match the eleven topic weights in the [blueprint](../../docs/standards/MASTER_CDL_HAZMAT_PRACTICE_EXAM_BLUEPRINT.md). Guest sessions draw five distinct subjects, avoid immediate item repeats, and permit returning to flagged items. The answer is keyed to text before shuffling. The 5/25/50 scoring tests exercise the engine. Guests still receive only five Easy questions. Medium and Difficult, authenticated selection, server authorization and account history remain open. Never grant access through a demo login.
+The active Easy bank contains 150 driver-focused items following the revised [blueprint](../../docs/standards/MASTER_CDL_HAZMAT_PRACTICE_EXAM_BLUEPRINT.md). Guest sessions draw five distinct subjects, avoid immediate item repeats, and permit returning to earlier items. The answer is keyed to text before shuffling. The 5/25/50 scoring tests exercise the engine. Guests still receive only five Easy questions. Medium and Difficult, authenticated selection, server authorization and account history remain open. Never grant access through a demo login.
 
 Run `npm test` for item structure, duplicate prompts, topic counts, choice mapping and score boundaries. Run the browser suite for the guest experience. These mechanical checks cannot establish legal accuracy or exclude all conceptual overlap.
+
+## Driver relevance triage
+Active Easy: 150; Easy reserve: 49; active Medium draft: 35; warehouse/general employee reuse: 66. Original IDs and text preserved. The archive is not a live warehouse assessment; review against its eventual lesson objectives before use. Selection is an editorial relevance triage, not independent regulatory or state-manual verification. Medium IDs are intentionally noncontiguous; next new ID M051.\n

@@ -1,0 +1,590 @@
+[
+  {
+    "id": "E124",
+    "topic": "H",
+    "ref": "173.120(c)(1)",
+    "q": "What does the flash point of a liquid measure?",
+    "correct": "The lowest test temperature at which its vapor can ignite near the surface",
+    "alternatives": [
+      "The temperature at which the liquid boils",
+      "The temperature at which the liquid freezes"
+    ],
+    "why": "Ignition of vapor is the test. Boiling and freezing describe changes of state."
+  },
+  {
+    "id": "E125",
+    "topic": "H",
+    "ref": "173.127(a)",
+    "q": "How can an oxidizer affect nearby fuel?",
+    "correct": "Help it burn more intensely",
+    "alternatives": [
+      "Remove its fire hazard",
+      "Make it safe to mix with water"
+    ],
+    "why": "Oxidizers can feed combustion, often by supplying oxygen."
+  },
+  {
+    "id": "E126",
+    "topic": "H",
+    "ref": "172.101(d)",
+    "q": "Where in the Hazardous Materials Table is the hazard class or division listed?",
+    "correct": "Column 3",
+    "alternatives": [
+      "Column 4",
+      "Column 5"
+    ],
+    "why": "Column 3 gives the class. The next two fields give identification number and packing group."
+  },
+  {
+    "id": "E132",
+    "topic": "P",
+    "ref": "172.203(a)",
+    "q": "What notation normally identifies a special permit on the shipping paper?",
+    "correct": "DOT-SP followed by its number",
+    "alternatives": [
+      "UN followed by the permit number",
+      "PG followed by its number"
+    ],
+    "why": "Tie the permit number clearly to the material it covers. UN identifies a material entry."
+  },
+  {
+    "id": "E133",
+    "topic": "P",
+    "ref": "172.203(c)(2)",
+    "q": "Which letters flag a reportable quantity of a hazardous substance on a shipping paper?",
+    "correct": "RQ",
+    "alternatives": [
+      "PG",
+      "SP"
+    ],
+    "why": "RQ may go before or after the basic description when required."
+  },
+  {
+    "id": "E135",
+    "topic": "P",
+    "ref": "177.817(f)",
+    "q": "How long must a receiving motor carrier normally retain a required non-waste shipping paper after acceptance?",
+    "correct": "One year",
+    "alternatives": [
+      "Two years",
+      "Three months"
+    ],
+    "why": "The carrier keeps a copy or electronic image for one year. Hazardous waste has a longer period."
+  },
+  {
+    "id": "E136",
+    "topic": "P",
+    "ref": "177.817(f)",
+    "q": "How long must the highway carrier retain a hazardous waste shipping paper after initial carrier acceptance?",
+    "correct": "Three years",
+    "alternatives": [
+      "One year",
+      "Two years"
+    ],
+    "why": "The waste provision uses three years. Do not apply the shorter ordinary carrier period."
+  },
+  {
+    "id": "E137",
+    "topic": "P",
+    "ref": "172.101(b)(4)",
+    "q": "What does G in column 1 of the table direct you to check?",
+    "correct": "Technical name requirements",
+    "alternatives": [
+      "Gross weight limits",
+      "Gas cylinder test dates"
+    ],
+    "why": "Some broad shipping names also need a technical name identifying the chemicals involved."
+  },
+  {
+    "id": "E138",
+    "topic": "P",
+    "ref": "172.101(f)",
+    "q": "Which table column gives the packing group when assigned?",
+    "correct": "Column 5",
+    "alternatives": [
+      "Column 2",
+      "Column 6"
+    ],
+    "why": "Check this field for the entry you are using. Some materials have no assigned group."
+  },
+  {
+    "id": "E156",
+    "topic": "M",
+    "ref": "172.516(c)(3)",
+    "q": "What should the placard position avoid as far as practical?",
+    "correct": "Dirt or water thrown by the wheels",
+    "alternatives": [
+      "The side facing the roadway",
+      "The end facing following traffic"
+    ],
+    "why": "Road spray can quickly cover the warning."
+  },
+  {
+    "id": "E157",
+    "topic": "M",
+    "ref": "172.516(c)(4)",
+    "q": "How far at minimum must a placard be from advertising that could reduce its effectiveness?",
+    "correct": "3 inches",
+    "alternatives": [
+      "1 inch",
+      "2 inches"
+    ],
+    "why": "Three inches is the floor. Move it farther away if the ad still interferes."
+  },
+  {
+    "id": "E158",
+    "topic": "M",
+    "ref": "172.516(c)(7)",
+    "q": "How can a placard stand out on a vehicle of a similar color?",
+    "correct": "Use a contrasting solid or dotted outer border",
+    "alternatives": [
+      "Turn the words vertically",
+      "Cover the edge with reflective tape matching the truck"
+    ],
+    "why": "Use contrast at the edge when the background does not provide it."
+  },
+  {
+    "id": "E160",
+    "topic": "M",
+    "ref": "172.502(c)",
+    "q": "When can a voluntary placard be used for a hazardous material below a placarding threshold?",
+    "correct": "When it correctly represents the load and otherwise follows the placard rules",
+    "alternatives": [
+      "When it represents any material the carrier handles",
+      "When it has a similar color to the required label"
+    ],
+    "why": "Voluntary displays still have to follow the rules. Avoid a false hazard warning."
+  },
+  {
+    "id": "E161",
+    "topic": "M",
+    "ref": "172.504(c)(1)",
+    "q": "What weight is used for the ordinary nonbulk Table 2 highway placarding threshold?",
+    "correct": "Combined gross weight of the covered packages",
+    "alternatives": [
+      "Weight of the truck and trailer",
+      "Weight of the contents alone"
+    ],
+    "why": "Gross package weight includes the packaging. Add the covered packages together."
+  },
+  {
+    "id": "E162",
+    "topic": "M",
+    "ref": "172.504(c)(1)",
+    "q": "At what combined gross weight does the ordinary nonbulk Table 2 exception end?",
+    "correct": "454 kg (1,001 lb)",
+    "alternatives": [
+      "227 kg (500 lb)",
+      "1,000 kg (2,205 lb)"
+    ],
+    "why": "The exception applies below the threshold. Bulk packages and materials subject to §172.505 need separate checks."
+  },
+  {
+    "id": "E163",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "When can the DANGEROUS placard option apply to mixed nonbulk cargo, subject to the single-category limit?",
+    "correct": "Two or more Table 2 categories needing different placards",
+    "alternatives": [
+      "A single Table 2 category by itself",
+      "Any Table 1 category by itself"
+    ],
+    "why": "The option is for qualifying mixed Table 2 loads. It cannot replace required Table 1 warnings."
+  },
+  {
+    "id": "E164",
+    "topic": "M",
+    "ref": "172.504(b)",
+    "q": "What gross weight of one Table 2 category loaded at one facility triggers its specific placard even when using DANGEROUS?",
+    "correct": "1,000 kg (2,205 lb) or more",
+    "alternatives": [
+      "100 kg (220 lb) or more",
+      "250 kg (551 lb) or more"
+    ],
+    "why": "The one-facility limit concerns one category. The ordinary total load threshold is a different check."
+  },
+  {
+    "id": "E165",
+    "topic": "M",
+    "ref": "173.25(a)(2)",
+    "q": "An opaque overpack hides all required package labels. What is normally needed outside?",
+    "correct": "Required labels for each hazard represented inside",
+    "alternatives": [
+      "Only the label for the heaviest package",
+      "Only a label for the last box loaded"
+    ],
+    "why": "The warnings must remain visible even when the wrapped packages cannot be seen."
+  },
+  {
+    "id": "E168",
+    "topic": "B",
+    "ref": "171.8",
+    "q": "What measurement determines the usual bulk threshold for a gas receptacle?",
+    "correct": "Water capacity over 454 kg",
+    "alternatives": [
+      "Actual gas load over 400 kg",
+      "Empty container weight over 450 kg"
+    ],
+    "why": "Water capacity measures the receptacle. It is different from the amount of gas loaded."
+  },
+  {
+    "id": "E170",
+    "topic": "B",
+    "ref": "173.24(b)(4)",
+    "q": "What must be absent from the outside of a package during transport?",
+    "correct": "Hazardous material residue",
+    "alternatives": [
+      "An identification number",
+      "An intact protective finish"
+    ],
+    "why": "Check the outside as well as the closure. Residue can expose people handling the package."
+  },
+  {
+    "id": "E189",
+    "topic": "L",
+    "ref": "177.837(a)",
+    "q": "When does the Class 3 loading rule allow the cargo tank truck’s engine to run?",
+    "correct": "When used to operate a pump",
+    "alternatives": [
+      "Whenever the driver stays in the cab",
+      "Whenever the parking brake is set"
+    ],
+    "why": "The exception concerns pump operation. Cab comfort is not a qualifying use."
+  },
+  {
+    "id": "E190",
+    "topic": "L",
+    "ref": "177.837(c)(1)",
+    "q": "When must the required bond be made for open-hole Class 3 cargo tank loading?",
+    "correct": "Before opening a filling hole",
+    "alternatives": [
+      "After the first liquid enters",
+      "After the last hole is closed"
+    ],
+    "why": "Make the electrical connection before opening the tank and maintain it through closure."
+  },
+  {
+    "id": "E191",
+    "topic": "L",
+    "ref": "177.840(a)",
+    "q": "What floor surface is generally required where gas cylinders are loaded?",
+    "correct": "An essentially flat surface",
+    "alternatives": [
+      "A surface sloped toward the door",
+      "A raised edge under each cylinder"
+    ],
+    "why": "A suitable base helps the cylinders stay in position. Secure them as required."
+  },
+  {
+    "id": "E192",
+    "topic": "L",
+    "ref": "177.840(a)",
+    "q": "How may a vehicle without a floor or platform support gas cylinders under the rack provision?",
+    "correct": "Suitable racks with means to secure them",
+    "alternatives": [
+      "Loose chains alone across the frame",
+      "A tarp hung between frame rails"
+    ],
+    "why": "The rack supports the cylinders and must allow them to be secured."
+  },
+  {
+    "id": "E193",
+    "topic": "L",
+    "ref": "177.842(d)",
+    "q": "How must radioactive packages be held for normal transport?",
+    "correct": "Blocked and braced against changing position",
+    "alternatives": [
+      "Loose enough to move between stops",
+      "Supported by other loose freight"
+    ],
+    "why": "Movement can undo the planned separation from occupied areas."
+  },
+  {
+    "id": "E194",
+    "topic": "L",
+    "ref": "177.848(b)",
+    "q": "A loaded vehicle will travel aboard a ship other than a ferry. Which extra segregation rule applies?",
+    "correct": "The vessel rule in §176.83(b)",
+    "alternatives": [
+      "Only the highway table",
+      "Only the passenger aircraft limit"
+    ],
+    "why": "The sea leg brings vessel stowage and segregation requirements."
+  },
+  {
+    "id": "E195",
+    "topic": "L",
+    "ref": "177.848(c)",
+    "q": "Why separate a cyanide load from acid when a mixture would release hydrogen cyanide and no exception applies?",
+    "correct": "Leaks could mix and form poisonous gas",
+    "alternatives": [
+      "The acid would hide the package label",
+      "The two loads use different shipping papers"
+    ],
+    "why": "The restriction addresses the reaction between the contents."
+  },
+  {
+    "id": "E196",
+    "topic": "L",
+    "ref": "177.848(e)(3)",
+    "q": "Absent the special truckload exception, where must Class 8 liquids not be placed relative to Class 5 material?",
+    "correct": "Above or adjacent to it",
+    "alternatives": [
+      "In another vehicle",
+      "In another building"
+    ],
+    "why": "Ordinary leak separation cannot override this placement restriction."
+  },
+  {
+    "id": "E197",
+    "topic": "L",
+    "ref": "177.842(b)",
+    "q": "What guides separation of RADIOACTIVE YELLOW-II packages from continuously occupied areas?",
+    "correct": "The radioactive material distance table",
+    "alternatives": [
+      "The general 25-foot smoking limit",
+      "The minimum railroad stopping distance"
+    ],
+    "why": "Check the applicable radiation separation distance for the shipment."
+  },
+  {
+    "id": "E212",
+    "topic": "D",
+    "ref": "392.82(c)",
+    "q": "Which purpose may qualify for the hand-held telephone emergency exception?",
+    "correct": "Necessary contact with emergency services",
+    "alternatives": [
+      "Confirming a gate code",
+      "Checking a delivery appointment"
+    ],
+    "why": "The exception concerns necessary communication with law enforcement or other emergency services."
+  },
+  {
+    "id": "E213",
+    "topic": "D",
+    "ref": "177.854(a)",
+    "q": "What needs special care when a hazmat truck breaks down on a highway shoulder?",
+    "correct": "Guarding the vehicle and load against hazards",
+    "alternatives": [
+      "Keeping the delivery appointment",
+      "Finishing routine mileage entries"
+    ],
+    "why": "Take protective steps under emergency procedures. This is more than a normal traffic stop."
+  },
+  {
+    "id": "E214",
+    "topic": "D",
+    "ref": "177.842(e)",
+    "q": "How should people limit time in a vehicle carrying radioactive material?",
+    "correct": "Avoid remaining in it unnecessarily",
+    "alternatives": [
+      "Use it as a routine waiting area",
+      "Stay inside whenever the vehicle is parked"
+    ],
+    "why": "Limit unnecessary time near the shipment while meeting required duties."
+  },
+  {
+    "id": "E221",
+    "topic": "T",
+    "ref": "397.67(b)",
+    "q": "What areas should a covered load with no applicable nonradioactive hazmat route designation generally avoid unless an exception applies?",
+    "correct": "Crowds, tunnels and narrow streets",
+    "alternatives": [
+      "Every divided highway",
+      "All marked truck bypasses"
+    ],
+    "why": "The carrier should reduce exposure to people and confined places on the route."
+  },
+  {
+    "id": "E222",
+    "topic": "T",
+    "ref": "397.67(b)(3)",
+    "q": "What can justify a reasonable emergency routing deviation under this provision?",
+    "correct": "A highway authority’s emergency detour",
+    "alternatives": [
+      "A lower fuel price",
+      "A shorter lunch queue"
+    ],
+    "why": "The reason must fit the exception. Ordinary convenience is insufficient."
+  },
+  {
+    "id": "E223",
+    "topic": "T",
+    "ref": "392.12",
+    "q": "How much space beyond a rail crossing is needed before entering?",
+    "correct": "Space for the entire vehicle to cross without stopping",
+    "alternatives": [
+      "Space for the tractor alone",
+      "Space for the front axle past the rails"
+    ],
+    "why": "Include the trailer when judging the available room."
+  },
+  {
+    "id": "E227",
+    "topic": "E",
+    "ref": "172.602(b)(2)",
+    "q": "Where must the emergency information be usable?",
+    "correct": "Away from the hazardous package",
+    "alternatives": [
+      "Only while standing at the package",
+      "Only inside the sealed container"
+    ],
+    "why": "A responder may have to stay away from the package to avoid exposure."
+  },
+  {
+    "id": "E228",
+    "topic": "E",
+    "ref": "172.602(c)(1)",
+    "q": "How must a highway carrier maintain required emergency response information during the trip?",
+    "correct": "In the same manner as shipping papers",
+    "alternatives": [
+      "Only at the receiving office",
+      "Only in the trailer with the load"
+    ],
+    "why": "The driver and responders need access without entering the cargo area."
+  },
+  {
+    "id": "E230",
+    "topic": "E",
+    "ref": "172.600(c)(2)",
+    "q": "How soon must covered response information be available to government responders at an incident?",
+    "correct": "Immediately",
+    "alternatives": [
+      "Within 12 hours",
+      "Within 30 days"
+    ],
+    "why": "Access to response information cannot wait for the incident reporting deadlines."
+  },
+  {
+    "id": "E231",
+    "topic": "E",
+    "ref": "171.15(b)(1)(ii)",
+    "q": "Which injury directly caused by hazmat triggers the federal immediate notice rule on that basis?",
+    "correct": "An injury requiring hospital admission",
+    "alternatives": [
+      "A minor injury treated only at the scene",
+      "A minor injury requiring only an adhesive bandage"
+    ],
+    "why": "Hospital admission is a listed trigger. Other facts can also require notice."
+  },
+  {
+    "id": "E232",
+    "topic": "E",
+    "ref": "171.15(b)(1)(iii)",
+    "q": "What duration of public evacuation directly caused by hazmat meets the federal time trigger?",
+    "correct": "One hour or longer",
+    "alternatives": [
+      "Any period over five minutes",
+      "Only periods over twelve hours"
+    ],
+    "why": "An hour exactly qualifies. Check for other reportable conditions as well."
+  },
+  {
+    "id": "E233",
+    "topic": "E",
+    "ref": "171.15(b)(1)(iv)",
+    "q": "How long must a major transportation artery be closed directly because of hazmat to meet this particular notice trigger?",
+    "correct": "At least one hour",
+    "alternatives": [
+      "At least six hours",
+      "At least one day"
+    ],
+    "why": "An hour of closure is enough for this condition. Other triggers may apply sooner."
+  },
+  {
+    "id": "E234",
+    "topic": "E",
+    "ref": "171.15(b)(2)",
+    "q": "Which event involving radioactive material is specifically listed for immediate federal notice?",
+    "correct": "Suspected radioactive contamination",
+    "alternatives": [
+      "A routine delivery delay alone",
+      "An approved route change alone"
+    ],
+    "why": "The rule includes suspected contamination. Do not wait for confirmed contamination to recognize the trigger."
+  },
+  {
+    "id": "E235",
+    "topic": "E",
+    "ref": "171.15(a)(6)",
+    "q": "If known, which material details belong in the immediate incident call?",
+    "correct": "Class or division, proper shipping name and quantity",
+    "alternatives": [
+      "Container color, owner and age",
+      "Delivery sequence and freight cost"
+    ],
+    "why": "Report known facts from a safe location. Do not approach a release to gather details."
+  },
+  {
+    "id": "E236",
+    "topic": "E",
+    "ref": "171.15(a)(7)",
+    "q": "What continuing condition should the incident caller describe?",
+    "correct": "Whether life remains in danger at the scene",
+    "alternatives": [
+      "Whether the delivery window remains open",
+      "Whether a replacement truck was ordered"
+    ],
+    "why": "The incident type and ongoing danger help responders understand the situation."
+  },
+  {
+    "id": "E237",
+    "topic": "E",
+    "ref": "171.16(a)",
+    "q": "Which form is used for the required detailed federal hazmat incident report?",
+    "correct": "DOT F 5800.1",
+    "alternatives": [
+      "A driver’s daily log",
+      "A replacement shipping paper"
+    ],
+    "why": "The detailed incident report is a separate federal filing."
+  },
+  {
+    "id": "E238",
+    "topic": "E",
+    "ref": "177.854(b)",
+    "q": "A package starts leaking after loading. What governs how the carrier deals with it?",
+    "correct": "The safest practical option allowed by the transit leak rules",
+    "alternatives": [
+      "The fastest way to finish delivery",
+      "The receiver’s usual returns schedule"
+    ],
+    "why": "Stop affected work, follow emergency procedures and involve qualified personnel. The rule limits what may happen next."
+  },
+  {
+    "id": "E248",
+    "topic": "I",
+    "ref": "177.816(b)(4)",
+    "q": "What must covered tank drivers learn about their cargo?",
+    "correct": "Its properties and hazards",
+    "alternatives": [
+      "Only the customer’s product code",
+      "Only the total tank volume"
+    ],
+    "why": "Different liquids and gases pose different risks even in similar equipment."
+  },
+  {
+    "id": "E249",
+    "topic": "I",
+    "ref": "397.19(b)",
+    "q": "What must a driver do when receiving the required Division 1.1 explosive documents from the carrier?",
+    "correct": "Sign a receipt",
+    "alternatives": [
+      "Return them unopened",
+      "Leave them with the receiver before departure"
+    ],
+    "why": "The receipt documents delivery of required instructions to the driver."
+  },
+  {
+    "id": "E250",
+    "topic": "I",
+    "ref": "397.19(a)(3)",
+    "q": "For Division 1.2 explosives, what instructions must the carrier provide for an accident or delay?",
+    "correct": "Contacts, nature of explosives and emergency precautions",
+    "alternatives": [
+      "Only a list of delivery dates",
+      "Only an equipment repair schedule"
+    ],
+    "why": "Drivers need a way to reach the right people and recognize the special hazards."
+  }
+]

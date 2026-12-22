@@ -1,0 +1,794 @@
+[
+  {
+    "id": "E005",
+    "topic": "R",
+    "ref": "172.702(a)",
+    "q": "Who must make sure each hazmat employee gets the required training?",
+    "correct": "The hazmat employer",
+    "alternatives": [
+      "The state licensing office",
+      "The company receiving the shipment"
+    ],
+    "why": "The employer must ensure training. Holding a driver’s license alone does not cover every hazmat job."
+  },
+  {
+    "id": "E025",
+    "topic": "R",
+    "ref": "172.704(a)(2)",
+    "q": "Which training covers the hazmat tasks an employee actually performs?",
+    "correct": "Function-specific training",
+    "alternatives": [
+      "General awareness training",
+      "Security awareness training"
+    ],
+    "why": "The job determines the rules a worker must learn. General awareness alone cannot teach a specific duty."
+  },
+  {
+    "id": "E044",
+    "topic": "B",
+    "ref": "173.24(e)(1)",
+    "q": "What must a shipper check about a drum lining?",
+    "correct": "Whether it is compatible with the contents",
+    "alternatives": [
+      "Whether its color matches the hazard label",
+      "Whether it has the same thickness as the drum wall"
+    ],
+    "why": "A product can attack a liner. Check the parts that may touch the contents, even on an approved design."
+  },
+  {
+    "id": "E049",
+    "topic": "R",
+    "ref": "172.704(c)(1)",
+    "q": "Under the general initial training rule, how long does a new hazmat employee have to finish training?",
+    "correct": "90 days after employment",
+    "alternatives": [
+      "30 days after employment",
+      "180 days after employment"
+    ],
+    "why": "The deadline is 90 days. Until trained, the worker may perform the function only under the required direct supervision."
+  },
+  {
+    "id": "E050",
+    "topic": "R",
+    "ref": "172.704(c)(2)",
+    "q": "How often must recurrent hazmat employee training generally take place?",
+    "correct": "At least once every three years",
+    "alternatives": [
+      "Only when a CDL expires",
+      "At least once every five years"
+    ],
+    "why": "Use the training cycle, not the license renewal date. Changes in duties or a security plan can require earlier action."
+  },
+  {
+    "id": "E051",
+    "topic": "R",
+    "ref": "172.704(c)(1)(i)",
+    "q": "During the initial training window, who must directly supervise an untrained worker doing a hazmat task?",
+    "correct": "A properly trained and knowledgeable hazmat employee",
+    "alternatives": [
+      "Any driver with a current CDL",
+      "Any senior worker on that shift"
+    ],
+    "why": "The supervisor must know the task and have proper training. Seniority alone does not qualify someone."
+  },
+  {
+    "id": "E052",
+    "topic": "R",
+    "ref": "172.704(a)(3)",
+    "q": "Which training covers accident avoidance and what to do in an emergency?",
+    "correct": "Safety training",
+    "alternatives": [
+      "General awareness training",
+      "Security awareness training"
+    ],
+    "why": "Safety training deals with protection, accident prevention and emergency information."
+  },
+  {
+    "id": "E053",
+    "topic": "R",
+    "ref": "172.704(a)(1)",
+    "q": "Which training introduces the general hazmat rules and how to recognize hazardous materials?",
+    "correct": "General awareness and familiarization",
+    "alternatives": [
+      "In-depth security plan training",
+      "Tank vehicle maneuver training"
+    ],
+    "why": "This is the common foundation. It comes before instruction tailored to particular tasks."
+  },
+  {
+    "id": "E071",
+    "topic": "S",
+    "ref": "172.802(a)",
+    "q": "What must a required hazmat security plan assess?",
+    "correct": "Transport security risks, including site-specific risks",
+    "alternatives": [
+      "Only the cost of damaged cargo",
+      "Only risks while the truck is moving"
+    ],
+    "why": "The plan considers the shipment and facilities involved. Risk can arise before the truck starts moving."
+  },
+  {
+    "id": "E072",
+    "topic": "S",
+    "ref": "172.802(a)(3)",
+    "q": "Which part of a required security plan deals with threats during the trip?",
+    "correct": "En route security",
+    "alternatives": [
+      "Personnel screening",
+      "Package performance testing"
+    ],
+    "why": "En route security follows the shipment, including storage incidental to movement."
+  },
+  {
+    "id": "E073",
+    "topic": "S",
+    "ref": "172.802(a)(2)",
+    "q": "Which plan requirement addresses people gaining access to hazmat shipments without permission?",
+    "correct": "Unauthorized access controls",
+    "alternatives": [
+      "Applicant work history checks alone",
+      "Driver skills testing"
+    ],
+    "why": "Access measures address who can reach the material or vehicle. Personnel checks serve a separate purpose."
+  },
+  {
+    "id": "E074",
+    "topic": "R",
+    "ref": "171.2(a)",
+    "q": "Who has to follow the applicable federal rules for a regulated hazmat function?",
+    "correct": "Each person who performs that function",
+    "alternatives": [
+      "Only the person who owns the cargo",
+      "Only the last carrier to handle it"
+    ],
+    "why": "Responsibility follows the work. Several parties can have duties on one shipment."
+  },
+  {
+    "id": "E075",
+    "topic": "B",
+    "ref": "172.101(i)",
+    "q": "Which table column points you to packaging rules?",
+    "correct": "Column 8",
+    "alternatives": [
+      "Column 4",
+      "Column 6"
+    ],
+    "why": "Column 8 separates exceptions, nonbulk and bulk references. Column 4 gives the ID and column 6 gives label codes."
+  },
+  {
+    "id": "E100",
+    "topic": "R",
+    "ref": "172.704(d)",
+    "q": "Who keeps the required hazmat employee training record?",
+    "correct": "The hazmat employer",
+    "alternatives": [
+      "The driver licensing examiner",
+      "The nearest DOT field office"
+    ],
+    "why": "The employer keeps the record and must make it available to authorized officials on request."
+  },
+  {
+    "id": "E101",
+    "topic": "R",
+    "ref": "172.702(c)",
+    "q": "Who may provide the required employee training?",
+    "correct": "The employer or a public or private training source",
+    "alternatives": [
+      "Only a state CDL examiner",
+      "Only a federal inspector"
+    ],
+    "why": "Outside trainers may teach. The employer remains responsible for ensuring the required training."
+  },
+  {
+    "id": "E102",
+    "topic": "R",
+    "ref": "172.702(d)",
+    "q": "What must an employer ensure after covering required hazmat subjects?",
+    "correct": "Each employee is tested by appropriate means",
+    "alternatives": [
+      "Each employee signs attendance instead of being tested",
+      "Only employees without a CDL are tested"
+    ],
+    "why": "Attendance shows presence. Testing checks what the employee learned."
+  },
+  {
+    "id": "E103",
+    "topic": "R",
+    "ref": "172.704(c)(3)",
+    "q": "What must a new employer obtain to count relevant training from the previous employer?",
+    "correct": "A current training record from that employer",
+    "alternatives": [
+      "A copy of the prior route schedule",
+      "A verbal estimate of course hours"
+    ],
+    "why": "The record supports credit for relevant instruction. New duties may need more training."
+  },
+  {
+    "id": "E104",
+    "topic": "R",
+    "ref": "172.704(c)(1)",
+    "q": "What job event can trigger initial training requirements for a current worker?",
+    "correct": "A change in hazmat job function",
+    "alternatives": [
+      "A change in pay for the same duties",
+      "A change of shift with identical duties"
+    ],
+    "why": "New tasks can bring new rules. Cover them before independent work."
+  },
+  {
+    "id": "E105",
+    "topic": "R",
+    "ref": "172.704(d)",
+    "q": "How long after a worker stops serving as a hazmat employee must the employer keep the required training record?",
+    "correct": "90 days",
+    "alternatives": [
+      "30 days",
+      "60 days"
+    ],
+    "why": "This period follows the end of the hazmat role. It is separate from the recurrent training cycle."
+  },
+  {
+    "id": "E106",
+    "topic": "R",
+    "ref": "172.704(d)(2)",
+    "q": "What training date must appear in an employee’s record?",
+    "correct": "Most recent completion date",
+    "alternatives": [
+      "Next planned class date",
+      "Original application date"
+    ],
+    "why": "The date documents training that actually took place."
+  },
+  {
+    "id": "E107",
+    "topic": "R",
+    "ref": "172.704(d)(3)",
+    "q": "How may a record identify the material used in training?",
+    "correct": "A description, copy or location of the material",
+    "alternatives": [
+      "The classroom number alone",
+      "The total price of the class"
+    ],
+    "why": "Someone reviewing the record needs to tell what was taught."
+  },
+  {
+    "id": "E108",
+    "topic": "R",
+    "ref": "172.704(d)(4)",
+    "q": "Which details about the training provider belong in the employee record?",
+    "correct": "Name and address",
+    "alternatives": [
+      "License plate and unit number",
+      "Course fee and payment date"
+    ],
+    "why": "Identify the person who provided the training so the record can be checked."
+  },
+  {
+    "id": "E109",
+    "topic": "R",
+    "ref": "172.704(d)(5)",
+    "q": "What must the employer’s training record certify?",
+    "correct": "The employee was trained and tested as required",
+    "alternatives": [
+      "The employee has driven in every state",
+      "The employee can teach every hazmat course"
+    ],
+    "why": "The certification concerns the employee’s required training and testing."
+  },
+  {
+    "id": "E110",
+    "topic": "R",
+    "ref": "172.704(b)",
+    "q": "When can other federal workplace training count toward hazmat training?",
+    "correct": "To the extent it covers the required hazmat components",
+    "alternatives": [
+      "Whenever it has a safety title",
+      "Only when taught at a highway terminal"
+    ],
+    "why": "Compare the actual topics. The employer must still cover any gaps."
+  },
+  {
+    "id": "E111",
+    "topic": "R",
+    "ref": "171.2(b)",
+    "q": "Who must meet the offer requirements for a hazardous shipment?",
+    "correct": "Each person offering it for transport",
+    "alternatives": [
+      "Only the final consignee",
+      "Only the driver at delivery"
+    ],
+    "why": "The duty attaches to offering the shipment. It starts before delivery."
+  },
+  {
+    "id": "E113",
+    "topic": "R",
+    "ref": "172.204(d)(1)",
+    "q": "Which person may sign the required shipper’s certification?",
+    "correct": "An employee of the shipper acting for the shipper",
+    "alternatives": [
+      "An unrelated driver passing the dock",
+      "A receiving clerk with no authority from the shipper"
+    ],
+    "why": "The signature must come from the shipper or its agent through an authorized role."
+  },
+  {
+    "id": "E134",
+    "topic": "P",
+    "ref": "172.201(e)",
+    "q": "How long must a person providing a required paper for non-waste hazmat normally keep it after initial carrier acceptance?",
+    "correct": "Two years",
+    "alternatives": [
+      "One year",
+      "Six months"
+    ],
+    "why": "Two years applies to the provider. A carrier receiving the paper has a separate retention rule."
+  },
+  {
+    "id": "E139",
+    "topic": "P",
+    "ref": "172.101(h)",
+    "q": "What do the codes in column 7 of the table point to?",
+    "correct": "Special provisions",
+    "alternatives": [
+      "Shipping paper page numbers",
+      "Emergency phone numbers"
+    ],
+    "why": "Look up each applicable code in §172.102. A code can add limits or conditions."
+  },
+  {
+    "id": "E146",
+    "topic": "M",
+    "ref": "172.407(a)",
+    "q": "What exposure period must a package hazard label withstand under expected transport conditions?",
+    "correct": "30 days",
+    "alternatives": [
+      "7 days",
+      "24 hours"
+    ],
+    "why": "The label must hold up without deterioration or major color change. Even a short trip needs a durable label."
+  },
+  {
+    "id": "E148",
+    "topic": "M",
+    "ref": "172.304(a)(1)",
+    "q": "What does the general marking rule require of the wording on a package?",
+    "correct": "Durable wording in English",
+    "alternatives": [
+      "Temporary notes in any language",
+      "A private inventory code alone"
+    ],
+    "why": "Required markings must last and be readable in English."
+  },
+  {
+    "id": "E149",
+    "topic": "M",
+    "ref": "172.304(a)(2)",
+    "q": "What background should a required package mark have?",
+    "correct": "A sharply contrasting color",
+    "alternatives": [
+      "The same color as the lettering",
+      "A pattern that blends with the letters"
+    ],
+    "why": "Contrast makes the marking easier to read in handling and transit."
+  },
+  {
+    "id": "E150",
+    "topic": "M",
+    "ref": "172.304(a)(3)",
+    "q": "May a strap hide a required package mark?",
+    "correct": "No, the mark must remain clear",
+    "alternatives": [
+      "Yes, if the strap is removable",
+      "Yes, if the driver has the paper"
+    ],
+    "why": "A person handling the box must be able to see its markings without removing attachments."
+  },
+  {
+    "id": "E152",
+    "topic": "M",
+    "ref": "172.312(a)(2)",
+    "q": "What colors are allowed for required package orientation arrows on a suitable contrasting background?",
+    "correct": "Black or red",
+    "alternatives": [
+      "Blue or green",
+      "Orange or yellow"
+    ],
+    "why": "Use black or red arrows on white or another suitable contrasting background."
+  },
+  {
+    "id": "E153",
+    "topic": "M",
+    "ref": "172.312(b)",
+    "q": "For an ordinary liquid hazmat box, why must decorative direction arrows be avoided?",
+    "correct": "They could be mistaken for orientation instructions",
+    "alternatives": [
+      "They change the assigned packing group",
+      "They require a second shipping paper"
+    ],
+    "why": "An arrow on the box should tell handlers which way is up."
+  },
+  {
+    "id": "E159",
+    "topic": "M",
+    "ref": "172.519(a)(1)",
+    "q": "What open-weather exposure period must placard material withstand?",
+    "correct": "30 days",
+    "alternatives": [
+      "48 hours",
+      "10 days"
+    ],
+    "why": "The material must resist weather without deterioration or a major loss of effectiveness."
+  },
+  {
+    "id": "E169",
+    "topic": "B",
+    "ref": "173.24(h)(1)",
+    "q": "Why leave space above a liquid when filling a package?",
+    "correct": "Allow for expansion without leakage or permanent distortion",
+    "alternatives": [
+      "Increase pressure on the closure",
+      "Reduce the required number of labels"
+    ],
+    "why": "Liquid expands as it warms. The unfilled space is called outage or ullage."
+  },
+  {
+    "id": "E171",
+    "topic": "B",
+    "ref": "173.24a(a)(1)",
+    "q": "Which way must inner closures face in a nonbulk combination package of hazardous liquid under the general rule?",
+    "correct": "Upward",
+    "alternatives": [
+      "Toward the outer seam",
+      "Downward"
+    ],
+    "why": "Keeping the closures up helps keep liquid away from the openings."
+  },
+  {
+    "id": "E172",
+    "topic": "B",
+    "ref": "173.25(a)(3)",
+    "q": "For a package that requires orientation markings, which way must its filling holes face inside an overpack?",
+    "correct": "Up",
+    "alternatives": [
+      "Toward the pallet floor",
+      "Toward the nearest side"
+    ],
+    "why": "The outside arrows and the actual position inside must agree."
+  },
+  {
+    "id": "E173",
+    "topic": "B",
+    "ref": "173.25(a)(4)",
+    "q": "What word normally goes outside an overpack when required specification package markings are hidden?",
+    "correct": "OVERPACK",
+    "alternatives": [
+      "SALVAGE",
+      "RESIDUE"
+    ],
+    "why": "The word identifies the grouping. It does not replace required material names or hazard labels."
+  },
+  {
+    "id": "E174",
+    "topic": "B",
+    "ref": "173.24(a)",
+    "q": "Which packagings are generally subject to the basic package safety rules?",
+    "correct": "Both new and reused packagings",
+    "alternatives": [
+      "Only new specification packagings",
+      "Only used bulk tanks"
+    ],
+    "why": "Reuse does not waive basic package safety. Additional rules may govern reuse."
+  },
+  {
+    "id": "E175",
+    "topic": "B",
+    "ref": "172.101(i)",
+    "q": "Which column points to bulk packaging requirements?",
+    "correct": "8C",
+    "alternatives": [
+      "8A",
+      "8B"
+    ],
+    "why": "Column 8C leads to the bulk provision in Part 173. Column 8B is the nonbulk reference."
+  },
+  {
+    "id": "E176",
+    "topic": "B",
+    "ref": "172.101(i)",
+    "q": "Which column points to potential packaging exceptions?",
+    "correct": "8A",
+    "alternatives": [
+      "8B",
+      "8C"
+    ],
+    "why": "A reference directs you to conditions. Read those conditions before relying on an exception."
+  },
+  {
+    "id": "E177",
+    "topic": "B",
+    "ref": "173.24(b)(2)",
+    "q": "What must a package retain through normal transport?",
+    "correct": "Its effectiveness without a substantial loss of protection",
+    "alternatives": [
+      "Precisely its original outside temperature",
+      "Exactly the same internal pressure at every altitude"
+    ],
+    "why": "Changes in pressure or temperature must not substantially reduce the package’s protection."
+  },
+  {
+    "id": "E182",
+    "topic": "L",
+    "ref": "177.834(i)(1)",
+    "q": "Who must make sure cargo tank loading is attended?",
+    "correct": "The person responsible for loading",
+    "alternatives": [
+      "The tank builder",
+      "The receiver at the next stop"
+    ],
+    "why": "The person directing loading must ensure a qualified person attends it."
+  },
+  {
+    "id": "E229",
+    "topic": "E",
+    "ref": "172.602(c)(2)",
+    "q": "When must a transfer facility maintain the required emergency information?",
+    "correct": "Whenever the covered material is present during transport",
+    "alternatives": [
+      "Only during business hours",
+      "Only after a leak begins"
+    ],
+    "why": "A transfer stop can still be part of transportation."
+  },
+  {
+    "id": "E239",
+    "topic": "S",
+    "ref": "172.802(a)(1)",
+    "q": "Which security plan element includes checking information from job applicants for covered positions?",
+    "correct": "Personnel security",
+    "alternatives": [
+      "En route security",
+      "Package inspection"
+    ],
+    "why": "The checks concern people hired for access and handling roles. Employment and privacy protections still apply."
+  },
+  {
+    "id": "E240",
+    "topic": "S",
+    "ref": "172.802(b)(1)",
+    "q": "How must a required plan identify the senior official responsible for its overall development and use?",
+    "correct": "By job title",
+    "alternatives": [
+      "By truck number",
+      "By personal initials alone"
+    ],
+    "why": "A job title identifies the responsible management role even when personnel change."
+  },
+  {
+    "id": "E241",
+    "topic": "S",
+    "ref": "172.802(b)(2)",
+    "q": "How must a plan assign its security duties?",
+    "correct": "By responsible position or department",
+    "alternatives": [
+      "Only by vehicle class",
+      "Only by freight category"
+    ],
+    "why": "Workers need to know their roles and how they will be notified when specific steps apply."
+  },
+  {
+    "id": "E242",
+    "topic": "S",
+    "ref": "172.802(c)",
+    "q": "How often must a required security plan be reviewed at minimum?",
+    "correct": "Annually",
+    "alternatives": [
+      "Once every three years",
+      "Only after a theft"
+    ],
+    "why": "Review at least once a year and revise as needed. The training cycle is a separate matter."
+  },
+  {
+    "id": "E243",
+    "topic": "S",
+    "ref": "172.802(d)",
+    "q": "Where must a copy of a required plan be accessible to the company?",
+    "correct": "At or through its principal place of business",
+    "alternatives": [
+      "Only at the final receiver",
+      "Only inside a sealed trailer"
+    ],
+    "why": "A written or electronic copy must be available for authorized oversight."
+  },
+  {
+    "id": "E244",
+    "topic": "S",
+    "ref": "172.704(c)(2)",
+    "q": "When a required plan changes during the training cycle, when is applicable in-depth retraining due?",
+    "correct": "Within 90 days of implementing the revised plan",
+    "alternatives": [
+      "At the next CDL renewal",
+      "Only after the next incident"
+    ],
+    "why": "Use the date the revised plan takes effect. Do not wait for the ordinary three-year cycle."
+  },
+  {
+    "id": "M001",
+    "topic": "R",
+    "ref": "172.704(c)(1)",
+    "q": "A warehouse employee changes to a hazmat loading job on June 1. Training for the new duties is incomplete. What arrangement permits the employee to begin those duties?",
+    "correct": "Direct supervision by a qualified trained employee, with training finished within 90 days of the change",
+    "alternatives": [
+      "Independent work until the next three-year refresher",
+      "Remote availability of a supervisor, with training finished within six months"
+    ],
+    "why": "A change of function triggers the initial training conditions."
+  },
+  {
+    "id": "M002",
+    "topic": "R",
+    "ref": "172.704(c)(3)",
+    "q": "A newly hired driver presents a current training record covering packaged freight but will also perform unfamiliar cargo tank duties. How should the employer use the record?",
+    "correct": "Credit relevant training and address the additional duties",
+    "alternatives": [
+      "Treat the record as covering every new duty",
+      "Reject all previous training solely because the employer changed"
+    ],
+    "why": "Previous training can count only where relevant; new functions still require coverage."
+  },
+  {
+    "id": "M003",
+    "topic": "R",
+    "ref": "172.704(b)",
+    "q": "A driver completed workplace chemical safety training that did not cover transportation paperwork. How should the employer handle that training?",
+    "correct": "Credit overlapping content and provide the missing transportation training",
+    "alternatives": [
+      "Count it as complete hazmat training",
+      "Repeat only the workplace chemical safety portion"
+    ],
+    "why": "Other programs can satisfy overlapping requirements, not missing components."
+  },
+  {
+    "id": "M004",
+    "topic": "R",
+    "ref": "172.704(c)(4)",
+    "q": "A trainee makes a regulated loading error during the initial training period. The employer argues that compliance is not required until training ends. Which statement is correct?",
+    "correct": "The employer remains responsible for compliance during training",
+    "alternatives": [
+      "Compliance begins on the training completion date",
+      "The trainee alone assumes the employer's compliance duties"
+    ],
+    "why": "The initial training allowance does not suspend employer obligations."
+  },
+  {
+    "id": "M005",
+    "topic": "R",
+    "ref": "172.704(d)",
+    "q": "A driver leaves hazmat duties and the company plans to destroy the current training record the next day. What should it do instead?",
+    "correct": "Keep the required record for another 90 days",
+    "alternatives": [
+      "Destroy it once the final paycheck is issued",
+      "Keep only the driver's CDL number"
+    ],
+    "why": "The retention period continues after hazmat employment ends."
+  },
+  {
+    "id": "M011",
+    "topic": "S",
+    "ref": "172.704(c)(2)",
+    "q": "A required security plan is revised one year after a covered driver's last in-depth security training. When must training on the revised plan be completed?",
+    "correct": "Within 90 days after the revised plan is implemented",
+    "alternatives": [
+      "At the next scheduled three-year refresher only",
+      "Before the next annual vehicle registration"
+    ],
+    "why": "A mid-cycle revision triggers an earlier training deadline."
+  },
+  {
+    "id": "M019",
+    "topic": "P",
+    "ref": "172.201(a)(4)",
+    "q": "A shipper adds an internal product reference that does not conflict with the required basic description. Where should it normally appear, absent a specific exception?",
+    "correct": "After the basic description",
+    "alternatives": [
+      "Between the identification number and proper shipping name",
+      "In place of the proper shipping name"
+    ],
+    "why": "Supplementary information normally follows the required description."
+  },
+  {
+    "id": "M023",
+    "topic": "P",
+    "ref": "172.202(a)(5)(ii)",
+    "q": "A damaged package has been placed in authorized salvage packaging for highway transport. The exact remaining amount is unknown. What quantity information is acceptable under the salvage provision?",
+    "correct": "An estimate of the total quantity",
+    "alternatives": [
+      "No quantity information at all",
+      "The original amount stated as exact regardless of loss"
+    ],
+    "why": "The salvage provision allows an estimated quantity."
+  },
+  {
+    "id": "M029",
+    "topic": "H",
+    "ref": "173.120(b)(2)",
+    "q": "A Class 3 liquid with a flash point of 45°C meets no other hazard class definition and will travel only by highway at ambient temperature. What classification option may be available?",
+    "correct": "Reclassification as a combustible liquid",
+    "alternatives": [
+      "Automatic classification as nonhazardous",
+      "Reclassification as a flammable solid"
+    ],
+    "why": "Domestic highway reclassification may apply at flash points of at least 38°C; it does not automatically remove all regulation."
+  },
+  {
+    "id": "M030",
+    "topic": "H",
+    "ref": "173.2a(a)",
+    "q": "A material meets multiple hazard class definitions, is not specifically listed in the Hazardous Materials Table or assigned an articles-containing-hazmat entry, and is subject to the general precedence rule. How should its primary hazard be determined?",
+    "correct": "Apply the regulatory hazard precedence rules",
+    "alternatives": [
+      "Choose the hazard with the lowest class number",
+      "Choose whichever hazard label is already available"
+    ],
+    "why": "The precedence provisions govern classification of unnamed materials with multiple hazards."
+  },
+  {
+    "id": "M032",
+    "topic": "M",
+    "ref": "172.301(d)",
+    "q": "A regulated nonbulk package travels by highway with a transfer between motor carriers, as part of a mixed-consignor shipment. Neither party's name and address appears on it. What is missing?",
+    "correct": "The name and address of the consignor or consignee",
+    "alternatives": [
+      "The driver's home address",
+      "The truck manufacturer's address"
+    ],
+    "why": "Neither the single-carrier highway exception nor the single-consignor-to-single-consignee full-load exception applies."
+  },
+  {
+    "id": "M033",
+    "topic": "M",
+    "ref": "172.406(a)(1)",
+    "q": "A carton has enough space for its hazard label on the same face as the proper shipping name. The label is placed on the opposite face. What placement should be used?",
+    "correct": "Place the label on the face bearing the shipping name, near that name",
+    "alternatives": [
+      "Keep it opposite the shipping name regardless of space",
+      "Place it on a separate shipping document"
+    ],
+    "why": "When package dimensions permit, the label belongs on the shipping-name surface near the name."
+  },
+  {
+    "id": "M034",
+    "topic": "M",
+    "ref": "172.406(c)",
+    "q": "A package needs primary and subsidiary hazard labels. Both fit on one face. The labels are separated by 20 inches. What adjustment is appropriate?",
+    "correct": "Move them within six inches of one another",
+    "alternatives": [
+      "Separate them by at least 24 inches",
+      "Remove the subsidiary label"
+    ],
+    "why": "Required multiple labels must be displayed close together."
+  },
+  {
+    "id": "M036",
+    "topic": "M",
+    "ref": "172.406(d)",
+    "q": "A required hazard label is difficult to distinguish from the package background. What can improve compliant visibility?",
+    "correct": "Use a contrasting background or a dotted or solid outer border",
+    "alternatives": [
+      "Use a smaller label of the same background color",
+      "Replace the label with handwritten hazard text"
+    ],
+    "why": "The prescribed outer border is an alternative to a contrasting background."
+  },
+  {
+    "id": "M049",
+    "topic": "M",
+    "ref": "172.406(a)(1)",
+    "q": "A nonradioactive carton is too small to accommodate its required hazard label on the shipping-name face, but another non-bottom face can accommodate it. Does the same-face rule require enlarging the carton solely for that reason?",
+    "correct": "No, the same-face placement requirement is conditional on package dimensions",
+    "alternatives": [
+      "Yes, labels must always share that face regardless of dimensions",
+      "No, the label may be omitted entirely"
+    ],
+    "why": "The placement rule accounts for available package dimensions; labeling remains required."
+  }
+]

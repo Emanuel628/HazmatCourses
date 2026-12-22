@@ -8,8 +8,8 @@ const engine = runInNewContext(read('src/components/cdl-engine.js')+'\ncdlEngine
 const pool = JSON.parse(read('courses/cdl/easy.json'))
 
 test('CDL Easy blueprint, references and unique questions',()=>{
-  const counts={R:25,H:25,P:25,M:40,B:20,L:30,D:25,T:15,E:25,S:10,I:10}
-  assert.equal(pool.length,250)
+  const counts={"R":4,"H":22,"P":17,"M":24,"B":8,"L":20,"D":22,"T":12,"E":13,"S":1,"I":7}
+  assert.equal(pool.length,150)
   assert.equal(new Set(pool.map(q=>q.id)).size,pool.length)
   assert.equal(new Set(pool.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,pool.length)
   for(const q of pool){
@@ -41,3 +41,8 @@ for(const size of [5,25,50])test('CDL '+size+' question selection and passing bo
     prior=exam
   }
 })
+
+ test('CDL and archived banks preserve unique IDs and prompts',()=>{
+ const banks=['courses/cdl/easy.json','courses/cdl/medium.json','courses/cdl/easy-reserve.json','courses/warehouse/cdl-reuse.json'].map(p=>JSON.parse(read(p)))
+ const all=banks.flat(); assert.equal(new Set(all.map(q=>q.id)).size,all.length); assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length); assert.ok(banks[1].length<=150)
+ })

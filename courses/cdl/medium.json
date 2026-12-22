@@ -1,65 +1,5 @@
 [
   {
-    "id": "M001",
-    "topic": "R",
-    "ref": "172.704(c)(1)",
-    "q": "A warehouse employee changes to a hazmat loading job on June 1. Training for the new duties is incomplete. What arrangement permits the employee to begin those duties?",
-    "correct": "Direct supervision by a qualified trained employee, with training finished within 90 days of the change",
-    "alternatives": [
-      "Independent work until the next three-year refresher",
-      "Remote availability of a supervisor, with training finished within six months"
-    ],
-    "why": "A change of function triggers the initial training conditions."
-  },
-  {
-    "id": "M002",
-    "topic": "R",
-    "ref": "172.704(c)(3)",
-    "q": "A newly hired driver presents a current training record covering packaged freight but will also perform unfamiliar cargo tank duties. How should the employer use the record?",
-    "correct": "Credit relevant training and address the additional duties",
-    "alternatives": [
-      "Treat the record as covering every new duty",
-      "Reject all previous training solely because the employer changed"
-    ],
-    "why": "Previous training can count only where relevant; new functions still require coverage."
-  },
-  {
-    "id": "M003",
-    "topic": "R",
-    "ref": "172.704(b)",
-    "q": "A driver completed workplace chemical safety training that did not cover transportation paperwork. How should the employer handle that training?",
-    "correct": "Credit overlapping content and provide the missing transportation training",
-    "alternatives": [
-      "Count it as complete hazmat training",
-      "Repeat only the workplace chemical safety portion"
-    ],
-    "why": "Other programs can satisfy overlapping requirements, not missing components."
-  },
-  {
-    "id": "M004",
-    "topic": "R",
-    "ref": "172.704(c)(4)",
-    "q": "A trainee makes a regulated loading error during the initial training period. The employer argues that compliance is not required until training ends. Which statement is correct?",
-    "correct": "The employer remains responsible for compliance during training",
-    "alternatives": [
-      "Compliance begins on the training completion date",
-      "The trainee alone assumes the employer's compliance duties"
-    ],
-    "why": "The initial training allowance does not suspend employer obligations."
-  },
-  {
-    "id": "M005",
-    "topic": "R",
-    "ref": "172.704(d)",
-    "q": "A driver leaves hazmat duties and the company plans to destroy the current training record the next day. What should it do instead?",
-    "correct": "Keep the required record for another 90 days",
-    "alternatives": [
-      "Destroy it once the final paycheck is issued",
-      "Keep only the driver's CDL number"
-    ],
-    "why": "The retention period continues after hazmat employment ends."
-  },
-  {
     "id": "M006",
     "topic": "R",
     "ref": "177.816(a)(3)",
@@ -118,18 +58,6 @@
       "Training only if the driver wrote the plan"
     ],
     "why": "Covered employees need plan-specific instruction."
-  },
-  {
-    "id": "M011",
-    "topic": "S",
-    "ref": "172.704(c)(2)",
-    "q": "A required security plan is revised one year after a covered driver's last in-depth security training. When must training on the revised plan be completed?",
-    "correct": "Within 90 days after the revised plan is implemented",
-    "alternatives": [
-      "At the next scheduled three-year refresher only",
-      "Before the next annual vehicle registration"
-    ],
-    "why": "A mid-cycle revision triggers an earlier training deadline."
   },
   {
     "id": "M012",
@@ -216,18 +144,6 @@
     "why": "The single-copy option requires individual shipment records."
   },
   {
-    "id": "M019",
-    "topic": "P",
-    "ref": "172.201(a)(4)",
-    "q": "A shipper adds an internal product reference that does not conflict with the required basic description. Where should it normally appear, absent a specific exception?",
-    "correct": "After the basic description",
-    "alternatives": [
-      "Between the identification number and proper shipping name",
-      "In place of the proper shipping name"
-    ],
-    "why": "Supplementary information normally follows the required description."
-  },
-  {
     "id": "M020",
     "topic": "P",
     "ref": "172.201(c)",
@@ -262,18 +178,6 @@
       "Quantity available on request"
     ],
     "why": "A cylinder count is an allowed indication of quantity."
-  },
-  {
-    "id": "M023",
-    "topic": "P",
-    "ref": "172.202(a)(5)(ii)",
-    "q": "A damaged package has been placed in authorized salvage packaging for highway transport. The exact remaining amount is unknown. What quantity information is acceptable under the salvage provision?",
-    "correct": "An estimate of the total quantity",
-    "alternatives": [
-      "No quantity information at all",
-      "The original amount stated as exact regardless of loss"
-    ],
-    "why": "The salvage provision allows an estimated quantity."
   },
   {
     "id": "M024",
@@ -336,30 +240,6 @@
     "why": "A lower flash point indicates ignition of vapor is possible at a lower test temperature."
   },
   {
-    "id": "M029",
-    "topic": "H",
-    "ref": "173.120(b)(2)",
-    "q": "A Class 3 liquid with a flash point of 45°C meets no other hazard class definition and will travel only by highway at ambient temperature. What classification option may be available?",
-    "correct": "Reclassification as a combustible liquid",
-    "alternatives": [
-      "Automatic classification as nonhazardous",
-      "Reclassification as a flammable solid"
-    ],
-    "why": "Domestic highway reclassification may apply at flash points of at least 38°C; it does not automatically remove all regulation."
-  },
-  {
-    "id": "M030",
-    "topic": "H",
-    "ref": "173.2a(a)",
-    "q": "A material meets multiple hazard class definitions, is not specifically listed in the Hazardous Materials Table or assigned an articles-containing-hazmat entry, and is subject to the general precedence rule. How should its primary hazard be determined?",
-    "correct": "Apply the regulatory hazard precedence rules",
-    "alternatives": [
-      "Choose the hazard with the lowest class number",
-      "Choose whichever hazard label is already available"
-    ],
-    "why": "The precedence provisions govern classification of unnamed materials with multiple hazards."
-  },
-  {
     "id": "M031",
     "topic": "M",
     "ref": "172.301(a)(1)",
@@ -372,42 +252,6 @@
     "why": "The package marking must communicate the shipping name and applicable identification number."
   },
   {
-    "id": "M032",
-    "topic": "M",
-    "ref": "172.301(d)",
-    "q": "A regulated nonbulk package travels by highway with a transfer between motor carriers, as part of a mixed-consignor shipment. Neither party's name and address appears on it. What is missing?",
-    "correct": "The name and address of the consignor or consignee",
-    "alternatives": [
-      "The driver's home address",
-      "The truck manufacturer's address"
-    ],
-    "why": "Neither the single-carrier highway exception nor the single-consignor-to-single-consignee full-load exception applies."
-  },
-  {
-    "id": "M033",
-    "topic": "M",
-    "ref": "172.406(a)(1)",
-    "q": "A carton has enough space for its hazard label on the same face as the proper shipping name. The label is placed on the opposite face. What placement should be used?",
-    "correct": "Place the label on the face bearing the shipping name, near that name",
-    "alternatives": [
-      "Keep it opposite the shipping name regardless of space",
-      "Place it on a separate shipping document"
-    ],
-    "why": "When package dimensions permit, the label belongs on the shipping-name surface near the name."
-  },
-  {
-    "id": "M034",
-    "topic": "M",
-    "ref": "172.406(c)",
-    "q": "A package needs primary and subsidiary hazard labels. Both fit on one face. The labels are separated by 20 inches. What adjustment is appropriate?",
-    "correct": "Move them within six inches of one another",
-    "alternatives": [
-      "Separate them by at least 24 inches",
-      "Remove the subsidiary label"
-    ],
-    "why": "Required multiple labels must be displayed close together."
-  },
-  {
     "id": "M035",
     "topic": "M",
     "ref": "172.406(f)",
@@ -418,18 +262,6 @@
       "Cover the remaining portion to protect it"
     ],
     "why": "Required labels cannot be obscured by attachments."
-  },
-  {
-    "id": "M036",
-    "topic": "M",
-    "ref": "172.406(d)",
-    "q": "A required hazard label is difficult to distinguish from the package background. What can improve compliant visibility?",
-    "correct": "Use a contrasting background or a dotted or solid outer border",
-    "alternatives": [
-      "Use a smaller label of the same background color",
-      "Replace the label with handwritten hazard text"
-    ],
-    "why": "The prescribed outer border is an alternative to a contrasting background."
   },
   {
     "id": "M037",
@@ -574,18 +406,6 @@
       "Add only the driver's name"
     ],
     "why": "A commercial name alone does not replace the required shipping name marking."
-  },
-  {
-    "id": "M049",
-    "topic": "M",
-    "ref": "172.406(a)(1)",
-    "q": "A nonradioactive carton is too small to accommodate its required hazard label on the shipping-name face, but another non-bottom face can accommodate it. Does the same-face rule require enlarging the carton solely for that reason?",
-    "correct": "No, the same-face placement requirement is conditional on package dimensions",
-    "alternatives": [
-      "Yes, labels must always share that face regardless of dimensions",
-      "No, the label may be omitted entirely"
-    ],
-    "why": "The placement rule accounts for available package dimensions; labeling remains required."
   },
   {
     "id": "M050",
