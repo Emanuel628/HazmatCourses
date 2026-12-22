@@ -7,7 +7,7 @@ async function showRoute(event){
  clearTimeout(saveTimer);
  activeRoute=null;
  const hash=location.hash.slice(1)
- if(hash==='student-signout'){demoPortalSessions.delete('student');location.hash='student-login';return}
+ if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
  document.body.toggleAttribute('data-student-session',studentSignedIn);
