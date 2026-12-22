@@ -326,7 +326,7 @@
   {
     "id": "M028",
     "topic": "H",
-    "ref": "173.120(a)",
+    "ref": "173.120(c)(1)",
     "q": "Two ordinary flammable liquids have flash points of 10°C and 40°C. Which can produce an ignitable vapor mixture at a lower temperature under the flash point test conditions?",
     "correct": "The liquid with a flash point of 10°C",
     "alternatives": [
@@ -351,7 +351,7 @@
     "id": "M030",
     "topic": "H",
     "ref": "173.2a(a)",
-    "q": "A material meets multiple hazard class definitions and has no specifically listed name. How should its primary hazard be determined?",
+    "q": "A material meets multiple hazard class definitions, is not specifically listed in the Hazardous Materials Table or assigned an articles-containing-hazmat entry, and is subject to the general precedence rule. How should its primary hazard be determined?",
     "correct": "Apply the regulatory hazard precedence rules",
     "alternatives": [
       "Choose the hazard with the lowest class number",
@@ -375,13 +375,13 @@
     "id": "M032",
     "topic": "M",
     "ref": "172.301(d)",
-    "q": "A fully regulated nonbulk package is transported by highway from one company to another and no marking exception applies. Neither party's address appears on it. What is missing?",
+    "q": "A regulated nonbulk package travels by highway with a transfer between motor carriers, as part of a mixed-consignor shipment. Neither party's name and address appears on it. What is missing?",
     "correct": "The name and address of the consignor or consignee",
     "alternatives": [
       "The driver's home address",
       "The truck manufacturer's address"
     ],
-    "why": "The general marking rule requires identification of at least one shipment party."
+    "why": "Neither the single-carrier highway exception nor the single-consignor-to-single-consignee full-load exception applies."
   },
   {
     "id": "M033",
@@ -410,7 +410,7 @@
   {
     "id": "M035",
     "topic": "M",
-    "ref": "172.406(d)",
+    "ref": "172.406(f)",
     "q": "A hazard label on a package is partly hidden by a shipping pouch. What must be corrected?",
     "correct": "Expose the entire label",
     "alternatives": [
@@ -424,12 +424,12 @@
     "topic": "M",
     "ref": "172.406(d)",
     "q": "A required hazard label is difficult to distinguish from the package background. What can improve compliant visibility?",
-    "correct": "Use a contrasting background or the permitted contrasting outline",
+    "correct": "Use a contrasting background or a dotted or solid outer border",
     "alternatives": [
       "Use a smaller label of the same background color",
       "Replace the label with handwritten hazard text"
     ],
-    "why": "Contrast helps the label remain recognizable against the package."
+    "why": "The prescribed outer border is an alternative to a contrasting background."
   },
   {
     "id": "M037",
@@ -471,7 +471,7 @@
     "id": "M040",
     "topic": "M",
     "ref": "172.504(c)",
-    "q": "A truck carries 300 kg gross of nonbulk Class 3 packages and 200 kg gross of nonbulk Class 8 packages, all fully regulated. Can the driver use the Table 2 weight exception because each class weighs less than 454 kg?",
+    "q": "A truck carries 300 kg gross of nonbulk Class 3 packages and 200 kg gross of nonbulk Class 8 packages, all fully regulated and containing more than residue. Can the driver use the Table 2 weight exception because each class weighs less than 454 kg?",
     "correct": "No, the combined gross weight is 500 kg",
     "alternatives": [
       "Yes, each class is weighed independently for the exception",
@@ -519,13 +519,13 @@
     "id": "M044",
     "topic": "M",
     "ref": "172.504(b)",
-    "q": "A mixed Table 2 nonbulk load includes 1,100 kg gross of Class 8 loaded at one facility. The carrier uses DANGEROUS placards. What additional placard is required for that quantity?",
+    "q": "A mixed Table 2 nonbulk load includes 1,100 kg gross of Class 8 and 200 kg gross of Class 3 loaded at one facility. The carrier uses DANGEROUS placards for the mixed load. Which specific category placard must also be applied?",
     "correct": "CORROSIVE",
     "alternatives": [
       "OXIDIZER",
       "FLAMMABLE SOLID"
     ],
-    "why": "A category reaching 1,000 kg at one loading facility requires its specific placard."
+    "why": "The Class 8 category exceeds the 1,000 kg single-facility threshold; the DANGEROUS placard does not replace that category's required placard."
   },
   {
     "id": "M045",
@@ -537,13 +537,13 @@
       "Yes, whenever the load exceeds 454 kg",
       "Yes, for every nonbulk package"
     ],
-    "why": "Domestic transportation does not require a Class 9 placard; other applicable markings remain required."
+    "why": "Domestic Class 9 transportation does not require a Class 9 placard, but bulk packaging still requires the appropriate identification number display."
   },
   {
     "id": "M046",
     "topic": "M",
-    "ref": "172.504(f)(2)",
-    "q": "A truck carries Division 1.1 and Division 1.2 explosives together, with no other special placarding condition. Which explosive division placard takes precedence?",
+    "ref": "172.504(f)(1)",
+    "q": "A truck lawfully carries Division 1.1 and Division 1.2 explosives together, and both division placards would otherwise be required. Which explosive division placard takes precedence?",
     "correct": "Division 1.1",
     "alternatives": [
       "Division 1.2",
@@ -579,7 +579,7 @@
     "id": "M049",
     "topic": "M",
     "ref": "172.406(a)(1)",
-    "q": "A package is too small to accommodate the required hazard label on its shipping-name face but another face can accommodate it. Does the same-face rule require enlarging the package solely for that reason?",
+    "q": "A nonradioactive carton is too small to accommodate its required hazard label on the shipping-name face, but another non-bottom face can accommodate it. Does the same-face rule require enlarging the carton solely for that reason?",
     "correct": "No, the same-face placement requirement is conditional on package dimensions",
     "alternatives": [
       "Yes, labels must always share that face regardless of dimensions",

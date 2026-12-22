@@ -19,3 +19,6 @@ Direct eCFR text, displayed current through 2026-12-18: §§177.817(a)–(b), 17
 
 ## Batch 2 — M026–M050 — 2026-12-22
 25 original scenario questions: 5 hazard identification, 20 markings/labels/placards. Source pages consulted: 173.120, 173.2a, 172.301, 172.400, 172.406, 172.504 (eCFR snapshots December 16–18, 2026). Exact paragraph text still requires a separate verification pass before release; independent reviewer pending. Mechanical checks passed: 300 unique IDs and normalized prompts, three distinct choices for every new item. No full regression run or public activation.
+
+## Batch 2 second regulatory audit — 2026-12-22
+ChatGPT compared M026–M050 with eCFR text current through 2026-12-18: §§173.120(a)–(c), 173.2a(a), 172.301(a),(d), 172.400(a),(b), 172.406(a),(c),(d),(f), 172.504(a)–(f). Corrected references M028, M035, M046. Clarified scope, exceptions or wording M030, M032, M036, M040, M044, M045, M049. Other 15 items retained. Structural checks across 300 items passed (unique IDs, normalized prompts, three distinct options). Independent human sign-off and full regression remain pending; no public activation.
