@@ -2,12 +2,13 @@
  <div class="learning-heading"><h1>My learning</h1><span><strong data-learner></strong> · Progress shared on this browser</span></div>
  <nav class="learning-sidebar" aria-label="Student workspace">
   <button data-dash-tab="overview" aria-pressed="true">Overview</button>
-  <button data-dash-tab="courses" aria-pressed="false">Courses</button>
-  <button data-dash-tab="records" aria-pressed="false">Records</button>
+  <button data-dash-tab="courses" aria-pressed="false">My Courses</button>
+  <button data-dash-tab="progress" aria-pressed="false">Learning Progress</button>
+  <button data-dash-tab="records" aria-pressed="false">Training Records</button>
+  <a class="learning-browse" href="#student-browse">Browse Courses</a>
  </nav>
  <div class="learning-main">
   <div data-dash-panel="overview">
-   <section class="learning-card"><h2>Explore training</h2><p>Choose courses whenever you are ready, or practice for your CDL Hazmat endorsement for free.</p><a href="#student-onboarding">Browse training</a> · <a href="#cdl-exams">Free practice exams</a></section>
    <section class="learning-hero">
     <strong>DOT / 49 CFR</strong>
     <p data-context></p><h2 data-resume-title></h2>
@@ -16,6 +17,11 @@
     <div class="progress-label"><label for="readingProgress">Reading progress</label><strong data-percent></strong></div>
     <progress id="readingProgress" max="100"></progress>
    </section>
+   <section class="learning-card renewal-card"><h2>Upcoming renewals</h2><p>Keep track of your recurrent training deadlines.</p><div id="student-renewals"></div></section>
+   <section class="learning-card learning-discover"><h2>Expand your qualifications</h2><p>Explore professional hazardous materials and workplace safety training.</p><a class="action" href="#student-browse">Browse available courses</a><p><a href="#cdl-exams">Free CDL practice exams</a></p></section>
+  </div>
+  <div data-dash-panel="progress" hidden>
+   <h2>Learning Progress — 49 CFR</h2>
    <div class="learning-metrics" aria-label="Your progress">
     <div class="metric metric-blue"><span>Pages reviewed</span><strong data-pages></strong><small>Includes lesson recaps</small></div>
     <div class="metric metric-green"><span>Lessons completed</span><strong data-lessons></strong><small>Available lessons</small></div>
