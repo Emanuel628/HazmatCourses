@@ -7,6 +7,12 @@ async function showRoute(event){
  clearTimeout(saveTimer);
  activeRoute=null;
  const hash=location.hash.slice(1)
+ if(hash==='student-signout'){demoPortalSessions.delete('student');location.hash='student-login';return}
+ const studentSignedIn=demoPortalSessions.has('student');
+ document.body.toggleAttribute('data-student-session',studentSignedIn);
+ for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
+ document.querySelector('.learning-sidebar').hidden=studentSignedIn;
+ const studentTabs={'student-dashboard':'overview','student-courses':'courses','student-progress':'progress','student-records':'records'};
  for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;link.hash=demoPortalSessions.has(role)?(role==='employer'?'team':'student-dashboard'):role+'-login'}
  const main=document.querySelector('main')
  let activePage;
@@ -15,7 +21,7 @@ async function showRoute(event){
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
- const target=hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ const target=studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
  if(target.id==='student-onboarding'){
  const browse=hash==='student-browse';
@@ -27,7 +33,7 @@ async function showRoute(event){
  document.querySelector('#student-checkout [data-onboarding-skip]').textContent=browse?'Back to My Learning':'Skip for now';
  document.getElementById('onboarding-back').href=browse?'#student-browse':'#student-onboarding';
  }
- if(target.id==='student-dashboard')renderDashboard()
+ if(target.id==='student-dashboard'){renderDashboard();if(studentSignedIn||hash!=='student-dashboard')selectStudentPanel(studentTabs[hash]||'overview',null,true)}
  if(target.id==='team')renderTeam()
  if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
@@ -36,7 +42,7 @@ async function showRoute(event){
  const heading=(activePage||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
-  if(a.hash==='#'+(hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
+  if(a.hash==='#'+(studentTabs[hash]||hash==='student-browse'?hash:hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);

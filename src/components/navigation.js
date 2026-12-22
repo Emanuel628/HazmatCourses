@@ -13,10 +13,11 @@ function panelControls(root,nav,control,panel,prefix){
  const panels=[...root.querySelectorAll('['+panel+']')]
  const buttons=[...root.querySelectorAll('['+control+']')]
  for(const item of panels)item.id=prefix+item.getAttribute(panel)
- function select(key,trigger){
+ function select(key,trigger,silent=false){
   const active=$id(prefix+key)
   for(const item of panels)item.hidden=item!==active
   for(const b of buttons)if(nav.contains(b))b.setAttribute('aria-pressed',String(b.getAttribute(control)===key))
+  if(silent)return
   if(trigger&&nav.contains(trigger))trigger.focus({preventScroll:true})
   else focusDestination(trigger?.hasAttribute('data-records')?active.querySelector('#practiceHeading'):
    active.querySelector('h2:not(.ed-sr)')||nav.querySelector('[aria-pressed=true]'))
@@ -28,7 +29,7 @@ function panelControls(root,nav,control,panel,prefix){
  }
  return select
 }
-panelControls($id('student-dashboard'),document.querySelector('.learning-sidebar'),'data-dash-tab','data-dash-panel','student-')
+const selectStudentPanel=panelControls($id('student-dashboard'),document.querySelector('.learning-sidebar'),'data-dash-tab','data-dash-panel','student-')
 ;(()=>{
  const menu=$id('siteMenu'),links=$id('siteLinks'),access=$id('displayOptions')
  const mobile=matchMedia('(max-width:62rem)')
