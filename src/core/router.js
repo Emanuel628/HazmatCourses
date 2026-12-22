@@ -15,8 +15,15 @@ async function showRoute(event){
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
- const target=activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ const target=hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
+ if(target.id==='student-onboarding'){
+ const browse=hash==='student-browse';
+ target.querySelector('h1').textContent=browse?'Browse Courses':'Choose your training';
+ target.querySelector('[data-onboarding-skip]').textContent=browse?'Back to My Learning':'Skip for now';
+ target.classList.toggle('catalog-browse',browse);
+ document.getElementById('onboarding-back').href=browse?'#student-browse':'#student-onboarding';
+ }
  if(target.id==='student-dashboard')renderDashboard()
  if(target.id==='team')renderTeam()
  if(target.id==='module-record')renderRecord()
