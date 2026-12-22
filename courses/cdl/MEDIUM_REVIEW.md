@@ -22,3 +22,6 @@ Direct eCFR text, displayed current through 2026-12-18: §§177.817(a)–(b), 17
 
 ## Batch 2 second regulatory audit — 2026-12-22
 ChatGPT compared M026–M050 with eCFR text current through 2026-12-18: §§173.120(a)–(c), 173.2a(a), 172.301(a),(d), 172.400(a),(b), 172.406(a),(c),(d),(f), 172.504(a)–(f). Corrected references M028, M035, M046. Clarified scope, exceptions or wording M030, M032, M036, M040, M044, M045, M049. Other 15 items retained. Structural checks across 300 items passed (unique IDs, normalized prompts, three distinct options). Independent human sign-off and full regression remain pending; no public activation.
+
+## Driver-focused batch M051–M065
+15 scenario items added after relevance triage, bringing active Medium to 50. Editorial review by ChatGPT, 2026-12-22, using cited CFR provisions as reference targets. Current primary-source text and state CDL manual alignment have not been independently retrieved for this batch; second regulatory review required before release. Structural validation: 315 unique IDs and normalized prompts across active and archived banks, three distinct choices per new item. No public activation or full regression claim.

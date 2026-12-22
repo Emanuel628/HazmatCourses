@@ -418,5 +418,185 @@
       "Net liquid volume converted to gallons"
     ],
     "why": "The general weight exception is based on gross weight of the applicable hazardous materials packages."
+  },
+  {
+    "id": "M051",
+    "topic": "D",
+    "ref": "397.15(a)",
+    "q": "At a fuel stop, a driver plans to leave the engine idling while dispensing diesel into a truck subject to Part 397. What should the driver do?",
+    "correct": "Shut off the engine before fueling",
+    "alternatives": [
+      "Leave it running if the parking brake is set",
+      "Leave it running if no cargo is being transferred"
+    ],
+    "why": "Part 397 requires the motor vehicle engine to be shut off during fueling."
+  },
+  {
+    "id": "M052",
+    "topic": "D",
+    "ref": "397.13",
+    "q": "A driver carrying Class 3 flammable liquid sees a coworker smoking 15 feet from the truck. What should the driver tell the coworker?",
+    "correct": "Move outside the 25-foot no-smoking zone before smoking",
+    "alternatives": [
+      "Continue smoking if the trailer doors are closed",
+      "Continue smoking if standing upwind"
+    ],
+    "why": "The smoking restriction applies within 25 feet of a vehicle carrying the specified materials."
+  },
+  {
+    "id": "M053",
+    "topic": "D",
+    "ref": "397.5(d)(2)",
+    "q": "A driver attending a vehicle from outside stands 80 feet away but a building blocks the view of the truck. Does this meet the outside attendance rule?",
+    "correct": "No, the attendant must also have an unobstructed view",
+    "alternatives": [
+      "Yes, distance alone is sufficient",
+      "Yes, if the driver has a mobile phone"
+    ],
+    "why": "Outside attendance requires both proximity within 100 feet and an unobstructed view."
+  },
+  {
+    "id": "M054",
+    "topic": "D",
+    "ref": "397.17(b)",
+    "q": "During a required tire inspection, a driver discovers a flat tire. The delivery point is only two miles away. What should happen?",
+    "correct": "Repair or replace the tire before driving the vehicle",
+    "alternatives": [
+      "Drive slowly to the delivery point",
+      "Continue if the other tires on the axle look sound"
+    ],
+    "why": "A flat, leaking or improperly inflated tire must be corrected before driving."
+  },
+  {
+    "id": "M055",
+    "topic": "T",
+    "ref": "392.10(a)",
+    "q": "A placard-required Class 8 truck approaches an ordinary railroad grade crossing with no applicable stop exception. Where should the driver stop?",
+    "correct": "Between 15 and 50 feet from the nearest rail",
+    "alternatives": [
+      "Between 5 and 10 feet from the nearest rail",
+      "Between 60 and 100 feet from the nearest rail"
+    ],
+    "why": "The federal railroad stopping rule specifies 15 to 50 feet from the nearest rail."
+  },
+  {
+    "id": "M056",
+    "topic": "T",
+    "ref": "392.10(a)",
+    "q": "After making a required railroad stop, a driver determines that crossing is safe. The driver expects to need a gear change on the tracks. What should the driver do?",
+    "correct": "Select a gear before crossing that permits crossing without shifting",
+    "alternatives": [
+      "Shift gears while crossing to maintain speed",
+      "Coast across in neutral"
+    ],
+    "why": "The driver must cross in a gear that permits completing the crossing without changing gears."
+  },
+  {
+    "id": "M057",
+    "topic": "T",
+    "ref": "392.12",
+    "q": "Traffic is backed up beyond a railroad crossing. The driver can enter the crossing but the trailer would remain on the tracks if traffic stops. What should the driver do?",
+    "correct": "Wait until sufficient space exists beyond the tracks for the entire vehicle",
+    "alternatives": [
+      "Enter if no train is visible",
+      "Follow the vehicle ahead onto the crossing"
+    ],
+    "why": "A commercial vehicle must not enter unless sufficient space exists to drive completely through without stopping."
+  },
+  {
+    "id": "M058",
+    "topic": "L",
+    "ref": "177.834(a)",
+    "q": "A driver checks a trailer before departure and finds hazardous material cartons free to slide during braking. What must be done?",
+    "correct": "Secure the cartons against shifting under normal transportation conditions",
+    "alternatives": [
+      "Leave them loose if they are stacked below the roof",
+      "Drive at reduced speed instead of securing them"
+    ],
+    "why": "Hazardous material packages must be secured against shifting, including relative motion between packages."
+  },
+  {
+    "id": "M059",
+    "topic": "L",
+    "ref": "177.834(e)",
+    "q": "A driver prepares to unload hazardous material cartons at a dock. The truck is stationary but its parking brake is not set. What should happen before unloading?",
+    "correct": "Set the handbrake and take reasonable precautions against vehicle movement",
+    "alternatives": [
+      "Rely on the transmission alone",
+      "Wait until unloading is finished to set the brake"
+    ],
+    "why": "Loading and unloading require the handbrake to be securely set and reasonable precautions against movement."
+  },
+  {
+    "id": "M060",
+    "topic": "L",
+    "ref": "177.848(e)",
+    "q": "Two hazardous materials have an X at their intersection in the highway segregation table. No exception applies. The shipper proposes placing them at opposite ends of the same trailer. Is this acceptable?",
+    "correct": "No, the X prohibits their transportation together in the same vehicle",
+    "alternatives": [
+      "Yes, if the packages do not touch",
+      "Yes, if both packages are correctly labeled"
+    ],
+    "why": "An X prohibits loading, transporting or storing the indicated materials together under the table rule."
+  },
+  {
+    "id": "M061",
+    "topic": "L",
+    "ref": "177.848(e)",
+    "q": "The highway segregation table shows O for two materials. No exception applies. The driver finds them positioned so leakage from either could mix with the other. What should be done?",
+    "correct": "Separate them so leakage under normal transportation conditions cannot mix",
+    "alternatives": [
+      "Leave them together if both closures are tight",
+      "Remove the subsidiary hazard labels"
+    ],
+    "why": "O requires separation sufficient to prevent commingling in the event of leakage under normal transportation conditions."
+  },
+  {
+    "id": "M062",
+    "topic": "E",
+    "ref": "171.15(b)(1)(ii)",
+    "q": "During transportation, a hazardous material release directly causes an injury requiring hospital admission. Which federal reporting action is triggered?",
+    "correct": "Immediate incident notice under section 171.15",
+    "alternatives": [
+      "Only a routine report at the next vehicle inspection",
+      "No federal notice if the injured person survives"
+    ],
+    "why": "Hospital admission resulting directly from hazardous material is a specified immediate-notice trigger."
+  },
+  {
+    "id": "M063",
+    "topic": "E",
+    "ref": "171.15(a)",
+    "q": "A carrier determines that an incident meets the federal immediate-notice criteria. Dispatch proposes waiting until the next day to call the National Response Center. What is required instead?",
+    "correct": "Notify as soon as practical and no later than 12 hours after the incident",
+    "alternatives": [
+      "Wait up to 24 hours if dispatch is busy",
+      "Wait until the written report is complete"
+    ],
+    "why": "The immediate notice rule requires notification as soon as practical, within 12 hours."
+  },
+  {
+    "id": "M064",
+    "topic": "S",
+    "ref": "172.802(a)(2)",
+    "q": "At a delivery stop, an unidentified person asks to enter a secured hazmat trailer without authorization. What response best supports the unauthorized-access element of the carrier's required security plan?",
+    "correct": "Deny unauthorized access and follow the carrier's security procedures",
+    "alternatives": [
+      "Allow entry if the person knows the destination",
+      "Allow entry if the person promises not to touch packages"
+    ],
+    "why": "The security plan must address unauthorized access to covered hazardous materials; drivers should follow assigned procedures."
+  },
+  {
+    "id": "M065",
+    "topic": "I",
+    "ref": "397.17(c)",
+    "q": "A driver removes an overheated tire and places it a safe distance from the vehicle. The tire has cooled, but the cause of overheating remains unresolved. May the driver resume travel?",
+    "correct": "No, the cause of overheating must be corrected first",
+    "alternatives": [
+      "Yes, once the tire feels cool",
+      "Yes, if the delivery is nearby"
+    ],
+    "why": "The vehicle must not be operated until the cause of overheating is corrected."
   }
 ]
