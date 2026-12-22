@@ -81,3 +81,5 @@ main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-in
 
 /* Center the account chooser within the full main content area. */
 @media screen{main>#account.wrap.page{width:calc(100% - 2rem);max-width:64rem;margin-inline:auto;text-align:center;box-sizing:border-box}main>#account>h1,main>#account>.account-choice-intro{text-align:center;margin-inline:auto}main>#account>.account-choice{width:100%;margin-inline:auto;justify-content:center}main>#account .account-option{text-align:center}}
+
+@media screen{main>.page .account-shell{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;margin:2rem auto;box-sizing:border-box}main>.page .account-shell .account-panel{width:100%;box-sizing:border-box;padding:clamp(1.25rem,4vw,2rem)}main>.page .account-shell .account-form,main>.page .account-shell .account-links{width:100%;max-width:none;margin-inline:auto}}

@@ -1,6 +1,6 @@
-.account-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);max-width:56rem;margin:1.5rem auto;border:1px solid var(--line);border-radius:.75rem}
-.account-aside{background:var(--ink);color:white;padding:2rem;display:grid;align-content:center;gap:1rem;border-radius:.75rem 0 0 .75rem}
-.portal-kicker{color:#ffd279;font-weight:700}
+.account-shell{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;margin:1.5rem auto;border:1px solid var(--line);border-radius:.75rem}
+
+
 .account-panel{min-width:0;padding:1.5rem}
 .account-panel h1{font-size:2rem;margin:0}
 .account-panel p{margin:.75rem 0}
@@ -13,7 +13,7 @@
 .account-links a,.field-help{display:inline-flex;align-items:center;min-height:44px}
 .account-panel small{font-size:.9rem}
 @media(max-width:48rem){
- .account-aside{display:none}
+ 
  .account-shell{grid-template-columns:minmax(0,1fr);max-width:32rem;margin-block:.5rem}
  .account-panel{padding:1rem}
 }
