@@ -3,32 +3,14 @@ const get=id=>document.getElementById(id)
 const engine=cdlEngine()
 const pool=/* EASY_BANK */ []
 const test=get('cdlTest'),results=get('cdlResults')
-const flag=get('cdlFlag'),flags=get('cdlFlags')
-const marked=new Set()
+const flag=get('cdlFlag')
 let bank=[],index=0,answers=[]
 
-function showFlags(){
-  flags.replaceChildren()
-  flags.hidden=!marked.size
-  if(marked.size)flags.append('Review ')
-  for(const i of [...marked].sort((a,b)=>a-b)){
-    const button=document.createElement('button')
-    button.type='button'
-    button.textContent='Question '+(i+1)
-    button.onclick=()=>{index=i;render()}
-    flags.append(button)
-  }
-}
-flag.onchange=()=>{
-  if(flag.checked)marked.add(index)
-  else marked.delete(index)
-  showFlags()
-}
 function render(){
   get('cdlCounter').textContent='Question '+(index+1)+' of '+bank.length
   get('cdlProgress').value=index+1
-  flag.checked=marked.has(index)
   const q=bank[index],f=get('cdlQuestion')
+  flag.href='/question-report?id='+encodeURIComponent(q.id)
   const legend=document.createElement('legend')
   legend.textContent=q.q
   f.replaceChildren(legend)
@@ -57,8 +39,6 @@ function start(){
   get('cdlProgress').max=bank.length
   index=0
   answers=[]
-  marked.clear()
-  showFlags()
   render()
 }
 window.startGuestCdlExam=start

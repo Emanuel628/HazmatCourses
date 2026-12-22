@@ -28,7 +28,7 @@ function cdlEngine(random = Math.random) {
       used.add(item.topic);
       const a = shuffle([item.correct,...item.alternatives]);
       selected.push({...item,topic:topics[item.topic],a,key:a.indexOf(item.correct)});
-      if (used.size===5) used.clear();
+      if (used.size===Object.keys(topics).length) used.clear();
     }
     return selected;
   }

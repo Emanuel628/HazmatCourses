@@ -106,12 +106,15 @@ def check_guest_exam(p):
         questions.append(p.inner_text('#cdlQuestion legend'))
         p.locator('#cdlQuestion input').first.check()
         if number==1:
-            p.check('#cdlFlag')
+            with p.expect_popup() as popup:
+                p.click('#cdlFlag')
+            report=popup.value
+            report.wait_for_selector('textarea')
+            assert report.inner_text('#reportedQuestion')==questions[-1]
+            assert report.locator('textarea').get_attribute('required') is not None
+            report.close()
+            assert p.locator('#cdlQuestion input').first.is_checked()
         if number==2:
-            p.click('#cdlFlags button')
-            assert p.is_checked('#cdlFlag')
-            p.uncheck('#cdlFlag')
-            assert p.is_hidden('#cdlFlags')
             p.click('#cdlNext')
             p.click('#cdlPrev')
             assert p.locator('#cdlQuestion input').first.is_checked()

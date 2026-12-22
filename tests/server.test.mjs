@@ -133,3 +133,11 @@ test('quality registers cover each lesson and module assessment item',()=>{
   }
  }
 })
+
+import {questionReports} from '../src/question-reports.mjs';
+test('question reports validate canonical IDs and send to fixed recipient',async()=>{
+ const sent=[];const env={RESEND_API_KEY:'test',INVITE_FROM:'from@example.com',REPORT_TO:'review@example.com',PUBLIC_ORIGIN:'https://example.com'};
+ const handler=questionReports([{id:'E001',q:'Canonical question?',ref:'173.120'}],env,async(url,req)=>{sent.push(JSON.parse(req.body));return {ok:true}});
+ async function post(id,origin=env.PUBLIC_ORIGIN){let status;await handler({url:'/api/question-reports',method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},async *[Symbol.asyncIterator](){yield new URLSearchParams({id,concern:'This question needs clarification.'}).toString()}},{writeHead(code){status=code;return this},end(){}});return status}
+ assert.equal(await post('unknown'),400);assert.equal(await post('E001','https://other.example.com'),403);assert.equal(await post('E001'),200);assert.equal(sent.length,1);assert.deepEqual(sent[0].to,['review@example.com']);assert.match(sent[0].text,/Canonical question/);
+});

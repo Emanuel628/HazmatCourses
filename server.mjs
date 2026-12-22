@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import { questionReports } from './src/question-reports.mjs';
 import { invitations } from './src/invitations.mjs';
 
 const load = (file, type, compress = false) => {
@@ -25,6 +26,7 @@ for (const entry of readdirSync(new URL('./media/',import.meta.url),{withFileTyp
 const curriculum=JSON.parse(readFileSync(new URL('./courses/ground/curriculum.json',import.meta.url),'utf8'));
 const revision=course.variants.identity.toString().match(/const courseRevision="([a-f0-9]+)"/)[1];
 for(const route of curriculum.groups.flatMap(g=>g.pages))assets.set('/pages/'+revision+'/'+route+'.html',load('./generated/pages/'+route+'.html','text/html; charset=utf-8',true));
+const report=questionReports(JSON.parse(readFileSync(new URL('./courses/cdl/easy.json',import.meta.url),'utf8')));
 const port = Number(process.env.PORT || 3000);
 
 function encoding(header, variants) {
@@ -47,6 +49,7 @@ createServer((req,res)=>{
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(path==='/question-report'||path==='/api/question-reports')return report(req,res);
   if(path==='/api/invitations')return invite(req,res);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
