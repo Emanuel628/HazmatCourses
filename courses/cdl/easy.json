@@ -1353,7 +1353,7 @@
       "Exactly 450 liters",
       "More than 400 liters"
     ],
-    "why": "Use maximum capacity, even if the container is only partly filled. Check special cases in the definition."
+    "why": "For this liquid receptacle, maximum capacity must exceed 450 L (119 gallons), regardless of actual fill level."
   },
   {
     "id": "E167",
@@ -1365,7 +1365,7 @@
       "Maximum net mass of 400 kg and capacity of 500 L",
       "Maximum net mass of 500 kg and capacity of 450 L"
     ],
-    "why": "Both limits must be exceeded. Meeting either limit exactly falls short."
+    "why": "Both maximum net mass and maximum capacity must exceed their respective thresholds: 400 kg (882 pounds) and 450 L (119 gallons)."
   },
   {
     "id": "E178",
@@ -1413,7 +1413,7 @@
       "Any employee at the start only",
       "An inspector after loading"
     ],
-    "why": "Loading needs continuous qualified attendance."
+    "why": "The person responsible for loading must ensure qualified attendance throughout loading. Section 177.834(i)(3) permits specified alternative attendance methods when their conditions are met."
   },
   {
     "id": "E183",
@@ -1425,7 +1425,7 @@
       "Only the tank volume and fill rate",
       "Only the route and delivery time"
     ],
-    "why": "An attendant must understand the hazard and emergency steps. Other qualifications also apply."
+    "why": "The attendant must know the material and emergency procedures. Authorization and means to move the tank are also required unless an applicable remote-monitoring or hose-inspection exception applies."
   },
   {
     "id": "E184",
