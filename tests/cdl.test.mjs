@@ -47,9 +47,9 @@ for(const size of [5,15,35])test('CDL '+size+' question selection and passing bo
  const all=banks.flat(); assert.equal(new Set(all.map(q=>q.id)).size,all.length); assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length); assert.equal(banks[1].length,150); assert.equal(banks[2].length,50)
  })
 
-test('registration CTA retains continuous glow and reduced-motion opt-out',()=>{
+test('registration CTA limits glow to 4.95 seconds and honors reduced motion',()=>{
   const css=read('shared/cdl-exams.css')
-  assert.match(css,/animation:cdl-register-pulse 1\.65s ease-in-out infinite;/)
+  assert.match(css,/animation:cdl-register-pulse 1\.65s ease-in-out 3;/)
   assert.match(css,/prefers-reduced-motion:reduce[^\n]*\.cdl-register-pulse\{animation:none\}/)
   assert.match(read('src/components/cdl-exams.html'),/class="action cdl-register-pulse"/)
 })
