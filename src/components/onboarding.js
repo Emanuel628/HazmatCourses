@@ -7,7 +7,14 @@ function renderOnboarding(){
  const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
  const price=input=>Number(input.dataset.coursePrice||0);
  const total=document.getElementById('onboarding-total');
- if(total)total.textContent=money.format(selected.reduce((sum,input)=>sum+price(input),0));
+ const subtotal=selected.reduce((sum,input)=>sum+price(input),0);
+ const bundle=document.getElementById('onboarding-bundle');
+ const ids=bundle.dataset.bundleCourses.split(',');
+ const bundled=ids.every(id=>selected.some(input=>input.value===id));
+ const discount=bundled?Math.max(0,selected.filter(input=>ids.includes(input.value)).reduce((sum,input)=>sum+price(input),0)-Number(bundle.dataset.bundlePrice)):0;
+ document.getElementById('onboarding-discount').hidden=discount===0;
+ document.getElementById('onboarding-discount-amount').textContent='−'+money.format(discount);
+ if(total)total.textContent=money.format(subtotal-discount);
  if(!selected.length){order.textContent='No courses selected. Return to course selection.';return;}
  for(const input of selected){const row=document.createElement('div');row.className='onboarding-order-row';const name=document.createElement('strong');name.textContent=input.closest('label').querySelector('strong').textContent;const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+name.textContent);remove.addEventListener('click',()=>{input.checked=false;renderOnboarding()});const amount=document.createElement('span');amount.textContent=money.format(price(input));row.append(name,amount,remove);order.append(row);}
 }
