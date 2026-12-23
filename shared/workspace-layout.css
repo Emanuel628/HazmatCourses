@@ -408,3 +408,8 @@ body>header nav a>svg,#student-dashboard :is(button,a)>svg{display:block;flex:no
 #edSaveContactChoice{border:1px solid var(--line);padding:1rem}
 #edBulkPeople label{margin-bottom:.75rem}
 #edAssignmentReview{background:var(--pale);padding:1rem;border-radius:var(--ui-radius,.75rem)}
+
+/* Employer renewal status: text accompanies every color. */
+.ed .ed-renewal.expired,.ed .ed-renewal.urgent{color:#b91c1c}
+.ed .ed-renewal.approaching{color:#854d0e}
+.ed .ed-renewal.upcoming{color:#166534}
