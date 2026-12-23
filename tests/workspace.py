@@ -380,6 +380,31 @@ with sync_playwright() as w:
     p.click('#edImportMap')
     assert 'Unclosed quoted field' in p.inner_text('#edImportStatus')
     p.click('#edImportCancel')
+    from io import BytesIO
+    from zipfile import ZipFile, ZIP_DEFLATED
+    def workbook_fixture(formula=False):
+        buffer=BytesIO()
+        with ZipFile(buffer,'w',ZIP_DEFLATED) as z:
+            z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet r:id="rId1"/></sheets></workbook>')
+            z.writestr('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+            value='<f>1+1</f><v>2</v>' if formula else '<is><t>Excel</t></is>'
+            z.writestr('xl/worksheets/sheet1.xml','<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>First name</t></is></c><c r="B1" t="inlineStr"><is><t>Last name</t></is></c></row><row r="2"><c r="A2" t="inlineStr">'+value+'</c><c r="B2" t="inlineStr"><is><t>Fixture</t></is></c></row></sheetData></worksheet>')
+        return buffer.getvalue()
+    p.click('#edImportContacts')
+    p.set_input_files('#edImportFile',{'name':'fixture.xlsx','mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','buffer':workbook_fixture()})
+    p.click('#edImportMap')
+    p.wait_for_selector('#edImportPreview:visible')
+    p.click('#edImportPreview')
+    assert p.input_value('#edImportPreviewRows input[aria-label="first name for row 2"]')=='Excel'
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edImportConfirm')
+    p.fill('#edContactSearch','Excel Fixture')
+    assert p.locator('#edContactRows tbody tr').count()==1
+    p.click('#edImportContacts')
+    p.set_input_files('#edImportFile',{'name':'formula.xlsx','mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','buffer':workbook_fixture(True)})
+    p.click('#edImportMap')
+    p.wait_for_function("document.getElementById('edImportStatus').textContent.includes('Formula cells')")
+    p.click('#edImportCancel')
 
     assert not errors, errors
     browser.close()
