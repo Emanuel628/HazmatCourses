@@ -1,11 +1,11 @@
-#ground{padding:clamp(1rem,2vw,1.75rem) 0}
+#ground{padding:clamp(1rem,2vw,1.75rem) 0;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto;align-items:start;gap:1rem 1.5rem}
 /* Shared lesson shell: every page uses the same reading axis. */
 #ground article{width:100%;max-width:none;margin-inline:auto;min-width:0}
 #ground article[hidden]{display:none}
 #ground article>.kicker{margin-bottom:.65rem}
 #ground article>p:not(.kicker){color:var(--muted);margin-block:.25rem}
 #ground article>h1{margin-block:.65rem .75rem}
-#ground article>h1+p{margin-bottom:1rem}
+#ground article>h1+p{margin-bottom:1rem;font-size:.875rem;color:var(--muted)}
 #ground article>.copy>h2:first-child{margin-top:1rem}
 #ground h1{max-width:none;font-size:clamp(1.8rem,3vw,2.6rem);text-wrap:wrap}
 #ground figure{margin:1.25rem 0}
@@ -92,7 +92,7 @@
 
 #ground article>.lesson-context{display:block;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted);margin:0 0 .6rem}
 #ground article>.lesson-context:before{display:none}
-#ground article>h1+p{font-size:.875rem;color:var(--muted)}
+
 
 /* Spacing for inline learning controls and regulatory links. */
 #ground .lesson-interaction-options{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem;margin-block:1rem}
@@ -108,7 +108,7 @@
 .work-case input{flex:none;width:1.2rem;height:1.2rem;margin:0}
 .work-case [role=status]:empty{margin:0}
 /* A dedicated rail and reading workspace share a single grid. */
-#ground{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto;align-items:start;gap:1rem 1.5rem}
+
 #ground[hidden]{display:none}
 #ground>.course-rail{grid-column:1;grid-row:1;min-width:0;border:1px solid var(--line);border-radius:.5rem;background:var(--pale)}
 .course-toolbar{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:1px}
