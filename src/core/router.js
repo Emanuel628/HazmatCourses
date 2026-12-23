@@ -6,7 +6,8 @@ async function showRoute(event){
  const sequence=++routeSequence;
  clearTimeout(saveTimer);
  activeRoute=null;
- const hash=location.hash.slice(1)
+ const hash=location.hash.slice(1)||document.body.dataset.publicRoute||'';
+ if(document.body.dataset.publicRoute&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
@@ -48,7 +49,7 @@ async function showRoute(event){
  }
  updateCourseNav(activePage?hash:null);
 
- document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
+ if(!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
  else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}

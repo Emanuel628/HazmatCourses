@@ -1,0 +1,33 @@
+// Public route manifest. The legacy root shell remains compatible with existing links.
+export const publicRoutes = [
+ ['/courses','course-guide','Find my course','Explore hazardous materials, CDL hazmat and forklift training options.'],
+ ['/courses/air','air','IATA / ICAO air training','Explore dangerous goods air transportation training topics and responsibilities.'],
+ ['/courses/sea','sea','IMDG maritime training','Explore packaged dangerous goods transportation by vessel.'],
+ ['/courses/cdl-prep','cdl-prep','CDL Hazmat crash course','Study hazardous materials endorsement knowledge topics.'],
+ ['/courses/cdl-practice','cdl-practice','CDL Hazmat practice exams','Explore practice questions and feedback for hazardous materials endorsement preparation.'],
+ ['/courses/forklift','forklift','Forklift operator theory','Explore forklift safety theory, inspections and load stability.'],
+ ['/employers','employers','Training for teams','Explore hazardous materials training options for employers.'],
+ ['/accessibility','accessibility','Accessibility','Adjust reading and accessibility preferences.'],
+ ['/contact','contact','Contact','Contact Hazmat Courses about training.']
+];
+const escape = value => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function publicOrigin(value){
+ if(!value)return null;
+ const url=new URL(value);
+ if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('PUBLIC_ORIGIN must be an HTTP(S) origin');
+ return url.origin;
+}
+export function publicDocument(shell,entry,origin){
+ const [path,id,title,description]=entry;
+ const marker='<div class="wrap page" id="'+id+'" hidden>';
+ if(!shell.includes(marker))throw Error('Missing public page '+id);
+ const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
+ links.set('home','/');
+ return shell.replace('<div id="home">','<div id="home" hidden>')
+ .replace(marker,marker.replace(' hidden',''))
+ .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
+ .replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
+ .replace(/(src="|url\()media\//g,'$1/media/')
+ .replace('<body>','<body data-public-route="'+id+'">');
+}
