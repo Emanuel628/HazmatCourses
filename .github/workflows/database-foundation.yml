@@ -1,0 +1,39 @@
+name: Database foundation
+on:
+  pull_request:
+    paths:
+      - 'db/**'
+      - '.github/workflows/database-foundation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'db/**'
+      - '.github/workflows/database-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: hazmat_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: ci-only-password
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: hazmat_test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: psql -v ON_ERROR_STOP=1 -f db/migrations/001_identity_contacts.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/tests/tenant_isolation.sql
