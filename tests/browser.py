@@ -98,7 +98,9 @@ def check_navigation(p):
     p.click('header a:is([href="#home"],[href="/"])')
     p.click('#home a[href="/employers"]')
     p.wait_for_selector('#employers:visible')
-    p.click('#employers a[href="#employer-register"]')
+    assert p.locator('body[data-isolated-public]').count()==1
+    assert p.locator('#home, #student-dashboard, #ground').count()==0
+    p.click('#employers a[href="/#employer-register"]')
     p.wait_for_selector('#employer-register:visible')
     employer.click()
     p.click('#employer-login button[type=submit]')
