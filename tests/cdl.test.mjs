@@ -48,7 +48,7 @@ for(const size of [5,15,35])test('CDL '+size+' question selection and passing bo
  })
 
 test('registration CTA limits glow to 4.95 seconds and honors reduced motion',()=>{
-  const css=read('shared/cdl-exams.css')
+  const css=read('shared/public-tail.css')
   assert.match(css,/animation:cdl-register-pulse 1\.65s ease-in-out 3;/)
   assert.match(css,/prefers-reduced-motion:reduce[^\n]*\.cdl-register-pulse\{animation:none\}/)
   assert.match(read('src/components/cdl-exams.html'),/class="action cdl-register-pulse"/)

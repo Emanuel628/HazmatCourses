@@ -1,4 +1,0 @@
-.course-detail{margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:2rem}
-.course-detail p,.course-detail li{max-width:65ch;line-height:1.6;margin-bottom:.75rem}
-.course-detail h2{font-size:1.35rem;margin-block:1rem .5rem}
-.course-detail img{aspect-ratio:16/9;object-fit:cover}
