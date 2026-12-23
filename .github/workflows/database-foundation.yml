@@ -38,4 +38,5 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/001_identity_contacts.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/002_enrollment_requests.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/003_access_delivery.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/migrations/004_payment_orders.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/tests/tenant_isolation.sql
