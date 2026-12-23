@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {newInvitation,tokenDigest,sealPayload,openPayload} from '../src/auth/invitation-crypto.mjs';
+import {deliveryMessage} from '../src/employer/delivery.mjs';
+test('invitation secrets are random and encrypted payloads reject tampering',()=>{
+ const key=randomBytes(32),a=newInvitation(),b=newInvitation();
+ assert.notEqual(a.token,b.token);assert.deepEqual(a.hash,tokenDigest(a.token));
+ const payload={email:'fixture@example.com',token:a.token};
+ const sealed=sealPayload(payload,key,'tenant:entitlement');
+ assert.deepEqual(openPayload(sealed,key,'tenant:entitlement'),payload);
+ assert.equal(sealed.includes(Buffer.from(a.token)),false);
+ assert.throws(()=>openPayload(sealed,key,'other:entitlement'));
+ const changed=Buffer.from(sealed);changed[changed.length-1]^=1;
+ assert.throws(()=>openPayload(changed,key,'tenant:entitlement'));
+ const job={id:'job',entitlement_id:'entitlement',encrypted_payload:sealed};
+ const message=deliveryMessage(job,'tenant',key,'https://example.com');
+ assert.equal(message.idempotencyKey,'job');
+ assert.ok(message.text.includes('/claim#'+a.token));
+ assert.throws(()=>deliveryMessage(job,'tenant',key,'http://example.com'));
+});
