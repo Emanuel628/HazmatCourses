@@ -430,6 +430,28 @@ with sync_playwright() as w:
     assert '1 simulated assignment' in p.inner_text('#edMessage')
     panel('overview')
     assert p.is_disabled('#edRenewals button:has-text("Renewal assigned")')
+    panel('people')
+    p.click('#edContactClear')
+    with p.expect_download() as export:
+        p.click('#edExportContacts')
+    with open(export.value.path(),encoding='utf-8-sig') as f:
+        exported=f.read()
+    assert exported.startswith('"First name","Last name","Email","Department"')
+    assert 'SECRET-SALARY' not in exported
+    panel('settings')
+    p.click('#edDeleteAll')
+    p.fill('#edDeleteAllForm [name=confirmation]','delete')
+    p.click('#edDeleteAllForm button[type=submit]')
+    assert 'Type DELETE exactly' in p.inner_text('#edDeleteAllStatus')
+    p.fill('#edDeleteAllForm [name=confirmation]','DELETE')
+    before=p.evaluate("localStorage.getItem('employer-demo-v1')")
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edDeleteAllForm button[type=submit]')
+    assert 'Training records retained' in p.inner_text('#edDeleteAllStatus')
+    assert before==p.evaluate("localStorage.getItem('employer-demo-v1')")
+    panel('people')
+    assert '0 contacts' in p.inner_text('#edContactCount')
+    assert p.locator('#edDirectory tbody tr').count()>0
     assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')

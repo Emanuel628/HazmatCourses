@@ -69,6 +69,7 @@
     <button class="ed-primary">Save contact</button><button type="button" id="edCancelContact">Cancel</button>
    </form>
    <div class="ed-line"><span id="edContactCount" role="status"></span><span id="edSelectionCount"></span><button type="button" id="edClearSelection" hidden>Clear selection</button><button type="button" id="edAssignSelected" hidden>Assign training</button><button type="button" id="edDeleteContacts" hidden>Delete selected</button></div>
+   <button type="button" id="edExportContacts">Export displayed contacts (CSV)</button>
    <div id="edContactRows"></div>
    <p id="edDirectoryStatus" role="status"></p>
   </section>
@@ -78,7 +79,7 @@
    <details id="edFilters"><summary>Filters</summary><div class="ed-fields"><label>Course<select id="edCourse"><option value="">All courses</option></select></label>
    <label data-demo>Department<select id="edTrainingDepartment"><option value="">All departments</option></select></label><label data-demo>Location<select id="edTrainingLocation"><option value="">All locations</option></select></label><label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label></div></details>
   </div>
-  <p id="edResults" role="status"></p><button id="edClear" hidden>Clear filters</button><div id="edDirectory"></div>
+  <p id="edResults" role="status"></p><button data-demo type="button" id="edExportTraining">Export displayed training records (CSV)</button><button id="edClear" hidden>Clear filters</button><div id="edDirectory"></div>
   <section id="edHistory" class="ed-box" hidden><div class="ed-line"><h3 id="edHistoryTitle">Training history</h3><button type="button" id="edHistoryClose">Close history</button></div><p>Illustrative course records, not employer certification.</p><div id="edHistoryRows"></div></section>
   <div data-local><h3 id="practiceHeading">Practice records</h3><div id="localRecords"></div></div>
   <details id="contactEditor" data-local class="contacts">
@@ -141,6 +142,7 @@
   </form>
 
   <p id="edSaved" role="status"></p>
+  <section data-demo class="ed-box"><h3>Data management</h3><p>Delete all reusable fictional contacts for this session. Training records, certificates, purchases and account settings remain unchanged. This cannot be undone within the session.</p><p id="edDeleteCount"></p><button type="button" id="edDeleteAll">DELETE ALL ENTRIES</button><form id="edDeleteAllForm" hidden><label>Type DELETE to confirm<input name="confirmation" autocomplete="off" required></label><button type="submit">Permanently delete fictional contacts</button><button type="button" id="edDeleteAllCancel">Cancel</button></form><p id="edDeleteAllStatus" role="status"></p><p>Production deletion will require recent password verification. No real employee data is supported here.</p></section>
  </section>
  <dialog id="edDialog" aria-labelledby="edDocTitle">
   <div id="edPaper"></div>
