@@ -146,13 +146,18 @@ test('question reports validate canonical IDs and send to fixed recipient',async
 
 
 test('public routes expose their own visible content and metadata',async()=>{
- const {publicRoutes}=await import('../src/public-routes.mjs');
+ const {publicRoutes,isolatedPublicIds}=await import('../src/public-routes.mjs');
  for(const [path,id,title,description] of publicRoutes){
   const response=await fetch(base+path);assert.equal(response.status,200,path);
   const html=await response.text();assert.match(html,new RegExp('<div class="wrap(?: page)?" id="'+id+'">'),path);
   assert.ok(html.includes('<title>'+title+' | Hazmat Courses</title>'),path);
   assert.ok(html.includes('content="'+description+'"'),path);
-  assert.ok(html.includes('<div id="home" hidden>'),path);
+  if(isolatedPublicIds.has(id)){
+   assert.match(html,/<body[^>]*data-isolated-public/,path);
+   assert.doesNotMatch(html,/<div[^>]*id="(?:home|ground|student-dashboard|student-checkout|team)"/,path);
+   assert.doesNotMatch(html,/const curriculum=|const trainingCatalog=/,path);
+   assert.ok(Buffer.byteLength(html)<150000,path+' exceeds initial isolation budget');
+  }else assert.ok(html.includes('<div id="home" hidden>'),path);
  }
  const lesson=await (await fetch(base+'/courses/ground')).text();
  assert.match(lesson,/<article data-prerendered="ground"[^>]*>[\s\S]*?What Are Hazardous Materials\?/);
