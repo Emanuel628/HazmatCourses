@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { hashPassword, verifyPassword, validNewPassword } from './passwords.mjs';
 
 // Dependency-injected PostgreSQL pool; never expose this service directly to HTTP.
@@ -49,5 +50,17 @@ export async function accountService(pool) {
       return matches && account?.verified_at ? {accountId:account.id} : null;
     });
   }
-  return Object.freeze({registerEmployer,authenticate});
+  async function reauthenticate(token,password){
+    if(typeof token!=='string'||token.length!==64||!/^[a-f0-9]+$/.test(token)||typeof password!=='string'||Buffer.byteLength(password,'utf8')>1024)return false;
+    return bounded(async()=>{
+      const digest=createHash('sha256').update(token).digest();
+      const result=await pool.query("SELECT a.id,a.password_hash FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[digest]);
+      const account=result.rows[0];
+      const matches=await verifyPassword(password,account?.password_hash??dummy);
+      if(!matches||!account)return false;
+      const updated=await pool.query("UPDATE sessions s SET reauthenticated_at=now(),last_seen_at=now() FROM accounts a WHERE s.token_hash=$1 AND s.account_id=$2 AND a.id=s.account_id AND a.password_hash=$3 AND a.verified_at IS NOT NULL AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes'",[digest,account.id,account.password_hash]);
+      return updated.rowCount===1;
+    });
+  }
+  return Object.freeze({registerEmployer,authenticate,reauthenticate});
 }

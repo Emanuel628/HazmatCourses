@@ -33,3 +33,14 @@ test('bulk deletion rolls back partial matches and requires recent authenticatio
  assert.equal(calls.at(-1)[0],'COMMIT');
  await assert.rejects(service.importContacts(token,[{first:'A',last:'B',location:'Forbidden'}]),/INVALID_IMPORT/);
 });
+
+test('enrollment request never grants paid access and retries reuse the request',async()=>{
+ let saved;const calls=[];
+ const client={async query(sql,params){calls.push(sql);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT id,learner_first'))return {rowCount:saved?1:0,rows:saved?[saved]:[]};if(sql.startsWith('INSERT INTO enrollment_requests')){saved={id:'request',learner_first:params[2],learner_last:params[3],learner_email:params[4],course_key:params[5]};return {rowCount:1,rows:[saved]}}return {rows:[]}},release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64),input={first:'A',last:'B',email:'a@example.com',course:'ground',requestKey:'00000000-0000-4000-8000-000000000001'};
+ assert.deepEqual(await service.requestEnrollment(token,input),{id:'request',paymentRequired:true});
+ assert.deepEqual(await service.requestEnrollment(token,input),{id:'request',paymentRequired:true});
+ await assert.rejects(service.requestEnrollment(token,{...input,first:'C'}),/REQUEST_CONFLICT/);
+ assert.equal(calls.filter(s=>s.startsWith('INSERT INTO enrollment_requests')).length,1);
+ assert.equal(calls.some(s=>s.includes('INSERT INTO training_enrollments')),false);
+});

@@ -111,5 +111,22 @@ export function contactService(pool){
    await audit('contacts.imported',added);return {added,duplicates};
   });
  }
- return Object.freeze({list,create,update,deleteSelected,deleteAll,changeDepartment,importContacts});
+ async function requestEnrollment(token,input){
+  if(!input||Object.keys(input).some(k=>!['first','last','email','course','requestKey'].includes(k))||!uuid(input.requestKey)||input.course!=='ground')throw fail('INVALID_ENROLLMENT');
+  const [first,last,email]=contactInput({first:input.first,last:input.last,email:input.email});
+  if(!email)throw fail('INVALID_ENROLLMENT');
+  return scoped(token,async(c,e)=>{
+   const params=[e,input.requestKey,first,last,email,input.course];
+   const existing=await c.query('SELECT id,learner_first,learner_last,learner_email,course_key FROM enrollment_requests WHERE employer_id=$1 AND request_key=$2',params.slice(0,2));
+   if(existing.rowCount){
+    const row=existing.rows[0];
+    if(row.learner_first!==first||row.learner_last!==last||row.learner_email!==email||row.course_key!==input.course)throw fail('REQUEST_CONFLICT');
+    return {id:row.id,paymentRequired:true};
+   }
+   const result=await c.query('INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING id',params);
+   if(result.rowCount!==1)throw fail('ENROLLMENT_CONFLICT');
+   return {id:result.rows[0].id,paymentRequired:true};
+  });
+ }
+ return Object.freeze({list,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
 }
