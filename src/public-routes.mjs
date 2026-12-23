@@ -41,3 +41,16 @@ export function homepageDocument(shell,origin){
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
 }
+
+export const isolatedPublicIds=new Set(['contact','employers','accessibility']);
+export function isolatedPublicDocument(document,entry,origin){
+ const [path,id,title,description]=entry;
+ const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
+ links.set('home','/');
+ return document
+ .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
+ .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/#'+route)+'"')
+ .replace(/(src="|url\()media\//g,'$1/media/')
+ .replace('<body data-isolated-public','<body data-public-route="'+id+'" data-isolated-public');
+}
