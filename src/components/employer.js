@@ -561,6 +561,23 @@ const renderEmployer=(()=>{
   render()
  }
  $id('edMode').onchange=switchMode
+ function renewalDays(due,asOf){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due||''))return null
+  const value=Date.parse(due)
+  if(!Number.isFinite(value)||new Date(value).toISOString().slice(0,10)!==due)return null
+  return (value-Date.parse(asOf))/86400000
+ }
+ function renewalBand(days){
+  return days===null?'Date unavailable':days<0?'Expired':days<=15?'Urgent':days<=30?'Approaching':days<=60?'Upcoming':'Later'
+ }
+ function renewalAssignment(r){
+  const contact=recordContact(r)
+  if(!contact){$id('edRenewalStatus').textContent='The reusable contact is unavailable. Add or identify the employee before assigning training.';return}
+  clearBulk();enrollment.reset();chooseContact(contact);fields.course.value=r.course
+  renewalTarget={personId:r.personId,course:r.course,due:r.due}
+  $id('edMessage').textContent='Simulated renewal for '+r.name+'. Confirm the email address before reviewing.'
+  show('assign',$id('edRenewals'))
+ }
  function render(){
   const company=isLocal()?local.company():state.company
   root.querySelector('[data-company]').textContent=company
@@ -572,14 +589,14 @@ const renderEmployer=(()=>{
   if(isLocal()){certificates();return local.render()}
   const list=rows()
   const open=list.filter(r=>r.progress<100)
-  const due=sampleAwards.filter(r=>r.progress===100&&r.due>=snapshot&&Date.parse(r.due)-Date.parse(snapshot)<=60*86400000)
+  const due=sampleAwards.filter(r=>r.progress===100&&renewalDays(r.due,snapshot)!==null&&renewalDays(r.due,snapshot)<=60).sort((a,b)=>a.due.localeCompare(b.due))
   const waiting=open.filter(r=>!r.progress).length
 
   const metrics=[
    ['Enrolled employees',unique(list).length,'Across all courses'],
    ['Completed training',list.length-open.length,'Completed enrollments'],
    ['Outstanding training',open.length,(open.length-waiting)+' started · '+waiting+' not started'],
-   ['Upcoming renewals',due.length,'Within 60 days']
+   ['Renewals requiring attention',due.length,'Overdue or within 60 days']
   ]
   showMetrics(metrics)
   const attention=$id('edAttention')
@@ -592,8 +609,12 @@ const renderEmployer=(()=>{
   employeeTable('edSample',list.slice(0,4))
   $id('edRenewals').replaceChildren(...due.map(r=>{
    const item=node('div','')
-   const days=(Date.parse(r.due)-Date.parse(snapshot))/86400000
-   item.append(node('strong',r.name+' — '+(r.course==='49 CFR'?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),node('b',days+' days'))
+   const days=renewalDays(r.due,snapshot),band=renewalBand(days)
+   const badge=node('b',band+' · '+(days<0?Math.abs(days)+' days overdue':days===0?'Due today':days+' days'))
+   badge.className='ed-renewal '+band.toLowerCase()
+   const assigned=state.orders.some(o=>o.personId===r.personId&&o.course===r.course&&o.renewalDue===r.due)
+   const action=button(assigned?'Renewal assigned':'Assign renewal',()=>renewalAssignment(r));action.disabled=assigned
+   item.append(node('strong',r.name+' — '+(r.course==='49 CFR'?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),badge,action)
    return item
   }))
   directory()
@@ -604,7 +625,7 @@ const renderEmployer=(()=>{
  }
  const enrollment=$id('edAssign'), fields=enrollment.elements
  const suggestions=$id('edNameSuggestions')
- let matches=[],active=-1,bulk=[],pending=null,chosen=null
+ let matches=[],active=-1,bulk=[],pending=null,chosen=null,renewalTarget=null
  function hideSuggestions(){
   suggestions.hidden=true;active=-1
   for(const field of [fields.first,fields.last]){field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')}
@@ -632,7 +653,7 @@ const renderEmployer=(()=>{
   field.setAttribute('aria-expanded',String(!!matches.length))
  }
  for(const field of [fields.first,fields.last]){
-  field.oninput=()=>{chosen=null;fields.email.value='';fields.department.value='';suggest(field)}
+  field.oninput=()=>{chosen=null;renewalTarget=null;fields.email.value='';fields.department.value='';suggest(field)}
   field.onblur=hideSuggestions
   field.onkeydown=e=>{
    if(e.key==='Escape'){hideSuggestions();return}
@@ -645,7 +666,7 @@ const renderEmployer=(()=>{
   }
  }
  function clearBulk(){
-  chosen=null;bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
+  renewalTarget=null;chosen=null;bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
   $id('edEnrollmentPeople').hidden=false
   for(const key of ['first','last','email','department']){fields[key].disabled=false;fields[key].required=key!=='department'}
   resetReview();hideSuggestions()
@@ -682,10 +703,11 @@ const renderEmployer=(()=>{
   if(new Set(resolved.map(c=>c.key)).size!==resolved.length||new Set(resolved.map(c=>c.personId)).size!==resolved.length){
    $id('edMessage').textContent='Remove duplicate employees from this assignment.';return
   }
-  if(resolved.some(c=>rows().some(r=>r.course===course&&(r.personId===c.personId||(!r.personId&&r.name.toLowerCase()===contactName(c).toLowerCase()))))){
+  const renewal=renewalTarget&&resolved.length===1&&resolved[0].personId===renewalTarget.personId&&course===renewalTarget.course?renewalTarget:null
+  if(resolved.some(c=>rows().some(r=>r.course===course&&(r.personId===c.personId||(!r.personId&&r.name.toLowerCase()===contactName(c).toLowerCase()))&&(!renewal||r.progress<100)))){
    $id('edMessage').textContent='An employee is already enrolled in that course.';return
   }
-  pending={people:resolved,course,fresh}
+  pending={people:resolved,course,fresh,renewal}
   $id('edSaveContactChoice').hidden=!fresh.length
   $id('edAssignmentReview').textContent=people.map(c=>contactName(c)+' ('+c.email+')').join('; ')+' — '+course+' — simulated payment only.'
   $id('edAssignmentReview').hidden=false;$id('edConfirmAssignment').hidden=false
@@ -693,9 +715,9 @@ const renderEmployer=(()=>{
  }
  $id('edConfirmAssignment').onclick=()=>{
   if(!pending)return
-  const {people,course,fresh}=pending
+  const {people,course,fresh,renewal}=pending
   if(fresh.length&&!fields.saveContact.value){$id('edMessage').textContent='Choose whether to save new contacts.';return}
-  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),personId:c.personId,course}))]}))return
+  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),personId:c.personId,course,...(renewal?{renewalDue:renewal.due}:{})}))]}))return
   for(const c of people)sessionIdentities.set(c.key,c.personId)
   if(fields.saveContact.value==='yes')for(const c of people.filter(c=>fresh.some(x=>identityKey(x)===c.key))){
    // A missing email on a selected contact is not silently overwritten.

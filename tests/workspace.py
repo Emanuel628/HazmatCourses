@@ -418,6 +418,18 @@ with sync_playwright() as w:
     p.select_option('#edTrainingDepartment','Warehouse')
     assert p.locator('#edDirectory tbody tr').count()>0
     assert 'Sarah Miller' not in p.inner_text('#edDirectory')
+    panel('overview')
+    assert 'Approaching' in p.inner_text('#edRenewals')
+    assert 'Upcoming' in p.inner_text('#edRenewals')
+    p.click('#edRenewals button:has-text("Assign renewal") >> nth=0')
+    assert p.input_value('#edAssign [name=first]')=='Michael'
+    p.fill('#edAssign [name=email]','renewal-fixture@example.com')
+    p.click('#edReviewAssignment')
+    p.check('#edSaveContactChoice [value=no]')
+    p.click('#edConfirmAssignment')
+    assert '1 simulated assignment' in p.inner_text('#edMessage')
+    panel('overview')
+    assert p.is_disabled('#edRenewals button:has-text("Renewal assigned")')
     assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
