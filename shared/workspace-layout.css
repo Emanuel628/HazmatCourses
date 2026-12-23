@@ -6,7 +6,7 @@
 .ed [hidden]{display:none!important}
 .ed-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .ed-intro,#edNav,.ed-line,.ed-fields{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
-.ed-intro{color:var(--muted)}
+.ed-intro{color:var(--muted);margin:0;margin-inline-end:auto}
 .ed>.ed-line>label{min-width:0;max-width:100%}
 #edMode{display:block}
 #team #edEndorse input[type=checkbox]{display:inline;width:1.3rem;min-height:0}
@@ -26,12 +26,12 @@
 .ed-line{justify-content:space-between}
 
 .ed-grid .ed-box{margin-top:0}
-.ed table{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:1rem}
+.ed table{width:100%;border-collapse:collapse;font-size:.93rem;margin-top:1rem;max-width:70rem;font-variant-numeric:tabular-nums}
 .ed td,.ed th{text-align:left;padding:1rem .55rem;border-bottom:1px solid #dae4ee}
 .ed th{color:#405873;background:#f1f6fb}
 .ed-tag.done{background:#dcf6eb;color:#12573e}
 .ed-tag.started{background:#e5f0ff;color:#174f92}
-.ed-progress{display:flex;align-items:center;gap:.55rem}
+.ed-progress{display:flex;align-items:center;gap:.55rem;justify-content:flex-end}
 .ed-progress progress{width:clamp(3rem,5vw,6rem);height:.8rem;accent-color:#2365af}
 .ed-progress progress[value="100"]{accent-color:#19815d}
 #edRenewals>div{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
@@ -61,11 +61,11 @@
 #edEndorse button:disabled{opacity:.7;cursor:default}
 @media(max-width:70rem){.ed-grid{grid-template-columns:100%}.ed-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cell-key{display:none}
-.ed table{max-width:70rem;font-variant-numeric:tabular-nums}
+
 .ed .numeric{text-align:right}
-.ed-progress{justify-content:flex-end}
+
 .ed>.ed-line{justify-content:flex-start;gap:1rem;margin-block:.75rem}
-.ed-intro{margin:0;margin-inline-end:auto}
+
 .ed .ed-primary{background:var(--accent);color:var(--ink);border-color:#aa730f}
 #team .ed>.ed-line label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:0}
 #team #edMode{width:auto;margin:0}
@@ -149,7 +149,7 @@
 .password-feedback[hidden]{display:none}
 .password-feedback{display:grid;gap:.5rem;font-size:.875rem}
 .password-strength{display:grid;gap:.25rem}
-.password-strength meter{width:100%;height:.65rem}
+.password-strength meter{width:100%;height:.65rem;--strength-color:#cbd5e1;appearance:none;-webkit-appearance:none;background:transparent}
 .password-rules{list-style:none;padding:0;margin:0;display:grid;gap:.2rem}
 .password-rules li:before{content:"○";margin-inline-end:.5rem}
 .password-rules li[data-met=true]:before{content:"✓"}
@@ -158,7 +158,7 @@
 [data-password-match]:empty{display:none}
 
 /* Four password strength levels, with native meter support across browsers. */
-.password-strength meter{--strength-color:#cbd5e1;appearance:none;-webkit-appearance:none;background:transparent}
+
 .password-strength meter[data-level=weak]{--strength-color:#d32f2f}
 .password-strength meter[data-level=fair]{--strength-color:#ed8500}
 .password-strength meter[data-level=good]{--strength-color:#e6c200}
@@ -248,7 +248,7 @@ html[data-size=double] .onboarding-actions:has(#onboarding-next){display:flex;fl
 #onboarding-discount:not([hidden]){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem .75rem;background:#e3f4e9;color:#205d43;border:1px solid #a3cbb1;border-radius:.5rem;padding:.75rem;font-weight:700}
 #onboarding-discount[hidden]{display:none!important}
 #onboarding-discount-amount,#onboarding-total{white-space:nowrap;font-variant-numeric:tabular-nums}
-.onboarding-checkout p:has(>#onboarding-total){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;background:#eaf5ff;border:1px solid #b8d4e9;border-radius:.5rem;padding:.85rem;color:#132b43;font-weight:800;font-size:1.15rem}
+.onboarding-checkout p:has(>#onboarding-total){display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;background:#eaf5ff;border:1px solid #b8d4e9;border-radius:.5rem;padding:.85rem;color:#132b43;font-weight:800;font-size:1.15rem;margin-block:.75rem 1rem}
 .onboarding-checkout .action{width:100%;white-space:normal}
 @media(max-width:55rem){.onboarding-checkout{grid-template-columns:minmax(0,1fr)}.onboarding-checkout .onboarding-box:has(#onboarding-order){grid-row:1}.onboarding-order-row{grid-template-columns:minmax(0,1fr) max-content}.onboarding-order-row>strong{grid-column:1/-1}.onboarding-order-row>span{justify-self:start}.onboarding-order-row>button{justify-self:end}}
 html[data-size=double] .onboarding-order-row{grid-template-columns:minmax(0,1fr) max-content}
@@ -261,7 +261,7 @@ html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 .onboarding-checkout .onboarding-order-row>strong{color:#194e80;font-size:1.08em;font-weight:750;line-height:1.35}
 .onboarding-checkout .onboarding-order-row>span{color:#40566c;font-size:.95em;font-weight:600}
 .onboarding-checkout #onboarding-discount:not([hidden]){margin-block:1rem .75rem}
-.onboarding-checkout p:has(>#onboarding-total){margin-block:.75rem 1rem}
+
 .onboarding-checkout .onboarding-box:has(#onboarding-order)>.action{margin-block:.25rem 0}
 @media(max-width:340px){.onboarding-checkout .onboarding-order-row{padding:.6rem}}
 @media(forced-colors:active){.onboarding-checkout .onboarding-order-row{border-color:CanvasText}}
@@ -276,7 +276,7 @@ html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 .learning-sidebar button[aria-pressed=true]{background:var(--ink);color:white}
 .learning-main{max-width:62rem}
 .learning-hero,.learning-card{padding:clamp(1rem,2vw,2rem);border-radius:.75rem}
-.learning-hero{background:var(--pale)}
+.learning-hero{background:var(--pale);margin-bottom:1rem}
 .learning-card{border:1px solid var(--line);margin-bottom:1rem}
 .learning-main h2{margin:0 0 1rem;font-size:1.4rem;line-height:1.2}
 .learning-main p{margin:.75rem 0;max-width:65ch}
@@ -292,7 +292,7 @@ html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 @media(max-width:32rem){.learning-sidebar button{padding:.5rem;font-size:.94rem}.learning-hero h2{font-size:1.25rem}}
 
 .learning-browse{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .875rem;font-weight:700;color:#194e80}
-.learning-hero{margin-bottom:1rem}
+
 .renewal-card{border-top:4px solid #32658c}
 .renewal-row{border:1px solid #cbd5e1;border-radius:.65rem;padding:1rem;margin-top:.75rem;display:grid;gap:.65rem}
 .renewal-row h3,.renewal-row p{margin:0}
@@ -303,12 +303,12 @@ html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 .learning-discover{background:#eaf5ff;border-color:#b8d4e9}
 .renewal-row .action{justify-self:start;max-width:100%;white-space:normal}
 @media(max-width:32rem){.learning-sidebar{gap:.4rem}.learning-sidebar button,.learning-browse{min-height:44px}.renewal-row .action{width:100%;text-align:center}}
-.certificate-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.certificate-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
 #student-certificate .credential{max-width:1056px;width:100%;padding:0;border:0;margin:0 auto;background:white;box-shadow:0 8px 28px #142b4020;box-sizing:border-box}
 .credential-art{display:block;width:100%;height:auto;font-family:Arial,sans-serif;fill:#142b40}
 .certificate-scroll{overflow-x:auto;padding:12px 0 32px}
 .certificate-preview-note{font-size:.85rem;color:#52677c;margin:12px 0}
-.certificate-actions{margin:12px 0}
+
 #student-certificate{max-width:1200px}
 @media screen and (max-width:600px){#student-certificate .credential{min-width:680px}
 }
@@ -360,11 +360,11 @@ body:has(#student-certificate:not([hidden])) main,#student-certificate:not([hidd
 
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
 body>header .brand,.site-footer .footer-wordmark{font-weight:760;line-height:1.12;letter-spacing:-.035em}
-body>header nav a{display:flex}
+body>header nav a{display:flex;font-weight:600;line-height:1.3}
 #student-dashboard :is(button,a):has(>svg){display:inline-flex}
 body>header nav a,#student-dashboard :is(button,a):has(>svg){align-items:center;gap:.5rem}
 body>header nav a>svg,#student-dashboard :is(button,a)>svg{display:block;flex:none;width:1.125rem;height:1.125rem}
-body>header nav a{font-weight:600;line-height:1.3}
+
 #preparation ul{padding:0;display:flex;flex-wrap:wrap;gap:.55rem;list-style:none}
 #preparation li{background:var(--pale);color:var(--ink);border-left:3px solid var(--accent);padding:.5rem .8rem;border-radius:.35rem;font-weight:600}
 #preparation small{color:var(--muted);font-size:.92rem}

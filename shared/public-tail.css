@@ -63,7 +63,7 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
 .offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.8rem,1.25vw,1.5rem)}
 .offer a{display:flex;flex-direction:column;height:100%;background:white;border:1px solid var(--line);border-radius:.55rem;box-shadow:0 2px 4px #142b4024;text-decoration:none}
 .offer a:hover h3{text-decoration:underline}
-.offer img{width:100%;height:auto;aspect-ratio:2.91;object-fit:cover;border-radius:.5rem .5rem 0 0}
+.offer img{width:100%;height:auto;aspect-ratio:2.91;object-fit:cover;border-radius:.5rem .5rem 0 0;flex:none}
 .subject{padding:.6rem 1rem;gap:.85rem;line-height:1.25;font-size:clamp(.9rem,1vw,1.1rem)}
 .subject h3{margin:0;font-size:clamp(1.1rem,1.3vw,1.45rem);letter-spacing:-.02em;font-weight:820}
 .subject svg{color:#134f8b;stroke-width:1.9}
@@ -141,7 +141,7 @@ html[data-contrast] .public-hero{padding-bottom:0}
 @media(forced-colors:active){.hero-photo,.team-band img{display:none}.public-hero{padding-bottom:0}}
 
 .offer a,.subject{min-width:0}
-.offer img{flex:none}
+
 .offer:nth-child(3) img{object-position:50% 69%}
 .team-band .action span,.availability span,.catalog-title span{font-family:Arial,sans-serif;font-size:1.3rem;line-height:1}
 @media(max-width:62rem){.site-footer .footer-brand{grid-column:1/-1}.site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -282,13 +282,13 @@ body>header #siteLinks a[hidden],#student-dashboard .learning-sidebar[hidden]{di
 #student-dashboard .learning-sidebar{display:none!important}
 
 /* Student overview: distinct learning, renewal and discovery surfaces. */
-#student-dashboard .learning-heading{display:block;margin:0 0 1.5rem}
+#student-dashboard .learning-heading{display:block;margin:0 0 1.25rem}
 #student-dashboard .learning-heading h1{margin:0}
 #student-dashboard .learning-heading p{margin:.45rem 0 0;color:var(--muted)}
 #student-dashboard [data-dash-panel=overview]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.25rem;align-items:stretch}
 #student-dashboard [data-dash-panel=overview]>.learning-hero,#student-dashboard [data-dash-panel=overview]>.renewal-card{grid-column:auto;margin:0}
 #student-dashboard [data-dash-panel=overview]>.learning-discover{grid-column:1/-1;margin:0}
-#student-dashboard .learning-hero{background:linear-gradient(115deg,#142b40,#234d76);color:white;border:0;border-top:4px solid var(--accent);box-shadow:0 4px 14px #142b4020;display:flex;flex-direction:column;align-items:flex-start}
+#student-dashboard .learning-hero{background:linear-gradient(115deg,#142b40,#234d76);color:white;border:0;border-top:4px solid var(--accent);box-shadow:0 4px 14px #142b4020;display:flex;flex-direction:column;align-items:flex-start;position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,2vw,1.65rem)}
 #student-dashboard .learning-course-label{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:.5rem}
 #student-dashboard .learning-course-label span{color:#ffd37e;font-size:.8rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
 #student-dashboard .learning-course-label strong{border:1px solid #ffffff65;border-radius:.3rem;padding:.3rem .6rem;font-size:.85rem}
@@ -299,15 +299,15 @@ body>header #siteLinks a[hidden],#student-dashboard .learning-sidebar[hidden]{di
 #student-dashboard .learning-hero progress::-webkit-progress-bar{background:#ffffff30;border-radius:1rem}
 #student-dashboard .learning-hero progress::-webkit-progress-value{background:#ffb333;border-radius:1rem}
 #student-dashboard .learning-hero progress::-moz-progress-bar{background:#ffb333}
-#student-dashboard .renewal-card{background:#f0f6fb;border:1px solid #c3d6e7;border-top:4px solid #32658c}
+#student-dashboard .renewal-card{border:1px solid #c3d6e7;border-top:4px solid #32658c}
 #student-dashboard .dashboard-section-icon{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.5rem;background:#dceaf6;color:#164f86;flex:none}
 #student-dashboard .dashboard-section-icon svg{width:1.5rem;height:1.5rem}
-#student-dashboard .renewal-card h2{margin:.85rem 0 .5rem}
-#student-dashboard #student-renewals{border-top:1px solid #c3d6e7;margin-top:1rem;padding-top:.5rem}
-#student-dashboard .learning-discover{background:#f7f9fc;border:1px solid var(--line)}
+#student-dashboard .renewal-card h2{margin:.85rem 0 .5rem;font-size:1.15rem}
+#student-dashboard #student-renewals{border-top:1px solid #c3d6e7;margin-top:.65rem;padding-top:.5rem}
+
 #student-dashboard .discover-intro h2{margin:0}
-#student-dashboard .discover-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
-#student-dashboard .discover-options a{display:flex;align-items:center;gap:.8rem;padding:1rem;text-decoration:none;border:1px solid var(--line);background:white;min-width:0}
+#student-dashboard .discover-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.75rem}
+#student-dashboard .discover-options a{display:flex;align-items:center;gap:.8rem;padding:1rem;text-decoration:none;border:1px solid var(--line);background:white;min-width:0;border-radius:var(--ui-radius);box-shadow:0 2px 5px #142b400a}
 #student-dashboard .discover-options a>span:nth-child(2){flex:1;min-width:0}
 #student-dashboard .discover-options small{display:block;font-weight:400;color:var(--muted);margin-top:.3rem}
 #student-dashboard .discover-options a:hover{border-color:#32658c;background:#eaf3fb}
@@ -318,22 +318,22 @@ html[data-contrast] #student-dashboard .learning-hero :is([data-context],[data-n
 
 /* Compact dashboard refinement: reuse existing local storefront photography. */
 body[data-page=workspace]:has(#student-dashboard:not([hidden])){background:#f2f5f9}
-#student-dashboard .learning-heading{margin-bottom:1.25rem}
+
 #student-dashboard .learning-heading h1:after{content:"";display:block;width:2.75rem;height:4px;background:var(--accent);margin-top:.5rem;border-radius:2px}
-#student-dashboard .learning-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,2vw,1.65rem)}
+
 #student-dashboard .dashboard-course-photo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;object-fit:cover;z-index:-2}
 #student-dashboard .learning-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#142b40 12%,#142b40f5 44%,#142b40d9 72%,#142b4099);z-index:-1}
 #student-dashboard .learning-hero h2{max-width:24ch}
 #student-dashboard .renewal-card{background:white;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1rem,2vw,1.65rem);box-shadow:0 3px 10px #142b400a}
 #student-dashboard .renewal-card>p{margin:.25rem 0}
-#student-dashboard #student-renewals{width:100%;margin-top:.65rem;padding-top:.5rem}
+#student-dashboard #student-renewals{width:100%}
 #student-dashboard .renewal-empty{font-weight:750;color:#205d43;margin:.4rem 0}
 #student-dashboard .renewal-empty+p{font-size:.9rem;color:var(--muted);margin:.35rem 0}
 #student-dashboard .renewal-card .renewal-record-link{margin-top:auto;padding:.55rem 0;background:transparent;border:0;color:var(--ui-link);font-weight:700}
 #student-dashboard .learning-discover{background:transparent;border:0;padding:.25rem 0 0}
 #student-dashboard .discover-intro p{margin:.35rem 0}
-#student-dashboard .discover-options{margin-top:.75rem}
-#student-dashboard .discover-options a{border-radius:var(--ui-radius);box-shadow:0 2px 5px #142b400a}
+
+
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#student-dashboard .discover-options a,#student-dashboard .learning-primary{transition:transform 180ms ease,box-shadow 180ms ease}#student-dashboard .discover-options a:hover,#student-dashboard .learning-primary:hover{transform:translateY(-3px);box-shadow:0 5px 12px #142b4024}}
 html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast] #student-dashboard .dashboard-course-photo{display:none}
 @media(forced-colors:active){#student-dashboard .learning-hero:before,#student-dashboard .dashboard-course-photo{display:none}}
@@ -342,7 +342,7 @@ html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast]
 #student-dashboard [data-dash-panel=overview]:not([hidden]){grid-template-columns:minmax(0,4fr) minmax(0,1fr)}
 #student-dashboard [data-dash-panel=overview]:not([hidden])>.learning-hero{grid-column:1;grid-row:1}
 #student-dashboard [data-dash-panel=overview]:not([hidden])>.renewal-card{grid-column:2;grid-row:1;padding:clamp(.85rem,1.2vw,1.25rem);overflow-wrap:anywhere}
-#student-dashboard .renewal-card h2{font-size:1.15rem}
+
 #student-dashboard [data-dash-panel=overview]:not([hidden])>.certificates-card{grid-column:1/-1;grid-row:2;margin:0;display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border-left:4px solid #b47a17;background:white}
 #student-dashboard .certificates-card .dashboard-section-icon{background:#fff0d7;color:#805300}
 #student-dashboard .certificate-content{flex:1;min-width:0}
@@ -406,9 +406,9 @@ main>#cdl-exams.page>h1{margin:0 0 .85rem;line-height:1.2}
 #cdlResults{padding:clamp(1rem,3vw,2rem);border:1px solid var(--line,#ccd9e5);border-top:4px solid var(--accent,#ffb334);border-radius:var(--ui-radius,.625rem);background:white}
 #cdlResults h2{margin:0 0 .75rem}
 #cdlScore{font-weight:700;margin:0 0 1.25rem}
-#cdlReview .cdl-review-item{padding:1.25rem 0}
-#cdlReview .cdl-review-item h3{margin:0 0 .75rem;line-height:1.5}
-#cdlReview .cdl-review-item p{margin:.5rem 0;line-height:1.6}
+
+
+#cdlReview .cdl-review-item p{line-height:1.6}
 #cdlReview a{color:var(--ui-link,#164f86);font-weight:700}
 #cdlResults .cdl-account{border:1px solid var(--line,#ccd9e5);border-radius:.375rem}
 @media(max-width:36rem){#cdlTest .cdl-controls button{min-width:0;flex:1}#cdlQuestion label{padding:.75rem;align-items:flex-start}#cdlQuestion input{margin-top:.2rem}}
