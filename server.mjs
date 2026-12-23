@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { questionReports } from './src/question-reports.mjs';
+import { publicRoutes, publicDocument, publicOrigin } from './src/public-routes.mjs';
 import { invitations } from './src/invitations.mjs';
 
 const load = (file, type, compress = false) => {
@@ -15,6 +16,19 @@ const load = (file, type, compress = false) => {
   return {type, variants};
 };
 const course = load('./Course.html', 'text/html; charset=utf-8', true);
+const origin=publicOrigin(process.env.PUBLIC_ORIGIN);
+const publicPages=new Map();
+const shell=course.variants.identity.toString();
+function documentResource(text,type='text/html; charset=utf-8'){
+ const body=Buffer.from(text);
+ return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
+}
+for(const entry of publicRoutes)publicPages.set(entry[0],documentResource(publicDocument(shell,entry,origin)));
+if(origin){
+ const urls=['/',...publicRoutes.map(entry=>entry[0])];
+ publicPages.set('/sitemap.xml',documentResource('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>','application/xml; charset=utf-8'));
+}
+publicPages.set('/robots.txt',documentResource('User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''),'text/plain; charset=utf-8'));
 const invite=invitations(JSON.parse(course.variants.identity.toString().match(/const trainingCatalog=(.+);/)[1]));
 const assets = new Map();
 const mediaTypes = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
@@ -40,7 +54,7 @@ function encoding(header, variants) {
   const weight = name => weights.get(name) ?? (name==='identity' ? (weights.get('*')===0?0:1) : weights.get('*') ?? 0);
   return ['br','gzip','identity'].filter(name=>variants[name] && weight(name)>0).sort((a,b)=>weight(b)-weight(a))[0];
 }
-for (const resource of [course,...assets.values()]) {
+for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
 createServer((req,res)=>{
@@ -54,14 +68,14 @@ createServer((req,res)=>{
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
   if(path==='/course-revision')return res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end(req.method==='HEAD'?undefined:revision);
-  const resource=path==='/'||path==='/Course.html'?course:assets.get(path);
+  const resource=path==='/'||path==='/Course.html'?course:publicPages.get(path)||assets.get(path);
   if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
   res.setHeader('Vary','Accept-Encoding');
   if(!selected)return res.writeHead(406).end();
   const body=resource.variants[selected],etag=resource.tags[selected];
   res.setHeader('ETag',etag);
-  res.setHeader('Cache-Control',resource===course?'no-store':'public, max-age=3600');
+  res.setHeader('Cache-Control',(resource===course||publicPages.has(path))?'no-store':'public, max-age=3600');
   if(req.headers['if-none-match']?.split(',').some(tag=>tag.trim()==='*'||tag.trim().replace(/^W\//,'')===etag))return res.writeHead(304).end();
   res.setHeader('Content-Type',resource.type);
   res.setHeader('Content-Length',body.length);

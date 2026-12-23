@@ -141,3 +141,17 @@ test('question reports validate canonical IDs and send to fixed recipient',async
  async function post(id,origin=env.PUBLIC_ORIGIN){let status;await handler({url:'/api/question-reports',method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},async *[Symbol.asyncIterator](){yield new URLSearchParams({id,concern:'This question needs clarification.'}).toString()}},{writeHead(code){status=code;return this},end(){}});return status}
  assert.equal(await post('unknown'),400);assert.equal(await post('E001','https://other.example.com'),403);assert.equal(await post('E001'),200);assert.equal(sent.length,1);assert.deepEqual(sent[0].to,['review@example.com']);assert.match(sent[0].text,/Canonical question/);
 });
+
+
+test('public routes expose their own visible content and metadata',async()=>{
+ const {publicRoutes}=await import('../src/public-routes.mjs');
+ for(const [path,id,title,description] of publicRoutes){
+  const response=await fetch(base+path);assert.equal(response.status,200,path);
+  const html=await response.text();assert.ok(html.includes('<div class="wrap page" id="'+id+'">'),path);
+  assert.ok(html.includes('<title>'+title+' | Hazmat Courses</title>'),path);
+  assert.ok(html.includes('content="'+description+'"'),path);
+  assert.ok(html.includes('<div id="home" hidden>'),path);
+ }
+ assert.equal((await fetch(base+'/courses/unknown')).status,404);
+ assert.equal((await fetch(base+'/robots.txt')).status,200);
+});
