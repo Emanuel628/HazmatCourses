@@ -1,10 +1,10 @@
 const bookmark=revisionKey('49-preview-1.1-v2')
 const positions=new Map();
 function savePage(){
- if(!activeRoute||location.hash!=='#'+activeRoute)return;
+ if(!activeRoute||(location.hash.slice(1)||publicPathRoutes[location.pathname])!==activeRoute)return;
  positions.set(activeRoute,scrollY);
  for(const b of pagesByRoute.get(activeRoute).querySelectorAll('button[aria-controls]')){const id=b.getAttribute('aria-controls');if(b.getAttribute('aria-expanded')==='true'||b.getAttribute('aria-pressed')==='true')savedOpen.add(id);else savedOpen.delete(id)}
- if(!writeRecord(bookmark,{hash:location.hash,scroll:scrollY,open:[...savedOpen],positions:Object.fromEntries(positions)}))warnStorage()
+ if(!writeRecord(bookmark,{hash:'#'+activeRoute,scroll:scrollY,open:[...savedOpen],positions:Object.fromEntries(positions)}))warnStorage()
 }
 function toggle(button,active){
  const panel=button.closest('article').querySelector('#'+CSS.escape(button.getAttribute('aria-controls')))

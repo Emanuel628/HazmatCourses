@@ -1,7 +1,7 @@
 // UI-only demo state; never an authentication or authorization boundary.
 const demoPortalSessions=new Set();
 let routeSequence=0,activeRoute=null;
-const publicPathRoutes={'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
+const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
 const publicRouteForLink=a=>publicPathRoutes[a.pathname]&&!a.hash&&a.origin===location.origin?publicPathRoutes[a.pathname]:a.hash.slice(1);
 async function showRoute(event){
  const initialLoad=routeSequence===0;
@@ -25,6 +25,7 @@ async function showRoute(event){
  }
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
+ for(const page of document.querySelectorAll('article[data-prerendered]'))if(page!==activePage)page.remove();
  const target=hash==='student-cdl-exams'?document.getElementById('cdl-exams'):studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
  if(target.id==='student-onboarding'){
@@ -64,7 +65,7 @@ async function showRoute(event){
 }
 let saveTimer
 window.addEventListener('scroll',()=>{
- if(!activeRoute||location.hash!=='#'+activeRoute)return
+ if(!activeRoute||(location.hash.slice(1)||publicPathRoutes[location.pathname])!==activeRoute)return
  positions.set(activeRoute,scrollY)
  clearTimeout(saveTimer)
  saveTimer=setTimeout(savePage,150)

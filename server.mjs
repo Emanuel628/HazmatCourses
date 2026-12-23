@@ -24,7 +24,10 @@ function documentResource(text,type='text/html; charset=utf-8'){
  return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
 }
 publicPages.set('/',documentResource(homepageDocument(shell,origin)));
-for(const entry of publicRoutes)publicPages.set(entry[0],documentResource(publicDocument(shell,entry,origin)));
+// The first lesson ships inside its public page so it is readable without script.
+const prerendered={ground:readFileSync(new URL('./generated/pages/ground.html',import.meta.url),'utf8')
+ .replace(/^<article\b[^>]*>/,tag=>tag.replace(/ hidden(?=[ >])/,'').replace('<article','<article data-prerendered="ground"'))};
+for(const entry of publicRoutes)publicPages.set(entry[0],documentResource(publicDocument(shell,entry,origin,prerendered[entry[1]])));
 if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
  publicPages.set('/sitemap.xml',documentResource('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>','application/xml; charset=utf-8'));
