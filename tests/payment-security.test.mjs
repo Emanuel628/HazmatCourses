@@ -24,3 +24,20 @@ test('already fulfilled payment does not create another entitlement',async()=>{
  const client={query:async(sql)=>{assert.match(sql,/FOR UPDATE/);return {rows:[{...order,status:'paid',stripe_payment_intent_id:session.payment_intent}]}}};
  assert.deepEqual(await fulfillCheckout(client,order,event,session,null),{fulfilled:false});
 });
+
+import {prepareOrder,bindCheckout} from '../src/employer/order-lifecycle.mjs';
+import {applyRefund} from '../src/employer/refunds.mjs';
+test('order creation fails closed without configured course price',async()=>{
+ const client={query:async(sql)=>sql.includes('FROM enrollment_requests')?{rowCount:1,rows:[{course_key:'ground'}]}:{rowCount:0,rows:[]}};
+ await assert.rejects(prepareOrder(client,'tenant','request',new Map()),/Course price unavailable/);
+ await assert.rejects(bindCheckout(client,order,{...session,amount_total:1}),/Checkout mismatch/);
+});
+test('full refund revokes entitlement without deleting training evidence',async()=>{
+ const calls=[],paid={...order,status:'paid',stripe_payment_intent_id:'pi_fixture'};
+ const client={query:async(sql,params)=>{calls.push(sql);return {rowCount:1,rows:[paid]}}};
+ const charge={id:'ch_fixture',livemode:false,payment_intent:'pi_fixture',currency:'usd',amount:35000,amount_refunded:35000,refunded:true};
+ const evt={id:'evt_refund',type:'charge.refunded',livemode:false,data:{object:{id:charge.id}}};
+ assert.deepEqual(await applyRefund(client,paid,evt,charge),{changed:true,status:'refunded'});
+ assert.ok(calls.some(sql=>sql.includes('UPDATE course_entitlements')));
+ assert.ok(calls.every(sql=>!sql.includes('DELETE')));
+});
