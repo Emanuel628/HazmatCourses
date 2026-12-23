@@ -135,20 +135,10 @@ const stylesheetParts=[
  read('shared/program-layout.css'),
  `
 `,
- read('shared/employer.css'),
- `
-`,
- read('shared/accounts.css'),
- read('shared/onboarding.css'),
- read('shared/student.css'),
- read('shared/certificate.css'),
- read('shared/workspace.css'),
- read('shared/identity.css'),
+ read('shared/workspace-layout.css'),
  `@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
 `,
- read('shared/home.css'),
- read('shared/modernization.css'),
- read('shared/cdl-exams.css')
+ read('shared/public-tail.css')
 ];
 const scriptParts=[
  read('src/core/storage.js'),
