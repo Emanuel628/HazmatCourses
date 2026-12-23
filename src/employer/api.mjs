@@ -1,0 +1,60 @@
+import {accountService} from '../auth/accounts.mjs';
+import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
+import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
+import {contactService} from './contacts.mjs';
+const send=(res,status,data)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
+async function body(req){
+ let size=0;const chunks=[];
+ for await(const chunk of req){size+=chunk.length;if(size>262144)throw Object.assign(Error('Body too large'),{code:'BODY_LIMIT'});chunks.push(chunk);}
+ const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Invalid body');
+ return value;
+}
+export async function employerApi(pool,origin){
+ const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
+ const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
+ return async(req,res)=>{
+  try{
+   const url=new URL(req.url,origin),path=url.pathname,token=readSessionCookie(req.headers.cookie);
+   if(!global.consume('all').allowed)return send(res,429,{error:'TRY_LATER'});
+   if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
+   if(path==='/api/employer/login'&&req.method==='POST'){
+    const input=await body(req);
+    if(!limiter.consume('login:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
+    const account=await accounts.authenticate(input.email,input.password);
+    if(!account)return send(res,401,{error:'INVALID_CREDENTIALS'});
+    const next=await sessions.issue(account.accountId);
+    await sessions.revoke(token);
+    res.setHeader('Set-Cookie',sessionCookie(next));return send(res,200,{authenticated:true});
+   }
+   if(path==='/api/employer/logout'&&req.method==='POST'){
+    await sessions.revoke(token);res.setHeader('Set-Cookie',clearSessionCookie());return send(res,200,{authenticated:false});
+   }
+   if(!await sessions.validate(token,{touch:true}))return send(res,401,{error:'UNAUTHENTICATED'});
+   if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));
+   if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+   const input=await body(req);
+   const actions={
+    '/api/employer/contacts':()=>contacts.create(token,input),
+    '/api/employer/contacts/update':()=>contacts.update(token,input.id,input.version,input.contact),
+    '/api/employer/contacts/delete':()=>contacts.deleteSelected(token,input.targets),
+    '/api/employer/contacts/delete-all':()=>contacts.deleteAll(token,input.confirmation,input.expectedCount),
+    '/api/employer/contacts/import':()=>contacts.importContacts(token,input.items,input.options),
+    '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
+    '/api/employer/enrollment':()=>contacts.requestEnrollment(token,input),
+    '/api/employer/reauthenticate':async()=>{if(!limiter.consume('reauth:'+token).allowed)throw Object.assign(Error('Rate limit'),{code:'RATE_LIMIT'});return {authenticated:await accounts.reauthenticate(token,input.password)};}
+   };
+   if(!Object.hasOwn(actions,path))return send(res,404,{error:'NOT_FOUND'});
+   return send(res,200,await actions[path]());
+  }catch(error){
+   const code=error.code;
+   if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
+   if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
+   if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
+   if(code==='23505'||['CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
+   if(code==='BODY_LIMIT')return send(res,413,{error:code});
+   return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+  }
+ };
+}
