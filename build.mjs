@@ -141,51 +141,59 @@ const pages = [
  ['employers','Training for teams',read('src/components/employers.html')],
  ...catalog.filter(c=>c.id!=='ground').map(c=>[c.target,c.name,courseDetails(c,asset,curriculum,previewSummary)])
 ];
-writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
-<html lang="en">
-<head>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark)}">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hazmat Courses | Online Hazmat, CDL and Forklift Training</title>
-<meta name="description" content="Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory.">
-<style>
-/* ${read('media/Inter-LICENSE.txt')} */${read('shared/reading.css')}${read('shared/public.css')}
-${read('ground/style.css')}${read('ground/navigation.css')}
+const stylesheetParts=[
+ `/* `,
+ read('media/Inter-LICENSE.txt'),
+ ` */`,
+ read('shared/reading.css'),
+ read('shared/public.css'),
+ `
+`,
+ read('ground/style.css'),
+ read('ground/navigation.css'),
+ `
 .conditions{background-image:url(${asset('conditions.png')})}
 .orders{background-image:url(${asset('orders.png')})}
 .product{background-image:url(${asset('forms.png')})}
-${read('shared/programs.css')}${read('shared/navigation.css')}
-${read('shared/pathways.css')}
-${read('shared/employer.css')}
-${read('shared/accounts.css')}${read('shared/onboarding.css')}${read('shared/student.css')}${read('shared/certificate.css')}${read('shared/workspace.css')}${read('shared/identity.css')}@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
-${read('shared/home.css')}${read('shared/modernization.css')}${read('shared/cdl-exams.css')}</style>
-</head>
-<body>
-<a class="skip" href="#app">Skip to main content</a>
-<div id="storageWarning" role="status"></div>
-<header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
-${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#course-guide">Courses</a><a href="#employers">For employers</a><a data-portal="employer" href="#employer-login">Employer Sign In</a><a data-portal="student" class="student-link" href="#student-login">My learning</a><a data-student-nav hidden href="#student-dashboard">Overview</a><a data-student-nav hidden href="#student-courses">My Courses</a><a data-student-nav hidden href="#student-progress">Learning Progress</a><a data-student-nav hidden href="#student-records">Training Records</a><a data-student-nav hidden href="#student-browse">Browse Courses</a><a data-student-nav hidden href="#student-signout">Sign out</a></nav>')}
-</div></div></header>
-<main id="app" tabindex="-1">
-<div id="home">
-${home(icon,asset,curriculum.groups[0].pages[0])}
-<div class="wrap references"><details><summary>Regulatory and training references</summary><div class="regulatory-grid"><div><h3>DOT / PHMSA</h3><p>U.S. hazardous materials regulations in 49 CFR address classification, packaging, communication and training for covered transportation functions.</p><a href="https://www.phmsa.dot.gov/training/hazmat">Official PHMSA resources</a></div><div><h3>ICAO and IATA</h3><p>International air transport requirements address dangerous goods acceptance, preparation and carriage by air.</p></div><div><h3>IMO / IMDG</h3><p>The IMDG Code addresses packaged dangerous goods carried by sea, including documentation, stowage and segregation.</p></div><div><h3>FMCSA</h3><p>Commercial driver licensing and entry-level driver training requirements apply to qualifying first-time hazmat endorsement applicants.</p><a href="https://tpr.fmcsa.dot.gov/">Training Provider Registry</a></div><div><h3>OSHA</h3><p>Powered industrial truck operator training includes formal instruction, practical training and workplace evaluation.</p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178">Official forklift standard</a></div></div></details></div>
-${read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0])}
-</div>
-${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
-<div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
-</main>
-${read('src/templates/footer.html').replace('__FOOTER_MARK__',()=>mark)}
-<script>
-${read('src/core/storage.js')}
-${read('shared/reading.js')}
+`,
+ read('shared/programs.css'),
+ read('shared/navigation.css'),
+ `
+`,
+ read('shared/pathways.css'),
+ `
+`,
+ read('shared/employer.css'),
+ `
+`,
+ read('shared/accounts.css'),
+ read('shared/onboarding.css'),
+ read('shared/student.css'),
+ read('shared/certificate.css'),
+ read('shared/workspace.css'),
+ read('shared/identity.css'),
+ `@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
+`,
+ read('shared/home.css'),
+ read('shared/modernization.css'),
+ read('shared/cdl-exams.css')
+];
+const scriptParts=[
+ read('src/core/storage.js'),
+ `
+`,
+ read('shared/reading.js'),
+ `
 const curriculum=${JSON.stringify(curriculum)};
 const trainingCatalog=${JSON.stringify(routes.map(([id,name,,availability])=>({id,name,availability})))};
 
 const courseRevision=${JSON.stringify(revision)};
-${read('src/core/learners.js')}
-${read('src/core/awards.js')}
+`,
+ read('src/core/learners.js'),
+ `
+`,
+ read('src/core/awards.js'),
+ `
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map();
 const pageTitles=${JSON.stringify(titles)};
@@ -210,27 +218,90 @@ async function loadPage(route){
  if(pagesByRoute.has(route))return pagesByRoute.get(route);
  page.dataset.route=route;pagesByRoute.set(route,page);return page;
 }
-${read('src/core/bookmark.js')}
-${read('ground/orders.js')}
+`,
+ read('src/core/bookmark.js'),
+ `
+`,
+ read('ground/orders.js'),
+ `
 
 const preparationSources=${JSON.stringify(preparationSources)};
-${read('src/components/preparation.js')}
-${read('shared/exam.js')}
-${read('src/components/assessment.js')}
+`,
+ read('src/components/preparation.js'),
+ `
+`,
+ read('shared/exam.js'),
+ `
+`,
+ read('src/components/assessment.js'),
+ `
 
-${read('ground/navigation.js')}
-${read('src/components/workspace.js')}
-${read('src/components/contacts.js')}
-${read('src/components/local-employer.js')}
-${read('src/components/navigation.js')}
-${read('src/components/employer.js')}
-${read('src/components/final.js')}
-${read('src/components/cdl-engine.js')}
-${read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')).replace('/* MEDIUM_BANK */ []',()=>read('courses/cdl/medium.json')).replace('/* DIFFICULT_BANK */ []',()=>read('courses/cdl/difficult.json'))}
-${read('src/core/router.js')}
-${read('src/components/course-filter.js')}
+`,
+ read('ground/navigation.js'),
+ `
+`,
+ read('src/components/workspace.js'),
+ `
+`,
+ read('src/components/contacts.js'),
+ `
+`,
+ read('src/components/local-employer.js'),
+ `
+`,
+ read('src/components/navigation.js'),
+ `
+`,
+ read('src/components/employer.js'),
+ `
+`,
+ read('src/components/final.js'),
+ `
+`,
+ read('src/components/cdl-engine.js'),
+ `
+`,
+ read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')).replace('/* MEDIUM_BANK */ []',()=>read('courses/cdl/medium.json')).replace('/* DIFFICULT_BANK */ []',()=>read('courses/cdl/difficult.json')),
+ `
+`,
+ read('src/core/router.js'),
+ `
+`,
+ read('src/components/course-filter.js'),
+ `
 
-${read('src/components/account-forms.js').replace('/* __ONBOARDING_SCRIPT__ */',()=>read('src/components/onboarding.js'))}
+`,
+ read('src/components/account-forms.js').replace('/* __ONBOARDING_SCRIPT__ */',()=>read('src/components/onboarding.js'))
+];
+writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark)}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hazmat Courses | Online Hazmat, CDL and Forklift Training</title>
+<meta name="description" content="Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory.">
+<style>
+${stylesheetParts.join('')}</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to main content</a>
+<div id="storageWarning" role="status"></div>
+<header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
+${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#course-guide">Courses</a><a href="#employers">For employers</a><a data-portal="employer" href="#employer-login">Employer Sign In</a><a data-portal="student" class="student-link" href="#student-login">My learning</a><a data-student-nav hidden href="#student-dashboard">Overview</a><a data-student-nav hidden href="#student-courses">My Courses</a><a data-student-nav hidden href="#student-progress">Learning Progress</a><a data-student-nav hidden href="#student-records">Training Records</a><a data-student-nav hidden href="#student-browse">Browse Courses</a><a data-student-nav hidden href="#student-signout">Sign out</a></nav>')}
+</div></div></header>
+<main id="app" tabindex="-1">
+<div id="home">
+${home(icon,asset,curriculum.groups[0].pages[0])}
+<div class="wrap references"><details><summary>Regulatory and training references</summary><div class="regulatory-grid"><div><h3>DOT / PHMSA</h3><p>U.S. hazardous materials regulations in 49 CFR address classification, packaging, communication and training for covered transportation functions.</p><a href="https://www.phmsa.dot.gov/training/hazmat">Official PHMSA resources</a></div><div><h3>ICAO and IATA</h3><p>International air transport requirements address dangerous goods acceptance, preparation and carriage by air.</p></div><div><h3>IMO / IMDG</h3><p>The IMDG Code addresses packaged dangerous goods carried by sea, including documentation, stowage and segregation.</p></div><div><h3>FMCSA</h3><p>Commercial driver licensing and entry-level driver training requirements apply to qualifying first-time hazmat endorsement applicants.</p><a href="https://tpr.fmcsa.dot.gov/">Training Provider Registry</a></div><div><h3>OSHA</h3><p>Powered industrial truck operator training includes formal instruction, practical training and workplace evaluation.</p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178">Official forklift standard</a></div></div></details></div>
+${read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0])}
+</div>
+${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
+<div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
+</main>
+${read('src/templates/footer.html').replace('__FOOTER_MARK__',()=>mark)}
+<script>
+${scriptParts.join('')}
 </script>
 </body>
 </html>`);
