@@ -29,6 +29,28 @@
  </section>
  <section data-panel="people" class="ed-box" hidden>
   <div class="ed-line"><h2>Employees</h2></div>
+  <section data-demo id="edContactDirectory" class="ed-box">
+   <div class="ed-line"><h3>Employee contacts</h3><button type="button" class="ed-primary" id="edAddContact">Add employee</button></div>
+   <p>Fictional contacts only. Contact changes do not change training records.</p>
+   <div class="ed-fields">
+    <label>Search contacts<input id="edContactSearch" type="search" placeholder="Name or email"></label>
+    <label>Department<select id="edDepartmentFilter"><option value="">All departments</option></select></label>
+    <label>Location<select id="edLocationFilter"><option value="">All locations</option></select></label>
+    <button type="button" id="edContactClear">Clear filters</button>
+   </div>
+   <form id="edDirectoryForm" class="ed-fields" hidden>
+    <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>
+    <label>Last name<input name="last" required maxlength="80" autocomplete="off"></label>
+    <label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="off"></label>
+    <label>Department (optional)<input name="department" list="edDepartments" maxlength="80" autocomplete="off"></label>
+    <datalist id="edDepartments"></datalist>
+    <label>Location (optional)<input name="location" maxlength="80" autocomplete="off"></label>
+    <button class="ed-primary">Save contact</button><button type="button" id="edCancelContact">Cancel</button>
+   </form>
+   <div class="ed-line"><span id="edContactCount" role="status"></span><span id="edSelectionCount"></span><button type="button" id="edClearSelection" hidden>Clear selection</button><button type="button" id="edDeleteContacts" hidden>Delete selected</button></div>
+   <div id="edContactRows"></div>
+   <p id="edDirectoryStatus" role="status"></p>
+  </section>
   <div class="ed-fields">
    <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
    <details id="edFilters"><summary>Filters</summary><div class="ed-fields"><label>Course<select id="edCourse"><option value="">All courses</option></select></label>
