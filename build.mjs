@@ -257,11 +257,12 @@ if(!offline){
  const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
  const homepage=shellDocument.replace(/(<main id="app" tabindex="-1">)[\s\S]*?(?=<div class="wrap page" id="image-credits")/,(_,open)=>open+shellDocument.slice(shellDocument.indexOf('<div id="home">'),shellDocument.indexOf('<div class="wrap page" id="image-credits"'))).replace(/<div class="wrap page" id="image-credits"[\s\S]*?<\/main>/,'</main>').replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n</script>').replace('<body>','<body data-isolated-public data-page="public">');
  writeFileSync('generated/public/home.html',homepage);
- for(const id of ['course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
+ for(const id of ['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
   const [,name,body]=pages.find(page=>page[0]===id);
+  const guestScript=id==='cdl-exams'?[read('src/components/cdl-engine.js'),read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')),'window.startGuestCdlExam();'].join('\n'):'';
   const document=shellDocument
    .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'"><h1>'+name+'</h1>'+body+'</div>'+close)
-   .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n'+(id==='course-guide'?read('src/components/course-filter.js'):'')+'\n</script>')
+   .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n'+(id==='course-guide'?read('src/components/course-filter.js'):'')+'\n'+guestScript+'\n</script>')
    .replace('<body>','<body data-isolated-public data-page="public">');
   writeFileSync('generated/public/'+id+'.html',document);
  }

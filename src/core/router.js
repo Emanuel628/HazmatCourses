@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
  if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.hash||!publicPathRoutes[a.pathname]||!a.getAttribute('href').startsWith('/'))return;
  // Public URLs must request their own document once route-specific delivery is enabled.
  // Preserve the legacy shell's in-memory navigation until then.
- if(a.pathname==='/courses'&&!demoPortalSessions.size)return;
+ if(['/courses','/cdl-exams'].includes(a.pathname)&&!demoPortalSessions.size)return;
  if(document.body.hasAttribute('data-isolated-public')||['/contact','/employers','/accessibility','/courses/air','/courses/sea','/courses/cdl-prep','/courses/cdl-practice','/courses/forklift'].includes(a.pathname))return;
  e.preventDefault();history.pushState(null,'',a.pathname+a.search);delete document.body.dataset.publicRoute;showRoute();
 });
