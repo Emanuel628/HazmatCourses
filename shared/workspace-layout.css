@@ -24,6 +24,8 @@
 .ed-stats>div{border:0;border-radius:0;border-inline-end:1px solid var(--line)}
 .ed-stats>div:last-child{border-inline-end:0}
 .ed-stats dt{color:var(--muted)}
+#team .ed-overview-heading{margin:0 0 1rem}
+@media(max-width:56rem){#team .ed-overview-heading{margin:0}}
 .ed-stats dt{font-weight:650}
 .ed-stats dd{margin:0;font-size:.9rem;color:var(--muted)}
 .ed-stats dd:first-of-type{font-size:1.875rem;color:var(--ink);font-weight:750}
