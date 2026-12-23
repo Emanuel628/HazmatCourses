@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { questionReports } from './src/question-reports.mjs';
-import { publicRoutes, publicDocument, publicOrigin } from './src/public-routes.mjs';
+import { publicRoutes, publicDocument, publicOrigin, homepageDocument } from './src/public-routes.mjs';
 import { invitations } from './src/invitations.mjs';
 
 const load = (file, type, compress = false) => {
@@ -23,6 +23,7 @@ function documentResource(text,type='text/html; charset=utf-8'){
  const body=Buffer.from(text);
  return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
 }
+publicPages.set('/',documentResource(homepageDocument(shell,origin)));
 for(const entry of publicRoutes)publicPages.set(entry[0],documentResource(publicDocument(shell,entry,origin)));
 if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
@@ -68,7 +69,7 @@ createServer((req,res)=>{
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
   if(path==='/course-revision')return res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end(req.method==='HEAD'?undefined:revision);
-  const resource=path==='/'||path==='/Course.html'?course:publicPages.get(path)||assets.get(path);
+  const resource=path==='/Course.html'?course:publicPages.get(path)||assets.get(path);
   if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
   res.setHeader('Vary','Accept-Encoding');
