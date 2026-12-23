@@ -2,7 +2,6 @@
 .course-detail p,.course-detail li{max-width:65ch;line-height:1.6;margin-bottom:.75rem}
 .course-detail h2{font-size:1.35rem;margin-block:1rem .5rem}
 .course-detail img{aspect-ratio:16/9;object-fit:cover}
-body>header .bar{gap:1rem;min-height:4.75rem;padding-block:.75rem}
 body>header nav{gap:clamp(.75rem,2vw,2rem);width:auto;max-width:100%;font-size:.96rem;margin-left:auto}
 body>header nav a{max-width:100%;min-width:0}
 body>header .student-link{background:var(--ink);color:white;border:1px solid var(--ink);border-radius:.55rem;padding:.7rem 1rem;text-decoration-color:var(--accent)}
@@ -16,7 +15,7 @@ footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
 .footer-brand p{margin-top:.75rem;max-width:32ch;line-height:1.6}
 .site-footer nav{display:block}
 .site-footer nav h2{font-size:1.08rem;letter-spacing:0;color:#ffcc79;margin-bottom:.55rem}
-.site-footer nav a{width:fit-content;max-width:100%;font-weight:500;line-height:1.4}
+.site-footer nav a{width:fit-content;max-width:100%;font-weight:500;line-height:1.4;min-height:44px}
 .footer-bottom,.footer-utilities{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem 1.5rem}
 .footer-bottom{border-top:1px solid #ffffff40;justify-content:space-between;padding-block:1rem;font-size:.95rem}
 .footer-bottom>span{padding:.65rem 0}
@@ -29,14 +28,11 @@ footer.site-footer{background:#142b40;color:#d0dce7;padding:0;border:0;margin:0}
 
 body>header .bar{min-height:4.25rem;gap:.5rem;padding-block:.5rem}
 #siteMenu,#accessJump{display:none}
-.site-footer nav a{min-height:44px}
-body[data-page=workspace] .footer-main{display:flex;gap:1rem;flex-wrap:wrap;padding-block:.5rem}
+body[data-page=workspace] .footer-main{display:flex;gap:1rem;flex-wrap:wrap;padding-block:.5rem;align-items:center;justify-content:space-between}
 body[data-page=workspace] .footer-main :is(.footer-brand p,h2,nav[aria-label="Footer learning"],nav a:not([href="#contact"])){display:none}
 body[data-page=workspace] .footer-main nav{width:auto}
 body[data-page=workspace] .footer-bottom{align-items:center}
-body[data-page=workspace] .footer-main{align-items:center;justify-content:space-between}
 .footer-utilities,.reading,.photo-credits{min-width:0;max-width:100%}
-.footer-utilities{align-items:flex-start}
 @media(max-width:62rem){
  #siteMenu,#accessJump{display:inline-flex;align-items:center;justify-content:center;font-weight:650;padding:.55rem .8rem}
  body>header .brand{max-width:100%;font-size:1.15rem;gap:.4rem}
