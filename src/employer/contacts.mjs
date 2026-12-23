@@ -18,17 +18,18 @@ export function contactInput(input){
 }
 const columns='id,first_name,last_name,email,department,location,version';
 export function contactService(pool){
- async function scoped(token,work){
+ async function scoped(token,work,mutation=true){
   if(typeof token!=='string'||token.length!==64||!/^[a-f0-9]+$/.test(token))throw fail('UNAUTHENTICATED');
   const client=await pool.connect();let broken=false;
   try{
    await client.query('BEGIN');
-   const auth=await client.query(`SELECT o.employer_id,s.account_id FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL FOR SHARE OF s,a,o`,[createHash('sha256').update(token).digest()]);
+   const auth=await client.query(`SELECT o.employer_id,s.account_id,(s.reauthenticated_at>now()-interval '5 minutes') AS recent_auth FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL FOR SHARE OF s,a,o`,[createHash('sha256').update(token).digest()]);
    if(auth.rowCount!==1)throw fail('UNAUTHENTICATED');
    const {employer_id,account_id}=auth.rows[0];
    await client.query("SELECT set_config('app.employer_id',$1,true)",[employer_id]);
    const audit=(event,count)=>client.query('INSERT INTO employer_audit_events(employer_id,actor_id,event_type,affected_count) VALUES ($1,$2,$3,$4)',[employer_id,account_id,event,count]);
-   const result=await work(client,employer_id,audit);
+   if(mutation)await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))',[employer_id]);
+   const result=await work(client,employer_id,audit,auth.rows[0].recent_auth);
    await client.query('COMMIT');return result;
   }catch(error){try{await client.query('ROLLBACK')}catch{broken=true}throw error;}
   finally{client.release(broken);}
@@ -42,7 +43,7 @@ export function contactService(pool){
    const result=await c.query('SELECT '+columns+',count(*) OVER() AS total FROM employee_contacts WHERE '+where+' ORDER BY lower(last_name),lower(first_name),id LIMIT $5 OFFSET $6',[...params,limit,offset]);
    const total=result.rows.length?Number(result.rows[0].total):Number((await c.query('SELECT count(*) AS total FROM employee_contacts WHERE '+where,params)).rows[0].total);
    return {total,contacts:result.rows.map(({total,...row})=>row)};
-  });
+  },false);
  }
  async function create(token,input){
   const values=contactInput(input);
@@ -60,5 +61,55 @@ export function contactService(pool){
    await audit('contacts.updated',1);return r.rows[0];
   });
  }
- return Object.freeze({list,create,update});
+ async function deleteSelected(token,targets){
+  if(!Array.isArray(targets)||!targets.length||targets.length>1000||targets.some(t=>!t||Object.keys(t).some(k=>!['id','version'].includes(k))||!uuid(t.id)||typeof t.version!=='string'||!/^[1-9][0-9]{0,17}$/.test(t.version))||new Set(targets.map(t=>t.id.toLowerCase())).size!==targets.length)throw fail('INVALID_CONTACT');
+  return scoped(token,async(c,e,audit)=>{
+   const result=await c.query('DELETE FROM employee_contacts c USING unnest($2::uuid[],$3::bigint[]) AS t(id,version) WHERE c.employer_id=$1 AND c.id=t.id AND c.version=t.version',[e,targets.map(t=>t.id),targets.map(t=>t.version)]);
+   if(result.rowCount!==targets.length)throw fail('CONTACT_CONFLICT');
+   await audit('contacts.deleted',result.rowCount);return {deleted:result.rowCount};
+  });
+ }
+ async function deleteAll(token,confirmation,expectedCount){
+  if(confirmation!=='DELETE'||!Number.isSafeInteger(expectedCount)||expectedCount<1)throw fail('INVALID_CONFIRMATION');
+  return scoped(token,async(c,e,audit,recent)=>{
+   if(recent!==true)throw fail('REAUTH_REQUIRED');
+   const result=await c.query('DELETE FROM employee_contacts WHERE employer_id=$1',[e]);
+   if(result.rowCount!==expectedCount)throw fail('CONTACT_CONFLICT');
+   await audit('contacts.deleted_all',result.rowCount);return {deleted:result.rowCount};
+  });
+ }
+ async function changeDepartment(token,previous,next){
+  const old=clean(previous,80,true),replacement=clean(next,80);
+  if(old===replacement)throw fail('INVALID_CONTACT');
+  return scoped(token,async(c,e,audit)=>{
+   if(replacement){
+    const conflict=await c.query('SELECT 1 FROM employee_contacts WHERE employer_id=$1 AND lower(department)=lower($2) AND department<>$3 LIMIT 1',[e,replacement,old]);
+    if(conflict.rowCount)throw fail('DEPARTMENT_CONFLICT');
+   }
+   const result=await c.query('UPDATE employee_contacts SET department=$3,version=version+1 WHERE employer_id=$1 AND department=$2',[e,old,replacement]);
+   await audit('department.changed',result.rowCount);return {updated:result.rowCount};
+  });
+ }
+ async function importContacts(token,items,{allowNewDepartments=false,allowSameNames=false}={}){
+  if(!Array.isArray(items)||!items.length||items.length>1000||typeof allowNewDepartments!=='boolean'||typeof allowSameNames!=='boolean')throw fail('INVALID_IMPORT');
+  const values=items.map(item=>{
+   if(!item||Object.keys(item).some(k=>!['first','last','email','department'].includes(k)))throw fail('INVALID_IMPORT');
+   return contactInput(item);
+  });
+  return scoped(token,async(c,e,audit)=>{
+   let added=0,duplicates=0;
+   for(const [first,last,email,department] of values){
+    const matches=await c.query("SELECT email FROM employee_contacts WHERE employer_id=$1 AND lower(first_name)=lower($2) AND lower(last_name)=lower($3)",[e,first,last]);
+    if(matches.rows.some(row=>(row.email||'').toLowerCase()===(email||'').toLowerCase())){duplicates++;continue;}
+    if(matches.rowCount&&!allowSameNames)throw fail('SAME_NAME_CONFIRMATION_REQUIRED');
+    if(department&&!allowNewDepartments){
+     const known=await c.query('SELECT 1 FROM employee_contacts WHERE employer_id=$1 AND department=$2 LIMIT 1',[e,department]);
+     if(!known.rowCount)throw fail('DEPARTMENT_CONFIRMATION_REQUIRED');
+    }
+    await c.query('INSERT INTO employee_contacts(employer_id,first_name,last_name,email,department) VALUES ($1,$2,$3,$4,$5)',[e,first,last,email,department]);added++;
+   }
+   await audit('contacts.imported',added);return {added,duplicates};
+  });
+ }
+ return Object.freeze({list,create,update,deleteSelected,deleteAll,changeDepartment,importContacts});
 }
