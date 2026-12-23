@@ -22,6 +22,7 @@
    <div id="localSummary"></div>
    <p>Reading progress and practice scores are saved in this browser. Use test aliases only. Official certificates and renewal dates are not issued here.</p>
   </div>
+  <section data-demo class="ed-box"><h2>Needs attention</h2><div id="edAttention"></div></section>
   <div data-demo class="ed-grid">
    <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
    <section class="ed-box"><h2>Upcoming renewals</h2><div id="edRenewals"></div></section>
@@ -71,12 +72,14 @@
    <div id="edContactRows"></div>
    <p id="edDirectoryStatus" role="status"></p>
   </section>
+  <h3 data-demo>Training records</h3>
   <div class="ed-fields">
    <label>Search employees<input id="edSearch" type="search" placeholder="Employee name"></label>
    <details id="edFilters"><summary>Filters</summary><div class="ed-fields"><label>Course<select id="edCourse"><option value="">All courses</option></select></label>
-   <label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label></div></details>
+   <label data-demo>Department<select id="edTrainingDepartment"><option value="">All departments</option></select></label><label data-demo>Location<select id="edTrainingLocation"><option value="">All locations</option></select></label><label>Status<select id="edStatus"><option value="">All statuses</option><option>Completed</option><option>In progress</option><option>Not started</option></select></label></div></details>
   </div>
   <p id="edResults" role="status"></p><button id="edClear" hidden>Clear filters</button><div id="edDirectory"></div>
+  <section id="edHistory" class="ed-box" hidden><div class="ed-line"><h3 id="edHistoryTitle">Training history</h3><button type="button" id="edHistoryClose">Close history</button></div><p>Illustrative course records, not employer certification.</p><div id="edHistoryRows"></div></section>
   <div data-local><h3 id="practiceHeading">Practice records</h3><div id="localRecords"></div></div>
   <details id="contactEditor" data-local class="contacts">
    <summary>Add or edit a contact</summary>
