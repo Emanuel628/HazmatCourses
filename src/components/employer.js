@@ -6,7 +6,7 @@ const renderEmployer=(()=>{
  const remaining={1:72,2:0,20:45,21:80,22:35,23:62}
  const renewals={0:'2027-01-15',3:'2027-01-29',4:'2027-02-12'}
  const samples=names.map((name,i)=>({
-  name,course:programs[i%3],progress:remaining[i]??100,due:renewals[i]||'2028-11-'+String(i+1).padStart(2,'0'),
+  name,personId:'sample-'+i,course:programs[i%3],progress:remaining[i]??100,due:renewals[i]||'2028-11-'+String(i+1).padStart(2,'0'),
   completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
  }))
  const sampleAwards=[...samples,{name:'Lisa Chen',course:'IMDG',progress:100,completed:'2026-09-10',due:'2028-09-10'}]
@@ -21,7 +21,7 @@ const renderEmployer=(()=>{
  const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
  const status=row=>row.progress===100?'Completed':row.progress?'In progress':'Not started'
  const rows=()=>[...samples,...state.orders.map(o=>({...o,progress:0}))]
- const unique=list=>[...new Set(list.map(r=>r.name))]
+ const unique=list=>[...new Set(list.map(r=>r.personId||'legacy:'+r.name.toLowerCase()))]
  function save(change){
   const next={...state,...change}
   if(!writeRecord(key,next)){warnStorage();return false}
@@ -98,6 +98,8 @@ const renderEmployer=(()=>{
  const contactForm=$id('edDirectoryForm')
  const contactFields=['first','last','email','department','location']
  let contacts=names.map((name,i)=>({id:'sample-'+i,first:name.split(' ')[0],last:name.split(' ').slice(1).join(' '),email:'',department:['Warehouse','Shipping','Receiving'][i%3],location:''}))
+ const sessionIdentities=new Map()
+ const identityKey=c=>JSON.stringify([contactName(c).toLowerCase(),c.email.toLowerCase()])
  let editing=null
  const selected=new Set()
  const contactName=c=>c.first+' '+c.last
@@ -372,7 +374,7 @@ const renderEmployer=(()=>{
  }
  const enrollment=$id('edAssign'), fields=enrollment.elements
  const suggestions=$id('edNameSuggestions')
- let matches=[],active=-1,bulk=[],pending=null
+ let matches=[],active=-1,bulk=[],pending=null,chosen=null
  function hideSuggestions(){
   suggestions.hidden=true;active=-1
   for(const field of [fields.first,fields.last]){field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')}
@@ -382,6 +384,7 @@ const renderEmployer=(()=>{
   for(const radio of enrollment.querySelectorAll('[name=saveContact]'))radio.checked=false
  }
  function chooseContact(c){
+  chosen=c.id
   for(const key of ['first','last','email','department'])fields[key].value=c[key]
   hideSuggestions();resetReview()
  }
@@ -399,7 +402,7 @@ const renderEmployer=(()=>{
   field.setAttribute('aria-expanded',String(!!matches.length))
  }
  for(const field of [fields.first,fields.last]){
-  field.oninput=()=>suggest(field)
+  field.oninput=()=>{chosen=null;fields.email.value='';fields.department.value='';suggest(field)}
   field.onblur=hideSuggestions
   field.onkeydown=e=>{
    if(e.key==='Escape'){hideSuggestions();return}
@@ -412,7 +415,7 @@ const renderEmployer=(()=>{
   }
  }
  function clearBulk(){
-  bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
+  chosen=null;bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
   $id('edEnrollmentPeople').hidden=false
   for(const key of ['first','last','email','department']){fields[key].disabled=false;fields[key].required=key!=='department'}
   resetReview();hideSuggestions()
@@ -439,10 +442,20 @@ const renderEmployer=(()=>{
   const course=fields.course.value
   if(people.some(c=>!c.first||!c.last||!c.email)){ $id('edMessage').textContent='Enter names and email addresses for every employee.';return }
   const fresh=people.filter(c=>!contacts.some(x=>contactName(x).toLowerCase()===contactName(c).toLowerCase()&&x.email.toLowerCase()===c.email.toLowerCase()))
-  if(people.some(c=>rows().some(r=>r.name.toLowerCase()===contactName(c).toLowerCase()&&r.course===course&&(!r.email||r.email.toLowerCase()===c.email.toLowerCase())))){
+  const resolved=people.map(c=>{
+   const exact=contacts.find(x=>identityKey(x)===identityKey(c))
+   const original=contacts.find(x=>x.id===(c.id||chosen)&&contactName(x).toLowerCase()===contactName(c).toLowerCase()&&!x.email)
+   const key=identityKey(c)
+   const personId=sessionIdentities.get(key)||exact?.id||original?.id||localId()
+   return {...c,personId,key}
+  })
+  if(new Set(resolved.map(c=>c.key)).size!==resolved.length||new Set(resolved.map(c=>c.personId)).size!==resolved.length){
+   $id('edMessage').textContent='Remove duplicate employees from this assignment.';return
+  }
+  if(resolved.some(c=>rows().some(r=>r.course===course&&(r.personId===c.personId||(!r.personId&&r.name.toLowerCase()===contactName(c).toLowerCase()))))){
    $id('edMessage').textContent='An employee is already enrolled in that course.';return
   }
-  pending={people,course,fresh}
+  pending={people:resolved,course,fresh}
   $id('edSaveContactChoice').hidden=!fresh.length
   $id('edAssignmentReview').textContent=people.map(c=>contactName(c)+' ('+c.email+')').join('; ')+' — '+course+' — simulated payment only.'
   $id('edAssignmentReview').hidden=false;$id('edConfirmAssignment').hidden=false
@@ -452,8 +465,13 @@ const renderEmployer=(()=>{
   if(!pending)return
   const {people,course,fresh}=pending
   if(fresh.length&&!fields.saveContact.value){$id('edMessage').textContent='Choose whether to save new contacts.';return}
-  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),course}))]}))return
-  if(fields.saveContact.value==='yes')for(const c of fresh)contacts.push({first:c.first,last:c.last,email:c.email,department:c.department||'',location:'',id:localId()})
+  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),personId:c.personId,course}))]}))return
+  for(const c of people)sessionIdentities.set(c.key,c.personId)
+  if(fields.saveContact.value==='yes')for(const c of people.filter(c=>fresh.some(x=>identityKey(x)===c.key))){
+   // A missing email on a selected contact is not silently overwritten.
+   contacts.push({first:c.first,last:c.last,email:c.email,department:c.department||'',location:'',id:contacts.some(x=>x.id===c.personId)?localId():c.personId})
+   sessionIdentities.set(c.key,c.personId)
+  }
   selected.clear();renderContacts();enrollment.reset();clearBulk()
   $id('edMessage').textContent=people.length+' simulated assignment(s) recorded. No payment or invitation sent.'
  }

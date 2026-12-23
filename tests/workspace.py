@@ -323,5 +323,31 @@ with sync_playwright() as w:
     assert p.locator('#edCertificates tbody tr').count()==1
     assert 'Not specified' in p.inner_text('#edCertificates')
     assert not errors, errors
+    # The previous certificate check leaves the Certificates panel active.
+    p.wait_for_selector('#edNav:visible')
+    panel('overview')
+    p.wait_for_selector('#edStats:visible')
+    p.select_option('#edMode','demo')
+    panel('assign')
+    for email in ['same-one@example.com','same-two@example.com']:
+        p.fill('#edAssign [name=first]','Same')
+        p.fill('#edAssign [name=last]','Name')
+        p.fill('#edAssign [name=email]',email)
+        p.click('#edReviewAssignment')
+        p.check('#edSaveContactChoice [value=yes]')
+        p.click('#edConfirmAssignment')
+        assert '1 simulated assignment' in p.inner_text('#edMessage')
+    panel('people')
+    p.fill('#edContactSearch','Same Name')
+    assert p.locator('#edContactRows tbody tr').count()==2
+    p.check('#edSelectAll')
+    p.click('#edAssignSelected')
+    assert p.locator('#edBulkPeople input').count()==2
+    p.select_option('#edProgram',index=1)
+    p.click('#edReviewAssignment')
+    p.click('#edConfirmAssignment')
+    assert '2 simulated assignment' in p.inner_text('#edMessage')
+    assert 'same-one@example.com' not in p.evaluate("localStorage.getItem('employer-demo-v1')")
+    assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
