@@ -139,6 +139,9 @@ const stylesheetParts=[
  `@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
 `,
  read('shared/public-tail.css'),
+ read('shared/storefront-layout.css'),
+ read('shared/interior-layout.css'),
+ read('shared/student-course-list.css'),
  read('shared/account-layout.css'),
  read('shared/header-responsive.css'),
  read('shared/account-heading.css'),
