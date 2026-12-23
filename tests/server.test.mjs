@@ -47,7 +47,7 @@ test('hosted shell separates lessons and serves local instructional images',asyn
  for(const heading of Object.values(headings)){
   assert.equal(html.includes('aria-labelledby="'+heading+'"'),false,'Embedded lesson: '+heading);
  }
- const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
+ const revision=(await (await fetch(base+'/app')).text()).match(/const courseRevision="([a-f0-9]+)"/)[1];
  const page=await (await fetch(base+'/pages/'+revision+'/ground.html')).text();
  const images=new Set()
  for(const route of Object.keys(headings)){
@@ -70,6 +70,8 @@ test('hosted shell separates lessons and serves local instructional images',asyn
  assert.equal(await (await fetch(base+'/Course.html')).text(),readFileSync('Course.html','utf8'));
  assert.match(html,/<link rel="canonical" href="https:\/\/example\.com\/">/);
  assert.match(html,/href="\/courses"/);
+ assert.doesNotMatch(html,/const curriculum=|const trainingCatalog=|id="student-dashboard"/);
+ assert.ok(Buffer.byteLength(html)<150000);
 });
 test('compression and security headers',async()=>{
  const r=await fetch(base,{headers:{'Accept-Encoding':'gzip'}});
@@ -92,7 +94,7 @@ test('HEAD and unsupported routes',async()=>{
 
 test('all curriculum fragments are served independently',async()=>{
  const html=await (await fetch(base)).text();
- const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
+ const revision=(await (await fetch(base+'/app')).text()).match(/const courseRevision="([a-f0-9]+)"/)[1];
  const curriculum=JSON.parse(readFileSync('courses/ground/curriculum.json','utf8'));
  for(const route of curriculum.groups.flatMap(g=>g.pages)){
   const url=base+'/pages/'+revision+'/'+route+'.html';
@@ -106,7 +108,7 @@ test('all curriculum fragments are served independently',async()=>{
 
 test('course revision endpoint matches the current shell and is not cached',async()=>{
  const shell=await fetch(base);const html=await shell.text();
- const revision=html.match(/const courseRevision="([a-f0-9]+)"/)[1];
+ const revision=(await (await fetch(base+'/app')).text()).match(/const courseRevision="([a-f0-9]+)"/)[1];
  const response=await fetch(base+'/course-revision');
  assert.equal(response.status,200);assert.equal(await response.text(),revision);
  assert.equal(response.headers.get('cache-control'),'no-store');
