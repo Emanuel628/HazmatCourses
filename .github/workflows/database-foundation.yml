@@ -36,4 +36,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/001_identity_contacts.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/migrations/002_enrollment_requests.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/tests/tenant_isolation.sql
