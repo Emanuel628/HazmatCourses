@@ -93,3 +93,11 @@ html[data-size=double]{font-size:200%}
 #accessibility .reading #displayOptions .access-panel{width:100%;max-width:48rem;box-shadow:none;margin:1.25rem 0} .footer-accessibility{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
 
 #accessibility>h1{text-align:center;margin-inline:auto}#accessibility .reading{width:100%;display:flex;justify-content:center}#accessibility #displayOptions{width:min(100%,48rem)}#accessibility .reading #displayOptions .access-panel{margin:1.25rem auto;text-align:left}
+.public-faq h2{margin-bottom:1rem}
+.public-faq details{border-bottom:1px solid var(--line);padding:.4rem 0}
+.public-faq details p{padding:0 0 1rem}
+.optional-photo{width:100%;height:auto;display:block;border-radius:.75rem}
+.references{padding-top:1.5rem}
+.regulatory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.5rem}
+.regulatory-grid a{display:inline-block;padding-block:.75rem}
+.public-faq{padding-block:2rem}
