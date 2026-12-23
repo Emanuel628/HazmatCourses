@@ -348,7 +348,7 @@ def check_cards(p,selector,targets):
         links.nth(index).click()
         if target=='ground':
             p.wait_for_selector('#ground article[data-route="ground"]:visible')
-            assert p.locator('#ground article:visible h1').inner_text()
+            assert p.locator('#ground article:visible h1').inner_text()=='What Are Hazardous Materials?'
             p.go_back()
             links.first.wait_for(state='visible')
             continue
@@ -422,7 +422,8 @@ def check_keyboard(p):
     p.locator('header a[href="#student-courses"]').press('Enter')
     p.wait_for_url('**/#student-courses')
     assert p.locator('#student-dashboard').is_visible()
-    p.locator('#student-dashboard h1').focus()
+    p.wait_for_selector('#myAssignments:visible')
+    p.wait_for_function("document.activeElement===document.querySelector('#student-dashboard h1')")
     visible_focus(p)
     p.reload(wait_until='domcontentloaded')
     assert p.evaluate("document.activeElement===document.body")
