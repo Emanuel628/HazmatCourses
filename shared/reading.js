@@ -42,6 +42,18 @@ function setupReading(){
  const preferences=document.querySelector('#displayPreferences')
  const status=document.querySelector('#displayStatus')
  const storageKey='warehouse-reading-settings-v2'
+ function applySettings(v){
+  if(v.enabled===true && ['large','largest','double'].includes(v.size))root.dataset.size=v.size
+  else delete root.dataset.size
+  for(const [attribute,key] of [['spaced','spacing'],['contrast','contrast'],['reduced-motion','motion'],['underlined-links','links']])root.toggleAttribute('data-'+attribute,v.enabled===true&&!!v[key])
+ }
+ document.querySelector('.skip').onclick=e=>{
+  e.preventDefault()
+  focusReadingTarget(document.getElementById('app'))
+  document.getElementById('app').scrollIntoView()
+ }
+ prepareTables(document)
+ if(!enabled){applySettings(readRecord(storageKey,{}));return}
  function apply(){
   if(enabled.checked && size.value)root.dataset.size=size.value
   else delete root.dataset.size
@@ -70,11 +82,5 @@ function setupReading(){
   load({})
   status.textContent=writeRecord(storageKey,{})?'Default display restored.':'Defaults applied for now. This browser could not save the reset.'
  }
- document.querySelector('.skip').onclick=e=>{
-  e.preventDefault()
-  focusReadingTarget(document.getElementById('app'))
-  document.getElementById('app').scrollIntoView()
- }
- prepareTables(document)
 }
 setupReading()

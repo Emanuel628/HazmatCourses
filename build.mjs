@@ -219,7 +219,7 @@ const preparationSources=${JSON.stringify(preparationSources)};
 `,
  read('src/components/account-forms.js').replace('/* __ONBOARDING_SCRIPT__ */',()=>read('src/components/onboarding.js'))
 ];
-writeFileSync(offline?'Course.offline.html':'Course.html', `<!doctype html>
+const shellDocument = `<!doctype html>
 <html lang="en">
 <head>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark)}">
@@ -250,4 +250,17 @@ ${read('src/templates/footer.html').replace('__FOOTER_MARK__',()=>mark)}
 ${scriptParts.join('')}
 </script>
 </body>
-</html>`);
+</html>`;
+writeFileSync(offline?'Course.offline.html':'Course.html',shellDocument);
+if(!offline){
+ mkdirSync('generated/public',{recursive:true});
+ const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
+ for(const id of ['contact','employers','accessibility']){
+  const [,name,body]=pages.find(page=>page[0]===id);
+  const document=shellDocument
+   .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'"><h1>'+name+'</h1>'+body+'</div>'+close)
+   .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n</script>')
+   .replace('<body>','<body data-isolated-public data-page="public">');
+  writeFileSync('generated/public/'+id+'.html',document);
+ }
+}
