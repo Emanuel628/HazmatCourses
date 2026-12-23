@@ -31,3 +31,10 @@ export function publicDocument(shell,entry,origin){
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body>','<body data-public-route="'+id+'">');
 }
+
+// Keep the legacy shell intact while providing canonical homepage navigation.
+export function homepageDocument(shell,origin){
+ const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
+ return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
+ .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
+}

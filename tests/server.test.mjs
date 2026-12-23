@@ -35,7 +35,7 @@ before(async()=>{
  const socket=createServer();await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
  const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
  base='http://127.0.0.1:'+port;
- child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port)},stdio:'ignore'});
+ child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),PUBLIC_ORIGIN:'https://example.com'},stdio:'ignore'});
  for(let i=0;i<100;i++){try{if((await fetch(base+'/health')).ok)return}catch{}await new Promise(r=>setTimeout(r,50))}
  throw Error('Server failed to start');
 });
@@ -67,7 +67,9 @@ test('hosted shell separates lessons and serves local instructional images',asyn
  }
  assert.match(page,/<article\b/);
  assert.doesNotMatch(html,/data:image\/png;base64,/);
- assert.equal(html,readFileSync('Course.html','utf8'));
+ assert.equal(await (await fetch(base+'/Course.html')).text(),readFileSync('Course.html','utf8'));
+ assert.match(html,/<link rel="canonical" href="https:\/\/example\.com\/">/);
+ assert.match(html,/href="\/courses"/);
 });
 test('compression and security headers',async()=>{
  const r=await fetch(base,{headers:{'Accept-Encoding':'gzip'}});
