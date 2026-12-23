@@ -17,12 +17,6 @@ export function publicOrigin(value){
  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('PUBLIC_ORIGIN must be an HTTP(S) origin');
  return url.origin;
 }
-export function homepageDocument(shell,origin){
- const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
- links.set('home','/');
- return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
- .replace('</head>',(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
-}
 export function publicDocument(shell,entry,origin){
  const [path,id,title,description]=entry;
  const marker='<div class="wrap page" id="'+id+'" hidden>';
