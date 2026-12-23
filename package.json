@@ -10,7 +10,7 @@
     "start": "node server.mjs",
     "test:accessibility": "python tests/browser.py",
     "build:offline": "node build.mjs --offline",
-    "test": "node build.mjs && node --test tests/server.test.mjs tests/cdl.test.mjs",
+    "test": "node build.mjs && node --test tests/server.test.mjs tests/cdl.test.mjs tests/auth.test.mjs",
     "test:browser": "python tests/browser.py"
   },
   "devDependencies": {
