@@ -1,5 +1,5 @@
 <div class="ed">
- <div class="ed-line">
+ <div class="ed-line ed-welcome">
   <div class="ed-intro"><strong data-company>Atlantic Distribution</strong><span id="edContext">Fictional employee records</span></div>
   <label>Workspace
    <select id="edMode"><option value="local">On this browser</option><option value="demo">Fictional company</option></select>
@@ -16,7 +16,9 @@
  </nav>
  <section data-panel="overview">
   <h2 class="ed-sr">Overview</h2>
+  <div class="ed-overview-heading"><h2>Training overview</h2><p>Monitor assignments, completion and upcoming training needs.</p></div>
   <dl class="ed-stats" id="edStats"></dl>
+  <section class="ed-box ed-quick-actions"><h2>Quick actions</h2><div><button data-view="assign">Assign training</button><button data-view="people">Manage employees</button><button data-view="certs">Find certificates</button></div></section>
   <div data-local class="ed-box">
    <div class="ed-line"><h2>Assignment summary</h2><button data-view="people">View all students →</button></div>
    <div id="localSummary"></div>
@@ -24,7 +26,7 @@
   </div>
   <div data-demo class="ed-grid">
    <section class="ed-box"><div class="ed-line"><h2>Employee training</h2><button data-view="people">View all →</button></div><div id="edSample"></div></section>
-   <section class="ed-box"><h2>Upcoming renewals</h2><div id="edRenewals"></div></section>
+   <section class="ed-box"><h2>Upcoming renewals</h2><p>Sample deadlines · next 60 days</p><div id="edRenewals"></div></section>
   </div>
  </section>
  <section data-panel="people" class="ed-box" hidden>
