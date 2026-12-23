@@ -17,7 +17,8 @@ with sync_playwright() as w:
             p.goto(base+"#"+name)
             p.wait_for_selector(selector or "#"+name+":visible")
         def capture(name):
-            p.evaluate("""async()=>{await document.fonts.ready; await Promise.all([...document.images].filter(i=>i.getClientRects().length).map(i=>i.decode().catch(()=>{})));window.scrollTo(0,0)}""")
+            print(f"Capturing {width}-{name}", flush=True)
+            p.evaluate("""async()=>{await Promise.race([Promise.all([document.fonts.ready,...[...document.images].filter(i=>i.getClientRects().length).map(i=>i.decode().catch(()=>{}))]),new Promise(resolve=>setTimeout(resolve,8000))]);window.scrollTo(0,0)}""")
             p.screenshot(path=str(out / f"{width}-{name}.png"), full_page=True, animations="disabled")
         for name in ("home","course-guide","employers","air","sea","cdl-practice","student-login","employer-login","accessibility"):
             route(name)
@@ -32,7 +33,7 @@ with sync_playwright() as w:
         p.click("#student-login button[type=submit]")
         p.wait_for_selector("#readingProgress:visible")
         capture("student-overview")
-        for name,selector in (("student-courses","#myAssignments:visible"),("student-progress","#finalStart:visible"),("student-records","#practiceHistory:visible")):
+        for name,selector in (("student-courses","#myAssignments:visible"),("student-progress","#student-dashboard:visible"),("student-records","#student-dashboard:visible")):
             route(name,selector)
             capture(name)
         route("ground",'#ground article[data-route="ground"]:visible')
