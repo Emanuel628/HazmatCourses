@@ -52,7 +52,14 @@ const cleanNavigation=markup.replace(/<nav aria-label="Lesson pages"><a href="(#
  (_,route)=>'<nav aria-label="Lesson pages"><a href="'+route+'">← Return to Lesson</a></nav>');
 const articles=[...cleanNavigation.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0]);
 const titles={}, fragments={};
-for(const route of allRoutes){const id=curriculum.headings[route];const matches=articles.filter(a=>a.includes('id="'+id+'"'));if(matches.length!==1)throw Error('Invalid article '+route);const article=matches[0];titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];fragments[route]=article;}
+for(const route of allRoutes){
+ const id=curriculum.headings[route];
+ const matches=articles.filter(a=>a.includes('id="'+id+'"'));
+ if(matches.length!==1)throw Error('Invalid article '+route);
+ const article=matches[0];
+ titles[route]=article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];
+ fragments[route]=article;
+}
 if(articles.length!==allRoutes.length)throw Error('Article count mismatch');
 if(!offline){mkdirSync('generated/pages',{recursive:true});for(const route of allRoutes)writeFileSync('generated/pages/'+route+'.html',fragments[route]);}
 const email = process.env.CONTACT_EMAIL?.trim();
@@ -81,37 +88,199 @@ symbols['student-signout']='M10 3H3v18h7m4-14 5 5-5 5m-7-5h12';
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
 const subjects={
-title51check:["What is a package?","Does every authorized package require a UN mark?","Who must ensure proper preparation?"],
-title52check:["Why check gasket compatibility?","What is ullage?","Which closure instructions apply?"],
-title53check:["A 200 L liquid drum is generally what?","Bottles secured in an outer box are what?","Can an overpack replace required individual packaging?"],
-title54check:["What does 4G identify?","Which level covers PG I?","What does S indicate in applicable marks?"],
-title55check:["Where is nonbulk packaging referenced?","Which level is insufficient for PG II?","Does X alone authorize packaging?"],
-title56check:["A package leaks. What next?","Can a clean used drum automatically be reused?","What follows successful packaging review?"],
-module5assessment:["A warehouse buys a UN-marked drum. What must still be checked?","A material is authorized in non-specification packaging. Must it always have a UN specification mark?","A solvent attacks the proposed liner. What should happen?","A liquid expands in heat. Which requirement matters?","A pallet consolidates compliant packages. What is it?","A 500 L liquid receptacle is generally what by capacity?","A mark reads 1A1. What does it identify?","A PG I material requires UN performance packaging. Which level meets that performance?","An acetone entry refers to §173.202. What should you do?","A Y-rated drum is proposed for PG II. What is the next step?","A replacement gasket is not specified in the instructions. What should you do?","A used drum shows corrosion. What is appropriate?"],
-title41check:["What is the HMT used for?","What should you check after searching UN1090?","Does a table row alone authorize shipment?"],
-title42check:["What determines the proper shipping name?","What does n.o.s. mean?","What does G indicate?"],
-title43check:["Which column gives the ID number?","Which type is used for proper shipping names?","Which packing group matches verified acetone?"],
-title44check:["Which column references nonbulk packaging?","Where are special provision codes explained?","Does 9A include passenger-carrying rail cars?"],
-title45check:["What does IB2 concern?","What must you do before claiming an exception?","What if 8B says None?"],
-title46check:["Which is acetone's nonbulk reference?","A generic G entry lacks technical names. What next?","A draft acetone record says PG III. What next?"],
-module4assessment:["A clerk has verified classification but needs packaging references. Where should research begin?","Two rows share a name but have different packing groups. Which should be used?","A blend has an appropriate narrower generic description. Should the clerk choose a broad n.o.s. entry instead?","A G entry is selected. What additional information must be reviewed?","An entry is marked A and the material is a hazardous waste. Is highway exemption automatic?","A table description contains italic alternatives. What determines the proper shipping name?","Column 6 lists two label codes. What does the second generally indicate?","A highway shipment is later loaded on a vessel. What should the shipper do?","An IBC is proposed and the entry lists IB2. What should happen?","A packaging reference is 202. What does it mean?","The acetone record lists UN1090 and PG III. What is the discrepancy?","After locating a matching row, can the clerk release the shipment immediately?"],
-title31check:["What establishes classification?","What do class numbers identify?","An SDS covers a different formulation. What next?"],
-title32check:["Which division covers flammable gases?","What does flash point concern?","Does a small explosive article automatically qualify as 1.4?"],
-title33check:["Which division concerns dangerous-when-wet materials?","What can an oxidizer do?","Which division covers organic peroxides?"],
-title34check:["Which division addresses infectious substances?","Does detectable radioactivity alone establish Class 7?","Does Class 9 mean harmless?"],
-title35check:["How is primary hazard determined?","Which packing group indicates great danger where assigned?","Does every class use packing groups?"],
-title36check:["A formulation changes. What should you do?","A returned laptop has a swollen battery. What next?","Is class alone enough to select packaging?"],
-module3assessment:["A supplier sends an SDS for CL-310A, but the order is CL-310B. What should the clerk do?","A colleague says Class 9 is always less dangerous than Class 3. Which response is correct?","An approved cylinder record shows Division 2.1. What hazard does it identify?","A confirmed Class 3 liquid has flash point 25°C and initial boiling point 90°C. Under ordinary table criteria, with no special rule, which packing group applies?","A supplier's verified record shows Division 4.3. Which concern distinguishes it?","An approved Division 5.1 material is stored near combustible stock. What property is relevant?","A specimen arrives without a verified infectious substance classification. What is appropriate?","A device contains a radioactive source. What evidence is relevant to Class 7 classification?","An approved record lists Class 3 with subsidiary Class 8. What should the clerk do?","A verified entry does not assign a packing group. What should the clerk do?","A new formulation has the same trade name as the old one. What is the correct action?","A laptop return has a swollen battery. What is the appropriate next step?"],
- title23check:['Pre-transportation functions','Intrastate transportation','Hazmat employee duties'],
- title24check:['Employer responsibility','Recurrent training','Initial training supervision'],
- module2assessment:['Definitions','PHMSA','Highway carriage','Regulatory citations','Current regulations','Pre-transportation functions','Regulated responsibilities','Intrastate transportation','Function-specific training','Recurrent training','Initial training','Training records'],
- title226:["Highway carriage requirements","Reading regulatory citations","Using current regulatory text"],
- title215:['Location of the HMR','PHMSA regulatory authority','Pre-transportation functions'],
- title1check:['Federal hazardous material definition','Intrastate shipments','Packaging effectiveness during transportation','Uncertain classification'],
- title2check:['Packaging and risk','Multiple hazards','Leaking packages'],
- title3check:['Batteries in devices','Safety data sheets and classification','Product identification'],
- module1assessment:['Transportation classification','Intrastate shipments','Pre-transportation functions','Packaging and risk','Uncertain classification','Batteries in devices','Highway package securement','Employee training responsibilities']
-}
+  "title51check": [
+    "What is a package?",
+    "Does every authorized package require a UN mark?",
+    "Who must ensure proper preparation?"
+  ],
+  "title52check": [
+    "Why check gasket compatibility?",
+    "What is ullage?",
+    "Which closure instructions apply?"
+  ],
+  "title53check": [
+    "A 200 L liquid drum is generally what?",
+    "Bottles secured in an outer box are what?",
+    "Can an overpack replace required individual packaging?"
+  ],
+  "title54check": [
+    "What does 4G identify?",
+    "Which level covers PG I?",
+    "What does S indicate in applicable marks?"
+  ],
+  "title55check": [
+    "Where is nonbulk packaging referenced?",
+    "Which level is insufficient for PG II?",
+    "Does X alone authorize packaging?"
+  ],
+  "title56check": [
+    "A package leaks. What next?",
+    "Can a clean used drum automatically be reused?",
+    "What follows successful packaging review?"
+  ],
+  "module5assessment": [
+    "A warehouse buys a UN-marked drum. What must still be checked?",
+    "A material is authorized in non-specification packaging. Must it always have a UN specification mark?",
+    "A solvent attacks the proposed liner. What should happen?",
+    "A liquid expands in heat. Which requirement matters?",
+    "A pallet consolidates compliant packages. What is it?",
+    "A 500 L liquid receptacle is generally what by capacity?",
+    "A mark reads 1A1. What does it identify?",
+    "A PG I material requires UN performance packaging. Which level meets that performance?",
+    "An acetone entry refers to §173.202. What should you do?",
+    "A Y-rated drum is proposed for PG II. What is the next step?",
+    "A replacement gasket is not specified in the instructions. What should you do?",
+    "A used drum shows corrosion. What is appropriate?"
+  ],
+  "title41check": [
+    "What is the HMT used for?",
+    "What should you check after searching UN1090?",
+    "Does a table row alone authorize shipment?"
+  ],
+  "title42check": [
+    "What determines the proper shipping name?",
+    "What does n.o.s. mean?",
+    "What does G indicate?"
+  ],
+  "title43check": [
+    "Which column gives the ID number?",
+    "Which type is used for proper shipping names?",
+    "Which packing group matches verified acetone?"
+  ],
+  "title44check": [
+    "Which column references nonbulk packaging?",
+    "Where are special provision codes explained?",
+    "Does 9A include passenger-carrying rail cars?"
+  ],
+  "title45check": [
+    "What does IB2 concern?",
+    "What must you do before claiming an exception?",
+    "What if 8B says None?"
+  ],
+  "title46check": [
+    "Which is acetone's nonbulk reference?",
+    "A generic G entry lacks technical names. What next?",
+    "A draft acetone record says PG III. What next?"
+  ],
+  "module4assessment": [
+    "A clerk has verified classification but needs packaging references. Where should research begin?",
+    "Two rows share a name but have different packing groups. Which should be used?",
+    "A blend has an appropriate narrower generic description. Should the clerk choose a broad n.o.s. entry instead?",
+    "A G entry is selected. What additional information must be reviewed?",
+    "An entry is marked A and the material is a hazardous waste. Is highway exemption automatic?",
+    "A table description contains italic alternatives. What determines the proper shipping name?",
+    "Column 6 lists two label codes. What does the second generally indicate?",
+    "A highway shipment is later loaded on a vessel. What should the shipper do?",
+    "An IBC is proposed and the entry lists IB2. What should happen?",
+    "A packaging reference is 202. What does it mean?",
+    "The acetone record lists UN1090 and PG III. What is the discrepancy?",
+    "After locating a matching row, can the clerk release the shipment immediately?"
+  ],
+  "title31check": [
+    "What establishes classification?",
+    "What do class numbers identify?",
+    "An SDS covers a different formulation. What next?"
+  ],
+  "title32check": [
+    "Which division covers flammable gases?",
+    "What does flash point concern?",
+    "Does a small explosive article automatically qualify as 1.4?"
+  ],
+  "title33check": [
+    "Which division concerns dangerous-when-wet materials?",
+    "What can an oxidizer do?",
+    "Which division covers organic peroxides?"
+  ],
+  "title34check": [
+    "Which division addresses infectious substances?",
+    "Does detectable radioactivity alone establish Class 7?",
+    "Does Class 9 mean harmless?"
+  ],
+  "title35check": [
+    "How is primary hazard determined?",
+    "Which packing group indicates great danger where assigned?",
+    "Does every class use packing groups?"
+  ],
+  "title36check": [
+    "A formulation changes. What should you do?",
+    "A returned laptop has a swollen battery. What next?",
+    "Is class alone enough to select packaging?"
+  ],
+  "module3assessment": [
+    "A supplier sends an SDS for CL-310A, but the order is CL-310B. What should the clerk do?",
+    "A colleague says Class 9 is always less dangerous than Class 3. Which response is correct?",
+    "An approved cylinder record shows Division 2.1. What hazard does it identify?",
+    "A confirmed Class 3 liquid has flash point 25°C and initial boiling point 90°C. Under ordinary table criteria, with no special rule, which packing group applies?",
+    "A supplier's verified record shows Division 4.3. Which concern distinguishes it?",
+    "An approved Division 5.1 material is stored near combustible stock. What property is relevant?",
+    "A specimen arrives without a verified infectious substance classification. What is appropriate?",
+    "A device contains a radioactive source. What evidence is relevant to Class 7 classification?",
+    "An approved record lists Class 3 with subsidiary Class 8. What should the clerk do?",
+    "A verified entry does not assign a packing group. What should the clerk do?",
+    "A new formulation has the same trade name as the old one. What is the correct action?",
+    "A laptop return has a swollen battery. What is the appropriate next step?"
+  ],
+  "title23check": [
+    "Pre-transportation functions",
+    "Intrastate transportation",
+    "Hazmat employee duties"
+  ],
+  "title24check": [
+    "Employer responsibility",
+    "Recurrent training",
+    "Initial training supervision"
+  ],
+  "module2assessment": [
+    "Definitions",
+    "PHMSA",
+    "Highway carriage",
+    "Regulatory citations",
+    "Current regulations",
+    "Pre-transportation functions",
+    "Regulated responsibilities",
+    "Intrastate transportation",
+    "Function-specific training",
+    "Recurrent training",
+    "Initial training",
+    "Training records"
+  ],
+  "title226": [
+    "Highway carriage requirements",
+    "Reading regulatory citations",
+    "Using current regulatory text"
+  ],
+  "title215": [
+    "Location of the HMR",
+    "PHMSA regulatory authority",
+    "Pre-transportation functions"
+  ],
+  "title1check": [
+    "Federal hazardous material definition",
+    "Intrastate shipments",
+    "Packaging effectiveness during transportation",
+    "Uncertain classification"
+  ],
+  "title2check": [
+    "Packaging and risk",
+    "Multiple hazards",
+    "Leaking packages"
+  ],
+  "title3check": [
+    "Batteries in devices",
+    "Safety data sheets and classification",
+    "Product identification"
+  ],
+  "module1assessment": [
+    "Transportation classification",
+    "Intrastate shipments",
+    "Pre-transportation functions",
+    "Packaging and risk",
+    "Uncertain classification",
+    "Batteries in devices",
+    "Highway package securement",
+    "Employee training responsibilities"
+  ]
+};
 const preparationSources=Object.entries(fragments).filter(([,html])=>html.includes('data-correct=')).map(([route,html])=>{
  const id=html.match(/<form id="([^"]+)"/)?.[1]||html.match(/aria-labelledby="([^"]+)"/)[1]
  const key=Array.from(html.matchAll(/<fieldset data-correct="(\d+)"/g),match=>match[1])
@@ -197,23 +366,7 @@ const courseRevision=${JSON.stringify(revision)};
 const courseRoutes=curriculum.groups.flatMap(group=>group.pages);
 const pagesByRoute=new Map();
 const pageTitles=${JSON.stringify(titles)};
-async function loadPage(route){
- if(pagesByRoute.has(route))return pagesByRoute.get(route);
- const template=document.getElementById('fragment-'+route);
- let page;
- if(template)page=template.content.firstElementChild.cloneNode(true);
- else{const response=await fetch('/pages/'+courseRevision+'/'+route+'.html');if(!response.ok){
- if(response.status===404){
-  const current=await fetch('/course-revision',{cache:'no-store'});
-  if(current.ok&&(await current.text()).trim()!==courseRevision){
-   const key='course-refresh-'+courseRevision;
-   let attempted=true;
-   try{attempted=sessionStorage.getItem(key)==='1';if(!attempted)sessionStorage.setItem(key,'1')}catch{}
-   if(!attempted){location.reload();return new Promise(()=>{});}
-  }
- }
- throw Error('Lesson unavailable');
-}const fragment=document.createElement('template');fragment.innerHTML=await response.text();page=fragment.content.firstElementChild;}
+${read('src/core/page-loader.js')}const fragment=document.createElement('template');fragment.innerHTML=await response.text();page=fragment.content.firstElementChild;}
  if(page?.tagName!=='ARTICLE'||page.getAttribute('aria-labelledby')!==curriculum.headings[route])throw Error('Invalid lesson fragment');
  if(pagesByRoute.has(route))return pagesByRoute.get(route);
  page.dataset.route=route;pagesByRoute.set(route,page);return page;
@@ -288,12 +441,12 @@ ${stylesheetParts.join('')}</style>
 <a class="skip" href="#app">Skip to main content</a>
 <div id="storageWarning" role="status"></div>
 <header><div class="wrap"><div class="bar shell">${brand}<button id="siteMenu" aria-expanded="false" aria-controls="siteLinks">Menu</button>
-${navIcons('<nav id="siteLinks" aria-label="Main"><a href="#course-guide">Courses</a><a href="#employers">For employers</a><a data-portal="employer" href="#employer-login">Employer Sign In</a><a data-portal="student" class="student-link" href="#student-login">My learning</a><a data-student-nav hidden href="#student-dashboard">Overview</a><a data-student-nav hidden href="#student-courses">My Courses</a><a data-student-nav hidden href="#student-progress">Learning Progress</a><a data-student-nav hidden href="#student-records">Training Records</a><a data-student-nav hidden href="#student-browse">Browse Courses</a><a data-student-nav hidden href="#student-signout">Sign out</a></nav>')}
+${navIcons(read('src/templates/site-navigation.html'))}
 </div></div></header>
 <main id="app" tabindex="-1">
 <div id="home">
 ${home(icon,asset,curriculum.groups[0].pages[0])}
-<div class="wrap references"><details><summary>Regulatory and training references</summary><div class="regulatory-grid"><div><h3>DOT / PHMSA</h3><p>U.S. hazardous materials regulations in 49 CFR address classification, packaging, communication and training for covered transportation functions.</p><a href="https://www.phmsa.dot.gov/training/hazmat">Official PHMSA resources</a></div><div><h3>ICAO and IATA</h3><p>International air transport requirements address dangerous goods acceptance, preparation and carriage by air.</p></div><div><h3>IMO / IMDG</h3><p>The IMDG Code addresses packaged dangerous goods carried by sea, including documentation, stowage and segregation.</p></div><div><h3>FMCSA</h3><p>Commercial driver licensing and entry-level driver training requirements apply to qualifying first-time hazmat endorsement applicants.</p><a href="https://tpr.fmcsa.dot.gov/">Training Provider Registry</a></div><div><h3>OSHA</h3><p>Powered industrial truck operator training includes formal instruction, practical training and workplace evaluation.</p><a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178">Official forklift standard</a></div></div></details></div>
+${read('src/templates/references.html')}
 ${read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0])}
 </div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
