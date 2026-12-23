@@ -362,6 +362,24 @@ with sync_playwright() as w:
     assert p.locator('#edContactRows tbody tr').count()==1
     assert 'SECRET-SALARY' not in p.inner_text('#edContactRows')
     assert 'test-import@example.com' not in p.evaluate("JSON.stringify(localStorage)")
+    p.click('#edContactClear')
+    p.click('#edImportContacts')
+    p.fill('#edImportText','Full name,Email\nSame Name,same-three@example.com\nMaría de la Cruz,maria@example.com')
+    p.click('#edImportMap')
+    p.select_option('#edImportFullName','0')
+    p.click('#edImportPreview')
+    assert not p.is_checked('#edImportPreviewRows input[aria-label="Import row 2"]')
+    assert p.input_value('#edImportPreviewRows input[aria-label="last name for row 3"]')=='de la Cruz'
+    p.check('#edImportPreviewRows input[aria-label="Import row 2"]')
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edImportConfirm')
+    p.fill('#edContactSearch','Same Name')
+    assert p.locator('#edContactRows tbody tr').count()==3
+    p.click('#edImportContacts')
+    p.fill('#edImportText','First name,Last name\n"Unclosed,Quote')
+    p.click('#edImportMap')
+    assert 'Unclosed quoted field' in p.inner_text('#edImportStatus')
+    p.click('#edImportCancel')
 
     assert not errors, errors
     browser.close()
