@@ -29,6 +29,8 @@ def check_header(p):
     p.on('request', lambda req: requests.append(req.url))
     p.goto(base)
     assert not any('/pages/' in url for url in requests)
+    assert p.locator('body[data-isolated-public]').count()==1
+    assert p.locator('#student-dashboard, #ground, #cdl-exams').count()==0
     assert not p.locator('#ground article').count()
     employer = p.locator('header a[data-portal="employer"]')
     assert employer.inner_text().strip() == 'Employer Sign In'
@@ -159,6 +161,7 @@ def check_guest_exam(p):
     assert p.is_hidden('#cdlSetup')
 
 def check_accessibility(p):
+    p.goto(base+'/app#home')
     p.add_script_tag(path="node_modules/axe-core/axe.min.js")
     for width in (1360, 390, 320):
         p.set_viewport_size({"width":width,"height":850})
@@ -468,6 +471,7 @@ def check_icons(p):
         })"""),width
 
 def check_partial_preview(p):
+    p.goto(base+'/app#home')
     p.set_viewport_size(dict(width=390,height=844))
     next_route=p.evaluate("""()=>{
         const done=[...moduleExams[0].reading,moduleExams[0].route]

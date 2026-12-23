@@ -8,5 +8,7 @@
  menu.addEventListener('click',()=>{if(!links.hidden)return close();links.hidden=false;menu.setAttribute('aria-expanded','true')});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){close();menu.focus()}});
  for(const link of document.querySelectorAll('nav a'))if(link.pathname===location.pathname&&!link.hash)link.setAttribute('aria-current','page');
- if(location.hash&&location.hash!=='#app')location.replace('/'+location.search+location.hash);
+ function legacyRoute(){if(location.hash&&location.hash!=='#app')location.replace('/app'+location.search+location.hash)}
+ legacyRoute();
+ window.addEventListener('hashchange',legacyRoute);
 })();

@@ -169,6 +169,7 @@ html[data-contrast] .public-hero{padding-bottom:0}
 :root{--ui-radius:.625rem;--ui-gap:1.5rem;--ui-width:105rem;--ui-link:#164f86}
 @media screen{
 main>.page:not(#home),main>#ground{width:92%;max-width:var(--ui-width);margin-inline:auto}
+main>#ground{max-width:none}
 .page:not(#home)>h1{font-size:clamp(1.875rem,3vw,2.25rem);max-width:none;margin-top:0}
 .page:not(#home)>h2{font-size:1.5rem}
 #student-dashboard{max-width:var(--ui-width);padding-block:2rem}
