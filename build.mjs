@@ -123,22 +123,16 @@ const stylesheetParts=[
  `/* `,
  read('media/Inter-LICENSE.txt'),
  ` */`,
- read('shared/reading.css'),
- read('shared/public.css'),
+ read('shared/base.css'),
  `
 `,
- read('ground/style.css'),
- read('ground/navigation.css'),
+ read('ground/course.css'),
  `
 .conditions{background-image:url(${asset('conditions.png')})}
 .orders{background-image:url(${asset('orders.png')})}
 .product{background-image:url(${asset('forms.png')})}
 `,
- read('shared/programs.css'),
- read('shared/navigation.css'),
- `
-`,
- read('shared/pathways.css'),
+ read('shared/program-layout.css'),
  `
 `,
  read('shared/employer.css'),
