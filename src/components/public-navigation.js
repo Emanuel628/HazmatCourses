@@ -1,5 +1,5 @@
 // Standalone public documents use ordinary browser navigation.
-(()=>{
+;(()=>{
  const menu=document.getElementById('siteMenu'),links=document.getElementById('siteLinks');
  const mobile=matchMedia('(max-width:62rem)');
  function close(){menu.setAttribute('aria-expanded','false');links.hidden=mobile.matches}
