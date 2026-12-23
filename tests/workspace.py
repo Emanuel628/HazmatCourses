@@ -75,6 +75,28 @@ with sync_playwright() as w:
     def panel(name):
         p.click(f'#edNav [data-view="{name}"]')
     panel('people')
+    assert p.locator('#edContactRows tbody tr').count()==24
+    p.click('#edAddContact')
+    p.fill('#edDirectoryForm [name=first]','Ana María')
+    p.fill('#edDirectoryForm [name=last]',"O'Neill")
+    p.fill('#edDirectoryForm [name=department]','Test department')
+    p.click('#edDirectoryForm button[type=submit], #edDirectoryForm button.ed-primary')
+    p.select_option('#edDepartmentFilter','Test department')
+    assert p.locator('#edContactRows tbody tr').count()==1
+    p.click('#edContactRows button')
+    p.fill('#edDirectoryForm [name=department]','')
+    p.click('#edDirectoryForm button.ed-primary')
+    p.fill('#edContactSearch','Ana María')
+    p.check('#edSelectAll')
+    assert p.inner_text('#edSelectionCount')=='1 selected'
+    p.fill('#edContactSearch','Miller')
+    assert not p.is_visible('#edDeleteContacts')
+    p.check('#edSelectAll')
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edDeleteContacts')
+    assert p.locator('#edContactRows tbody tr').count()==0
+    p.click('#edContactClear')
+    assert p.locator('#edContactRows tbody tr').count()==24
     p.fill('#edSearch','miller')
     assert '72%' in p.inner_text('#edDirectory')
     p.select_option('#edStatus',label='Completed')
