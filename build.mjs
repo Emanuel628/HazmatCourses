@@ -17,7 +17,7 @@ const lessons=curriculum.groups.filter(g=>g.completion)
 const exams=curriculum.groups.filter(g=>!g.completion)
 const previewSummary=curriculum.modules.length+' modules, '+lessons.length+' lessons and '+exams.length+' module assessments'
 const lessonSources=lessonFiles.map(read);
-const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources].join('\n')).digest('hex').slice(0,16);
+const revision=createHash('sha256').update([read('courses/ground/curriculum.json'),...lessonSources.map(source=>source.replace(/(<fieldset data-correct="\d+") data-topic="[^"]*"/g,'$1'))].join('\n')).digest('hex').slice(0,16);
 const allRoutes=curriculum.groups.flatMap(group=>group.pages);
 if(new Set(allRoutes).size!==allRoutes.length)throw Error('Duplicate curriculum route');
 if(new Set(allRoutes.map(route=>curriculum.headings[route])).size!==allRoutes.length||allRoutes.some(route=>!curriculum.headings[route]))throw Error('Invalid curriculum heading metadata');
@@ -87,204 +87,13 @@ symbols['student-browse']=symbols.courses;
 symbols['student-signout']='M10 3H3v18h7m4-14 5 5-5 5m-7-5h12';
 const navIcons=html=>html.replace(/<(?:a|button) [^>]*(?:href="#|data-dash-tab=")([\w-]+)"[^>]*>/g,
  (tag,id)=>tag+(symbols[id]?icon(symbols[id],18):''))
-const subjects={
-  "title51check": [
-    "What is a package?",
-    "Does every authorized package require a UN mark?",
-    "Who must ensure proper preparation?"
-  ],
-  "title52check": [
-    "Why check gasket compatibility?",
-    "What is ullage?",
-    "Which closure instructions apply?"
-  ],
-  "title53check": [
-    "A 200 L liquid drum is generally what?",
-    "Bottles secured in an outer box are what?",
-    "Can an overpack replace required individual packaging?"
-  ],
-  "title54check": [
-    "What does 4G identify?",
-    "Which level covers PG I?",
-    "What does S indicate in applicable marks?"
-  ],
-  "title55check": [
-    "Where is nonbulk packaging referenced?",
-    "Which level is insufficient for PG II?",
-    "Does X alone authorize packaging?"
-  ],
-  "title56check": [
-    "A package leaks. What next?",
-    "Can a clean used drum automatically be reused?",
-    "What follows successful packaging review?"
-  ],
-  "module5assessment": [
-    "A warehouse buys a UN-marked drum. What must still be checked?",
-    "A material is authorized in non-specification packaging. Must it always have a UN specification mark?",
-    "A solvent attacks the proposed liner. What should happen?",
-    "A liquid expands in heat. Which requirement matters?",
-    "A pallet consolidates compliant packages. What is it?",
-    "A 500 L liquid receptacle is generally what by capacity?",
-    "A mark reads 1A1. What does it identify?",
-    "A PG I material requires UN performance packaging. Which level meets that performance?",
-    "An acetone entry refers to §173.202. What should you do?",
-    "A Y-rated drum is proposed for PG II. What is the next step?",
-    "A replacement gasket is not specified in the instructions. What should you do?",
-    "A used drum shows corrosion. What is appropriate?"
-  ],
-  "title41check": [
-    "What is the HMT used for?",
-    "What should you check after searching UN1090?",
-    "Does a table row alone authorize shipment?"
-  ],
-  "title42check": [
-    "What determines the proper shipping name?",
-    "What does n.o.s. mean?",
-    "What does G indicate?"
-  ],
-  "title43check": [
-    "Which column gives the ID number?",
-    "Which type is used for proper shipping names?",
-    "Which packing group matches verified acetone?"
-  ],
-  "title44check": [
-    "Which column references nonbulk packaging?",
-    "Where are special provision codes explained?",
-    "Does 9A include passenger-carrying rail cars?"
-  ],
-  "title45check": [
-    "What does IB2 concern?",
-    "What must you do before claiming an exception?",
-    "What if 8B says None?"
-  ],
-  "title46check": [
-    "Which is acetone's nonbulk reference?",
-    "A generic G entry lacks technical names. What next?",
-    "A draft acetone record says PG III. What next?"
-  ],
-  "module4assessment": [
-    "A clerk has verified classification but needs packaging references. Where should research begin?",
-    "Two rows share a name but have different packing groups. Which should be used?",
-    "A blend has an appropriate narrower generic description. Should the clerk choose a broad n.o.s. entry instead?",
-    "A G entry is selected. What additional information must be reviewed?",
-    "An entry is marked A and the material is a hazardous waste. Is highway exemption automatic?",
-    "A table description contains italic alternatives. What determines the proper shipping name?",
-    "Column 6 lists two label codes. What does the second generally indicate?",
-    "A highway shipment is later loaded on a vessel. What should the shipper do?",
-    "An IBC is proposed and the entry lists IB2. What should happen?",
-    "A packaging reference is 202. What does it mean?",
-    "The acetone record lists UN1090 and PG III. What is the discrepancy?",
-    "After locating a matching row, can the clerk release the shipment immediately?"
-  ],
-  "title31check": [
-    "What establishes classification?",
-    "What do class numbers identify?",
-    "An SDS covers a different formulation. What next?"
-  ],
-  "title32check": [
-    "Which division covers flammable gases?",
-    "What does flash point concern?",
-    "Does a small explosive article automatically qualify as 1.4?"
-  ],
-  "title33check": [
-    "Which division concerns dangerous-when-wet materials?",
-    "What can an oxidizer do?",
-    "Which division covers organic peroxides?"
-  ],
-  "title34check": [
-    "Which division addresses infectious substances?",
-    "Does detectable radioactivity alone establish Class 7?",
-    "Does Class 9 mean harmless?"
-  ],
-  "title35check": [
-    "How is primary hazard determined?",
-    "Which packing group indicates great danger where assigned?",
-    "Does every class use packing groups?"
-  ],
-  "title36check": [
-    "A formulation changes. What should you do?",
-    "A returned laptop has a swollen battery. What next?",
-    "Is class alone enough to select packaging?"
-  ],
-  "module3assessment": [
-    "A supplier sends an SDS for CL-310A, but the order is CL-310B. What should the clerk do?",
-    "A colleague says Class 9 is always less dangerous than Class 3. Which response is correct?",
-    "An approved cylinder record shows Division 2.1. What hazard does it identify?",
-    "A confirmed Class 3 liquid has flash point 25°C and initial boiling point 90°C. Under ordinary table criteria, with no special rule, which packing group applies?",
-    "A supplier's verified record shows Division 4.3. Which concern distinguishes it?",
-    "An approved Division 5.1 material is stored near combustible stock. What property is relevant?",
-    "A specimen arrives without a verified infectious substance classification. What is appropriate?",
-    "A device contains a radioactive source. What evidence is relevant to Class 7 classification?",
-    "An approved record lists Class 3 with subsidiary Class 8. What should the clerk do?",
-    "A verified entry does not assign a packing group. What should the clerk do?",
-    "A new formulation has the same trade name as the old one. What is the correct action?",
-    "A laptop return has a swollen battery. What is the appropriate next step?"
-  ],
-  "title23check": [
-    "Pre-transportation functions",
-    "Intrastate transportation",
-    "Hazmat employee duties"
-  ],
-  "title24check": [
-    "Employer responsibility",
-    "Recurrent training",
-    "Initial training supervision"
-  ],
-  "module2assessment": [
-    "Definitions",
-    "PHMSA",
-    "Highway carriage",
-    "Regulatory citations",
-    "Current regulations",
-    "Pre-transportation functions",
-    "Regulated responsibilities",
-    "Intrastate transportation",
-    "Function-specific training",
-    "Recurrent training",
-    "Initial training",
-    "Training records"
-  ],
-  "title226": [
-    "Highway carriage requirements",
-    "Reading regulatory citations",
-    "Using current regulatory text"
-  ],
-  "title215": [
-    "Location of the HMR",
-    "PHMSA regulatory authority",
-    "Pre-transportation functions"
-  ],
-  "title1check": [
-    "Federal hazardous material definition",
-    "Intrastate shipments",
-    "Packaging effectiveness during transportation",
-    "Uncertain classification"
-  ],
-  "title2check": [
-    "Packaging and risk",
-    "Multiple hazards",
-    "Leaking packages"
-  ],
-  "title3check": [
-    "Batteries in devices",
-    "Safety data sheets and classification",
-    "Product identification"
-  ],
-  "module1assessment": [
-    "Transportation classification",
-    "Intrastate shipments",
-    "Pre-transportation functions",
-    "Packaging and risk",
-    "Uncertain classification",
-    "Batteries in devices",
-    "Highway package securement",
-    "Employee training responsibilities"
-  ]
-};
 const preparationSources=Object.entries(fragments).filter(([,html])=>html.includes('data-correct=')).map(([route,html])=>{
  const id=html.match(/<form id="([^"]+)"/)?.[1]||html.match(/aria-labelledby="([^"]+)"/)[1]
  const key=Array.from(html.matchAll(/<fieldset data-correct="(\d+)"/g),match=>match[1])
- const topics=subjects[id]??key.map((_,i)=>titles[route]+' · Question '+(i+1))
+ const fields=Array.from(html.matchAll(/<fieldset data-correct="\d+"([^>]*)>/g),match=>match[1].match(/\bdata-topic="([^"]*)"/)?.[1])
+ const decode=value=>value.replace(/&(?:amp|quot|lt|gt);/g,entity=>({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>'}[entity]))
+ if(fields.some(value=>value!==undefined)&&fields.some(value=>!value?.trim()))throw Error('Incomplete preparation topics for '+id)
+ const topics=fields.some(value=>value!==undefined)?fields.map(decode):key.map((_,i)=>titles[route]+' · Question '+(i+1))
  if(topics?.length!==key.length)throw Error('Check preparation subjects for '+id)
  return {id,key,topics,route}
 })
