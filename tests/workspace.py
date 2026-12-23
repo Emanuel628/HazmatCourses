@@ -50,7 +50,10 @@ with sync_playwright() as w:
         q.locator('input[value="'+q.get_attribute('data-correct')+'"]').check()
     p.click('#module1assessment button[type=submit]')
     p.evaluate("location.hash='student-dashboard'")
-    p.evaluate("location.hash='student-records'")
+    if p.is_visible('#siteMenu') and not p.is_visible('header a[href="#student-records"]'):
+        p.click('#siteMenu')
+    p.click('header a[href="#student-records"]')
+    p.wait_for_url('**/#student-records')
     p.wait_for_selector('#recordLink:visible')
     p.click('#recordLink')
     p.wait_for_selector('#localRecord button')
@@ -177,7 +180,10 @@ with sync_playwright() as w:
     assert p.locator('#edDirectory tbody tr').count()==1
     assert 'Awaiting release' in p.inner_text('#edDirectory')
     p.click('#edDirectory button')
-    p.evaluate("location.hash='student-courses'")
+    if p.is_visible('#siteMenu') and not p.is_visible('header a[href="#student-courses"]'):
+        p.click('#siteMenu')
+    p.click('header a[href="#student-courses"]')
+    p.wait_for_url('**/#student-courses')
     p.wait_for_selector('#myAssignments:visible')
     assert p.locator('#myAssignments .course-list-row').count()==6
     p.click('.student-outline > summary')
@@ -219,7 +225,10 @@ with sync_playwright() as w:
             assert p.evaluate('r=>reviewed.has(r)',route)==success
             if not success:form.locator('button[type=reset]').click()
     p.goto(base+'#student-dashboard')
-    p.goto(base+'#student-progress')
+    if p.is_visible('#siteMenu') and not p.is_visible('header a[href="#student-progress"]'):
+        p.click('#siteMenu')
+    p.click('header a[href="#student-progress"]')
+    p.wait_for_url('**/#student-progress')
     p.wait_for_selector('#previewComplete')
     assert p.evaluate('stats(learner).records.length===moduleExams.length')
     assert p.locator('#practiceHistory tbody tr').count()==sum(not g.get('completion') for g in groups)
@@ -239,7 +248,10 @@ with sync_playwright() as w:
       }))}
       renderDashboard()
     }"""
-    p.goto(base+'#student-progress')
+    if p.is_visible('#siteMenu') and not p.is_visible('header a[href="#student-progress"]'):
+        p.click('#siteMenu')
+    p.click('header a[href="#student-progress"]')
+    p.wait_for_url('**/#student-progress')
     p.wait_for_selector('#finalStart',state='attached')
     p.evaluate(fixture)
     p.click('#finalStart')
