@@ -266,9 +266,20 @@ ${scriptParts.join('')}
 writeFileSync(offline?'Course.offline.html':'Course.html',shellDocument);
 if(!offline){
  mkdirSync('generated/public',{recursive:true});
+ // Keep shared styles in their original cascade order; omit only isolated component bundles.
+ const componentStyles=new Map([
+  ['shared/ground-interior.css',['ground']],
+  ['shared/student-course-list.css',[]],
+  ['shared/account-layout.css',[]],
+  ['shared/account-heading.css',[]],
+  ['shared/student-overview.css',[]],
+  ['shared/employer-layout.css',['employers']],
+  ['shared/cdl-layout.css',['home','cdl-exams','cdl-prep','cdl-practice']]
+ ].map(([path,ids])=>[read(path),ids]));
+ const publicStyles=(document,id)=>document.replace(/<style>[\s\S]*?<\/style>/,()=>'<style>\n'+stylesheetParts.filter(part=>!componentStyles.has(part)||componentStyles.get(part).includes(id)).join('')+'</style>');
  const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
  const homepage=shellDocument.replace(/(<main id="app" tabindex="-1">)[\s\S]*?(?=<div class="wrap page" id="image-credits")/,(_,open)=>open+shellDocument.slice(shellDocument.indexOf('<div id="home">'),shellDocument.indexOf('<div class="wrap page" id="image-credits"'))).replace(/<div class="wrap page" id="image-credits"[\s\S]*?<\/main>/,'</main>').replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n</script>').replace('<body>','<body data-isolated-public data-page="public">');
- writeFileSync('generated/public/home.html',homepage);
+ writeFileSync('generated/public/home.html',publicStyles(homepage,'home'));
  const groundScript=[
   scriptParts.slice(0,scriptParts.findIndex(part=>part.includes("function courseAwards"))).join(''),
   scriptParts.find(part=>part.includes('const courseRoutes=')),
@@ -279,7 +290,7 @@ if(!offline){
  const groundDocument=shellDocument
   .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<div class="wrap" id="ground" hidden>)/,(_,open,ground)=>open+ground)
   .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+groundScript+'\n</script>');
- writeFileSync('generated/public/ground.html',groundDocument);
+ writeFileSync('generated/public/ground.html',publicStyles(groundDocument,'ground'));
 
  for(const id of ['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
   const [,name,body]=pages.find(page=>page[0]===id);
@@ -288,6 +299,6 @@ if(!offline){
    .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'"><h1>'+name+'</h1>'+body+'</div>'+close)
    .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n'+(id==='course-guide'?read('src/components/course-filter.js'):'')+'\n'+guestScript+'\n</script>')
    .replace('<body>','<body data-isolated-public data-page="public">');
-  writeFileSync('generated/public/'+id+'.html',document);
+  writeFileSync('generated/public/'+id+'.html',publicStyles(document,id));
  }
 }
