@@ -65,7 +65,7 @@ def check_navigation(p):
     p.go_back()
     p.wait_for_selector('#home:visible')
     p.reload()
-    p.click('.public-hero a[href="#course-guide"]')
+    p.click('.public-hero a[href="/courses"]')
     p.wait_for_selector('#course-guide:visible')
     assert p.locator('.course-guide a').count() == 6
     for index, targets in [(1,['ground','air','sea']), (2,['cdl-prep','cdl-practice']), (3,['forklift']), (0,None)]:
@@ -74,13 +74,13 @@ def check_navigation(p):
         assert option.get_attribute('aria-pressed')=='true'
         links=p.locator('.course-guide a:visible')
         if targets:
-            assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==targets
+            assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))')==targets
             assert all(p.locator('#'+target).count()==1 for target in targets)
         else:
             assert links.count()==6
         check_cards(p,'.course-guide a:visible',targets or list(expected))
-    p.click('header a[href="#home"]')
-    p.click('#home a[href="#employers"]')
+    p.click('header a:is([href="#home"],[href="/"])')
+    p.click('#home a[href="/employers"]')
     p.wait_for_selector('#employers:visible')
     p.click('#employers a[href="#employer-register"]')
     p.wait_for_selector('#employer-register:visible')
@@ -89,9 +89,9 @@ def check_navigation(p):
     p.click('#edNav [data-view=assign]')
     p.wait_for_selector('#assignment:visible')
     p.click('#edNav [data-view=overview]')
-    p.click('header a[href="#course-guide"]')
-    p.wait_for_selector('header a[href="#course-guide"][aria-current=page]')
-    assert not p.locator('header a[href="#home"][aria-current]').count()
+    p.click('header a[href="/courses"]')
+    p.wait_for_selector('header a[href="/courses"][aria-current=page]')
+    assert not p.locator('header a:is([href="#home"],[href="/"])[aria-current]').count()
     employer.click()
     p.wait_for_selector('#team:visible')
     p.click('footer .footer-wordmark')
@@ -315,7 +315,7 @@ def check_resume(p):
     p.locator('article[data-route="ground-2"]').wait_for(state="visible")
     assert not p.locator("#loadError").count()
     p.set_viewport_size({"width":390,"height":850})
-    p.click('footer a[href="#accessibility"]')
+    p.click('footer a[href="/accessibility"]')
     p.wait_for_selector('#accessibility:visible')
     p.check('#readingEnabled')
     p.check('#contrast')
@@ -328,7 +328,7 @@ def check_resume(p):
         button.click()
         assert button.get_attribute('aria-expanded')=='true'
         assert p.locator('#'+button.get_attribute('aria-controls')).is_visible()
-    p.click('footer a[href="#accessibility"]')
+    p.click('footer a[href="/accessibility"]')
     p.wait_for_selector('#accessibility:visible')
     p.evaluate("() => { Storage.prototype.setItem=()=>{throw new Error('Storage unavailable')} }")
     p.check('#spaced')
@@ -343,7 +343,7 @@ expected={'ground':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
 
 def check_cards(p,selector,targets):
     links=p.locator(selector)
-    assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1))')==targets
+    assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))')==targets
     for index,target in enumerate(targets):
         links.nth(index).click()
         if target=='ground':
@@ -413,7 +413,7 @@ def check_keyboard(p):
     p.wait_for_function("document.activeElement.name==='student'")
     p.click('#edContact button')
     assert p.evaluate("document.activeElement.matches(':invalid')")
-    p.locator('footer a[href="#accessibility"]').press('Enter')
+    p.locator('footer a[href="/accessibility"]').press('Enter')
     p.wait_for_selector('#accessibility:visible')
     p.locator('#readingEnabled').focus()
     visible_focus(p)
