@@ -40,3 +40,6 @@ jobs:
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/003_access_delivery.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/migrations/004_payment_orders.sql
       - run: psql -v ON_ERROR_STOP=1 -f db/tests/tenant_isolation.sql
+      - run: psql -v ON_ERROR_STOP=1 -c "CREATE ROLE hazmat_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION"
+      - run: psql -v ON_ERROR_STOP=1 -f db/runtime-grants.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/tests/runtime_permissions.sql
