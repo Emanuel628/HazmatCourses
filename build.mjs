@@ -257,6 +257,18 @@ if(!offline){
  const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
  const homepage=shellDocument.replace(/(<main id="app" tabindex="-1">)[\s\S]*?(?=<div class="wrap page" id="image-credits")/,(_,open)=>open+shellDocument.slice(shellDocument.indexOf('<div id="home">'),shellDocument.indexOf('<div class="wrap page" id="image-credits"'))).replace(/<div class="wrap page" id="image-credits"[\s\S]*?<\/main>/,'</main>').replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n</script>').replace('<body>','<body data-isolated-public data-page="public">');
  writeFileSync('generated/public/home.html',homepage);
+ const groundScript=[
+  scriptParts.slice(0,scriptParts.findIndex(part=>part.includes("function courseAwards"))).join(''),
+  scriptParts.find(part=>part.includes('const courseRoutes=')),
+  read('src/core/bookmark.js'),read('ground/orders.js'),read('shared/exam.js'),read('src/components/assessment.js'),
+  read('ground/navigation.js'),read('src/components/workspace.js'),
+  read('src/components/ground-router.js')
+ ].join('\n');
+ const groundDocument=shellDocument
+  .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<div class="wrap" id="ground" hidden>)/,(_,open,ground)=>open+ground)
+  .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+groundScript+'\n</script>');
+ writeFileSync('generated/public/ground.html',groundDocument);
+
  for(const id of ['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
   const [,name,body]=pages.find(page=>page[0]===id);
   const guestScript=id==='cdl-exams'?[read('src/components/cdl-engine.js'),read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')),'window.startGuestCdlExam();'].join('\n'):'';
