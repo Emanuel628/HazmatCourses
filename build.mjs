@@ -139,6 +139,7 @@ const stylesheetParts=[
  `@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
 `,
  read('shared/public-tail.css'),
+ read('shared/employer-layout.css'),
  read('shared/cdl-layout.css')
 ];
 const scriptParts=[
