@@ -241,6 +241,7 @@ const renderEmployer=(()=>{
   $id('edRenewals').replaceChildren(...due.map(r=>{
    const item=node('div','')
    const days=(Date.parse(r.due)-Date.parse(snapshot))/86400000
+   item.dataset.urgency=days<=15?'urgent':days<=30?'soon':'upcoming'
    item.append(node('strong',r.name+' — '+(r.course==='49 CFR'?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),node('b',days+' days'))
    return item
   }))
