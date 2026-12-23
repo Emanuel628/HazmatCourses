@@ -42,7 +42,7 @@ export function homepageDocument(shell,origin){
  .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
 }
 
-export const isolatedPublicIds=new Set(['contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);
+export const isolatedPublicIds=new Set(['course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);
 export function isolatedPublicDocument(document,entry,origin){
  const [path,id,title,description]=entry;
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
