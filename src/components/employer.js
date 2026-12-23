@@ -509,6 +509,15 @@ const renderEmployer=(()=>{
    const confirmed=state.endorsements.includes(index)
    paper.append(node('h3',r.name),node('p',r.course),node('p','Date awarded · '+date(r.completed)),
     node('p','Expiration date · '+(r.due?date(r.due):'Not specified')))
+   if(!isLocal()){
+    const requirements=node('section','')
+    requirements.append(node('h3','Training record evidence'),node('p','Training provider name and address · Not recorded'),node('p','Training material version/reference · Not recorded'))
+    if(r.course==='49 CFR')requirements.append(node('p','Required training and testing certification · '+(confirmed?'Illustrative endorsement only':'Not recorded')),node('p','Reference: 49 CFR 172.704(d)'))
+    else if(r.course==='IATA / ICAO')requirements.append(node('p','Training and assessment completion month · '+r.completed.slice(0,7)),node('p','Assigned functions and competency assessment evidence · Not recorded'),node('p','Reference: ICAO Technical Instructions / IATA DGR training provisions'))
+    else if(r.course==='IMDG')requirements.append(node('p','Shore-side duties and training scope · Not recorded'),node('p','Applicable competent authority retention requirements · Not verified'),node('p','Reference: IMDG Code chapter 1.3'))
+    requirements.append(node('p','Incomplete illustrative evidence — not an inspection-ready regulatory record.'))
+    paper.append(requirements)
+   }
    if(!isLocal())paper.append(node('p','Employer endorsement · '+(confirmed?'Recorded for illustration':'Pending')),
     node('p','Sample record only. This does not certify any employee or establish compliance.'))
    if(!isLocal()&&!confirmed){
