@@ -96,7 +96,7 @@ with sync_playwright() as w:
     assert p.locator('#edContactRows tbody tr').count()==25
     p.fill('#edContactSearch','Ana María')
     assert 'Renamed department' not in p.inner_text('#edContactRows')
-    assert p.is_disabled('#edImportContacts')
+    assert p.is_enabled('#edImportContacts')
     p.click('#edContactRows button')
     p.fill('#edDirectoryForm [name=department]','')
     p.click('#edDirectoryForm button.ed-primary')
@@ -348,6 +348,21 @@ with sync_playwright() as w:
     p.click('#edConfirmAssignment')
     assert '2 simulated assignment' in p.inner_text('#edMessage')
     assert 'same-one@example.com' not in p.evaluate("localStorage.getItem('employer-demo-v1')")
+    panel('people')
+    p.click('#edContactClear')
+    p.click('#edImportContacts')
+    p.fill('#edImportText','First name,Last name,Email,Department,Salary\n"Test, Jr.",Import,test-import@example.com,Import department,SECRET-SALARY\n"Test, Jr.",Import,test-import@example.com,Import department,SECRET-SALARY\n,Invalid,,,SECRET-SALARY')
+    p.click('#edImportMap')
+    p.click('#edImportPreview')
+    assert '1 new contacts; 2 skipped' in p.inner_text('#edImportStatus')
+    assert 'SECRET-SALARY' not in p.inner_text('#edImportReview')
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edImportConfirm')
+    p.fill('#edContactSearch','Test, Jr.')
+    assert p.locator('#edContactRows tbody tr').count()==1
+    assert 'SECRET-SALARY' not in p.inner_text('#edContactRows')
+    assert 'test-import@example.com' not in p.evaluate("JSON.stringify(localStorage)")
+
     assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
