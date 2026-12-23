@@ -1,13 +1,15 @@
 // UI-only demo state; never an authentication or authorization boundary.
 const demoPortalSessions=new Set();
 let routeSequence=0,activeRoute=null;
+const publicPathRoutes={'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
+const publicRouteForLink=a=>publicPathRoutes[a.pathname]&&!a.hash&&a.origin===location.origin?publicPathRoutes[a.pathname]:a.hash.slice(1);
 async function showRoute(event){
  const initialLoad=routeSequence===0;
  const sequence=++routeSequence;
  clearTimeout(saveTimer);
  activeRoute=null;
- const hash=location.hash.slice(1)||document.body.dataset.publicRoute||'';
- if(document.body.dataset.publicRoute&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
+ const hash=location.hash.slice(1)||publicPathRoutes[location.pathname]||document.body.dataset.publicRoute||'';
+ if(publicPathRoutes[location.pathname]&&location.pathname!=='/'&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
@@ -44,12 +46,12 @@ async function showRoute(event){
  const heading=(activePage||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
-  if(a.hash==='#'+(studentTabs[hash]||hash==='student-browse'?hash:hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
+  if(publicRouteForLink(a)===(studentTabs[hash]||hash==='student-browse'?hash:hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
  updateCourseNav(activePage?hash:null);
 
- if(!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
+ if(!initialLoad||!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
  else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
@@ -71,5 +73,11 @@ window.addEventListener('pagehide',savePage)
 document.addEventListener('click',e=>{
  if(activeRoute&&e.target.closest('a[href]'))savePage()
 },true)
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.hash||!publicPathRoutes[a.pathname]||!a.getAttribute('href').startsWith('/'))return;
+ e.preventDefault();history.pushState(null,'',a.pathname+a.search);delete document.body.dataset.publicRoute;showRoute();
+});
+window.addEventListener('popstate',()=>{if(!location.hash){delete document.body.dataset.publicRoute;showRoute()}});
 window.addEventListener('hashchange',showRoute)
 showRoute()
