@@ -23,7 +23,8 @@ function documentResource(text,type='text/html; charset=utf-8'){
  const body=Buffer.from(text);
  return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
 }
-publicPages.set('/',documentResource(homepageDocument(shell,origin)));
+publicPages.set('/',documentResource(homepageDocument(readFileSync(new URL('./generated/public/home.html',import.meta.url),'utf8'),origin)));
+publicPages.set('/app',documentResource(homepageDocument(shell,null)));
 // The first lesson ships inside its public page so it is readable without script.
 const prerendered={ground:readFileSync(new URL('./generated/pages/ground.html',import.meta.url),'utf8')
  .replace(/^<article\b[^>]*>/,tag=>tag.replace(/ hidden(?=[ >])/,'').replace('<article','<article data-prerendered="ground"'))};
