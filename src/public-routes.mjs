@@ -1,6 +1,8 @@
 // Public route manifest. The legacy root shell remains compatible with existing links.
 export const publicRoutes = [
  ['/courses','course-guide','Find my course','Explore hazardous materials, CDL hazmat and forklift training options.'],
+ ['/courses/ground','ground','DOT / 49 CFR hazmat training','Read lessons on U.S. DOT hazardous materials shipping rules under 49 CFR.'],
+ ['/cdl-exams','cdl-exams','Free CDL Hazmat practice exams','Practice original CDL hazardous materials questions with feedback.'],
  ['/courses/air','air','IATA / ICAO air training','Explore dangerous goods air transportation training topics and responsibilities.'],
  ['/courses/sea','sea','IMDG maritime training','Explore packaged dangerous goods transportation by vessel.'],
  ['/courses/cdl-prep','cdl-prep','CDL Hazmat crash course','Study hazardous materials endorsement knowledge topics.'],
@@ -17,14 +19,14 @@ export function publicOrigin(value){
  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('PUBLIC_ORIGIN must be an HTTP(S) origin');
  return url.origin;
 }
-export function publicDocument(shell,entry,origin){
+export function publicDocument(shell,entry,origin,content=''){
  const [path,id,title,description]=entry;
- const marker='<div class="wrap page" id="'+id+'" hidden>';
- if(!shell.includes(marker))throw Error('Missing public page '+id);
+ const marker=shell.match(new RegExp('<div class="wrap(?: page)?" id="'+id+'" hidden>'))?.[0];
+ if(!marker)throw Error('Missing public page '+id);
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
  links.set('home','/');
  return shell.replace('<div id="home">','<div id="home" hidden>')
- .replace(marker,marker.replace(' hidden',''))
+ .replace(marker,()=>marker.replace(' hidden','')+content)
  .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
  .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
  .replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)

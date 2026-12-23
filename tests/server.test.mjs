@@ -149,11 +149,13 @@ test('public routes expose their own visible content and metadata',async()=>{
  const {publicRoutes}=await import('../src/public-routes.mjs');
  for(const [path,id,title,description] of publicRoutes){
   const response=await fetch(base+path);assert.equal(response.status,200,path);
-  const html=await response.text();assert.ok(html.includes('<div class="wrap page" id="'+id+'">'),path);
+  const html=await response.text();assert.match(html,new RegExp('<div class="wrap(?: page)?" id="'+id+'">'),path);
   assert.ok(html.includes('<title>'+title+' | Hazmat Courses</title>'),path);
   assert.ok(html.includes('content="'+description+'"'),path);
   assert.ok(html.includes('<div id="home" hidden>'),path);
  }
+ const lesson=await (await fetch(base+'/courses/ground')).text();
+ assert.match(lesson,/<article data-prerendered="ground"[^>]*>[\s\S]*?What Are Hazardous Materials\?/);
  assert.equal((await fetch(base+'/courses/unknown')).status,404);
  assert.equal((await fetch(base+'/robots.txt')).status,200);
 });

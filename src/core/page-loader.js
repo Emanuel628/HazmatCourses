@@ -1,8 +1,10 @@
 async function loadPage(route){
  if(pagesByRoute.has(route))return pagesByRoute.get(route);
  const template=document.getElementById('fragment-'+route);
+ const prerendered=document.querySelector('#ground article[data-prerendered="'+route+'"]');
  let page;
- if(template)page=template.content.firstElementChild.cloneNode(true);
+ if(prerendered)page=prerendered;
+ else if(template)page=template.content.firstElementChild.cloneNode(true);
  else{const response=await fetch('/pages/'+courseRevision+'/'+route+'.html');if(!response.ok){
  if(response.status===404){
   const current=await fetch('/course-revision',{cache:'no-store'});
