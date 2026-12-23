@@ -323,7 +323,6 @@ with sync_playwright() as w:
     assert p.locator('#edCertificates tbody tr').count()==1
     assert 'Not specified' in p.inner_text('#edCertificates')
     assert not errors, errors
-    browser.close()
     p.evaluate("location.hash='team'")
     p.wait_for_selector('#edStats:visible')
     p.select_option('#edMode','demo')
@@ -347,4 +346,6 @@ with sync_playwright() as w:
     p.click('#edConfirmAssignment')
     assert '2 simulated assignment' in p.inner_text('#edMessage')
     assert 'same-one@example.com' not in p.evaluate("localStorage.getItem('employer-demo-v1')")
+    assert not errors, errors
+    browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
