@@ -255,7 +255,7 @@ writeFileSync(offline?'Course.offline.html':'Course.html',shellDocument);
 if(!offline){
  mkdirSync('generated/public',{recursive:true});
  const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
- for(const id of ['contact','employers','accessibility']){
+ for(const id of ['contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
   const [,name,body]=pages.find(page=>page[0]===id);
   const document=shellDocument
    .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'"><h1>'+name+'</h1>'+body+'</div>'+close)
