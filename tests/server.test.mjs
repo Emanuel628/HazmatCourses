@@ -160,6 +160,10 @@ test('public routes expose their own visible content and metadata',async()=>{
    assert.doesNotMatch(html,/const curriculum=|const trainingCatalog=/,path);
    assert.ok(Buffer.byteLength(html)<(id==='cdl-exams'?250000:150000),path+' exceeds initial isolation budget');
    if(id==='cdl-exams'){assert.match(html,/window\.startGuestCdlExam\(\);/);assert.match(html,/medium:\/\* MEDIUM_BANK \*\/ \[\]/);assert.match(html,/difficult:\/\* DIFFICULT_BANK \*\/ \[\]/);}
+  }else if(id==='ground'){
+   assert.doesNotMatch(html,/<div[^>]*id="(?:home|student-dashboard|cdl-exams)"/);
+   assert.doesNotMatch(html,/const banks=|const pool=/);
+   assert.ok(Buffer.byteLength(html)<300000);
   }else assert.ok(html.includes('<div id="home" hidden>'),path);
  }
  const lesson=await (await fetch(base+'/courses/ground')).text();

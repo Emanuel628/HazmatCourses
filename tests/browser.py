@@ -12,6 +12,7 @@ def check_course_routes(p):
     p.goto(base.rstrip('/')+'/courses/ground')
     p.wait_for_selector('#ground article[data-route="ground"]:visible')
     assert p.locator('#ground article').count()==1
+    assert p.locator('#home, #student-dashboard, #cdl-exams').count()==0
     p.set_viewport_size({"width":390,"height":700})
     p.evaluate('window.scrollTo(0,400)')
     p.wait_for_timeout(400)

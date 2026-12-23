@@ -32,8 +32,8 @@ for(const entry of publicRoutes){
  const id=entry[1];
  const html=isolatedPublicIds.has(id)
   ?isolatedPublicDocument(readFileSync(new URL('./generated/public/'+id+'.html',import.meta.url),'utf8'),entry,origin)
-  :publicDocument(shell,entry,origin,prerendered[id]);
- publicPages.set(entry[0],documentResource(html));
+  :publicDocument(id==='ground'?readFileSync(new URL('./generated/public/ground.html',import.meta.url),'utf8'):shell,entry,origin,prerendered[id]);
+ publicPages.set(entry[0],documentResource(id==='ground'?html.replace('<body data-public-route="ground">','<body data-public-route="ground" data-page="lesson">'):html));
 }
 if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
