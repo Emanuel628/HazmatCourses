@@ -36,5 +36,6 @@ export function publicDocument(shell,entry,origin){
 export function homepageDocument(shell,origin){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
  return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
+ .replace(/(src="|url\()media\//g,'$1/media/')
  .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
 }

@@ -74,7 +74,7 @@ def check_navigation(p):
         assert option.get_attribute('aria-pressed')=='true'
         links=p.locator('.course-guide a:visible')
         if targets:
-            assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))')==targets
+            assert links.evaluate_all("(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))")==targets
             assert all(p.locator('#'+target).count()==1 for target in targets)
         else:
             assert links.count()==6
@@ -343,7 +343,7 @@ expected={'ground':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
 
 def check_cards(p,selector,targets):
     links=p.locator(selector)
-    assert links.evaluate_all('(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))')==targets
+    assert links.evaluate_all("(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))")==targets
     for index,target in enumerate(targets):
         links.nth(index).click()
         if target=='ground':
