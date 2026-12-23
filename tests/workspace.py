@@ -323,7 +323,9 @@ with sync_playwright() as w:
     assert p.locator('#edCertificates tbody tr').count()==1
     assert 'Not specified' in p.inner_text('#edCertificates')
     assert not errors, errors
-    p.evaluate("location.hash='team'")
+    # The previous certificate check leaves the Certificates panel active.
+    p.wait_for_selector('#edNav:visible')
+    panel('overview')
     p.wait_for_selector('#edStats:visible')
     p.select_option('#edMode','demo')
     panel('assign')
