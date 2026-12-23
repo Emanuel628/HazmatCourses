@@ -91,7 +91,8 @@ def check_navigation(p):
         links=p.locator('.course-guide a:visible')
         if targets:
             assert links.evaluate_all("(links)=>links.map(a=>a.hash.slice(1)||({'/courses':'course-guide','/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift'}[a.pathname]))")==targets
-            assert all(p.locator('#'+target).count()==1 for target in targets)
+            assert p.locator('body[data-isolated-public]').count()==1
+            assert all(p.locator('#'+target).count()==0 for target in targets)
         else:
             assert links.count()==6
         check_cards(p,'.course-guide a:visible',targets or list(expected))
