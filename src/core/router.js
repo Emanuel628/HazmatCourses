@@ -1,4 +1,5 @@
 // UI-only demo state; never an authentication or authorization boundary.
+if(location.pathname==='/app')history.replaceState(history.state,'','/'+location.search+location.hash);
 const demoPortalSessions=new Set();
 let routeSequence=0,activeRoute=null;
 const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
