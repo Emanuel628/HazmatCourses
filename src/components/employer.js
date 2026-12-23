@@ -285,6 +285,14 @@ const renderEmployer=(()=>{
     if(candidates.length===1)select.value=String(candidates[0])
     select.onchange=resetImportReview;label.append(select);return label
    }))
+   const fullLabel=node('label','Full name (alternative to separate names)'),full=document.createElement('select')
+   full.id='edImportFullName';full.add(new Option('Do not split names',''))
+   headers.forEach((h,j)=>full.add(new Option(h.slice(0,100)||'Column '+(j+1),String(j))))
+   full.onchange=()=>{
+    if(full.value){$id('edImportColumn0').value='';$id('edImportColumn1').value=''}
+    resetImportReview()
+   }
+   fullLabel.append(full);$id('edImportMapping').append(fullLabel)
    $id('edImportMapping').hidden=false;$id('edImportPreview').hidden=false
    importStatus((rows.length-1)+' rows detected. Map only the four approved fields.')
   }catch(error){if(generation===importGeneration)importStatus(error.message)}
@@ -292,27 +300,46 @@ const renderEmployer=(()=>{
  $id('edImportPreview').onclick=()=>{
   resetImportReview()
   const mapping=importKeys.map((_,i)=>$id('edImportColumn'+i).value)
-  if(!mapping[0]||!mapping[1]||new Set(mapping.filter(Boolean)).size!==mapping.filter(Boolean).length){importStatus('Map first and last name to separate columns. Do not reuse a column.');return}
+  const full=$id('edImportFullName').value
+  const used=[...mapping,full].filter(Boolean)
+  if((full?(mapping[0]||mapping[1]):(!mapping[0]||!mapping[1]))||new Set(used).size!==used.length){importStatus('Map separate names or one full-name column, without reusing columns.');return}
   const seen=new Set(contacts.map(identityKey)),preview=[]
   const emailCheck=document.createElement('input');emailCheck.type='email'
   for(const [i,row] of importRows.slice(1).entries()){
    const c=Object.fromEntries(importKeys.map((k,j)=>[k,mapping[j]===''?'':normalizeContact(row[Number(mapping[j])])]))
+   if(full){const parts=normalizeContact(row[Number(full)]).split(' ');c.first=parts.shift()||'';c.last=parts.join(' ')}
    emailCheck.value=c.email
    let status='New contact'
    if(!c.first||!c.last||c.first.length>80||c.last.length>80||c.department.length>80||c.email.length>254||!emailCheck.validity.valid||/[\u0000-\u001f\u007f]/.test(Object.values(c).join('')))status='Invalid fields'
    else if(seen.has(identityKey(c)))status='Duplicate — skipped'
-   else{seen.add(identityKey(c));importReady.push(c)}
-   preview.push([String(i+2),c.first,c.last,c.email,c.department,status])
+   else{
+    seen.add(identityKey(c));importReady.push(c)
+    if(contacts.some(x=>contactName(x).toLowerCase()===contactName(c).toLowerCase())||importReady.some(x=>x!==c&&contactName(x).toLowerCase()===contactName(c).toLowerCase()))status='Same name — review as separate contact'
+   }
+   if(status==='New contact'||status.startsWith('Same name')){
+    const first=document.createElement('input'),last=document.createElement('input'),include=checkbox('Import row '+(i+2),!status.startsWith('Same name'),checked=>c.include=checked)
+    c.include=include.checked
+    for(const [input,key] of [[first,'first'],[last,'last']]){
+     input.value=c[key];input.maxLength=80;input.setAttribute('aria-label',key+' name for row '+(i+2));input.oninput=()=>c[key]=normalizeContact(input.value)
+    }
+    const result=node('span',status+' ');result.append(include)
+    preview.push([String(i+2),first,last,c.email,c.department,result])
+   }else preview.push([String(i+2),c.first,c.last,c.email,c.department,status])
   }
   $id('edImportReview').replaceChildren(node('h3','Import preview'),node('div',''))
   $id('edImportReview').lastChild.id='edImportPreviewRows'
   table('edImportPreviewRows',['Row','First name','Last name','Email','Department','Result'],preview)
   $id('edImportReview').hidden=false;$id('edImportConfirm').hidden=!importReady.length
-  importStatus(importReady.length+' new contacts; '+(preview.length-importReady.length)+' skipped. Existing contacts will not be updated.')
+  importStatus(importReady.length+' new contacts; '+(preview.length-importReady.length)+' skipped. Review split names and explicitly select same-name contacts. Existing contacts will not be updated.')
  }
  $id('edImportConfirm').onclick=()=>{
   const seen=new Set(contacts.map(identityKey))
-  const additions=importReady.filter(c=>!seen.has(identityKey(c)))
+  const additions=[]
+  for(const c of importReady.filter(c=>c.include)){
+   if(!c.first||!c.last||c.first.length>80||c.last.length>80){importStatus('Correct the selected names before importing.');return}
+   if(seen.has(identityKey(c))){importStatus('A selected row duplicates another contact. Review again.');return}
+   seen.add(identityKey(c));additions.push(Object.fromEntries(importKeys.map(k=>[k,c[k]])))
+  }
   if(!additions.length){resetImportReview();importStatus('No new contacts remain. Review again.');return}
   const departments=[...new Set(additions.map(c=>c.department).filter(d=>d&&!contacts.some(c=>c.department===d)))]
   if(!window.confirm('Import '+additions.length+' fictional contacts?'+(departments.length?'\nNew departments: '+departments.join(', '):'')))return
