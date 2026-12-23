@@ -37,6 +37,13 @@
     <label>Department<select id="edDepartmentFilter"><option value="">All departments</option></select></label>
     <label>Location<select id="edLocationFilter"><option value="">All locations</option></select></label>
     <button type="button" id="edContactClear">Clear filters</button>
+    <button type="button" id="edImportContacts" disabled aria-describedby="edImportHint">Import</button>
+   </div>
+   <p id="edImportHint">Contact import will be available in a later phase.</p>
+   <div class="ed-fields" id="edDepartmentActions" hidden>
+    <label>Rename selected department<input id="edDepartmentName" maxlength="80" autocomplete="off"></label>
+    <button type="button" id="edRenameDepartment">Rename</button>
+    <button type="button" id="edRemoveDepartment">Remove department</button>
    </div>
    <form id="edDirectoryForm" class="ed-fields" hidden>
     <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>

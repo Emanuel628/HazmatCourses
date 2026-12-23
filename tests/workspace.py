@@ -83,6 +83,20 @@ with sync_playwright() as w:
     p.click('#edDirectoryForm button[type=submit], #edDirectoryForm button.ed-primary')
     p.select_option('#edDepartmentFilter','Test department')
     assert p.locator('#edContactRows tbody tr').count()==1
+    p.fill('#edDepartmentName','Warehouse')
+    p.click('#edRenameDepartment')
+    assert 'cannot be merged' in p.inner_text('#edDirectoryStatus')
+    p.fill('#edDepartmentName','Renamed department')
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edRenameDepartment')
+    assert p.input_value('#edDepartmentFilter')=='Renamed department'
+    assert p.locator('#edContactRows tbody tr').count()==1
+    p.once('dialog',lambda d:d.accept())
+    p.click('#edRemoveDepartment')
+    assert p.locator('#edContactRows tbody tr').count()==25
+    p.fill('#edContactSearch','Ana María')
+    assert 'Renamed department' not in p.inner_text('#edContactRows')
+    assert p.is_disabled('#edImportContacts')
     p.click('#edContactRows button')
     p.fill('#edDirectoryForm [name=department]','')
     p.click('#edDirectoryForm button.ed-primary')
