@@ -214,6 +214,112 @@ const renderEmployer=(()=>{
  }
  renderContacts()
 
+ // Import is deliberately local and session-only. Never send source rows to a server.
+ const importKeys=['first','last','email','department']
+ const importLabels=['First name','Last name','Email','Department']
+ const aliases=[['firstname','givenname','forename'],['lastname','surname','familyname'],['email','emailaddress','workemail'],['department','dept','departmentname']]
+ let importRows=[],importReady=[],importGeneration=0
+ const importStatus=message=>$id('edImportStatus').textContent=message
+ function parseContactTable(text){
+  if(text.length>1000000)throw Error('Use a file smaller than 1 MB.')
+  text=text.replace(/^\uFEFF/,'')
+  const separator=text.split(/\r?\n/,1)[0].includes('\t')?'\t':','
+  const rows=[];let row=[],value='',quoted=false,closed=false
+  function cell(){row.push(value);value='';closed=false;if(row.length>100)throw Error('Maximum 100 columns.')}
+  function line(){cell();if(row.some(v=>v.trim()))rows.push(row);row=[];if(rows.length>1001)throw Error('Maximum 1,000 employee rows.')}
+  for(let i=0;i<text.length;i++){
+   const ch=text[i]
+   if(quoted){if(ch==='"'){if(text[i+1]==='"'){value+='"';i++}else{quoted=false;closed=true}}else value+=ch;continue}
+   if(ch===separator){cell();continue}
+   if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;line();continue}
+   if(closed)throw Error('Unexpected text after a quoted field.')
+   if(ch==='"'){if(value)throw Error('Unexpected quote in field.');quoted=true;continue}
+   value+=ch
+  }
+  if(quoted)throw Error('Unclosed quoted field.')
+  if(value||row.length||closed)line()
+  if(rows.length<2)throw Error('Include a header and at least one employee.')
+  if(rows.some(r=>r.length!==rows[0].length))throw Error('Every row must have the same number of columns as the header.')
+  return rows
+ }
+ function resetImportReview(){
+  importReady=[];$id('edImportReview').replaceChildren();$id('edImportReview').hidden=true;$id('edImportConfirm').hidden=true
+ }
+ function clearImport(){
+  importGeneration++;importRows=[];resetImportReview()
+  $id('edImportMapping').replaceChildren();$id('edImportMapping').hidden=true;$id('edImportPreview').hidden=true
+  $id('edImportText').value='';$id('edImportFile').value='';importStatus('')
+ }
+ function closeImport(){
+  clearImport();$id('edImportPanel').hidden=true;$id('edImportContacts').setAttribute('aria-expanded','false')
+ }
+ $id('edImportContacts').onclick=()=>{
+  if(!$id('edImportPanel').hidden){closeImport();return}
+  $id('edImportPanel').hidden=false;$id('edImportContacts').setAttribute('aria-expanded','true');$id('edImportFile').focus()
+ }
+ $id('edImportCancel').onclick=()=>{closeImport();$id('edImportContacts').focus()}
+ for(const id of ['edImportText','edImportFile'])$id(id).oninput=()=>{
+  importGeneration++;importRows=[];resetImportReview();$id('edImportMapping').replaceChildren();$id('edImportMapping').hidden=true;$id('edImportPreview').hidden=true;importStatus('')
+ }
+ $id('edImportTemplate').onclick=()=>{
+  const a=document.createElement('a');a.download='employee-contacts-template.csv'
+  a.href=URL.createObjectURL(new Blob(['First name,Last name,Email,Department\r\n'],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+ $id('edImportMap').onclick=async()=>{
+  const generation=++importGeneration
+  importRows=[];resetImportReview();$id('edImportMapping').replaceChildren();$id('edImportMapping').hidden=true;$id('edImportPreview').hidden=true
+  try{
+   const file=$id('edImportFile').files[0],paste=$id('edImportText').value
+   if(file&&paste.trim())throw Error('Choose either a file or pasted text, not both.')
+   if(file&&(file.size>1000000||!/\.(csv|tsv)$/i.test(file.name)))throw Error('Choose a CSV or TSV file smaller than 1 MB.')
+   const rows=parseContactTable(file?await file.text():paste)
+   if(generation!==importGeneration)return
+   importRows=rows
+   const headers=rows[0]
+   $id('edImportMapping').replaceChildren(...importKeys.map((key,i)=>{
+    const label=node('label',importLabels[i]),select=document.createElement('select')
+    select.id='edImportColumn'+i
+    select.add(new Option('Do not import',''))
+    headers.forEach((h,j)=>select.add(new Option(h.slice(0,100)||'Column '+(j+1),String(j))))
+    const candidates=headers.map((h,j)=>aliases[i].includes(h.toLowerCase().replace(/[^a-z]/g,''))?j:-1).filter(j=>j>=0)
+    if(candidates.length===1)select.value=String(candidates[0])
+    select.onchange=resetImportReview;label.append(select);return label
+   }))
+   $id('edImportMapping').hidden=false;$id('edImportPreview').hidden=false
+   importStatus((rows.length-1)+' rows detected. Map only the four approved fields.')
+  }catch(error){if(generation===importGeneration)importStatus(error.message)}
+ }
+ $id('edImportPreview').onclick=()=>{
+  resetImportReview()
+  const mapping=importKeys.map((_,i)=>$id('edImportColumn'+i).value)
+  if(!mapping[0]||!mapping[1]||new Set(mapping.filter(Boolean)).size!==mapping.filter(Boolean).length){importStatus('Map first and last name to separate columns. Do not reuse a column.');return}
+  const seen=new Set(contacts.map(identityKey)),preview=[]
+  const emailCheck=document.createElement('input');emailCheck.type='email'
+  for(const [i,row] of importRows.slice(1).entries()){
+   const c=Object.fromEntries(importKeys.map((k,j)=>[k,mapping[j]===''?'':normalizeContact(row[Number(mapping[j])])]))
+   emailCheck.value=c.email
+   let status='New contact'
+   if(!c.first||!c.last||c.first.length>80||c.last.length>80||c.department.length>80||c.email.length>254||!emailCheck.validity.valid||/[\u0000-\u001f\u007f]/.test(Object.values(c).join('')))status='Invalid fields'
+   else if(seen.has(identityKey(c)))status='Duplicate — skipped'
+   else{seen.add(identityKey(c));importReady.push(c)}
+   preview.push([String(i+2),c.first,c.last,c.email,c.department,status])
+  }
+  $id('edImportReview').replaceChildren(node('h3','Import preview'),node('div',''))
+  $id('edImportReview').lastChild.id='edImportPreviewRows'
+  table('edImportPreviewRows',['Row','First name','Last name','Email','Department','Result'],preview)
+  $id('edImportReview').hidden=false;$id('edImportConfirm').hidden=!importReady.length
+  importStatus(importReady.length+' new contacts; '+(preview.length-importReady.length)+' skipped. Existing contacts will not be updated.')
+ }
+ $id('edImportConfirm').onclick=()=>{
+  const seen=new Set(contacts.map(identityKey))
+  const additions=importReady.filter(c=>!seen.has(identityKey(c)))
+  if(!additions.length){resetImportReview();importStatus('No new contacts remain. Review again.');return}
+  const departments=[...new Set(additions.map(c=>c.department).filter(d=>d&&!contacts.some(c=>c.department===d)))]
+  if(!window.confirm('Import '+additions.length+' fictional contacts?'+(departments.length?'\nNew departments: '+departments.join(', '):'')))return
+  contacts.push(...additions.map(c=>({...c,id:localId(),location:''})))
+  selected.clear();closeImport();renderContacts();contactStatus(additions.length+' fictional contacts imported.');$id('edImportContacts').focus()
+ }
+
  function employeeTable(id,list){
   table(id,['Employee','Course','Status','Progress'],list.map(r=>{
    const badge=node('span',status(r))
@@ -320,7 +426,7 @@ const renderEmployer=(()=>{
  function switchMode(){
   const active=isLocal()
   filters.open=wide.matches
-  selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk()
+  selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk();closeImport()
   $id('contactEditor').open=false
   $id('studentList').open=false
   $id('inviteActions').replaceChildren()
