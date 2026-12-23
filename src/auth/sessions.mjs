@@ -1,0 +1,37 @@
+import {randomBytes,createHash} from 'node:crypto';
+export const IDLE_SECONDS=900;
+export const ABSOLUTE_SECONDS=43200;
+export const COOKIE_NAME='__Host-hazmat_session';
+const valid=token=>typeof token==='string'&&token.length===64&&/^[a-f0-9]+$/.test(token);
+const digest=token=>createHash('sha256').update(token).digest();
+export function sessionCookie(token){
+ if(!valid(token))throw new TypeError('Invalid session token');
+ return COOKIE_NAME+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+ABSOLUTE_SECONDS;
+}
+export const clearSessionCookie=()=>COOKIE_NAME+'=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0';
+export function readSessionCookie(header){
+ if(typeof header!=='string'||header.length>8192)return null;
+ const values=header.split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE_NAME+'=')).map(x=>x.slice(COOKIE_NAME.length+1));
+ return values.length===1&&valid(values[0])?values[0]:null;
+}
+export function sessionService(pool){
+ async function issue(accountId){
+  const token=randomBytes(32).toString('hex');
+  const result=await pool.query(`INSERT INTO sessions(token_hash,account_id,expires_at)
+   SELECT $1,id,now()+interval '12 hours' FROM accounts WHERE id=$2 AND verified_at IS NOT NULL RETURNING account_id`,[digest(token),accountId]);
+  if(result.rowCount!==1)throw Error('Account unavailable');
+  return token;
+ }
+ async function validate(token,{touch=false}={}){
+  if(!valid(token))return null;
+  const predicate="s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL AND a.id=s.account_id";
+  const sql=touch?`UPDATE sessions s SET last_seen_at=now() FROM accounts a WHERE ${predicate} RETURNING s.account_id,s.expires_at,s.last_seen_at,s.reauthenticated_at`:`SELECT s.account_id,s.expires_at,s.last_seen_at,s.reauthenticated_at FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE ${predicate}`;
+  const result=await pool.query(sql,[digest(token)]);
+  return result.rows[0]??null;
+ }
+ async function revoke(token){
+  if(valid(token))await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(token)]);
+ }
+ async function revokeAll(accountId){await pool.query('DELETE FROM sessions WHERE account_id=$1',[accountId]);}
+ return Object.freeze({issue,validate,revoke,revokeAll});
+}
