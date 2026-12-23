@@ -399,3 +399,12 @@ body>header nav a>svg,#student-dashboard :is(button,a)>svg{display:block;flex:no
  html:not([data-reduced-motion]) #ground article[data-route]{animation:reading-in .18s ease-out}
  @keyframes reading-in{from{transform:translateY(3px)}to{transform:none}}
 }
+
+#edEnrollmentPeople{flex:1 1 100%;margin:0;min-width:0}
+#edNameSuggestions{flex:1 1 100%;border:1px solid var(--line);border-radius:var(--ui-radius,.75rem);background:white}
+#edNameSuggestions [role=option]{padding:.75rem;cursor:pointer;min-height:44px}
+#edNameSuggestions [role=option]:hover,#edNameSuggestions [aria-selected=true]{background:var(--pale);outline:2px solid var(--ink);outline-offset:-2px}
+#edBulkPeople,#edSaveContactChoice,#edAssignmentReview{flex:1 1 100%;min-width:0}
+#edSaveContactChoice{border:1px solid var(--line);padding:1rem}
+#edBulkPeople label{margin-bottom:.75rem}
+#edAssignmentReview{background:var(--pale);padding:1rem;border-radius:var(--ui-radius,.75rem)}

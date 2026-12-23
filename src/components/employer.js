@@ -111,7 +111,7 @@ const renderEmployer=(()=>{
  function selectionState(){
   const visible=visibleContacts()
   $id('edSelectionCount').textContent=selected.size?selected.size+' selected':''
-  for(const id of ['edClearSelection','edDeleteContacts'])$id(id).hidden=!selected.size
+  for(const id of ['edClearSelection','edDeleteContacts','edAssignSelected'])$id(id).hidden=!selected.size
   const all=$id('edSelectAll')
   if(all){all.checked=visible.length>0&&visible.every(c=>selected.has(c.id));all.indeterminate=selected.size>0&&!all.checked}
  }
@@ -318,7 +318,7 @@ const renderEmployer=(()=>{
  function switchMode(){
   const active=isLocal()
   filters.open=wide.matches
-  selected.clear();contactForm.hidden=true;editing=null;renderContacts()
+  selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk()
   $id('contactEditor').open=false
   $id('studentList').open=false
   $id('inviteActions').replaceChildren()
@@ -349,7 +349,7 @@ const renderEmployer=(()=>{
   const open=list.filter(r=>r.progress<100)
   const due=sampleAwards.filter(r=>r.progress===100&&r.due>=snapshot&&Date.parse(r.due)-Date.parse(snapshot)<=60*86400000)
   const waiting=open.filter(r=>!r.progress).length
-  $id('edNames').replaceChildren(...unique(list).map(name=>new Option(name,name)))
+
   const metrics=[
    ['Enrolled employees',unique(list).length,'Across all courses'],
    ['Completed training',list.length-open.length,'Completed enrollments'],
@@ -370,19 +370,92 @@ const renderEmployer=(()=>{
    ['DEMO-'+(i+1),date(snapshot),r.name,r.course,'$0.00',button('View receipt',()=>documentView(i,true))]).reverse())
   if(!state.orders.length)$id('edOrders').textContent='No illustrative orders yet.'
  }
- $id('edAssign').onsubmit=e=>{
-  e.preventDefault()
-  const fields=e.target.elements
-  const input=fields.employee.value.trim().replace(/\s+/g,' ')
-  const name=unique(rows()).find(n=>n.toLowerCase()===input.toLowerCase())||input
+ const enrollment=$id('edAssign'), fields=enrollment.elements
+ const suggestions=$id('edNameSuggestions')
+ let matches=[],active=-1,bulk=[],pending=null
+ function hideSuggestions(){
+  suggestions.hidden=true;active=-1
+  for(const field of [fields.first,fields.last]){field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')}
+ }
+ function resetReview(){
+  pending=null;$id('edAssignmentReview').hidden=true;$id('edConfirmAssignment').hidden=true;$id('edSaveContactChoice').hidden=true
+  for(const radio of enrollment.querySelectorAll('[name=saveContact]'))radio.checked=false
+ }
+ function chooseContact(c){
+  for(const key of ['first','last','email','department'])fields[key].value=c[key]
+  hideSuggestions();resetReview()
+ }
+ function suggest(field){
+  resetReview();active=-1
+  const first=fields.first.value.trim().toLowerCase(),last=fields.last.value.trim().toLowerCase()
+  matches=first||last?contacts.filter(c=>c.first.toLowerCase().startsWith(first)&&c.last.toLowerCase().startsWith(last)).slice(0,12):[]
+  suggestions.replaceChildren(...matches.map((c,i)=>{
+   const option=node('div',contactName(c)+' · '+(c.email||'No email')+(c.department?' · '+c.department:''))
+   option.id='edSuggestion'+i;option.setAttribute('role','option');option.setAttribute('aria-selected','false')
+   option.onpointerdown=e=>e.preventDefault();option.onclick=()=>chooseContact(c)
+   return option
+  }))
+  hideSuggestions();suggestions.hidden=!matches.length
+  field.setAttribute('aria-expanded',String(!!matches.length))
+ }
+ for(const field of [fields.first,fields.last]){
+  field.oninput=()=>suggest(field)
+  field.onblur=hideSuggestions
+  field.onkeydown=e=>{
+   if(e.key==='Escape'){hideSuggestions();return}
+   if(suggestions.hidden)return
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();active=(active+(e.key==='ArrowDown'?1:active<0?0:-1)+matches.length)%matches.length
+    for(const [i,option] of [...suggestions.children].entries())option.setAttribute('aria-selected',String(i===active))
+    field.setAttribute('aria-activedescendant','edSuggestion'+active)
+   }else if(e.key==='Enter'&&active>=0){e.preventDefault();chooseContact(matches[active])}
+  }
+ }
+ function clearBulk(){
+  bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
+  $id('edEnrollmentPeople').hidden=false
+  for(const key of ['first','last','email','department']){fields[key].disabled=false;fields[key].required=key!=='department'}
+  resetReview();hideSuggestions()
+ }
+ $id('edCancelBulk').onclick=clearBulk
+ $id('edAssignSelected').onclick=()=>{
+  clearBulk();bulk=visibleContacts().filter(c=>selected.has(c.id)).map(c=>({...c}))
+  if(!bulk.length)return
+  $id('edEnrollmentPeople').hidden=true
+  for(const key of ['first','last','email','department']){fields[key].required=false;fields[key].disabled=true}
+  $id('edBulkPeople').hidden=false;$id('edCancelBulk').hidden=false
+  $id('edBulkPeople').replaceChildren(...bulk.map(c=>{
+   const label=node('label',contactName(c)+' — email')
+   const input=document.createElement('input');input.type='email';input.required=true;input.value=c.email;input.maxLength=254
+   input.oninput=()=>{c.email=input.value;resetReview()}
+   label.append(input);return label
+  }))
+  show('assign',$id('edAssignSelected'))
+ }
+ for(const field of [fields.email,fields.department,fields.course])field.oninput=resetReview
+ enrollment.onsubmit=e=>{
+  e.preventDefault();hideSuggestions();resetReview()
+  const people=bulk.length?bulk.map(c=>({...c,email:c.email.trim()})):[Object.fromEntries(['first','last','email','department'].map(k=>[k,normalizeContact(fields[k].value)]))]
   const course=fields.course.value
-  const message=$id('edMessage')
-  if(!name){message.textContent='Enter a fictional name.';return}
-  if(rows().some(r=>r.name===name&&r.course===course)){message.textContent='This employee is already enrolled in that course.';return}
-  if(save({orders:[...state.orders,{name,course}]})){
-   fields.employee.value=''
-   message.textContent=name+' enrolled in '+course+'. Illustrative receipt saved in Purchase History.'
-  }else message.textContent='Could not save enrollment. Check browser storage and try again.'
+  if(people.some(c=>!c.first||!c.last||!c.email)){ $id('edMessage').textContent='Enter names and email addresses for every employee.';return }
+  const fresh=people.filter(c=>!contacts.some(x=>contactName(x).toLowerCase()===contactName(c).toLowerCase()&&x.email.toLowerCase()===c.email.toLowerCase()))
+  if(people.some(c=>rows().some(r=>r.name.toLowerCase()===contactName(c).toLowerCase()&&r.course===course&&(!r.email||r.email.toLowerCase()===c.email.toLowerCase())))){
+   $id('edMessage').textContent='An employee is already enrolled in that course.';return
+  }
+  pending={people,course,fresh}
+  $id('edSaveContactChoice').hidden=!fresh.length
+  $id('edAssignmentReview').textContent=people.map(c=>contactName(c)+' ('+c.email+')').join('; ')+' — '+course+' — simulated payment only.'
+  $id('edAssignmentReview').hidden=false;$id('edConfirmAssignment').hidden=false
+  $id('edMessage').textContent=''
+ }
+ $id('edConfirmAssignment').onclick=()=>{
+  if(!pending)return
+  const {people,course,fresh}=pending
+  if(fresh.length&&!fields.saveContact.value){$id('edMessage').textContent='Choose whether to save new contacts.';return}
+  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),course}))]}))return
+  if(fields.saveContact.value==='yes')for(const c of fresh)contacts.push({first:c.first,last:c.last,email:c.email,department:c.department||'',location:'',id:localId()})
+  selected.clear();renderContacts();enrollment.reset();clearBulk()
+  $id('edMessage').textContent=people.length+' simulated assignment(s) recorded. No payment or invitation sent.'
  }
  $id('edSettings').onsubmit=e=>{
   e.preventDefault()
