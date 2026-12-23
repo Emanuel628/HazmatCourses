@@ -141,6 +141,7 @@ const stylesheetParts=[
  read('shared/public-tail.css'),
  read('shared/storefront-layout.css'),
  read('shared/interior-layout.css'),
+ read('shared/ground-interior.css'),
  read('shared/student-course-list.css'),
  read('shared/account-layout.css'),
  read('shared/header-responsive.css'),
