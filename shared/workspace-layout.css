@@ -15,8 +15,7 @@
 .ed button{font-weight:650;color:#184e83;border:1px solid #c5d7e9;border-radius:.55rem;padding:.55rem .8rem;line-height:1.3;overflow-wrap:anywhere}
 #edNav button{flex:auto;background:transparent;border-color:transparent;color:var(--ink)}
 #edNav button:hover,.ed button:hover{background:#e0ecfa;border-color:#6e96bf}
-#edNav button[aria-pressed=true]{background:var(--ink);color:white}
-#edNav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+#edNav button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:inset 0 -3px var(--accent)}
 .ed-stats,.ed-grid{display:grid;gap:1rem;margin:0 0 1.25rem}
 .ed-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
 .ed-stats>div,.ed-box{min-width:0;border:1px solid var(--line);padding:clamp(1rem,1.6vw,1.5rem);border-radius:.75rem;background:white}
