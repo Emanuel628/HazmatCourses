@@ -15,7 +15,7 @@ function walk(dir) {
 }
 function build() {
   for (const args of [[], ['--offline']]) execFileSync(process.execPath,['build.mjs',...args],{env,stdio:'inherit'});
-  const files = ['Course.html','Course.offline.html',...walk('generated/pages')].sort();
+  const files = ['Course.html','Course.offline.html',...walk('generated/pages'),...walk('generated/public')].sort();
   const revision = path => {
     const match = readFileSync(path,'utf8').match(/const courseRevision=("[^"]+");/);
     if (!match) throw new Error('Missing courseRevision in '+path);
