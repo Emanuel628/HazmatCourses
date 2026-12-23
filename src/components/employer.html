@@ -37,9 +37,22 @@
     <label>Department<select id="edDepartmentFilter"><option value="">All departments</option></select></label>
     <label>Location<select id="edLocationFilter"><option value="">All locations</option></select></label>
     <button type="button" id="edContactClear">Clear filters</button>
-    <button type="button" id="edImportContacts" disabled aria-describedby="edImportHint">Import</button>
+    <button type="button" id="edImportContacts" aria-expanded="false" aria-controls="edImportPanel">Import</button>
    </div>
-   <p id="edImportHint">Contact import will be available in a later phase.</p>
+   <section id="edImportPanel" class="ed-box" hidden>
+    <h3>Import employee contacts</h3>
+    <p>Use fictional data only. Files are read on this device. Only first name, last name, email and department can be imported.</p>
+    <label>CSV or TSV file<input id="edImportFile" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>
+    <label>Or paste a table<textarea id="edImportText" rows="5" maxlength="1000000" placeholder="First name,Last name,Email,Department"></textarea></label>
+    <button type="button" id="edImportTemplate">Download CSV template</button>
+    <button type="button" id="edImportMap" class="ed-primary">Map columns</button>
+    <div id="edImportMapping" hidden></div>
+    <button type="button" id="edImportPreview" hidden>Review contacts</button>
+    <div id="edImportReview" hidden></div>
+    <button type="button" id="edImportConfirm" class="ed-primary" hidden>Import valid new contacts</button>
+    <button type="button" id="edImportCancel">Cancel</button>
+    <p id="edImportStatus" role="status"></p>
+   </section>
    <div class="ed-fields" id="edDepartmentActions" hidden>
     <label>Rename selected department<input id="edDepartmentName" maxlength="80" autocomplete="off"></label>
     <button type="button" id="edRenameDepartment">Rename</button>
