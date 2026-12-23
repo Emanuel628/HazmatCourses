@@ -93,6 +93,100 @@ const renderEmployer=(()=>{
   }
   box.replaceChildren(t)
  }
+
+ // Separate, session-only fictional contacts; never mutate enrollment or learner records.
+ const contactForm=$id('edDirectoryForm')
+ const contactFields=['first','last','email','department','location']
+ let contacts=names.map((name,i)=>({id:'sample-'+i,first:name.split(' ')[0],last:name.split(' ').slice(1).join(' '),email:'',department:['Warehouse','Shipping','Receiving'][i%3],location:''}))
+ let editing=null
+ const selected=new Set()
+ const contactName=c=>c.first+' '+c.last
+ const contactStatus=message=>$id('edDirectoryStatus').textContent=message
+ const normalizeContact=value=>value.trim().replace(/\s+/g,' ')
+ function visibleContacts(){
+  const q=$id('edContactSearch').value.trim().toLowerCase()
+  const dept=$id('edDepartmentFilter').value,loc=$id('edLocationFilter').value
+  return contacts.filter(c=>(contactName(c)+' '+c.email).toLowerCase().includes(q)&&(!dept||c.department===dept)&&(!loc||c.location===loc))
+ }
+ function selectionState(){
+  const visible=visibleContacts()
+  $id('edSelectionCount').textContent=selected.size?selected.size+' selected':''
+  for(const id of ['edClearSelection','edDeleteContacts'])$id(id).hidden=!selected.size
+  const all=$id('edSelectAll')
+  if(all){all.checked=visible.length>0&&visible.every(c=>selected.has(c.id));all.indeterminate=selected.size>0&&!all.checked}
+ }
+ function checkbox(label,checked,change){
+  const input=document.createElement('input')
+  input.type='checkbox';input.checked=checked;input.setAttribute('aria-label',label)
+  input.onchange=()=>change(input.checked)
+  return input
+ }
+ function renderContacts(){
+  for(const [field,id,label] of [['department','edDepartmentFilter','All departments'],['location','edLocationFilter','All locations']]){
+   const select=$id(id),previous=select.value
+   const values=[...new Set(contacts.map(c=>c[field]).filter(Boolean))].sort()
+   select.replaceChildren(new Option(label,''),...values.map(v=>new Option(v,v)))
+   if(values.includes(previous))select.value=previous
+  }
+  $id('edDepartments').replaceChildren(...[...new Set(contacts.map(c=>c.department).filter(Boolean))].sort().map(v=>new Option(v,v)))
+  const visible=visibleContacts()
+  const allowed=new Set(visible.map(c=>c.id))
+  for(const id of selected)if(!allowed.has(id))selected.delete(id)
+  $id('edContactCount').textContent=visible.length+' contacts'
+  table('edContactRows',['Select','First name','Last name','Email','Department','Location','Actions'],visible.map(c=>[
+   checkbox('Select '+contactName(c),selected.has(c.id),checked=>{if(checked)selected.add(c.id);else selected.delete(c.id);selectionState()}),
+   c.first,c.last,c.email||'—',c.department||'—',c.location||'—',button('Edit',()=>editContact(c))
+  ]))
+  const head=$id('edContactRows').querySelector('th')
+  if(head){
+   const all=checkbox('Select all displayed contacts',false,checked=>{
+    selected.clear();if(checked)for(const c of visible)selected.add(c.id)
+    renderContacts();$id('edSelectAll')?.focus()
+   })
+   all.id='edSelectAll';head.replaceChildren(all)
+  }
+  selectionState()
+ }
+ function editContact(c){
+  editing=c?.id||null
+  contactForm.reset()
+  for(const field of contactFields)contactForm.elements[field].value=c?.[field]||''
+  contactForm.hidden=false
+  contactForm.elements.first.focus()
+ }
+ function closeContact(){
+  editing=null;contactForm.reset();contactForm.hidden=true
+  $id('edAddContact').focus()
+ }
+ $id('edAddContact').onclick=()=>editContact(null)
+ $id('edCancelContact').onclick=closeContact
+ contactForm.onsubmit=e=>{
+  e.preventDefault()
+  const next=Object.fromEntries(contactFields.map(field=>[field,normalizeContact(contactForm.elements[field].value)]))
+  if(!next.first||!next.last){contactStatus('Enter both first and last names.');return}
+  if(contacts.some(c=>c.id!==editing&&contactName(c).toLowerCase()===contactName(next).toLowerCase()&&c.email.toLowerCase()===next.email.toLowerCase())){
+   contactStatus('A matching contact already exists. Edit that contact instead.');return
+  }
+  if(editing)contacts=contacts.map(c=>c.id===editing?{...next,id:editing}:c)
+  else contacts.push({...next,id:localId()})
+  selected.clear();closeContact();renderContacts();contactStatus('Fictional contact saved for this session.')
+ }
+ for(const id of ['edContactSearch','edDepartmentFilter','edLocationFilter'])$id(id).oninput=()=>{selected.clear();renderContacts()}
+ $id('edContactClear').onclick=()=>{
+  for(const id of ['edContactSearch','edDepartmentFilter','edLocationFilter'])$id(id).value=''
+  selected.clear();renderContacts()
+ }
+ $id('edClearSelection').onclick=()=>{selected.clear();renderContacts();$id('edAddContact').focus()}
+ $id('edDeleteContacts').onclick=()=>{
+  const targets=visibleContacts().filter(c=>selected.has(c.id))
+  if(!targets.length||!window.confirm('Delete '+targets.length+' fictional contact(s)?\\n'+targets.map(contactName).join('\\n')+'\\nTraining records will remain.'))return
+  const ids=new Set(targets.map(c=>c.id))
+  contacts=contacts.filter(c=>!ids.has(c.id))
+  if(ids.has(editing))closeContact()
+  selected.clear();renderContacts();contactStatus(targets.length+' fictional contact(s) deleted.');$id('edAddContact').focus()
+ }
+ renderContacts()
+
  function employeeTable(id,list){
   table(id,['Employee','Course','Status','Progress'],list.map(r=>{
    const badge=node('span',status(r))
@@ -199,6 +293,7 @@ const renderEmployer=(()=>{
  function switchMode(){
   const active=isLocal()
   filters.open=wide.matches
+  selected.clear();contactForm.hidden=true;editing=null;renderContacts()
   $id('contactEditor').open=false
   $id('studentList').open=false
   $id('inviteActions').replaceChildren()
