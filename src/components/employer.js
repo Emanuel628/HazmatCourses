@@ -129,6 +129,9 @@ const renderEmployer=(()=>{
    if(values.includes(previous))select.value=previous
   }
   $id('edDepartments').replaceChildren(...[...new Set(contacts.map(c=>c.department).filter(Boolean))].sort().map(v=>new Option(v,v)))
+  const department=$id('edDepartmentFilter').value
+  $id('edDepartmentActions').hidden=!department
+  $id('edDepartmentName').value=department
   const visible=visibleContacts()
   const allowed=new Set(visible.map(c=>c.id))
   for(const id of selected)if(!allowed.has(id))selected.delete(id)
@@ -176,6 +179,28 @@ const renderEmployer=(()=>{
   for(const id of ['edContactSearch','edDepartmentFilter','edLocationFilter'])$id(id).value=''
   selected.clear();renderContacts()
  }
+ function changeDepartment(remove){
+  const previous=$id('edDepartmentFilter').value
+  if(!previous)return
+  const next=remove?'':normalizeContact($id('edDepartmentName').value)
+  if(!remove&&!next){contactStatus('Enter a department name.');return}
+  if(next===previous)return
+  if(next&&contacts.some(c=>c.department.toLowerCase()===next.toLowerCase()&&c.department!==previous)){
+   contactStatus('That department already exists. Departments cannot be merged.');return
+  }
+  const count=contacts.filter(c=>c.department===previous).length
+  if(!window.confirm((remove?'Remove department '+previous:'Rename '+previous+' to '+next)+' for '+count+' fictional contact(s)? No contacts or training records will be deleted.'))return
+  contacts=contacts.map(c=>c.department===previous?{...c,department:next}:c)
+  selected.clear()
+  if(editing){editing=null;contactForm.reset();contactForm.hidden=true}
+  renderContacts()
+  $id('edDepartmentFilter').value=next
+  renderContacts()
+  contactStatus(remove?'Department removed. Contacts are now unassigned.':'Department renamed.')
+  $id('edDepartmentFilter').focus()
+ }
+ $id('edRenameDepartment').onclick=()=>changeDepartment(false)
+ $id('edRemoveDepartment').onclick=()=>changeDepartment(true)
  $id('edClearSelection').onclick=()=>{selected.clear();renderContacts();$id('edAddContact').focus()}
  $id('edDeleteContacts').onclick=()=>{
   const targets=visibleContacts().filter(c=>selected.has(c.id))
