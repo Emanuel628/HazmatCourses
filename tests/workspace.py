@@ -452,6 +452,13 @@ with sync_playwright() as w:
     panel('people')
     assert '0 contacts' in p.inner_text('#edContactCount')
     assert p.locator('#edDirectory tbody tr').count()>0
+    panel('certs')
+    p.fill('#edFind','Michael Rivera')
+    p.click('#edCertificates button:has-text("View certificate")')
+    assert '49 CFR 172.704(d)' in p.inner_text('#edPaper')
+    assert 'Not recorded' in p.inner_text('#edPaper')
+    assert 'not an inspection-ready regulatory record' in p.inner_text('#edPaper')
+    p.click('#edClose')
     assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
