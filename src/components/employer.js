@@ -372,7 +372,7 @@ const renderEmployer=(()=>{
  }
  const enrollment=$id('edAssign'), fields=enrollment.elements
  const suggestions=$id('edNameSuggestions')
- let matches=[],active=-1,source=null,bulk=[],pending=null
+ let matches=[],active=-1,bulk=[],pending=null
  function hideSuggestions(){
   suggestions.hidden=true;active=-1
   for(const field of [fields.first,fields.last]){field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant')}
@@ -386,7 +386,7 @@ const renderEmployer=(()=>{
   hideSuggestions();resetReview()
  }
  function suggest(field){
-  resetReview();source=field;active=-1
+  resetReview();active=-1
   const first=fields.first.value.trim().toLowerCase(),last=fields.last.value.trim().toLowerCase()
   matches=first||last?contacts.filter(c=>c.first.toLowerCase().startsWith(first)&&c.last.toLowerCase().startsWith(last)).slice(0,12):[]
   suggestions.replaceChildren(...matches.map((c,i)=>{
@@ -414,7 +414,7 @@ const renderEmployer=(()=>{
  function clearBulk(){
   bulk=[];$id('edBulkPeople').replaceChildren();$id('edBulkPeople').hidden=true;$id('edCancelBulk').hidden=true
   $id('edEnrollmentPeople').hidden=false
-  for(const key of ['first','last','email'])fields[key].required=true
+  for(const key of ['first','last','email','department']){fields[key].disabled=false;fields[key].required=key!=='department'}
   resetReview();hideSuggestions()
  }
  $id('edCancelBulk').onclick=clearBulk
@@ -422,7 +422,7 @@ const renderEmployer=(()=>{
   clearBulk();bulk=visibleContacts().filter(c=>selected.has(c.id)).map(c=>({...c}))
   if(!bulk.length)return
   $id('edEnrollmentPeople').hidden=true
-  for(const key of ['first','last','email'])fields[key].required=false
+  for(const key of ['first','last','email','department']){fields[key].required=false;fields[key].disabled=true}
   $id('edBulkPeople').hidden=false;$id('edCancelBulk').hidden=false
   $id('edBulkPeople').replaceChildren(...bulk.map(c=>{
    const label=node('label',contactName(c)+' — email')
@@ -452,7 +452,7 @@ const renderEmployer=(()=>{
   if(!pending)return
   const {people,course,fresh}=pending
   if(fresh.length&&!fields.saveContact.value){$id('edMessage').textContent='Choose whether to save new contacts.';return}
-  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),email:c.email,course}))]}))return
+  if(!save({orders:[...state.orders,...people.map(c=>({name:contactName(c),course}))]}))return
   if(fields.saveContact.value==='yes')for(const c of fresh)contacts.push({first:c.first,last:c.last,email:c.email,department:c.department||'',location:'',id:localId()})
   selected.clear();renderContacts();enrollment.reset();clearBulk()
   $id('edMessage').textContent=people.length+' simulated assignment(s) recorded. No payment or invitation sent.'
