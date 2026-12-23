@@ -1,7 +1,7 @@
 #team{padding-block:2rem}
 #team>a:first-child{display:none}
 #team h1{margin:0;max-width:none;font-size:clamp(2rem,4vw,2.65rem)}
-#team>h1:after{content:"";display:block;width:2.75rem;height:4px;background:var(--accent);margin-top:.5rem;border-radius:2px}
+#team>h1:after{content:"";display:block;width:2.75rem;height:4px;background:var(--accent);border-radius:2px}
 #team .ed h2{margin:0;font-size:1.23rem;letter-spacing:-.02em}
 #team .ed p{margin:.8rem 0;font-size:1rem;max-width:72ch}
 .ed [hidden]{display:none!important}
@@ -24,7 +24,7 @@
 .ed-stats>div{border:0;border-radius:0;border-inline-end:1px solid var(--line)}
 .ed-stats>div:last-child{border-inline-end:0}
 .ed-stats dt{color:var(--muted)}
-#team .ed-overview-heading{margin:0 0 1rem}
+#team .ed-overview-heading{margin:0 0 .5rem}
 @media(max-width:56rem){#team .ed-overview-heading{margin:0}}
 .ed-stats dt{font-weight:650}
 .ed-stats dd{margin:0;font-size:.9rem;color:var(--muted)}
@@ -71,7 +71,7 @@
 
 .ed .numeric{text-align:right}
 
-.ed>.ed-line{justify-content:flex-start;gap:1rem;margin-block:1.25rem}
+.ed>.ed-line{justify-content:flex-start;gap:1rem;margin-block:.75rem}
 
 .ed .ed-primary{background:var(--accent);color:var(--ink);border-color:#aa730f}
 #team .ed>.ed-line label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:0}
@@ -89,7 +89,7 @@
 }
 @media(max-width:56rem){
  .ed [data-panel=overview]{display:flex;flex-direction:column;gap:1rem}
- .ed-stats{gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+ .ed-stats{order:2;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
  .ed-stats>div{border-bottom:1px solid var(--line)}
  .ed-stats>div{padding:.75rem}
  .ed .numeric{text-align:left}
