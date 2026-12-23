@@ -9,7 +9,7 @@ const renderEmployer=(()=>{
   name,personId:'sample-'+i,course:programs[i%3],progress:remaining[i]??100,due:renewals[i]||'2028-11-'+String(i+1).padStart(2,'0'),
   completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
  }))
- const sampleAwards=[...samples,{name:'Lisa Chen',course:'IMDG',progress:100,completed:'2026-09-10',due:'2028-09-10'}]
+ const sampleAwards=[...samples,{name:'Lisa Chen',personId:'sample-3',course:'IMDG',progress:100,completed:'2026-09-10',due:'2028-09-10'}]
  const key='employer-demo-v1'
  const saved=readRecord(key,{})||{}
  let state={
@@ -44,7 +44,7 @@ const renderEmployer=(()=>{
   if(e.target.open)focusDestination($id('edContact').elements.student)
  }
  function clearFilters(){
-  for(const id of ['edSearch','edCourse','edStatus'])$id(id).value=''
+  for(const id of ['edSearch','edCourse','edStatus','edTrainingDepartment','edTrainingLocation'])$id(id).value=''
   directory()
  }
  $id('edClear').onclick=()=>{clearFilters();focusDestination($id('edSearch'))}
@@ -419,8 +419,20 @@ const renderEmployer=(()=>{
   selected.clear();closeImport();renderContacts();contactStatus(additions.length+' fictional contacts imported.');$id('edImportContacts').focus()
  }
 
+ const recordIdentity=r=>r.personId||'legacy:'+r.name.toLowerCase()
+ const recordContact=r=>contacts.find(c=>c.id===r.personId)
+ let historyIdentity=null
+ function closeHistory(){historyIdentity=null;$id('edHistory').hidden=true;$id('edHistoryRows').replaceChildren()}
+ $id('edHistoryClose').onclick=()=>{closeHistory();focusDestination($id('edSearch'))}
+ function history(r){
+  historyIdentity=recordIdentity(r)
+  $id('edHistoryTitle').textContent=r.name+' — Training history'
+  const records=[...rows(),...sampleAwards.slice(samples.length)].filter(x=>recordIdentity(x)===historyIdentity)
+  table('edHistoryRows',['Course','Status','Progress','Completion date','Expiration date'],records.map(x=>[x.course,status(x),x.progress+'%',x.progress===100&&x.completed?date(x.completed):'Not recorded',x.progress===100&&x.due?date(x.due):'Not recorded']))
+  $id('edHistory').hidden=false;focusDestination($id('edHistoryTitle'))
+ }
  function employeeTable(id,list){
-  table(id,['Employee','Course','Status','Progress'],list.map(r=>{
+  table(id,['Employee','Course','Status','Progress',...(id==='edDirectory'?['History']:[])],list.map(r=>{
    const badge=node('span',status(r))
    badge.className='ed-tag '+(r.progress===100?'done':r.progress?'started':'')
    const meter=node('progress','')
@@ -430,18 +442,24 @@ const renderEmployer=(()=>{
    const group=node('span','')
    group.className='ed-progress'
    group.append(meter,r.progress+'%')
-   return [node('strong',r.name),r.course,badge,group]
+   return [node('strong',r.name),r.course,badge,group,...(id==='edDirectory'?[button('View history',()=>history(r))]:[])]
   }))
  }
  function directory(){
   if(isLocal())return local.directory()
+  for(const [id,key,label] of [['edTrainingDepartment','department','All departments'],['edTrainingLocation','location','All locations']]){
+   const field=$id(id),previous=field.value,values=[...new Set(contacts.map(c=>c[key]).filter(Boolean))].sort()
+   field.replaceChildren(new Option(label,''),...values.map(v=>new Option(v)));field.value=values.includes(previous)?previous:''
+  }
   const match=rows().filter(r=>r.name.toLowerCase().includes($id('edSearch').value.trim().toLowerCase())&&
    (!$id('edCourse').value||r.course===$id('edCourse').value)&&
-   (!$id('edStatus').value||status(r)===$id('edStatus').value))
+   (!$id('edStatus').value||status(r)===$id('edStatus').value)&&
+   (!$id('edTrainingDepartment').value||recordContact(r)?.department===$id('edTrainingDepartment').value)&&
+   (!$id('edTrainingLocation').value||recordContact(r)?.location===$id('edTrainingLocation').value))
   $id('edResults').textContent='Employees found · '+unique(match).length
   employeeTable('edDirectory',match)
  }
- for(const id of ['edSearch','edStatus','edCourse'])$id(id).oninput=directory
+ for(const id of ['edSearch','edStatus','edCourse','edTrainingDepartment','edTrainingLocation'])$id(id).oninput=()=>{closeHistory();directory()}
  function certificates(){
   const query=$id('edFind').value.trim().toLowerCase()
   const awards=isLocal()?courseAwards():sampleAwards
@@ -525,7 +543,7 @@ const renderEmployer=(()=>{
  function switchMode(){
   const active=isLocal()
   filters.open=wide.matches
-  selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk();closeImport()
+  selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk();closeImport();closeHistory()
   $id('contactEditor').open=false
   $id('studentList').open=false
   $id('inviteActions').replaceChildren()
@@ -560,10 +578,17 @@ const renderEmployer=(()=>{
   const metrics=[
    ['Enrolled employees',unique(list).length,'Across all courses'],
    ['Completed training',list.length-open.length,'Completed enrollments'],
-   ['Training in progress',open.length,(open.length-waiting)+' started · '+waiting+' not started'],
+   ['Outstanding training',open.length,(open.length-waiting)+' started · '+waiting+' not started'],
    ['Upcoming renewals',due.length,'Within 60 days']
   ]
   showMetrics(metrics)
+  const attention=$id('edAttention')
+  attention.replaceChildren(...[['Not started',waiting],['In progress',open.length-waiting]].map(([label,count])=>{
+   const item=node('div','');item.className='ed-line'
+   item.append(node('strong',count+' '+label.toLowerCase()+' enrollments'),button('View '+label.toLowerCase(),()=>{
+    clearFilters();$id('edStatus').value=label;directory();show('people',$id('edSearch'))
+   }));return item
+  }))
   employeeTable('edSample',list.slice(0,4))
   $id('edRenewals').replaceChildren(...due.map(r=>{
    const item=node('div','')

@@ -406,6 +406,18 @@ with sync_playwright() as w:
     p.wait_for_function("document.getElementById('edImportStatus').textContent.includes('Formula cells')")
     p.click('#edImportCancel')
 
+    panel('overview')
+    p.click('#edAttention button:has-text("View not started")')
+    assert p.input_value('#edStatus')=='Not started'
+    p.click('#edClear') if p.is_visible('#edClear') else p.select_option('#edStatus','')
+    p.fill('#edSearch','Lisa Chen')
+    p.click('#edDirectory button:has-text("View history")')
+    assert p.locator('#edHistoryRows tbody tr').count()==2
+    p.click('#edHistoryClose')
+    p.fill('#edSearch','')
+    p.select_option('#edTrainingDepartment','Warehouse')
+    assert p.locator('#edDirectory tbody tr').count()>0
+    assert 'Sarah Miller' not in p.inner_text('#edDirectory')
     assert not errors, errors
     browser.close()
     print('Student, contact, assignment, practice record and profile separation checks passed.')
