@@ -1,0 +1,64 @@
+import {createHash} from 'node:crypto';
+import {normalizeEmail} from '../auth/accounts.mjs';
+const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+const fail=(code)=>Object.assign(new Error(code),{code});
+const fields=['first','last','email','department','location'];
+function clean(value,max,required=false){
+ if(value==null&&!required)return null;
+ if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))throw fail('INVALID_CONTACT');
+ const s=value.trim().replace(/\s+/g,' ');
+ if([...s].length>max||(!s&&required))throw fail('INVALID_CONTACT');
+ return s||null;
+}
+export function contactInput(input){
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!fields.includes(k)))throw fail('INVALID_CONTACT');
+ const email=clean(input.email,254);
+ if(email&&!normalizeEmail(email))throw fail('INVALID_CONTACT');
+ return [clean(input.first,80,true),clean(input.last,80,true),email?normalizeEmail(email):null,clean(input.department,80),clean(input.location,80)];
+}
+const columns='id,first_name,last_name,email,department,location,version';
+export function contactService(pool){
+ async function scoped(token,work){
+  if(typeof token!=='string'||token.length!==64||!/^[a-f0-9]+$/.test(token))throw fail('UNAUTHENTICATED');
+  const client=await pool.connect();let broken=false;
+  try{
+   await client.query('BEGIN');
+   const auth=await client.query(`SELECT o.employer_id,s.account_id FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL FOR SHARE OF s,a,o`,[createHash('sha256').update(token).digest()]);
+   if(auth.rowCount!==1)throw fail('UNAUTHENTICATED');
+   const {employer_id,account_id}=auth.rows[0];
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[employer_id]);
+   const audit=(event,count)=>client.query('INSERT INTO employer_audit_events(employer_id,actor_id,event_type,affected_count) VALUES ($1,$2,$3,$4)',[employer_id,account_id,event,count]);
+   const result=await work(client,employer_id,audit);
+   await client.query('COMMIT');return result;
+  }catch(error){try{await client.query('ROLLBACK')}catch{broken=true}throw error;}
+  finally{client.release(broken);}
+ }
+ async function list(token,{search='',department='',location='',limit=50,offset=0}={}){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>100||!Number.isSafeInteger(offset)||offset<0||offset>100000)throw fail('INVALID_FILTER');
+  const q=clean(search,160)||'',d=clean(department,80),l=clean(location,80);
+  return scoped(token,async(c,e)=>{
+   const where="employer_id=$1 AND ($2='' OR strpos(lower(first_name||' '||last_name||' '||coalesce(email,'')),lower($2))>0) AND ($3::text IS NULL OR department=$3) AND ($4::text IS NULL OR location=$4)";
+   const params=[e,q,d,l];
+   const result=await c.query('SELECT '+columns+',count(*) OVER() AS total FROM employee_contacts WHERE '+where+' ORDER BY lower(last_name),lower(first_name),id LIMIT $5 OFFSET $6',[...params,limit,offset]);
+   const total=result.rows.length?Number(result.rows[0].total):Number((await c.query('SELECT count(*) AS total FROM employee_contacts WHERE '+where,params)).rows[0].total);
+   return {total,contacts:result.rows.map(({total,...row})=>row)};
+  });
+ }
+ async function create(token,input){
+  const values=contactInput(input);
+  return scoped(token,async(c,e,audit)=>{
+   const r=await c.query('INSERT INTO employee_contacts(employer_id,first_name,last_name,email,department,location) VALUES ($1,$2,$3,$4,$5,$6) RETURNING '+columns,[e,...values]);
+   await audit('contacts.created',1);return r.rows[0];
+  });
+ }
+ async function update(token,id,version,input){
+  if(!uuid(id)||typeof version!=='string'||!/^([1-9][0-9]{0,17})$/.test(version))throw fail('INVALID_CONTACT');
+  const values=contactInput(input);
+  return scoped(token,async(c,e,audit)=>{
+   const r=await c.query('UPDATE employee_contacts SET first_name=$4,last_name=$5,email=$6,department=$7,location=$8,version=version+1 WHERE employer_id=$1 AND id=$2 AND version=$3 RETURNING '+columns,[e,id,version,...values]);
+   if(r.rowCount!==1)throw fail('CONTACT_CONFLICT');
+   await audit('contacts.updated',1);return r.rows[0];
+  });
+ }
+ return Object.freeze({list,create,update});
+}
