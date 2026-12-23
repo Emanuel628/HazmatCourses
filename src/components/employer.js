@@ -123,7 +123,22 @@ const renderEmployer=(()=>{
   input.onchange=()=>change(input.checked)
   return input
  }
+ function downloadCSV(filename,headers,records){
+  const cell=value=>{
+   let text=String(value??'')
+   if(/^[\s\u0000-\u001f]*[=+\-@]|^[\t\r\n]/.test(text))text="'"+text
+   return '"'+text.replace(/"/g,'""')+'"'
+  }
+  const content=[headers,...records].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+  const a=document.createElement('a');a.download=filename
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}))
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ }
+ $id('edExportContacts').onclick=()=>downloadCSV('fictional-contacts.csv',['First name','Last name','Email','Department'],visibleContacts().map(c=>[c.first,c.last,c.email,c.department]))
  function renderContacts(){
+  $id('edDeleteCount').textContent=contacts.length+' reusable fictional contacts.'
+  $id('edDeleteAll').disabled=!contacts.length
+  $id('edExportContacts').disabled=!visibleContacts().length
   for(const [field,id,label] of [['department','edDepartmentFilter','All departments'],['location','edLocationFilter','All locations']]){
    const select=$id(id),previous=select.value
    const values=[...new Set(contacts.map(c=>c[field]).filter(Boolean))].sort()
@@ -445,6 +460,8 @@ const renderEmployer=(()=>{
    return [node('strong',r.name),r.course,badge,group,...(id==='edDirectory'?[button('View history',()=>history(r))]:[])]
   }))
  }
+ let displayedTraining=[]
+ $id('edExportTraining').onclick=()=>downloadCSV('illustrative-training-records.csv',['Employee','Course','Status','Progress','Completion date','Expiration date','Record type'],displayedTraining.map(r=>[r.name,r.course,status(r),r.progress+'%',r.progress===100?r.completed||'':'',r.progress===100?r.due||'':'','Illustrative — not employer certification']))
  function directory(){
   if(isLocal())return local.directory()
   for(const [id,key,label] of [['edTrainingDepartment','department','All departments'],['edTrainingLocation','location','All locations']]){
@@ -457,6 +474,7 @@ const renderEmployer=(()=>{
    (!$id('edTrainingDepartment').value||recordContact(r)?.department===$id('edTrainingDepartment').value)&&
    (!$id('edTrainingLocation').value||recordContact(r)?.location===$id('edTrainingLocation').value))
   $id('edResults').textContent='Employees found · '+unique(match).length
+  displayedTraining=match;$id('edExportTraining').disabled=!match.length
   employeeTable('edDirectory',match)
  }
  for(const id of ['edSearch','edStatus','edCourse','edTrainingDepartment','edTrainingLocation'])$id(id).oninput=()=>{closeHistory();directory()}
@@ -540,7 +558,22 @@ const renderEmployer=(()=>{
  }
  const local=localEmployer({table,button,metrics:showMetrics})
  const isLocal=()=>$id('edMode').value==='local'
+ const deleteForm=$id('edDeleteAllForm')
+ function cancelDeleteAll(){deleteForm.reset();deleteForm.hidden=true}
+ $id('edDeleteAll').onclick=()=>{deleteForm.hidden=false;deleteForm.elements.confirmation.focus()}
+ $id('edDeleteAllCancel').onclick=()=>{cancelDeleteAll();$id('edDeleteAll').focus()}
+ deleteForm.onsubmit=e=>{
+  e.preventDefault()
+  if(isLocal()||deleteForm.elements.confirmation.value!=='DELETE'){$id('edDeleteAllStatus').textContent='Type DELETE exactly to confirm.';return}
+  const count=contacts.length
+  if(!count||!window.confirm('Delete all '+count+' fictional contacts? Training records will remain.'))return
+  contacts=[];selected.clear();sessionIdentities.clear();editing=null;contactForm.reset();contactForm.hidden=true
+  clearBulk();enrollment.reset();matches=[];suggestions.replaceChildren();closeImport();closeHistory();cancelDeleteAll();renderContacts();directory()
+  $id('edDeleteAllStatus').textContent=count+' fictional contacts deleted for this session. Training records retained.'
+  focusDestination($id('edDeleteAllStatus'))
+ }
  function switchMode(){
+  cancelDeleteAll();$id('edDeleteAllStatus').textContent=''
   const active=isLocal()
   filters.open=wide.matches
   selected.clear();contactForm.hidden=true;editing=null;renderContacts();clearBulk();closeImport();closeHistory()
