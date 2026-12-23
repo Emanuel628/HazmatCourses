@@ -50,8 +50,7 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
 #home .action:hover{border-color:currentColor;text-decoration:underline}
 #home .outline{background:#14243899;color:white;border-color:white;padding-inline:1.85em}
 .hero-actions svg{fill:currentColor;fill-rule:evenodd;stroke:none}
-.benefits{list-style:none;padding:0;font-weight:600;line-height:1.25}
-.benefits{margin:1.3rem 0 0;gap:0;font-size:clamp(.9rem,1vw,1.08rem)}
+.benefits{list-style:none;padding:0;font-weight:600;line-height:1.25;margin:1.3rem 0 0;gap:0;font-size:clamp(.9rem,1vw,1.08rem)}
 .benefits li{padding-right:1.75em}
 .benefits li+li{border-left:1px solid #ffffff40;padding-left:1.5em}
 
@@ -146,7 +145,7 @@ html[data-contrast] .public-hero{padding-bottom:0}
 .offer:nth-child(3) img{object-position:50% 69%}
 .team-band .action span,.availability span,.catalog-title span{font-family:Arial,sans-serif;font-size:1.3rem;line-height:1}
 @media(max-width:62rem){.site-footer .footer-brand{grid-column:1/-1}.site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:44rem){.benefits{align-items:flex-start}.hero-photo{width:100%}}
+@media(max-width:44rem){.benefits{align-items:flex-start}}
 @media(min-width:44.01rem){
  html:is([data-spaced],[data-size]) .public-hero:before{background:#142438dc}
  html:is([data-spaced],[data-size]) .hero-copy{max-width:100%}
