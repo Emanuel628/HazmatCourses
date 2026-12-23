@@ -123,6 +123,8 @@ def check_guest_exam(p):
     p.goto(base+'#cdl-practice')
     p.click('#cdl-practice a[href="/cdl-exams"]')
     p.wait_for_selector('#cdlCounter:visible')
+    assert p.locator('body[data-isolated-public]').count()==1
+    assert p.locator('#ground, #student-dashboard, #home').count()==0
     questions=[]
     for number in range(1,6):
         assert p.inner_text('#cdlCounter') == f'Question {number} of 5'
