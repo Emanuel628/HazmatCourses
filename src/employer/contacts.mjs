@@ -45,6 +45,14 @@ export function contactService(pool){
    return {total,contacts:result.rows.map(({total,...row})=>row)};
   },false);
  }
+ async function suggest(token,first='',last=''){
+  const f=clean(first,80)||'',l=clean(last,80)||'';
+  if(!f&&!l)return {contacts:[]};
+  return scoped(token,async(c,e)=>{
+   const result=await c.query('SELECT '+columns+" FROM employee_contacts WHERE employer_id=$1 AND strpos(lower(first_name),lower($2))=1 AND strpos(lower(last_name),lower($3))=1 ORDER BY lower(last_name),lower(first_name),id LIMIT 12",[e,f,l]);
+   return {contacts:result.rows};
+  },false);
+ }
  async function create(token,input){
   const values=contactInput(input);
   return scoped(token,async(c,e,audit)=>{
@@ -128,5 +136,5 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
+ return Object.freeze({list,suggest,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
 }
