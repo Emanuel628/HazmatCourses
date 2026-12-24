@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
+import {accountService} from '../src/auth/accounts.mjs';
 import {contactService} from '../src/employer/contacts.mjs';
 import {Client} from 'pg';
 import {readFile} from 'node:fs/promises';
@@ -69,7 +70,19 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('DELETE FROM employer_audit_events'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM hazmat_schema_migrations'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM account_action_tokens'),{code:'42501'});
-   await assert.rejects(client.query("SELECT public.issue_account_action(NULL,'verify_email',NULL)"),{code:'42501'});
+   assert.equal((await client.query("SELECT public.issue_account_action(NULL,'verify_email',NULL) AS ok")).rows[0].ok,false);
+   const accountApi=await accountService({query:(...args)=>client.query(...args)});
+   const {rows:[newAccount]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('action-service@example.com','fixture') RETURNING id");
+   assert.equal(await accountApi.issueAction('missing@example.com','verify_email'),null);
+   const verification=await accountApi.issueAction('action-service@example.com','verify_email');
+   assert.equal(verification.email,'action-service@example.com');
+   assert.equal(await accountApi.verifyEmail(verification.token),true);
+   assert.equal(await accountApi.verifyEmail(verification.token),false);
+   const recovery=await accountApi.issueAction('action-service@example.com','reset_password');
+   assert.equal(await accountApi.resetPassword(recovery.token,'short'),false);
+   assert.equal(await accountApi.resetPassword(recovery.token,'a sufficiently long test password'),true);
+   assert.equal(await accountApi.resetPassword(recovery.token,'another sufficiently long password'),false);
+   assert.equal((await accountApi.authenticate('action-service@example.com','a sufficiently long test password')).accountId,newAccount.id);
    await assert.rejects(client.query('UPDATE accounts SET verified_at=NULL'),{code:'42501'});
    await assert.rejects(client.query('UPDATE employer_owners SET account_id=account_id'),{code:'42501'});
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
