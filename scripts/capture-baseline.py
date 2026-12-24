@@ -23,11 +23,12 @@ with sync_playwright() as w:
         for name in ("home","course-guide","employers","air","sea","cdl-practice","student-login","employer-login","accessibility"):
             route(name)
             capture(name)
-        route("employer-login")
-        p.click("#employer-login button[type=submit]")
-        p.wait_for_selector("#team:visible")
+        # Browser-only fixtures: never create accounts or contact a production API.
+        p.route("**/api/employer/session", lambda request: request.fulfill(json={"company": "Example Training Company"}))
+        p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
+        route("employer-live", "#liveEmployerDirectory:visible")
+        p.wait_for_selector("#liveEmployerRows table")
         capture("employer-overview")
-        p.click("#edNav [data-view=people]")
         capture("employer-employees")
         route("student-login")
         p.click("#student-login button[type=submit]")

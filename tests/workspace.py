@@ -9,6 +9,7 @@ groups = json.loads(Path('courses/ground/curriculum.json').read_text('utf8'))['g
 with sync_playwright() as w:
     browser = w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
     context = browser.new_context(reduced_motion='reduce')
+    context.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
     p = context.new_page()
     p.set_default_timeout(6000)
     errors = []
