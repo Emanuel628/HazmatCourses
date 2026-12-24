@@ -68,12 +68,27 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-createServer((req,res)=>{
+let employerPool, employerHandler;
+if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
+  if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
+  if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
+  const {Pool}=await import('pg');
+  const {createRuntimePool}=await import('./db/runtime-pool.mjs');
+  const {employerApi}=await import('./src/employer/api.mjs');
+  employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
+  try{employerHandler=await employerApi(employerPool,origin);}
+  catch(error){await employerPool.end();throw error;}
+}
+const server=createServer((req,res)=>{
   const path=req.url.split('?')[0];
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(path==='/api/employer'||path.startsWith('/api/employer/')){
+    if(!employerHandler)return res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'SERVICE_UNAVAILABLE'}));
+    return employerHandler(req,res);
+  }
   if(path==='/question-report'||path==='/api/question-reports')return report(req,res);
   if(path==='/api/invitations')return invite(req,res);
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
@@ -92,4 +107,18 @@ createServer((req,res)=>{
   res.setHeader('Content-Length',body.length);
   if(selected!=='identity')res.setHeader('Content-Encoding',selected);
   res.writeHead(200).end(req.method==='HEAD'?undefined:body);
-}).listen(port,'0.0.0.0',()=>console.log('Course listening on port '+port));
+});
+server.listen(port,'0.0.0.0',()=>console.log('Course listening on port '+port));
+if(employerPool){
+  let stopping=false;
+  const stop=()=>{
+    if(stopping)return;
+    stopping=true;
+    const timeout=setTimeout(()=>process.exit(1),30000);
+    timeout.unref();
+    server.close(async()=>{try{await employerPool.end();clearTimeout(timeout);}catch{process.exitCode=1;}});
+  };
+  process.once('SIGTERM',stop);
+  process.once('SIGINT',stop);
+}
+
