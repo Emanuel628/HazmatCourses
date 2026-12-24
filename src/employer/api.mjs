@@ -38,6 +38,7 @@ export async function employerApi(pool,origin){
    if(owner.rowCount!==1)return send(res,401,{error:'UNAUTHENTICATED'});
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));
+   if(path==='/api/employer/contacts/suggest'&&req.method==='GET')return send(res,200,await contacts.suggest(token,url.searchParams.get('first')||'',url.searchParams.get('last')||''));
    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
    const input=await body(req);
    const actions={

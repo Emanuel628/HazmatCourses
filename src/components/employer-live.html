@@ -7,6 +7,17 @@
  </form>
  <section id="liveEmployerDirectory" hidden>
   <div class="ed-line"><h2 id="liveEmployerCompany"></h2><button id="liveEmployerLogout" type="button">Sign out</button></div>
+  <details class="ed-box"><summary>Prepare training enrollment</summary>
+   <form id="liveEnrollment" class="ed-fields">
+    <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>
+    <label>Last name<input name="last" required maxlength="80" autocomplete="off"></label>
+    <div id="liveSuggestions" aria-label="Matching contacts"></div>
+    <label>Email<input name="email" type="email" required maxlength="254"></label>
+    <label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label>
+    <button>Review enrollment</button>
+   </form>
+   <div id="liveEnrollmentReview" hidden><p id="liveEnrollmentSummary"></p><button id="liveEnrollmentConfirm" type="button">Prepare enrollment request</button></div>
+  </details>
   <h3>Employee contacts</h3>
   <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<input name="department" maxlength="80"></label><label>Location<input name="location" maxlength="80"></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
   <form id="liveEmployerContact" class="ed-fields">
