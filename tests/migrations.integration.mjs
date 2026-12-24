@@ -13,10 +13,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),7);
+  assert.equal(await migrate(client),8);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,7);
+  assert.equal(rows.length,8);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -87,6 +87,13 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const queue=async(hash,payload)=>(await client.query("SELECT public.queue_account_email($1,'reset_password',$2,$3) AS ok",[newAccount.id,hash,payload])).rows[0].ok;
    assert.equal(await queue(queuedHash,Buffer.alloc(1)),false);
    assert.equal(await queue(queuedHash,randomBytes(64)),true);
+   const {rows:[job]}=await client.query('SELECT * FROM public.lease_account_email()');
+   assert.ok(job.token_hash.equals(queuedHash));
+   assert.equal((await client.query('SELECT * FROM public.lease_account_email()')).rowCount,0);
+   const finish=async(lease,sent)=>(await client.query('SELECT public.finish_account_email($1,$2,$3) AS ok',[job.id,lease,sent])).rows[0].ok;
+   assert.equal(await finish(randomUUID(),true),false);
+   assert.equal(await finish(job.lease_id,true),true);
+   assert.equal(await finish(job.lease_id,true),false);
    await assert.rejects(client.query('SELECT * FROM account_email_outbox'),{code:'42501'});
    await assert.rejects(client.query('UPDATE accounts SET verified_at=NULL'),{code:'42501'});
    await assert.rejects(client.query('UPDATE employer_owners SET account_id=account_id'),{code:'42501'});
@@ -106,6 +113,6 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
    await assert.rejects(service.list(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
-  assert.equal((await client.query('SELECT * FROM account_email_outbox')).rowCount,1);
+  assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });
