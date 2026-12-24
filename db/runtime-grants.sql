@@ -16,4 +16,5 @@ GRANT INSERT ON employer_audit_events TO hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE ON course_entitlements,course_access_tokens,delivery_outbox,payment_orders TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.issue_account_action(uuid,text,bytea), public.redeem_account_action(bytea,text,text) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.queue_account_email(uuid,text,bytea,bytea) TO hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.lease_account_email(),public.finish_account_email(uuid,uuid,boolean) TO hazmat_runtime;
 COMMIT;
