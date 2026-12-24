@@ -173,7 +173,8 @@ test('public routes expose their own visible content and metadata',async()=>{
 });
 
 test('standalone CSS excludes unrelated component bundles and retains required styles',async()=>{
- const css=html=>{const match=html.match(/<style>([\s\S]*?)<\/style>/);assert.ok(match,'Missing stylesheet');return match[1]};
+ const normalize=value=>value.replace(/\r\n/g,'\n');
+ const css=html=>{const match=html.match(/<style>([\s\S]*?)<\/style>/);assert.ok(match,'Missing stylesheet');return normalize(match[1])};
  const bundles=[
   ['shared/ground-interior.css',['ground']],
   ['shared/student-course-list.css',[]],
@@ -185,11 +186,11 @@ test('standalone CSS excludes unrelated component bundles and retains required s
  ];
  const full=css(readFileSync('Course.html','utf8'));
  const {publicRoutes}=await import('../src/public-routes.mjs');
- for(const [file] of bundles)assert.ok(full.includes(readFileSync(file,'utf8')),file+' missing from full shell');
+ for(const [file] of bundles)assert.ok(full.includes(normalize(readFileSync(file,'utf8'))),file+' missing from full shell');
  for(const [path,id] of [['/','home'],...publicRoutes]){
   const response=await fetch(base+path);assert.equal(response.status,200,path);
   const html=await response.text(),styles=css(html);
-  for(const [file,ids] of bundles)assert.equal(styles.includes(readFileSync(file,'utf8')),ids.includes(id),path+' '+file);
+  for(const [file,ids] of bundles)assert.equal(styles.includes(normalize(readFileSync(file,'utf8'))),ids.includes(id),path+' '+file);
   assert.ok(styles.length<full.length,path+' CSS not reduced');
   console.log('Delivery '+path+': '+Buffer.byteLength(html)+' HTML bytes; '+Buffer.byteLength(styles)+' CSS bytes');
  }
