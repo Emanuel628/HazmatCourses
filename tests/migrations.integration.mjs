@@ -12,10 +12,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),5);
+  assert.equal(await migrate(client),6);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,5);
+  assert.equal(rows.length,6);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -30,6 +30,27 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[tenant.id,account.id]);
    await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[createHash('sha256').update(tokens[i]).digest(),account.id]);
   }
+  const {rows:[unverified]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('verify-fixture@example.com','fixture') RETURNING id");
+  const digest=randomBytes(32),replacement=randomBytes(32),reset=randomBytes(32);
+  const issue=async(id,purpose,hash)=>(await client.query('SELECT public.issue_account_action($1,$2,$3) AS ok',[id,purpose,hash])).rows[0].ok;
+  const redeem=async(hash,purpose,password=null)=>(await client.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[hash,purpose,password])).rows[0].ok;
+  assert.equal(await issue(unverified.id,'reset_password',reset),false);
+  assert.equal(await issue(unverified.id,'verify_email',digest),true);
+  assert.equal(await issue(unverified.id,'verify_email',replacement),true);
+  assert.equal(await redeem(digest,'verify_email'),false);
+  assert.equal(await redeem(replacement,'reset_password'),false);
+  assert.equal(await redeem(replacement,'verify_email'),true);
+  assert.equal(await redeem(replacement,'verify_email'),false);
+  assert.equal(await issue(unverified.id,'reset_password',reset),true);
+  await client.query("UPDATE account_action_tokens SET created_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' WHERE token_hash=$1",[reset]);
+  const passwordHash='scrypt-v1'+String.fromCharCode(36)+'a'.repeat(32)+String.fromCharCode(36)+'b'.repeat(64);
+  assert.equal(await redeem(reset,'reset_password',passwordHash),false);
+  const fresh=randomBytes(32);
+  assert.equal(await issue(unverified.id,'reset_password',fresh),true);
+  await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[randomBytes(32),unverified.id]);
+  assert.equal(await redeem(fresh,'reset_password',passwordHash),true);
+  assert.equal((await client.query('SELECT * FROM sessions WHERE account_id=$1',[unverified.id])).rowCount,0);
+  assert.equal(await redeem(fresh,'reset_password',passwordHash),false);
   await client.query('SET ROLE hazmat_runtime');
   try{
    await client.query('BEGIN');
@@ -48,6 +69,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('DELETE FROM employer_audit_events'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM hazmat_schema_migrations'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM account_action_tokens'),{code:'42501'});
+   await assert.rejects(client.query("SELECT public.issue_account_action(NULL,'verify_email',NULL)"),{code:'42501'});
    await assert.rejects(client.query('UPDATE accounts SET verified_at=NULL'),{code:'42501'});
    await assert.rejects(client.query('UPDATE employer_owners SET account_id=account_id'),{code:'42501'});
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
