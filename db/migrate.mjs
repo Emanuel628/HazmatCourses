@@ -12,7 +12,7 @@ export async function migrate(client, directory = new URL('./migrations/', impor
     if(!match)throw Error('Invalid migration transaction envelope: '+name);
     return {name,sql:match[1],checksum:createHash('sha256').update(source).digest('hex')};
   }));
-  await client.query('SET search_path TO public, pg_catalog');
+  await client.query('SET search_path TO pg_catalog, public');
   await client.query("SET lock_timeout = '10s'");
   await client.query("SET statement_timeout = '120s'");
   await client.query('SELECT pg_advisory_lock(728491, 1)');
@@ -40,7 +40,7 @@ async function main(){
   if(!['postgres:','postgresql:'].includes(url.protocol)||[...url.searchParams.keys()].length)throw Error('Invalid migration connection URL');
   if(decodeURIComponent(url.username)==='hazmat_runtime')throw Error('Runtime role cannot migrate');
   const client=new Client({connectionString,ssl:{rejectUnauthorized:true,...(process.env.DB_CA_CERT?{ca:process.env.DB_CA_CERT}:{})},connectionTimeoutMillis:5000});
-  try{await client.connect();const count=await migrate(client);console.log('Applied migrations: '+count);}
+  try{await client.connect();const identity=await client.query('SELECT current_user AS name');if(identity.rows[0].name==='hazmat_runtime')throw Error('Runtime cannot migrate');const count=await migrate(client);console.log('Applied migrations: '+count);}
   finally{await client.end();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
