@@ -6,7 +6,8 @@ export async function createRuntimePool(Pool, env = process.env) {
   if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('Invalid database protocol');
   const max = Number(env.DB_POOL_MAX ?? 10);
   if (!Number.isInteger(max) || max < 1 || max > 100) throw new Error('Invalid DB_POOL_MAX');
-  const pool = new Pool({ connectionString, max, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000 });
+  if ([...url.searchParams.keys()].some(key => /^(ssl|uselibpqcompat)/i.test(key))) throw new Error('Configure TLS separately from DATABASE_URL');
+  const pool = new Pool({ connectionString, max, ssl: { rejectUnauthorized: true, ...(env.DB_CA_CERT ? { ca: env.DB_CA_CERT } : {}) }, connectionTimeoutMillis: 5000, idleTimeoutMillis: 30000, statement_timeout: 15000, query_timeout: 20000 });
   pool.on('error', () => console.error('Unexpected idle database connection failure'));
   try {
     const { rows: [role] } = await pool.query(`SELECT current_user AS name, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, rolreplication,
