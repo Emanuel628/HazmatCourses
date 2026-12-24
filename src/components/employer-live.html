@@ -8,7 +8,7 @@
  <section id="liveEmployerDirectory" hidden>
   <div class="ed-line"><h2 id="liveEmployerCompany"></h2><button id="liveEmployerLogout" type="button">Sign out</button></div>
   <h3>Employee contacts</h3>
-  <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><button>Search</button></form>
+  <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<input name="department" maxlength="80"></label><label>Location<input name="location" maxlength="80"></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
   <form id="liveEmployerContact" class="ed-fields">
    <label>First name<input name="first" required maxlength="80"></label>
    <label>Last name<input name="last" required maxlength="80"></label>
@@ -18,7 +18,7 @@
    <button class="ed-primary">Save contact</button><button id="liveEmployerCancel" type="button">Clear form</button>
   </form>
   <div class="ed-line"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span></div>
-  <div id="liveEmployerRows"></div>
+  <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button><div id="liveEmployerRows"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount"></span><button id="liveEmployerNext" type="button">Next</button></div>
   <details class="ed-box"><summary>Data management</summary>
    <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
