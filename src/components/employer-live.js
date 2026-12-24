@@ -6,7 +6,7 @@ const liveEmployer=(()=>{
  function resetSelection(){selected.clear();selection();}
  const status=message=>get('liveEmployerStatus').textContent=message;
  function clear(){editing=null;form.reset();}
- function hide(){resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;login.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();login.reset();offset=0;}
+ function hide(){resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;login.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();login.reset();offset=0;}
  async function request(path,data){
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(!response.ok)throw Object.assign(Error('Request failed'),{status:response.status});
@@ -210,5 +210,43 @@ const liveEmployer=(()=>{
   if(!confirm('Change department '+previous+' for all matching contacts?'))return;
   const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();status(result.updated+' contacts updated.');
  });};
+
+ const enrollment=get('liveEnrollment'),suggestions=get('liveSuggestions'),review=get('liveEnrollmentReview');
+ let suggestionTimer,suggestionVersion=0,pendingEnrollment=null;
+ function clearSuggestions(){clearTimeout(suggestionTimer);suggestionVersion++;suggestions.replaceChildren();}
+ function resetEnrollment(){clearSuggestions();pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';enrollment.reset();}
+ function invalidateEnrollment(){pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';}
+ for(const key of ['first','last'])enrollment.elements[key].oninput=()=>{
+  invalidateEnrollment();clearSuggestions();enrollment.elements.email.value='';
+  const first=enrollment.elements.first.value.trim(),last=enrollment.elements.last.value.trim(),version=suggestionVersion;
+  if(!first&&!last)return;
+  suggestionTimer=setTimeout(async()=>{
+   try{
+    const result=await request('contacts/suggest?'+new URLSearchParams({first,last}));
+    if(version!==suggestionVersion||directory.hidden)return;
+    suggestions.replaceChildren(...result.contacts.map(c=>{
+     const button=document.createElement('button');button.type='button';button.textContent=c.first_name+' '+c.last_name+' — '+(c.email||'No email');
+     button.onclick=()=>{enrollment.elements.first.value=c.first_name;enrollment.elements.last.value=c.last_name;enrollment.elements.email.value=c.email||'';clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();};return button;
+    }));
+   }catch(error){if(version===suggestionVersion)failure(error);}
+  },250);
+ };
+ enrollment.elements.email.oninput=invalidateEnrollment;
+ enrollment.elements.course.onchange=invalidateEnrollment;
+ enrollment.onkeydown=e=>{if(e.key==='Escape')clearSuggestions();};
+ enrollment.onsubmit=e=>{e.preventDefault();clearSuggestions();
+  const data=Object.fromEntries(['first','last','email','course'].map(k=>[k,enrollment.elements[k].value.trim()]));
+  if(!data.first||!data.last||!data.email)return;
+  if(!pendingEnrollment||JSON.stringify(pendingEnrollment.data)!==JSON.stringify(data))pendingEnrollment={data,requestKey:crypto.randomUUID()};
+  get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+') — DOT / 49 CFR. Payment is required before access.';
+  review.hidden=false;
+ };
+ get('liveEnrollmentConfirm').onclick=()=>run(async()=>{
+  if(!pendingEnrollment)return;
+  const current=pendingEnrollment;
+  const result=await request('enrollment',{...current.data,requestKey:current.requestKey});
+  if(result.paymentRequired!==true)throw Error('Unexpected enrollment state');
+  if(pendingEnrollment===current){resetEnrollment();status('Enrollment request prepared. No payment, course access or invitation has been issued.');}
+ });
  return {open,hide};
 })();
