@@ -20,6 +20,13 @@
   <div class="ed-line"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span></div>
   <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button><div id="liveEmployerRows"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount"></span><button id="liveEmployerNext" type="button">Next</button></div>
+  <details class="ed-box"><summary>Import contacts</summary>
+   <p>Choose a spreadsheet or paste tabular data. Only the four mapped contact fields are sent.</p>
+   <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><button>Map columns</button></form>
+   <form id="liveImportMap" hidden class="ed-fields"><div id="liveImportFields"></div><button>Preview</button></form>
+   <form id="liveImportConfirm" hidden><div id="liveImportPreview"></div><label><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><button>Import selected contacts</button></form>
+  </details>
+  <form id="liveDepartment" class="ed-fields"><label>Existing department<input name="previous" required maxlength="80"></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button>Change department</button></form>
   <details class="ed-box"><summary>Data management</summary>
    <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
    <form id="liveEmployerDeleteAll" class="ed-fields">
