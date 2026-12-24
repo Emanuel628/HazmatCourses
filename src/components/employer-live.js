@@ -78,7 +78,7 @@ const liveEmployer=(()=>{
  get('liveEmployerCancel').onclick=clear;
  get('liveEmployerPrevious').onclick=()=>run(async()=>{offset=Math.max(0,offset-50);await list();});
  get('liveEmployerNext').onclick=()=>run(async()=>{offset+=50;await list();});
- get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;login.hidden=false;status('Local data cleared. Server sign-out could not be confirmed; retry sign-out.');}});
+ get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;login.hidden=false;status('Local data cleared. Server sign-out could not be confirmed. Close this browser on a shared device.');}});
  async function parseContactWorkbook(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
   const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
