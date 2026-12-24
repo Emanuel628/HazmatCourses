@@ -13,10 +13,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),6);
+  assert.equal(await migrate(client),7);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,6);
+  assert.equal(rows.length,7);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -83,6 +83,11 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(await accountApi.resetPassword(recovery.token,'a sufficiently long test password'),true);
    assert.equal(await accountApi.resetPassword(recovery.token,'another sufficiently long password'),false);
    assert.equal((await accountApi.authenticate('action-service@example.com','a sufficiently long test password')).accountId,newAccount.id);
+   const queuedHash=randomBytes(32);
+   const queue=async(hash,payload)=>(await client.query("SELECT public.queue_account_email($1,'reset_password',$2,$3) AS ok",[newAccount.id,hash,payload])).rows[0].ok;
+   assert.equal(await queue(queuedHash,Buffer.alloc(1)),false);
+   assert.equal(await queue(queuedHash,randomBytes(64)),true);
+   await assert.rejects(client.query('SELECT * FROM account_email_outbox'),{code:'42501'});
    await assert.rejects(client.query('UPDATE accounts SET verified_at=NULL'),{code:'42501'});
    await assert.rejects(client.query('UPDATE employer_owners SET account_id=account_id'),{code:'42501'});
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
@@ -101,5 +106,6 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
    await assert.rejects(service.list(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  assert.equal((await client.query('SELECT * FROM account_email_outbox')).rowCount,1);
  }finally{await client.end();}
 });
