@@ -12,10 +12,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),4);
+  assert.equal(await migrate(client),5);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,4);
+  assert.equal(rows.length,5);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -47,6 +47,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('CREATE TABLE public.forbidden(id int)'),{code:'42501'});
    await assert.rejects(client.query('DELETE FROM employer_audit_events'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM hazmat_schema_migrations'),{code:'42501'});
+   await assert.rejects(client.query('SELECT * FROM account_action_tokens'),{code:'42501'});
    await assert.rejects(client.query('UPDATE accounts SET verified_at=NULL'),{code:'42501'});
    await assert.rejects(client.query('UPDATE employer_owners SET account_id=account_id'),{code:'42501'});
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
