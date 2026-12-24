@@ -28,17 +28,7 @@ try{
  const clientKey=createHmac('sha256',salted).update('Client Key').digest();
  const storedKey=createHash('sha256').update(clientKey).digest('base64');
  const serverKey=createHmac('sha256',salted).update('Server Key').digest('base64');
- const verifier='SCRAM-SHA-256
- await client.query('COMMIT');
- console.log('Restricted runtime role provisioned');
-}catch{await client.query('ROLLBACK').catch(()=>{});console.error('Runtime provisioning failed; inspect configuration securely');process.exitCode=1;}
-finally{await client.end();}
-+iterations+':'+salt.toString('base64')+'
- await client.query('COMMIT');
- console.log('Restricted runtime role provisioned');
-}catch{await client.query('ROLLBACK').catch(()=>{});console.error('Runtime provisioning failed; inspect configuration securely');process.exitCode=1;}
-finally{await client.end();}
-+storedKey+':'+serverKey;
+ const verifier=['SCRAM-SHA-256',iterations+':'+salt.toString('base64'),storedKey+':'+serverKey].join(String.fromCharCode(36));
  await client.query("ALTER ROLE hazmat_runtime LOGIN PASSWORD '"+verifier+"'");
  await client.query('COMMIT');
  console.log('Restricted runtime role provisioned');
