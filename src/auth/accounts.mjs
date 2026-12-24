@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import {createAccountToken,accountTokenDigest} from './account-tokens.mjs';
 import { hashPassword, verifyPassword, validNewPassword } from './passwords.mjs';
 
 // Dependency-injected PostgreSQL pool; never expose this service directly to HTTP.
@@ -62,5 +63,30 @@ export async function accountService(pool) {
       return updated.rowCount===1;
     });
   }
-  return Object.freeze({registerEmployer,authenticate,reauthenticate});
+  // Internal only: the caller must enforce rate limits and deliver solely to the stored email.
+  async function issueAction(emailInput,purpose){
+    const email=normalizeEmail(emailInput);
+    if(!email)return null;
+    const action=createAccountToken(purpose);
+    const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1',[email]);
+    if(!account)return null;
+    const {rows:[result]}=await pool.query('SELECT public.issue_account_action($1,$2,$3) AS ok',[account.id,purpose,action.digest]);
+    return result.ok?{email:account.email,token:action.token,purpose,ttlSeconds:action.ttlSeconds}:null;
+  }
+  async function verifyEmail(token){
+    const digest=accountTokenDigest(token);
+    if(!digest)return false;
+    const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'verify_email',null]);
+    return result.ok===true;
+  }
+  async function resetPassword(token,password){
+    const digest=accountTokenDigest(token);
+    if(!digest||!validNewPassword(password))return false;
+    return bounded(async()=>{
+      const passwordHash=await hashPassword(password);
+      const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'reset_password',passwordHash]);
+      return result.ok===true;
+    });
+  }
+  return Object.freeze({registerEmployer,authenticate,reauthenticate,issueAction,verifyEmail,resetPassword});
 }
