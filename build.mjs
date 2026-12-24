@@ -109,6 +109,7 @@ const pages = [
  ['cdl-exams','CDL Hazmat Practice Exams',read('src/components/cdl-exams.html')],
  ['team','Employer Dashboard',read('src/components/employer.html').replace('<!--LOCAL-->',read('src/components/team.html'))],
  ['module-record','Module practice records','<div id="localRecord"></div><a href="#student-dashboard">Back to My learning</a>'],
+ ['employer-live','Employer Dashboard',read('src/components/employer-live.html')],
  ...accountPages,
  ['student-onboarding','Choose your training',onboarding],
  ['student-checkout','Checkout',checkout],
@@ -211,6 +212,7 @@ const preparationSources=${JSON.stringify(preparationSources)};
  `
 `,
  read('src/components/employer.js'),
+ read('src/components/employer-live.js'),
  `
 `,
  read('src/components/final.js'),
