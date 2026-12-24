@@ -23,9 +23,17 @@ export async function employerApi(pool,origin){
    if(!global.consume('all').allowed)return send(res,429,{error:'TRY_LATER'});
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
    if(path==='/api/employer/register'&&req.method==='POST'){
-    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const requireVerification=process.env.EMPLOYER_EMAIL_VERIFICATION_REQUIRED!=='false';
+    if(requireVerification&&!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req);
     if(!limiter.consume('register:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
+    if(!requireVerification){
+     const account=await accounts.registerEmployer(input,{requireVerification:false});
+     const next=await sessions.issue(account.accountId);
+     await sessions.revoke(token);
+     res.setHeader('Set-Cookie',sessionCookie(next));
+     return send(res,201,{authenticated:true,verificationRequired:false});
+    }
     try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
     await queue.enqueue(input.email,'verify_email');
     return send(res,202,{verificationRequired:true});
