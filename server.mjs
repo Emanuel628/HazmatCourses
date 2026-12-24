@@ -25,6 +25,7 @@ function documentResource(text,type='text/html; charset=utf-8'){
 }
 publicPages.set('/',documentResource(homepageDocument(readFileSync(new URL('./generated/public/home.html',import.meta.url),'utf8'),origin)));
 publicPages.set('/app',documentResource(homepageDocument(shell,null)));
+publicPages.set('/verify-email',documentResource(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify email | Hazmat Courses</title><main style="max-width:32rem;margin:4rem auto;padding:1rem;font:1rem system-ui;color:#172b45"><h1>Verify your email</h1><p id="status" role="status">Confirm your email address to activate your account.</p><button id="verify" type="button">Verify email</button><p><a href="/#employer-login">Employer sign in</a></p></main><script>const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);const button=document.getElementById('verify'),status=document.getElementById('status');button.onclick=async()=>{button.disabled=true;try{const r=await fetch('/api/employer/verify-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});if(!r.ok||!(await r.json()).verified)throw Error();status.textContent='Email verified. You can now sign in.';location.replace('/#employer-login');}catch{status.textContent='Verification failed. Request a new verification email by registering again.';button.disabled=false;}};</script></html>`));
 // The first lesson ships inside its public page so it is readable without script.
 const prerendered={ground:readFileSync(new URL('./generated/pages/ground.html',import.meta.url),'utf8')
  .replace(/^<article\b[^>]*>/,tag=>tag.replace(/ hidden(?=[ >])/,'').replace('<article','<article data-prerendered="ground"'))};
@@ -68,7 +69,7 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-let employerPool, employerHandler;
+let employerPool, employerHandler, emailTimer;
 if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
   if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
@@ -76,7 +77,17 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   const {createRuntimePool}=await import('./db/runtime-pool.mjs');
   const {employerApi}=await import('./src/employer/api.mjs');
   employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
-  try{employerHandler=await employerApi(employerPool,origin);}
+  try{employerHandler=await employerApi(employerPool,origin);
+    const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
+    if(/^[a-f0-9]{64}$/i.test(key||'')&&apiKey&&from){
+      const {accountEmailWorker}=await import('./src/auth/account-email-worker.mjs');
+      const worker=accountEmailWorker({pool:employerPool,key:Buffer.from(key,'hex'),origin,send:async(message,{idempotencyKey,signal})=>{
+        const response=await fetch('https://api.resend.com/emails',{method:'POST',signal,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from,to:[message.to],subject:message.subject,text:message.text})});
+        if(!response.ok)throw Error('Email delivery failed');
+      }});
+      emailTimer=setInterval(()=>worker.runOnce().catch(()=>console.error('Account email worker failed')),5000);emailTimer.unref();
+    }
+  }
   catch(error){await employerPool.end();throw error;}
 }
 const server=createServer((req,res)=>{
@@ -114,6 +125,7 @@ if(employerPool){
   const stop=()=>{
     if(stopping)return;
     stopping=true;
+    clearInterval(emailTimer);
     const timeout=setTimeout(()=>process.exit(1),30000);
     timeout.unref();
     server.close(async()=>{try{await employerPool.end();clearTimeout(timeout);}catch{process.exitCode=1;}});

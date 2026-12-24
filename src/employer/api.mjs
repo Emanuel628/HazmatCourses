@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {accountService} from '../auth/accounts.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
+import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
 const send=(res,status,data)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
 async function body(req){
@@ -13,12 +14,35 @@ async function body(req){
 }
 export async function employerApi(pool,origin){
  const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
+ const key=process.env.ACCOUNT_EMAIL_KEY;
+ const queue=/^[a-f0-9]{64}$/i.test(key||'')?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
  return async(req,res)=>{
   try{
    const url=new URL(req.url,origin),path=url.pathname,token=readSessionCookie(req.headers.cookie);
    if(!global.consume('all').allowed)return send(res,429,{error:'TRY_LATER'});
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
+   if(path==='/api/employer/register'&&req.method==='POST'){
+    const requireVerification=process.env.EMPLOYER_EMAIL_VERIFICATION_REQUIRED!=='false';
+    if(requireVerification&&!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const input=await body(req);
+    if(!limiter.consume('register:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
+    if(!requireVerification){
+     const account=await accounts.registerEmployer(input,{requireVerification:false});
+     const next=await sessions.issue(account.accountId);
+     await sessions.revoke(token);
+     res.setHeader('Set-Cookie',sessionCookie(next));
+     return send(res,201,{authenticated:true,verificationRequired:false});
+    }
+    try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
+    await queue.enqueue(input.email,'verify_email');
+    return send(res,202,{verificationRequired:true});
+   }
+   if(path==='/api/employer/verify-email'&&req.method==='POST'){
+    if(!limiter.consume('verify-email').allowed)return send(res,429,{error:'TRY_LATER'});
+    const input=await body(req);
+    return await accounts.verifyEmail(input.token)?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
+   }
    if(path==='/api/employer/login'&&req.method==='POST'){
     const input=await body(req);
     if(!limiter.consume('login:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
