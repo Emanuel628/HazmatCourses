@@ -17,7 +17,16 @@
    <label>Location (optional)<input name="location" maxlength="80"></label>
    <button class="ed-primary">Save contact</button><button id="liveEmployerCancel" type="button">Clear form</button>
   </form>
+  <div class="ed-line"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span></div>
   <div id="liveEmployerRows"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount"></span><button id="liveEmployerNext" type="button">Next</button></div>
+  <details class="ed-box"><summary>Data management</summary>
+   <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
+   <form id="liveEmployerDeleteAll" class="ed-fields">
+    <label>Type DELETE<input name="confirmation" required autocomplete="off"></label>
+    <label>Current password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button type="submit">Delete all contacts</button>
+   </form>
+  </details>
  </section>
 </div>
