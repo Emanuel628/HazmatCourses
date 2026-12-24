@@ -21,7 +21,7 @@ export async function accountService(pool) {
     active++;
     try { return await work(); } finally { active--; }
   }
-  async function registerEmployer(input) {
+  async function registerEmployer(input,{requireVerification=true}={}) {
     if (!input || typeof input !== 'object' || Object.keys(input).some(k=>!['email','password','company'].includes(k))) throw new TypeError('Invalid registration');
     const email = normalizeEmail(input.email);
     const company = typeof input.company === 'string' ? input.company.trim().replace(/\s+/g,' ') : '';
@@ -31,11 +31,11 @@ export async function accountService(pool) {
     let broken = false;
     try {
       await client.query('BEGIN');
-      const account = await client.query('INSERT INTO accounts(email,password_hash) VALUES ($1,$2) RETURNING id',[email,passwordHash]);
+      const account = requireVerification ? await client.query('INSERT INTO accounts(email,password_hash) VALUES ($1,$2) RETURNING id',[email,passwordHash]) : await client.query('INSERT INTO accounts(email,password_hash,verified_at) VALUES ($1,$2,now()) RETURNING id',[email,passwordHash]);
       const employer = await client.query('INSERT INTO employers(name) VALUES ($1) RETURNING id',[company]);
       await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES ($1,$2)',[employer.rows[0].id,account.rows[0].id]);
       await client.query('COMMIT');
-      return {accountId:account.rows[0].id,verificationRequired:true};
+      return {accountId:account.rows[0].id,verificationRequired:requireVerification};
     } catch (error) {
       try { await client.query('ROLLBACK'); } catch { broken=true; }
       throw error;
