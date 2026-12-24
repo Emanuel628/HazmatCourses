@@ -1,6 +1,8 @@
 // UI-only demo state; never an authentication or authorization boundary.
 if(location.pathname==='/app')history.replaceState(history.state,'','/'+location.search+location.hash);
 const demoPortalSessions=new Set();
+// Local-only practice workspace; never grants a server session or API access.
+const employerPracticePreview=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&window.__HAZMAT_EMPLOYER_PRACTICE__===true;
 let routeSequence=0,activeRoute=null;
 const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
 const publicRouteForLink=a=>publicPathRoutes[a.pathname]&&!a.hash&&a.origin===location.origin?publicPathRoutes[a.pathname]:a.hash.slice(1);
@@ -11,7 +13,7 @@ async function showRoute(event){
  activeRoute=null;
  const hash=location.hash.slice(1)||publicPathRoutes[location.pathname]||document.body.dataset.publicRoute||'';
  if(publicPathRoutes[location.pathname]&&location.pathname!=='/'&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
- if(hash==='team'){location.replace('#employer-live');return;}
+ if(hash==='team'&&!employerPracticePreview){location.replace('#employer-live');return;}
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
@@ -19,7 +21,7 @@ async function showRoute(event){
  for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
  document.querySelector('.learning-sidebar').hidden=studentSignedIn;
  const studentTabs={'student-dashboard':'overview','student-courses':'courses','student-progress':'progress','student-records':'records'};
- for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;link.hash=role==='employer'?'employer-live':demoPortalSessions.has(role)?'student-dashboard':role+'-login'}
+ for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;link.hash=role==='employer'?(employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login'):demoPortalSessions.has(role)?'student-dashboard':role+'-login'}
  const main=document.querySelector('main')
  let activePage;
  if(courseRoutes.includes(hash)){
@@ -41,6 +43,7 @@ async function showRoute(event){
  document.getElementById('onboarding-back').href=browse?'#student-browse':'#student-onboarding';
  }
  if(target.id==='student-dashboard'){renderDashboard();if(studentSignedIn||hash!=='student-dashboard')selectStudentPanel(studentTabs[hash]||'overview',null,true)}
+ if(target.id==='team'&&employerPracticePreview)renderTeam();
  if(typeof liveEmployer!=='undefined'){if(target.id==='employer-live')liveEmployer.open();else liveEmployer.hide();}
  if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
