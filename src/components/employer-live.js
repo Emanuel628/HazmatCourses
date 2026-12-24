@@ -1,12 +1,12 @@
 const liveEmployer=(()=>{
- const get=id=>document.getElementById(id), login=get('liveEmployerLogin'), directory=get('liveEmployerDirectory'), form=get('liveEmployerContact'), search=get('liveEmployerSearch');
+ const get=id=>document.getElementById(id), directory=get('liveEmployerDirectory'), form=get('liveEmployerContact'), search=get('liveEmployerSearch');
  let routeEpoch=0,active=false,poll=null,generation=0,offset=0,editing=null,busy=false,selected=new Map(),displayed=[];
  const emergency=get('liveEmployerDeleteAll');
  function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
  function resetSelection(){selected.clear();selection();}
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  function clear(){editing=null;form.reset();}
- function hide(){active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;login.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();login.reset();offset=0;}
+ function hide(){active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -16,7 +16,7 @@ const liveEmployer=(()=>{
  }
  function failure(error){
   if(!active)return;
-  if(error.status===401){hide();active=true;login.hidden=false;status('Sign in to your employer account.');}
+  if(error.status===401){hide();location.replace('#employer-login');}
   else if(error.status===409)status('The record changed or already exists. Refresh and try again.');
   else if(error.status===429)status('Too many requests. Try again shortly.');
   else status('Employer service unavailable or request rejected. No success has been confirmed.');
@@ -49,8 +49,7 @@ const liveEmployer=(()=>{
   get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;
  }
  async function run(work){if(busy||!active)return;const epoch=routeEpoch;busy=true;try{await work();}catch(error){if(epoch===routeEpoch)failure(error);}finally{busy=false;}}
- async function open(){hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;try{const session=await request('session');if(current!==generation)return;get('liveEmployerCompany').textContent=session.company;directory.hidden=false;await list();if(epoch!==routeEpoch)return;status('Signed in.');poll=setInterval(async()=>{if(busy||!active||directory.hidden)return;try{await request('session');}catch(error){if(epoch===routeEpoch){hide();active=true;login.hidden=false;status('Session could not be verified. Sign in again.');}}},30000);}catch(error){if(epoch===routeEpoch)failure(error);}}
- login.onsubmit=e=>{e.preventDefault();run(async()=>{const data={email:login.elements.email.value,password:login.elements.password.value};login.elements.password.value='';await request('login',data);await open();});};
+ async function open(){hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;try{const session=await request('session');if(current!==generation)return;get('liveEmployerCompany').textContent=session.company;directory.hidden=false;await list();if(epoch!==routeEpoch)return;status('Signed in.');poll=setInterval(async()=>{if(busy||!active||directory.hidden)return;try{await request('session');}catch(error){if(epoch===routeEpoch){hide();location.replace('#employer-login');}}},30000);}catch(error){if(epoch===routeEpoch)failure(error);}}
  form.onsubmit=e=>{e.preventDefault();run(async()=>{const contact=Object.fromEntries(['first','last','email','department','location'].map(k=>[k,form.elements[k].value]));await request(editing?'contacts/update':'contacts',editing?{id:editing.id,version:editing.version,contact}:contact);clear();offset=0;await list();status('Contact saved.');});};
  search.onsubmit=e=>{e.preventDefault();run(async()=>{offset=0;await list();});};
  get('liveEmployerDeleteSelected').onclick=()=>run(async()=>{
@@ -78,7 +77,7 @@ const liveEmployer=(()=>{
  get('liveEmployerCancel').onclick=clear;
  get('liveEmployerPrevious').onclick=()=>run(async()=>{offset=Math.max(0,offset-50);await list();});
  get('liveEmployerNext').onclick=()=>run(async()=>{offset+=50;await list();});
- get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;login.hidden=false;status('Local data cleared. Server sign-out could not be confirmed. Close this browser on a shared device.');}});
+ get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;status('Local data cleared. Server sign-out could not be confirmed. Close this browser on a shared device.');}});
  async function parseContactWorkbook(file){
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
   const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
