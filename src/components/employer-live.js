@@ -6,7 +6,7 @@ const liveEmployer=(()=>{
  function resetSelection(){selected.clear();selection();}
  const status=message=>get('liveEmployerStatus').textContent=message;
  function clear(){editing=null;form.reset();}
- function hide(){generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;login.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();login.reset();offset=0;}
+ function hide(){resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;login.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();login.reset();offset=0;}
  async function request(path,data){
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(!response.ok)throw Object.assign(Error('Request failed'),{status:response.status});
@@ -75,5 +75,140 @@ const liveEmployer=(()=>{
  get('liveEmployerPrevious').onclick=()=>run(async()=>{offset=Math.max(0,offset-50);await list();});
  get('liveEmployerNext').onclick=()=>run(async()=>{offset+=50;await list();});
  get('liveEmployerLogout').onclick=()=>run(async()=>{await request('logout',{});hide();location.hash='home';});
+ async function parseContactWorkbook(file){
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true)
+  const fail=()=>{throw Error('Unsupported or malformed Excel workbook. Save as CSV and try again.')}
+  let end=-1
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break}
+  if(end<0||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))fail()
+  const count=u16(end+10),start=u32(end+16)
+  if(count>256||start+u32(end+12)!==end)fail()
+  const entries=new Map(),decoder=new TextDecoder('utf-8',{fatal:true})
+  let pos=start,total=0
+  for(let i=0;i<count;i++){
+   if(pos+46>end||u32(pos)!==0x02014b50)fail()
+   const flags=u16(pos+8),method=u16(pos+10),packed=u32(pos+20),size=u32(pos+24),n=u16(pos+28),extra=u16(pos+30),comment=u16(pos+32),offset=u32(pos+42)
+   if(pos+46+n+extra+comment>end||flags&1||![0,8].includes(method)||u16(pos+34)||size>4000000||(total+=size)>12000000)fail()
+   const name=decoder.decode(bytes.subarray(pos+46,pos+46+n))
+   if(entries.has(name)||name.includes('..')||name.includes('\\')||/vbaProject|externalLinks|embeddings/i.test(name))fail()
+   if(offset+30>start||u32(offset)!==0x04034b50||u16(offset+8)!==method||u16(offset+6)!==flags)fail()
+   const localName=u16(offset+26),data=offset+30+localName+u16(offset+28)
+   if(data+packed>start||decoder.decode(bytes.subarray(offset+30,offset+30+localName))!==name)fail()
+   entries.set(name,{data,packed,size,method});pos+=46+n+extra+comment
+  }
+  if(pos!==end)fail()
+  async function xml(name){
+   const e=entries.get(name);if(!e)fail()
+   const raw=bytes.subarray(e.data,e.data+e.packed)
+   let content=raw
+   if(e.method===8){
+    const reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+    const chunks=[];let length=0
+    try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>e.size||length>4000000)fail();chunks.push(value)}}finally{await reader.cancel()}
+    content=new Uint8Array(length);let at=0;for(const chunk of chunks){content.set(chunk,at);at+=chunk.length}
+   }
+   if(content.length!==e.size)fail()
+   const text=decoder.decode(content)
+   if(/<!DOCTYPE|<!ENTITY/i.test(text))fail()
+   const doc=new DOMParser().parseFromString(text,'application/xml')
+   if(doc.getElementsByTagName('parsererror').length)fail()
+   return doc
+  }
+  const tags=(doc,name)=>[...doc.getElementsByTagNameNS('*',name)]
+  const workbook=await xml('xl/workbook.xml'),sheets=tags(workbook,'sheet')
+  if(sheets.length!==1)throw Error('Use an Excel workbook containing exactly one worksheet, or save the desired sheet as CSV.')
+  const relId=sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')
+  const rels=await xml('xl/_rels/workbook.xml.rels')
+  const rel=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===relId)
+  if(!rel||rel.getAttribute('TargetMode')==='External'||!rel.getAttribute('Type')?.endsWith('/worksheet'))fail()
+  const target=rel.getAttribute('Target')||'',path=target.startsWith('/')?target.slice(1):'xl/'+target
+  if(!/^xl\/worksheets\/[a-zA-Z0-9_.-]+\.xml$/.test(path))fail()
+  const shared=entries.has('xl/sharedStrings.xml')?tags(await xml('xl/sharedStrings.xml'),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[]
+  const sheet=await xml(path),rows=[]
+  for(const row of tags(sheet,'row')){
+   const values=[],used=new Set()
+   for(const cell of tags(row,'c')){
+    const ref=/^([A-Z]{1,3})([1-9]\d*)$/.exec(cell.getAttribute('r')||'')
+    if(!ref)fail()
+    let col=0;for(const ch of ref[1])col=col*26+ch.charCodeAt(0)-64
+    if(col>100||used.has(col))fail();used.add(col)
+    if(tags(cell,'f').length)throw Error('Formula cells are not supported. Copy and paste values into a new workbook first.')
+    const type=cell.getAttribute('t'),value=tags(cell,'v')[0]?.textContent||''
+    if(type==='s'&&(!/^\d+$/.test(value)||Number(value)>=shared.length))fail()
+    values[col-1]=type==='s'?shared[Number(value)]:type==='inlineStr'?tags(cell,'t').map(t=>t.textContent).join(''):value
+   }
+   if(values.some(v=>v?.trim()))rows.push(values)
+   if(rows.length>1001)throw Error('Maximum 1,000 employee rows.')
+  }
+  if(rows.length<2)throw Error('Include a header and at least one employee.')
+  const width=rows[0].length
+  if(rows.some(r=>r.length>width))fail()
+  return rows.map(r=>Array.from({length:width},(_,i)=>r[i]||''))
+ }
+ function parseContactTable(text){
+  if(text.length>1000000)throw Error('Use a file smaller than 1 MB.')
+  text=text.replace(/^\uFEFF/,'')
+  const separator=text.split(/\r?\n/,1)[0].includes('\t')?'\t':','
+  const rows=[];let row=[],value='',quoted=false,closed=false
+  function cell(){row.push(value);value='';closed=false;if(row.length>100)throw Error('Maximum 100 columns.')}
+  function line(){cell();if(row.some(v=>v.trim()))rows.push(row);row=[];if(rows.length>1001)throw Error('Maximum 1,000 employee rows.')}
+  for(let i=0;i<text.length;i++){
+   const ch=text[i]
+   if(quoted){if(ch==='"'){if(text[i+1]==='"'){value+='"';i++}else{quoted=false;closed=true}}else value+=ch;continue}
+   if(ch===separator){cell();continue}
+   if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;line();continue}
+   if(closed)throw Error('Unexpected text after a quoted field.')
+   if(ch==='"'){if(value)throw Error('Unexpected quote in field.');quoted=true;continue}
+   value+=ch
+  }
+  if(quoted)throw Error('Unclosed quoted field.')
+  if(value||row.length||closed)line()
+  if(rows.length<2)throw Error('Include a header and at least one employee.')
+  if(rows.some(r=>r.length!==rows[0].length))throw Error('Every row must have the same number of columns as the header.')
+  return rows
+ }
+
+ const importForm=get('liveImportForm'),mapForm=get('liveImportMap'),confirmForm=get('liveImportConfirm'),departmentForm=get('liveDepartment');
+ const keys=['first','last','email','department'];
+ let sourceRows=[],previewRows=[];
+ function resetImport(){sourceRows=[];previewRows=[];importForm.reset();mapForm.reset();confirmForm.reset();mapForm.hidden=confirmForm.hidden=true;get('liveImportFields').replaceChildren();get('liveImportPreview').replaceChildren();}
+ importForm.onsubmit=e=>{e.preventDefault();run(async()=>{
+  const file=importForm.elements.file.files[0],paste=importForm.elements.paste.value;
+  if(file&&paste){status('Choose either a file or pasted data.');return;}
+  if(file&&file.size>1000000){status('Maximum file size is 1 MB.');return;}
+  const current=generation;
+  const rows=file&&/\.xlsx$/i.test(file.name)?await parseContactWorkbook(file):parseContactTable(file?await file.text():paste);
+  if(current!==generation||directory.hidden)return;
+  resetImport();sourceRows=rows;
+  const aliases=[['firstname','givenname','forename'],['lastname','surname','familyname'],['email','emailaddress','workemail'],['department','dept','departmentname']];
+  get('liveImportFields').replaceChildren(...keys.map((key,i)=>{
+   const label=document.createElement('label'),select=document.createElement('select');label.textContent=['First name','Last name','Email','Department'][i];select.name=key;select.required=i<2;
+   select.add(new Option('Not mapped',''));rows[0].forEach((h,j)=>select.add(new Option(h||'Column '+(j+1),String(j))));
+   const match=rows[0].findIndex(h=>aliases[i].includes(h.toLowerCase().replace(/[^a-z]/g,'')));if(match>=0)select.value=String(match);
+   label.append(select);return label;
+  }));mapForm.hidden=false;status('Map the four approved fields.');
+ });};
+ mapForm.onsubmit=e=>{e.preventDefault();const mapping=keys.map(k=>mapForm.elements[k].value),used=mapping.filter(x=>x!=='');
+  if(!mapping[0]||!mapping[1]||new Set(used).size!==used.length){status('Map distinct first and last name columns.');return;}
+  previewRows=sourceRows.slice(1).map(row=>Object.fromEntries(keys.map((k,i)=>[k,mapping[i]===''?'':row[Number(mapping[i])].trim()])));
+  get('liveImportPreview').replaceChildren(...previewRows.map((row,i)=>{
+   const group=document.createElement('fieldset'),legend=document.createElement('legend'),check=document.createElement('input');check.type='checkbox';check.name='include';check.value=String(i);legend.textContent='Row '+(i+1);group.append(legend);
+   const label=document.createElement('label');label.append(check,' Include contact');group.append(label);
+   for(const k of keys){const l=document.createElement('label'),input=document.createElement('input');l.textContent=k;input.value=row[k];input.maxLength=k==='email'?254:80;input.oninput=()=>row[k]=input.value;l.append(input);group.append(l);}
+   return group;
+  }));confirmForm.hidden=false;status('Review and select contacts to import.');
+ };
+ confirmForm.onsubmit=e=>{e.preventDefault();run(async()=>{
+  const items=[...confirmForm.querySelectorAll('[name=include]:checked')].map(c=>previewRows[Number(c.value)]);
+  if(!items.length){status('Select at least one contact.');return;}
+  const result=await request('contacts/import',{items,options:{allowSameNames:confirmForm.elements.allowSameNames.checked,allowNewDepartments:confirmForm.elements.allowNewDepartments.checked}});
+  resetImport();offset=0;await list();status(result.added+' added; '+result.duplicates+' duplicates skipped.');
+ });};
+ departmentForm.onsubmit=e=>{e.preventDefault();run(async()=>{
+  const previous=departmentForm.elements.previous.value.trim(),next=departmentForm.elements.next.value.trim();
+  if(!confirm('Change department '+previous+' for all matching contacts?'))return;
+  const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();status(result.updated+' contacts updated.');
+ });};
  return {open,hide};
 })();
