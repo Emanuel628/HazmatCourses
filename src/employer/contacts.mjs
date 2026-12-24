@@ -23,7 +23,7 @@ export function contactService(pool){
   const client=await pool.connect();let broken=false;
   try{
    await client.query('BEGIN');
-   const auth=await client.query(`SELECT o.employer_id,s.account_id,(s.reauthenticated_at>now()-interval '5 minutes') AS recent_auth FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL FOR SHARE OF s,a,o`,[createHash('sha256').update(token).digest()]);
+   const auth=await client.query(`SELECT o.employer_id,s.account_id,(s.reauthenticated_at>now()-interval '5 minutes') AS recent_auth FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL FOR SHARE OF s`,[createHash('sha256').update(token).digest()]);
    if(auth.rowCount!==1)throw fail('UNAUTHENTICATED');
    const {employer_id,account_id}=auth.rows[0];
    await client.query("SELECT set_config('app.employer_id',$1,true)",[employer_id]);
