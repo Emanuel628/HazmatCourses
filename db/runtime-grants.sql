@@ -14,4 +14,5 @@ GRANT SELECT,INSERT,UPDATE,DELETE ON sessions,employee_contacts TO hazmat_runtim
 GRANT SELECT,INSERT ON training_enrollments,enrollment_requests,payment_events TO hazmat_runtime;
 GRANT INSERT ON employer_audit_events TO hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE ON course_entitlements,course_access_tokens,delivery_outbox,payment_orders TO hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.issue_account_action(uuid,text,bytea), public.redeem_account_action(bytea,text,text) TO hazmat_runtime;
 COMMIT;
