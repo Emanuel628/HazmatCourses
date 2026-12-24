@@ -17,3 +17,6 @@
 
 @media screen{main>.page .account-shell{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:32rem;margin:2rem auto;box-sizing:border-box}main>.page .account-shell .account-panel{width:100%;box-sizing:border-box;padding:clamp(1.25rem,4vw,2rem)}main>.page .account-shell .account-form,main>.page .account-shell .account-links{width:100%;max-width:none;margin-inline:auto}}
 
+
+/* Account errors are distinct from neutral progress messages. */
+.account-form .form-status.form-error:not(:empty){margin-top:1rem;padding:.875rem 1rem;border:1px solid #f2b8b5;border-radius:.5rem;background:#fff0f0;color:#9b1c1c;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
