@@ -41,7 +41,7 @@ async function showRoute(event){
  }
  if(target.id==='student-dashboard'){renderDashboard();if(studentSignedIn||hash!=='student-dashboard')selectStudentPanel(studentTabs[hash]||'overview',null,true)}
  if(target.id==='team')renderTeam()
- if(target.id==='employer-live')liveEmployer.open();else liveEmployer.hide();
+ if(typeof liveEmployer!=='undefined'){if(target.id==='employer-live')liveEmployer.open();else liveEmployer.hide();}
  if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
  for(const page of pagesByRoute.values())if(page!==activePage)page.remove()
