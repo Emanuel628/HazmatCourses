@@ -28,7 +28,7 @@ async function showRoute(event){
  document.getElementById('loadError')?.remove();
  for(const page of document.querySelectorAll('article[data-prerendered]'))if(page!==activePage)page.remove();
  const target=hash==='student-cdl-exams'?document.getElementById('cdl-exams'):studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
- document.body.dataset.page=activePage?'lesson':['student-dashboard','team'].includes(target.id)?'workspace':'public'
+ document.body.dataset.page=activePage?'lesson':['student-dashboard','team','employer-live'].includes(target.id)?'workspace':'public'
  if(target.id==='student-onboarding'){
  const browse=hash==='student-browse';
  target.querySelector('h1').textContent=browse?'Browse Courses':'Choose your training';
@@ -41,6 +41,7 @@ async function showRoute(event){
  }
  if(target.id==='student-dashboard'){renderDashboard();if(studentSignedIn||hash!=='student-dashboard')selectStudentPanel(studentTabs[hash]||'overview',null,true)}
  if(target.id==='team')renderTeam()
+ if(typeof liveEmployer!=='undefined'){if(target.id==='employer-live')liveEmployer.open();else liveEmployer.hide();}
  if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
  for(const page of pagesByRoute.values())if(page!==activePage)page.remove()

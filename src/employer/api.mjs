@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {accountService} from '../auth/accounts.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
@@ -23,6 +24,8 @@ export async function employerApi(pool,origin){
     if(!limiter.consume('login:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
     const account=await accounts.authenticate(input.email,input.password);
     if(!account)return send(res,401,{error:'INVALID_CREDENTIALS'});
+    const owner=await pool.query('SELECT employer_id FROM employer_owners WHERE account_id=$1',[account.accountId]);
+    if(owner.rowCount!==1)return send(res,401,{error:'INVALID_CREDENTIALS'});
     const next=await sessions.issue(account.accountId);
     await sessions.revoke(token);
     res.setHeader('Set-Cookie',sessionCookie(next));return send(res,200,{authenticated:true});
@@ -30,7 +33,10 @@ export async function employerApi(pool,origin){
    if(path==='/api/employer/logout'&&req.method==='POST'){
     await sessions.revoke(token);res.setHeader('Set-Cookie',clearSessionCookie());return send(res,200,{authenticated:false});
    }
-   if(!await sessions.validate(token,{touch:true}))return send(res,401,{error:'UNAUTHENTICATED'});
+   if(!await sessions.validate(token,{touch:path!=='/api/employer/session'}))return send(res,401,{error:'UNAUTHENTICATED'});
+   const owner=await pool.query("SELECT e.name FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[createHash('sha256').update(token).digest()]);
+   if(owner.rowCount!==1)return send(res,401,{error:'UNAUTHENTICATED'});
+   if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));
    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
    const input=await body(req);

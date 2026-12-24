@@ -26,6 +26,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node --check db/provision-runtime.mjs && node --check src/employer/api.mjs && node --check src/components/employer-live.js
       - run: node --test tests/migrations.integration.mjs
         env:
           TEST_DATABASE_URL: postgresql://postgres:disposable-ci-only@localhost:5432/hazmat_migration_test
