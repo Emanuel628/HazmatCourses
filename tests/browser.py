@@ -392,6 +392,7 @@ def run():
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
         for check in [check_header,check_course_routes,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
             p=browser.new_page()
+            p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)))
             p.set_default_timeout(5500)
