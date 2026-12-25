@@ -182,6 +182,7 @@ test('standalone CSS excludes unrelated component bundles and retains required s
   ['shared/account-heading.css',[]],
   ['shared/student-overview.css',[]],
   ['shared/employer-layout.css',['employers']],
+  ['shared/employer-workspace.css',[]],
   ['shared/cdl-layout.css',['home','cdl-exams','cdl-prep','cdl-practice']]
  ];
  const full=css(readFileSync('Course.html','utf8'));
