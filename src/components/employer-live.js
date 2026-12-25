@@ -2,8 +2,9 @@ const liveEmployer=(()=>{
  const get=id=>document.getElementById(id), directory=get('liveEmployerDirectory'), form=get('liveEmployerContact'), search=get('liveEmployerSearch');
  let routeEpoch=0,active=false,poll=null,generation=0,offset=0,editing=null,busy=false,selected=new Map(),displayed=[];
  const emergency=get('liveEmployerDeleteAll');
- function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
- function resetSelection(){selected.clear();selection();}
+ function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerDeleteSelected').hidden=!selected.size;get('liveEmployerClearSelection').hidden=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
+ function resetSelection(){selected.clear();for(const check of get('liveEmployerRows').querySelectorAll('tbody input[type=checkbox]'))check.checked=false;selection();}
+ get('liveEmployerClearSelection').onclick=()=>{resetSelection();get('liveEmployerSelectAll')?.focus();};
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null;
