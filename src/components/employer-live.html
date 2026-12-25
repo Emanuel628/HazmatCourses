@@ -3,7 +3,14 @@
  <section id="liveEmployerDirectory" hidden>
   <div class="ed-line live-workspace-head"><div class="ed-intro"><strong id="liveEmployerCompany"></strong><span>Employer workspace</span></div><div class="live-head-actions"><button type="button" class="ed-primary" data-live-view="assign">Assign training</button><button id="liveEmployerLogout" type="button">Sign out</button></div></div>
   <nav class="live-nav" aria-label="Employer dashboard"><a href="#employer-live" data-live-view="overview" aria-current="page">Overview</a><a href="#employer-live-people" data-live-view="people">Employees</a><a href="#employer-live-settings" data-live-view="settings">Settings</a></nav>
-  <section data-live-panel="overview" id="live-panel-overview" aria-labelledby="live-heading-overview"><h2 id="live-heading-overview" tabindex="-1">Training overview</h2><div class="live-metrics"><article><span>Employee contacts</span><strong id="liveOverviewTotal">—</strong></article><article><span>In progress</span><strong>—</strong></article><article><span>Completed training</span><strong>—</strong></article><article><span>Upcoming renewals</span><strong>—</strong></article></div><div class="ed-box live-overview-card"><div class="ed-line"><h3>Employee training</h3><button type="button" class="ed-primary" data-live-view="people">Manage employees</button></div><p>Manage employee contacts and prepare training enrollments.</p><p class="live-muted">Training progress and renewal reporting are not yet connected.</p></div></section>
+  <section data-live-panel="overview" id="live-panel-overview" aria-labelledby="live-heading-overview">
+   <h2 id="live-heading-overview" tabindex="-1">Overview</h2>
+   <div class="live-overview-grid">
+    <article class="ed-box live-overview-card" id="liveOverviewSetup" hidden><h3>Get started with employee training</h3><p>Add employees individually or import your existing contact list, then prepare training enrollments.</p><a class="live-overview-link" href="#employer-live-people">Open employee directory</a></article>
+    <article class="ed-box live-overview-card" id="liveOverviewReady" hidden><h3>Manage employee training</h3><p>Use your employee directory to maintain contacts, or select Assign training to prepare an enrollment.</p><a class="live-overview-link" href="#employer-live-people">View employees</a></article>
+    <article class="ed-box live-overview-count"><h3>Employee contacts</h3><strong id="liveOverviewTotal" role="status">Loading…</strong><p class="live-muted">Reusable contacts in your directory.</p></article>
+   </div>
+  </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden><h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
   <details class="ed-box"><summary>Prepare training enrollment</summary>
    <form id="liveEnrollment" class="ed-fields">
