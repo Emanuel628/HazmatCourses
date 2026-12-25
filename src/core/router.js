@@ -15,6 +15,7 @@ async function showRoute(event){
  if(publicPathRoutes[location.pathname]&&location.pathname!=='/'&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
  if(hash==='team'&&!employerPracticePreview){location.replace('#employer-live');return;}
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
+ const employerView=({'employer-live':'overview','employer-live-people':'people','employer-live-assign':'assign','employer-live-settings':'settings'})[hash];
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
  document.body.toggleAttribute('data-student-session',studentSignedIn);
@@ -30,7 +31,7 @@ async function showRoute(event){
  if(sequence!==routeSequence)return;
  document.getElementById('loadError')?.remove();
  for(const page of document.querySelectorAll('article[data-prerendered]'))if(page!==activePage)page.remove();
- const target=hash==='student-cdl-exams'?document.getElementById('cdl-exams'):studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
+ const target=employerView?document.getElementById('employer-live'):hash==='student-cdl-exams'?document.getElementById('cdl-exams'):studentTabs[hash]?document.getElementById('student-dashboard'):hash==='student-browse'?document.getElementById('student-onboarding'):activePage?document.getElementById('ground'):Array.from(main.children).find(el=>el.id===hash)||main.firstElementChild
  document.body.dataset.page=activePage?'lesson':['student-dashboard','team','employer-live'].includes(target.id)?'workspace':'public'
  if(target.id==='student-onboarding'){
  const browse=hash==='student-browse';
@@ -44,7 +45,7 @@ async function showRoute(event){
  }
  if(target.id==='student-dashboard'){renderDashboard();if(studentSignedIn||hash!=='student-dashboard')selectStudentPanel(studentTabs[hash]||'overview',null,true)}
  if(target.id==='team'&&employerPracticePreview)renderTeam();
- if(typeof liveEmployer!=='undefined'){if(target.id==='employer-live')liveEmployer.open();else liveEmployer.hide();}
+ if(typeof liveEmployer!=='undefined'){if(target.id==='employer-live')liveEmployer.open(employerView||'overview');else liveEmployer.hide();}
  if(target.id==='module-record')renderRecord()
  // Keep initialized page objects in memory, but mount only the active lesson.
  for(const page of pagesByRoute.values())if(page!==activePage)page.remove()
@@ -60,7 +61,7 @@ async function showRoute(event){
  if(!initialLoad||!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
- else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
+ else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading&&target.id!=='employer-live')focusReadingTarget(heading)}
  if(target.id==='cdl-exams'){if(hash==='student-cdl-exams')window.startStudentCdlExam();else window.startGuestCdlExam();}
  if(activePage){
   activeRoute=hash;

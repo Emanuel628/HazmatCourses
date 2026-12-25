@@ -1,5 +1,5 @@
 # Employer Dashboard — mandatory build blueprint
-Version 1.2 | 2026-12-23 | Conversation-aligned scope; reviewed against owner corrections
+Version 1.3 | 2026-12-25 | Conversation-aligned scope; reviewed against owner corrections
 
 ## 1. Purpose and authority
 Build a specialized hazardous materials transportation training management portal that EHS managers find indispensable for assigning training, tracking progress and renewals, and retrieving inspection-ready records. Support DOT/49 CFR, IATA/ICAO and IMDG independently. Excellent, understandable course content is the primary product; the employer portal reduces administrative work. This blueprint governs subsequent implementation. MUST requirements are acceptance criteria; changes to scope require owner approval. Supersedes the visual direction of PR #35; do not merge that design as-is. This document does not authorize unrelated application redesigns.
@@ -75,3 +75,13 @@ Source review: employer API requires configured HTTPS origin and JSON for mutati
 - Approve privacy notice, retention and deletion schedule, backup restore controls, incident response and vendor handling of personal data.
 - Complete actual training records, certificates, payment and transactional delivery; verify regulatory requirements separately for ground, air and sea before making compliance claims.
 - Record passing regression, accessibility, security and deployed visual checks. Do not collect real employee data while these gates remain unresolved.
+
+
+## 12. Owner-approved Phase 1 corrective scope
+The following navigation and hierarchy refinements supersede conflicting presentation requirements above, not the underlying functional or security requirements. Apply consistently across every live employer view.
+- 1A: use Overview, Employees and Settings as horizontal navigation; Assign training is a dedicated action and routable view. Restore Certificates navigation when real records are available. Preserve authenticated routing, refresh and Back behavior, accessible current-page indication and focus management.
+- 1B: company name is the primary workspace heading; show only authoritative metrics. Empty accounts receive actionable add/import guidance. Introduce needs-attention and renewal summaries only when authoritative records exist.
+- 1C: expose the assignment form without a collapsed disclosure; distinguish employee, course and review steps. Place Import beside Add employee; hide irrelevant table controls for an empty directory, but preserve filtered-empty recovery. Use existing department choices for rename/removal. Apply one dominant action and clear hierarchy to Settings as well. Do not simulate payment or training completion.
+- 1D: extend existing employer-workspace.css isolation, align heading/content widths, ensure responsive navigation without page overflow, and separate frontend responsibilities incrementally. Preserve existing shared public/student styles and delivery budgets.
+- 1E: verify every live view on desktop/mobile, keyboard navigation, refresh/Back, empty/populated/filtered states, authentication, and full regression/accessibility checks before merge. Do not weaken tests. Record evidence and unresolved blockers.
+No new functional scope, pricing changes, or production security exceptions are authorized by this amendment. Phase 1 corrective work is not complete until these gates pass.
