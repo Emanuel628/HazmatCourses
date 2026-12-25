@@ -45,7 +45,7 @@ export function contactService(pool){
    return {total,contacts:result.rows.map(({total,...row})=>row)};
   },false);
  }
- async function departments(token){return scoped(token,async(c,e)=>{const result=await c.query('SELECT DISTINCT department FROM employee_contacts WHERE employer_id=$1 AND department IS NOT NULL ORDER BY department',[e]);return {departments:result.rows.map(row=>row.department)};},false);}
+ async function departments(token){return scoped(token,async(c,e)=>{const result=await c.query('SELECT DISTINCT department FROM employee_contacts WHERE employer_id=$1 AND department IS NOT NULL ORDER BY department',[e]);const locations=await c.query('SELECT DISTINCT location FROM employee_contacts WHERE employer_id=$1 AND location IS NOT NULL ORDER BY location',[e]);return {departments:result.rows.map(row=>row.department),locations:locations.rows.map(row=>row.location)};},false);}
  async function suggest(token,first='',last=''){
   const f=clean(first,80)||'',l=clean(last,80)||'';
   if(!f&&!l)return {contacts:[]};
