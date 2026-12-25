@@ -44,3 +44,10 @@ test('enrollment request never grants paid access and retries reuse the request'
  assert.equal(calls.filter(s=>s.startsWith('INSERT INTO enrollment_requests')).length,1);
  assert.equal(calls.some(s=>s.includes('INSERT INTO training_enrollments')),false);
 });
+
+test('directory filter choices are scoped to the authenticated employer',async()=>{
+ const calls=[];const client={async query(sql,params){if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT DISTINCT')){calls.push([sql,params]);return {rows:sql.includes('DISTINCT department')?[{department:'Safety'}]:[{location:'Site A'}]};}return {rows:[]};},release(){}};
+ const service=contactService({connect:async()=>client});
+ assert.deepEqual(await service.departments('a'.repeat(64)),{departments:['Safety'],locations:['Site A']});
+ assert.equal(calls.length,2);for(const [sql,params] of calls){assert.match(sql,/WHERE employer_id=\$1/);assert.deepEqual(params,['tenant']);}
+});

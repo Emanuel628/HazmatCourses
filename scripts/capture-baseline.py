@@ -25,6 +25,7 @@ with sync_playwright() as w:
             capture(name)
         # Browser-only fixtures: never create accounts or contact a production API.
         p.route("**/api/employer/session", lambda request: request.fulfill(json={"company": "Example Training Company"}))
+        p.route("**/api/employer/contacts/departments", lambda request: request.fulfill(json={"departments": ["Safety", "Warehouse"], "locations": ["Training site"]}))
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
         route("employer-live", "#liveEmployerDirectory:visible")
         p.wait_for_selector("#liveEmployerRows table", state="attached")
@@ -64,13 +65,17 @@ with sync_playwright() as w:
         assert p.locator("#liveEmployerDeleteSelected").is_disabled()
         assert not p.locator("#liveEmployerDeleteSelected").is_visible()
         assert not p.locator("#liveEmployerClearSelection").is_visible()
+        assert p.locator("#liveEmployerSearch select[name=department] option").all_text_contents() == ["All departments", "Safety", "Warehouse"]
+        p.locator("#liveEmployerSearch select[name=department]").select_option("Warehouse")
+        p.locator("#liveEmployerSearch select[name=location]").select_option("Training site")
         p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
         p.locator("#liveEmployerSearch button").first.click()
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         p.locator("#liveEmployerClearFilters").click()
+        assert p.locator("#liveEmployerSearch select[name=department]").input_value() == ""
+        assert p.locator("#liveEmployerSearch select[name=location]").input_value() == ""
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         # Verify the remaining live views, direct routes and responsive containment.
-        p.route("**/api/employer/contacts/departments", lambda request: request.fulfill(json={"departments": ["Safety", "Warehouse"]}))
         p.click(".live-workspace-head [data-live-view=assign]")
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollment").is_visible()

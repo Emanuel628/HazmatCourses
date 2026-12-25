@@ -18,7 +18,7 @@ const liveEmployer=(()=>{
  function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
  function clear(){editing=null;form.reset();form.hidden=true;get('liveAddContact').setAttribute('aria-expanded','false');}
  function overview(total){get('liveDirectoryEmpty').hidden=total!==0;search.hidden=total===null||total===0;get('liveDirectoryResults').hidden=total===null||total===0;get('liveOverviewTotal').textContent=total===null?'Loading…':String(total);get('liveOverviewSetup').hidden=total!==0;get('liveOverviewReady').hidden=total===null||total===0;}
- function hide(){setupAction=null;header(false);view('overview');overview(null);active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
+ function hide(){setupAction=null;header(false);view('overview');overview(null);active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -37,6 +37,13 @@ const liveEmployer=(()=>{
   if(!active||directory.hidden)return;
   displayed=[];resetSelection();get('liveEmployerRows').replaceChildren();
   const current=++generation;
+  const choices=await request('contacts/departments');
+  if(current!==generation||directory.hidden)return;
+  for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
+   const select=search.elements[key],previous=select.value;
+   select.replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
+   if(values.includes(previous))select.value=previous;else if(previous)offset=0;
+  }
   const params=new URLSearchParams({search:search.elements.search.value,department:search.elements.department.value,location:search.elements.location.value,limit:'50',offset:String(offset)});
   const result=await request('contacts?'+params);
   if(current===generation&&!directory.hidden&&offset>0&&offset>=result.total){offset=Math.max(0,Math.floor((result.total-1)/50)*50);return list();}

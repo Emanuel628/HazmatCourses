@@ -28,7 +28,7 @@
   </section>
   <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button><button type="button" id="liveOpenImport" aria-controls="liveImportDetails" aria-expanded="false">Import employees</button></div>
   <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list to get started.</p>
-  <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<input name="department" maxlength="80"></label><label>Location<input name="location" maxlength="80"></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
+  <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<select name="department"><option value="">All departments</option></select></label><label>Location<select name="location"><option value="">All locations</option></select></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
   <form id="liveEmployerContact" aria-label="Employee contact editor" class="ed-fields live-contact-form" hidden>
    <label>First name<input name="first" required maxlength="80"></label>
    <label>Last name<input name="last" required maxlength="80"></label>
