@@ -1,5 +1,6 @@
 """Capture reproducible visual references without changing application source."""
 import os
+from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -82,6 +83,29 @@ with sync_playwright() as w:
         assert p.locator("#liveEmployerSearch select[name=department]").input_value() == ""
         assert p.locator("#liveEmployerSearch select[name=location]").input_value() == ""
         p.wait_for_selector("#liveEmployerRows table", state="visible")
+        # A filtered-empty result must not hide the directory or its recovery controls.
+        def filtered_contacts(route):
+            params = parse_qs(urlsplit(route.request.url).query)
+            if params.get("search") == ["No matching employee"]:
+                route.fulfill(json={"contacts": [], "total": 0})
+            else:
+                route.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1})
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*", filtered_contacts)
+        p.locator("#liveEmployerSelectAll").check()
+        p.locator("#liveEmployerSearch input[name=search]").fill("No matching employee")
+        p.locator("#liveEmployerSearch button").first.click()
+        p.get_by_text("No employee contacts found.", exact=True).wait_for(state="visible")
+        assert p.locator("#liveEmployerSearch").is_visible()
+        assert p.locator("#liveDirectoryResults").is_visible()
+        assert not p.locator("#liveEmployerDeleteSelected").is_visible()
+        assert p.locator("#liveEmployerSelectAll").is_disabled()
+        assert not p.locator("#liveDirectoryEmpty").is_visible()
+        capture("employer-filtered-empty")
+        p.locator("#liveEmployerClearFilters").click()
+        p.get_by_role("button", name="Edit Alex Sample").wait_for(state="visible")
+        assert not p.locator("#liveEmployerSelectAll").is_checked()
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         # Verify the remaining live views, direct routes and responsive containment.
         p.click(".live-workspace-head [data-live-view=assign]")
         p.wait_for_selector("#liveEnrollment:visible")
