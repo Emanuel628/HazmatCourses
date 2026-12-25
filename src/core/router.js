@@ -53,6 +53,7 @@ async function showRoute(event){
  const heading=(activePage||target).querySelector('h1')
  for(const page of main.children)page.hidden=page!==target
  for(const a of document.querySelectorAll('nav a')){
+  if(a.closest('.live-nav'))continue;
   if(publicRouteForLink(a)===(studentTabs[hash]||hash==='student-browse'?hash:hash==='courses'?'courses':target.id))a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
