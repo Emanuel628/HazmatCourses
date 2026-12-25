@@ -64,3 +64,14 @@ For each batch: inspect actual source, implement cohesive changes on isolated br
 ## 10. Definition of done
 Website cohesion is a mandatory acceptance gate: employer pages must look and behave like part of the same website, not a separately themed application. Compare typography, colors, spacing, controls, terminology and responsive behavior against the existing homepage and student dashboard before merging.
 An EHS manager can import only essential contact fields, find or add an employee in seconds, assign training, optionally save a new contact, retrieve training evidence, identify renewals, and edit/delete one, many or all reusable contacts safely. All three transport modes have verified rules; no unrelated HR/messaging features. Production release requires verified tenant isolation, secure data lifecycle, real transactional delivery, applicable regulatory review and passing regression/visual checks.
+
+## 11. Phase 8D security and release gate review
+Source review: employer API requires configured HTTPS origin and JSON for mutations; session cookies are Secure, HttpOnly, SameSite=Lax, host-only; tokens are hashed at rest; sessions have 15-minute idle and 12-hour absolute limits. Contact operations derive tenant identity from server-side sessions, use parameterized SQL and transaction-local tenant scope. Bulk deletion requires recent reauthentication and expected count; versioned edits/deletes detect conflicts. These are source observations, not proof of deployed configuration or penetration-test results.
+
+**Commercial release remains blocked** until the following evidence is recorded:
+- Restore mandatory email ownership verification, configure transactional email and test delivery. Accounts created with verification disabled must undergo ownership verification before real employee data is accepted. Do not treat their existing verified_at values as evidence of ownership.
+- Verify deployed database roles, RLS isolation and cross-tenant negative tests using the restricted runtime role; verify encrypted transport, storage and backups.
+- Replace or supplement process-local/global request limits with deployment-appropriate abuse protection; verify trusted proxy configuration and multi-instance behavior. Global throttling can affect unrelated tenants.
+- Approve privacy notice, retention and deletion schedule, backup restore controls, incident response and vendor handling of personal data.
+- Complete actual training records, certificates, payment and transactional delivery; verify regulatory requirements separately for ground, air and sea before making compliance claims.
+- Record passing regression, accessibility, security and deployed visual checks. Do not collect real employee data while these gates remain unresolved.
