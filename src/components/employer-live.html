@@ -23,7 +23,8 @@
    </form>
    <div id="liveEnrollmentReview" hidden><p id="liveEnrollmentSummary"></p><button id="liveEnrollmentConfirm" type="button">Prepare enrollment request</button></div>
   </details></section>
-  <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button></div>
+  <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button><button type="button" id="liveOpenImport" aria-controls="liveImportDetails" aria-expanded="false">Import employees</button></div>
+  <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list to get started.</p>
   <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<input name="department" maxlength="80"></label><label>Location<input name="location" maxlength="80"></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
   <form id="liveEmployerContact" aria-label="Employee contact editor" class="ed-fields live-contact-form" hidden>
    <label>First name<input name="first" required maxlength="80"></label>
@@ -33,9 +34,9 @@
    <label>Location (optional)<input name="location" maxlength="80"></label>
    <button class="ed-primary">Save contact</button><button id="liveEmployerCancel" type="button">Cancel</button>
   </form>
-  <div class="ed-line live-toolbar"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span>
+  <div id="liveDirectoryResults" hidden><div class="ed-line live-toolbar"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span>
   <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows" role="region" aria-label="Employee contacts table" tabindex="0"></div>
-  <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div>
+  <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div></div>
   <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
    <p>Choose a spreadsheet or paste tabular data. Only the four mapped contact fields are sent.</p>
    <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><button>Map columns</button></form>
