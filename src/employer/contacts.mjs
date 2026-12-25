@@ -54,9 +54,17 @@ export function contactService(pool){
    return {contacts:result.rows};
   },false);
  }
+ async function rejectDuplicate(c,e,values,exclude=null){
+  const [first,last,email]=values;
+  // Without an email, identical names may represent different people.
+  if(!email)return;
+  const result=await c.query('SELECT 1 FROM employee_contacts WHERE employer_id=$1 AND lower(first_name)=lower($2) AND lower(last_name)=lower($3) AND lower(email)=lower($4) AND ($5::uuid IS NULL OR id<>$5) LIMIT 1',[e,first,last,email,exclude]);
+  if(result.rowCount)throw fail('CONTACT_CONFLICT');
+ }
  async function create(token,input){
   const values=contactInput(input);
   return scoped(token,async(c,e,audit)=>{
+   await rejectDuplicate(c,e,values);
    const r=await c.query('INSERT INTO employee_contacts(employer_id,first_name,last_name,email,department,location) VALUES ($1,$2,$3,$4,$5,$6) RETURNING '+columns,[e,...values]);
    await audit('contacts.created',1);return r.rows[0];
   });
@@ -65,6 +73,7 @@ export function contactService(pool){
   if(!uuid(id)||typeof version!=='string'||!/^([1-9][0-9]{0,17})$/.test(version))throw fail('INVALID_CONTACT');
   const values=contactInput(input);
   return scoped(token,async(c,e,audit)=>{
+   await rejectDuplicate(c,e,values,id);
    const r=await c.query('UPDATE employee_contacts SET first_name=$4,last_name=$5,email=$6,department=$7,location=$8,version=version+1 WHERE employer_id=$1 AND id=$2 AND version=$3 RETURNING '+columns,[e,id,version,...values]);
    if(r.rowCount!==1)throw fail('CONTACT_CONFLICT');
    await audit('contacts.updated',1);return r.rows[0];

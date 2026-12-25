@@ -51,3 +51,18 @@ test('directory filter choices are scoped to the authenticated employer',async()
  assert.deepEqual(await service.departments('a'.repeat(64)),{departments:['Safety'],locations:['Site A']});
  assert.equal(calls.length,2);for(const [sql,params] of calls){assert.match(sql,/WHERE employer_id=\$1/);assert.deepEqual(params,['tenant']);}
 });
+
+test('manual contact writes reject exact name and email duplicates without merging people',async()=>{
+ const calls=[];let duplicate=true;
+ const client={async query(sql,params){calls.push([sql,params]);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT 1 FROM employee_contacts'))return {rowCount:duplicate?1:0,rows:[]};if(sql.startsWith('INSERT INTO employee_contacts')||sql.startsWith('UPDATE employee_contacts'))return {rowCount:1,rows:[{id:'fixture'}]};return {rows:[]};},release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64),input={first:'Alex',last:'Sample',email:'A@example.com'},id='00000000-0000-4000-8000-000000000001';
+ await assert.rejects(service.create(token,input),/CONTACT_CONFLICT/);
+ assert.equal(calls.at(-1)[0],'ROLLBACK');
+ assert.equal(calls.some(([sql])=>sql.startsWith('INSERT INTO employee_contacts')),false);
+ await assert.rejects(service.update(token,id,'1',input),/CONTACT_CONFLICT/);
+ assert.deepEqual(calls.filter(([sql])=>sql.startsWith('SELECT 1 FROM employee_contacts')).at(-1)[1],['tenant','Alex','Sample','a@example.com',id]);
+ duplicate=false;
+ assert.deepEqual(await service.update(token,id,'1',input),{id:'fixture'});
+ duplicate=true;
+ assert.deepEqual(await service.create(token,{first:'Alex',last:'Sample'}),{id:'fixture'});
+});
