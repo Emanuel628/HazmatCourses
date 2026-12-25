@@ -15,7 +15,8 @@ async function showRoute(event){
  if(publicPathRoutes[location.pathname]&&location.pathname!=='/'&&location.hash){history.replaceState(history.state,'','/'+location.search+location.hash);delete document.body.dataset.publicRoute;}
  if(hash==='team'&&!employerPracticePreview){location.replace('#employer-live');return;}
  if(hash==='student-signout'){demoPortalSessions.delete('student');location.replace('#home');return}
- const employerView=({'employer-live':'overview','employer-live-people':'people','employer-live-assign':'assign','employer-live-settings':'settings'})[hash];
+ const employerRoutes={'employer-live':'overview','employer-live-people':'people','employer-live-assign':'assign','employer-live-settings':'settings'};
+ const employerView=Object.hasOwn(employerRoutes,hash)?employerRoutes[hash]:undefined;
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
  const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
  document.body.toggleAttribute('data-student-session',studentSignedIn);
