@@ -1,12 +1,12 @@
 <div class="ed live-workspace">
  <p id="liveEmployerStatus" role="status">Checking employer session…</p>
  <section id="liveEmployerDirectory" hidden>
-  <div class="ed-line live-workspace-head"><div class="ed-intro"><strong id="liveEmployerCompany"></strong><span>Employer workspace</span></div><div class="live-head-actions"><button type="button" class="ed-primary" data-live-view="assign">Assign training</button><button id="liveEmployerLogout" type="button">Sign out</button></div></div>
+  <div class="ed-line live-workspace-head"><div class="ed-intro"><h1 id="liveEmployerCompany">Employer Dashboard</h1></div><div class="live-head-actions"><button type="button" class="ed-primary" data-live-view="assign">Assign training</button><button id="liveEmployerLogout" type="button">Sign out</button></div></div>
   <nav class="live-nav" aria-label="Employer dashboard"><a href="#employer-live" data-live-view="overview" aria-current="page">Overview</a><a href="#employer-live-people" data-live-view="people">Employees</a><a href="#employer-live-settings" data-live-view="settings">Settings</a></nav>
   <section data-live-panel="overview" id="live-panel-overview" aria-labelledby="live-heading-overview">
    <h2 id="live-heading-overview" tabindex="-1">Overview</h2>
    <div class="live-overview-grid">
-    <article class="ed-box live-overview-card" id="liveOverviewSetup" hidden><h3>Get started with employee training</h3><p>Add employees individually or import your existing contact list, then prepare training enrollments.</p><a class="live-overview-link" href="#employer-live-people">Open employee directory</a></article>
+    <article class="ed-box live-overview-card" id="liveOverviewSetup" hidden><h3>Get started with employee training</h3><p>Add employees individually or import your existing contact list, then prepare training enrollments.</p><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
     <article class="ed-box live-overview-card" id="liveOverviewReady" hidden><h3>Manage employee training</h3><p>Use your employee directory to maintain contacts, or select Assign training to prepare an enrollment.</p><a class="live-overview-link" href="#employer-live-people">View employees</a></article>
     <article class="ed-box live-overview-count"><h3>Employee contacts</h3><strong id="liveOverviewTotal" role="status">Loading…</strong><p class="live-muted">Reusable contacts in your directory.</p></article>
    </div>
@@ -36,7 +36,7 @@
   <div class="ed-line live-toolbar"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span>
   <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows" role="region" aria-label="Employee contacts table" tabindex="0"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div>
-  <details class="ed-box"><summary>Import contacts</summary>
+  <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
    <p>Choose a spreadsheet or paste tabular data. Only the four mapped contact fields are sent.</p>
    <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><button>Map columns</button></form>
    <form id="liveImportMap" hidden class="ed-fields"><div id="liveImportFields"></div><button>Preview</button></form>

@@ -12,3 +12,5 @@
 
 /* Overview uses authoritative directory totals only. */
 .live-workspace .live-overview-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;align-items:stretch}.live-workspace .live-overview-grid .ed-box{margin:0;min-width:0}.live-workspace .live-overview-grid h3{margin:0 0 .65rem}.live-workspace .live-overview-count strong{display:block;font-size:2rem;color:#142b40;overflow-wrap:anywhere}.live-workspace .live-overview-link{display:inline-flex;align-items:center;min-height:44px;color:#185898;font-weight:650;text-decoration:underline}.live-workspace .live-overview-link:focus-visible{outline:3px solid #185898;outline-offset:2px}@media(max-width:48rem){.live-workspace .live-overview-grid{grid-template-columns:minmax(0,1fr)}}
+
+.live-workspace-head #liveEmployerCompany{margin:0;font-size:clamp(1.4rem,3vw,2rem);overflow-wrap:anywhere}.live-workspace .live-workspace-head .ed-intro{min-width:0}.live-workspace .live-setup-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}

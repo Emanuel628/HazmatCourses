@@ -257,7 +257,7 @@ ${home(icon,asset,curriculum.groups[0].pages[0])}
 ${read('src/templates/references.html')}
 ${read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0])}
 </div>
-${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
+${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout','employer-live'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
 <div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
 </main>
 ${read('src/templates/footer.html').replace('__FOOTER_MARK__',()=>mark)}
