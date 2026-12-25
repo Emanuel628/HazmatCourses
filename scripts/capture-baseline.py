@@ -110,6 +110,16 @@ with sync_playwright() as w:
         p.click(".live-workspace-head [data-live-view=assign]")
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollment").is_visible()
+        p.route("**/api/employer/contacts/suggest?*", lambda request: request.fulfill(json={"contacts": [{"first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse"}]}))
+        p.locator("#liveEnrollment input[name=first]").fill("Al")
+        p.locator("#liveSuggestions button").wait_for(state="visible")
+        p.locator("#liveEnrollment input[name=first]").press("ArrowDown")
+        assert p.locator("#liveSuggestions button").evaluate("(el)=>document.activeElement===el")
+        p.locator("#liveSuggestions button").press("Enter")
+        assert p.locator("#liveEnrollment input[name=last]").input_value() == "Sample"
+        assert p.locator("#liveEnrollment input[name=email]").input_value() == "alex@example.invalid"
+        p.unroute("**/api/employer/contacts/suggest?*")
+        p.route("**/api/employer/contacts/suggest?*", lambda request: request.fulfill(json={"contacts": []}))
         p.locator("#liveEnrollment input[name=first]").fill("Jamie")
         p.locator("#liveEnrollment input[name=last]").fill("Example")
         p.locator("#liveEnrollment input[name=email]").fill("jamie@example.invalid")
