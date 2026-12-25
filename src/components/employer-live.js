@@ -31,6 +31,7 @@ const liveEmployer=(()=>{
   const current=++generation;
   const params=new URLSearchParams({search:search.elements.search.value,department:search.elements.department.value,location:search.elements.location.value,limit:'50',offset:String(offset)});
   const result=await request('contacts?'+params);
+  if(current===generation&&!directory.hidden&&offset>0&&offset>=result.total){offset=Math.max(0,Math.floor((result.total-1)/50)*50);return list();}
   if(current!==generation||directory.hidden)return;
   displayed=result.contacts;
   const table=document.createElement('table'),head=table.createTHead().insertRow();
@@ -41,7 +42,7 @@ const liveEmployer=(()=>{
    for(const field of ['first_name','last_name','email','department','location'])row.insertCell().textContent=c[field]||'—';
    const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button');
    edit.textContent='Edit';remove.textContent='Delete';edit.setAttribute('aria-label','Edit '+c.first_name+' '+c.last_name);remove.setAttribute('aria-label','Delete '+c.first_name+' '+c.last_name);edit.type=remove.type='button';
-   edit.onclick=()=>{form.hidden=false;editing=c;for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
+   edit.onclick=()=>{form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
    remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});clear();offset=0;await list();status('Contact deleted.');});};
    actions.append(edit,remove);
   }
@@ -49,7 +50,7 @@ const liveEmployer=(()=>{
   all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};
   head.cells[0].replaceChildren(all);
   get('liveEmployerRows').replaceChildren(table);
-  get('liveEmployerCount').textContent=result.total+' contacts';if(!search.elements.search.value&&!search.elements.department.value&&!search.elements.location.value)get('liveOverviewTotal').textContent=String(result.total);if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
+  get('liveEmployerCount').textContent=result.total+' contacts';if(!search.elements.search.value&&!search.elements.department.value&&!search.elements.location.value)get('liveOverviewTotal').textContent=String(result.total);else{get('liveOverviewTotal').textContent='—';const summary=await request('contacts?limit=1');if(current===generation&&!directory.hidden)get('liveOverviewTotal').textContent=String(summary.total);}if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
   get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;
  }
  async function run(work){if(busy||!active)return;const epoch=routeEpoch;busy=true;try{await work();}catch(error){if(epoch===routeEpoch)failure(error);}finally{busy=false;}}
