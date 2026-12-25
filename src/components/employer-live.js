@@ -254,7 +254,7 @@ const liveEmployer=(()=>{
   if(!data.first||!data.last||!data.email)return;
   if(!pendingEnrollment||JSON.stringify(pendingEnrollment.data)!==JSON.stringify(data))pendingEnrollment={data,requestKey:crypto.randomUUID()};
   get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+') — DOT / 49 CFR. Payment is required before access.';
-  review.hidden=false;
+  review.hidden=false;get('liveReviewHeading').focus();
  };
  get('liveEnrollmentConfirm').onclick=()=>run(async()=>{
   if(!pendingEnrollment)return;
