@@ -8,7 +8,7 @@ const liveEmployer=(()=>{
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const button of directory.querySelectorAll('.live-nav button'))button.setAttribute('aria-pressed',String(button.dataset.liveView===name));}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button)view(button.dataset.liveView);});
  get('liveAddContact').onclick=()=>{clear();form.hidden=false;form.elements.first.focus();};
- function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
+ function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
  function clear(){editing=null;form.reset();form.hidden=true;}
  function hide(){header(false);view('overview');get('liveOverviewTotal').textContent='—';active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
  async function request(path,data){
