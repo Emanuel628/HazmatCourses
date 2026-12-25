@@ -8,7 +8,7 @@ const liveEmployer=(()=>{
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null;
- function focusView(name){get('live-heading-'+name).focus();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){if(name!=='assign')clearSuggestions();get('live-heading-'+name).focus();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -239,7 +239,7 @@ const liveEmployer=(()=>{
 
  const enrollment=get('liveEnrollment'),suggestions=get('liveSuggestions'),review=get('liveEnrollmentReview');
  let suggestionTimer,suggestionVersion=0,pendingEnrollment=null;
- function clearSuggestions(){clearTimeout(suggestionTimer);suggestionVersion++;suggestions.replaceChildren();}
+ function clearSuggestions(){clearTimeout(suggestionTimer);suggestionVersion++;suggestions.replaceChildren();get('liveSuggestionStatus').textContent='';}
  function resetEnrollment(){clearSuggestions();pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';enrollment.reset();}
  function invalidateEnrollment(){pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';}
  for(const key of ['first','last'])enrollment.elements[key].oninput=()=>{
@@ -250,8 +250,9 @@ const liveEmployer=(()=>{
    try{
     const result=await request('contacts/suggest?'+new URLSearchParams({first,last}));
     if(version!==suggestionVersion||directory.hidden)return;
+    get('liveSuggestionStatus').textContent=result.contacts.length?result.contacts.length+' matching contacts. Use Down Arrow to browse.':'No matching contacts. You can enter a new employee.';
     suggestions.replaceChildren(...result.contacts.map(c=>{
-     const button=document.createElement('button');button.type='button';button.textContent=c.first_name+' '+c.last_name+' — '+(c.email||'No email');
+     const button=document.createElement('button');button.type='button';button.textContent=c.first_name+' '+c.last_name+' — '+(c.email||'No email')+(c.department?' — '+c.department:'');
      button.onclick=()=>{enrollment.elements.first.value=c.first_name;enrollment.elements.last.value=c.last_name;enrollment.elements.email.value=c.email||'';clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();};return button;
     }));
    }catch(error){if(version===suggestionVersion)failure(error);}
@@ -259,7 +260,13 @@ const liveEmployer=(()=>{
  };
  enrollment.elements.email.oninput=invalidateEnrollment;
  enrollment.elements.course.onchange=invalidateEnrollment;
- enrollment.onkeydown=e=>{if(e.key==='Escape')clearSuggestions();};
+ enrollment.onkeydown=e=>{
+  const buttons=[...suggestions.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
+  const nameField=['first','last'].some(key=>enrollment.elements[key]===e.target);
+  if(e.key==='Escape'){if(index>=0)enrollment.elements.first.focus();clearSuggestions();return;}
+  if(!buttons.length||(!nameField&&index<0))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const next=index<0?(e.key==='ArrowDown'?0:buttons.length-1):(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();}
+ };
  enrollment.onsubmit=e=>{e.preventDefault();clearSuggestions();
   const data=Object.fromEntries(['first','last','email','course'].map(k=>[k,enrollment.elements[k].value.trim()]));
   if(!data.first||!data.last||!data.email)return;
