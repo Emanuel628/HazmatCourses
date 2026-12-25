@@ -61,7 +61,7 @@ async function showRoute(event){
  if(!initialLoad||!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
- else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading)focusReadingTarget(heading)}
+ else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading&&target.id!=='employer-live')focusReadingTarget(heading)}
  if(target.id==='cdl-exams'){if(hash==='student-cdl-exams')window.startStudentCdlExam();else window.startGuestCdlExam();}
  if(activePage){
   activeRoute=hash;
