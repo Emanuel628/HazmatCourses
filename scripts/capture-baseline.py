@@ -94,7 +94,11 @@ with sync_playwright() as w:
         # Empty directory must offer setup actions, not irrelevant table controls.
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))
-        route("employer-live", "#liveOverviewSetup:visible")
+        # A hash-only navigation retains the authenticated workspace and cached totals.
+        # Reload to initialize the workspace against the new empty fixture.
+        p.goto(base+"#employer-live")
+        p.reload()
+        p.wait_for_selector("#liveOverviewSetup:visible")
         capture("employer-empty-overview")
         p.click("[data-live-setup=add]")
         p.wait_for_selector("#liveEmployerContact:visible")
