@@ -5,8 +5,11 @@ const liveEmployer=(()=>{
  function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
  function resetSelection(){selected.clear();selection();}
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
- function clear(){editing=null;form.reset();}
- function hide(){active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
+ function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const button of directory.querySelectorAll('.live-nav button'))button.setAttribute('aria-pressed',String(button.dataset.liveView===name));}
+ directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button)view(button.dataset.liveView);});
+ get('liveAddContact').onclick=()=>{clear();form.hidden=false;form.elements.first.focus();};
+ function clear(){editing=null;form.reset();form.hidden=true;}
+ function hide(){view('overview');get('liveOverviewTotal').textContent='—';active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -37,7 +40,7 @@ const liveEmployer=(()=>{
    for(const field of ['first_name','last_name','email','department','location'])row.insertCell().textContent=c[field]||'—';
    const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button');
    edit.textContent='Edit';remove.textContent='Delete';edit.type=remove.type='button';
-   edit.onclick=()=>{editing=c;for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
+   edit.onclick=()=>{form.hidden=false;editing=c;for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
    remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});clear();offset=0;await list();status('Contact deleted.');});};
    actions.append(edit,remove);
   }
@@ -45,7 +48,7 @@ const liveEmployer=(()=>{
   all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};
   head.cells[0].replaceChildren(all);
   get('liveEmployerRows').replaceChildren(table);
-  get('liveEmployerCount').textContent=result.total+' contacts';
+  get('liveEmployerCount').textContent=result.total+' contacts';if(!search.elements.search.value&&!search.elements.department.value&&!search.elements.location.value)get('liveOverviewTotal').textContent=String(result.total);if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
   get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;
  }
  async function run(work){if(busy||!active)return;const epoch=routeEpoch;busy=true;try{await work();}catch(error){if(epoch===routeEpoch)failure(error);}finally{busy=false;}}
