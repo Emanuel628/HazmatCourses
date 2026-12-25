@@ -151,6 +151,7 @@ const stylesheetParts=[
  read('shared/student-overview.css'),
  read('shared/header-motion.css'),
  read('shared/employer-layout.css'),
+ read('shared/employer-workspace.css'),
  read('shared/cdl-layout.css')
 ];
 const scriptParts=[
@@ -276,6 +277,7 @@ if(!offline){
   ['shared/account-heading.css',[]],
   ['shared/student-overview.css',[]],
   ['shared/employer-layout.css',['employers']],
+  ['shared/employer-workspace.css',[]],
   ['shared/cdl-layout.css',['home','cdl-exams','cdl-prep','cdl-practice']]
  ].map(([path,ids])=>[read(path),ids]));
  const publicStyles=(document,id)=>document.replace(/<style>[\s\S]*?<\/style>/,()=>'<style>\n'+stylesheetParts.filter(part=>!componentStyles.has(part)||componentStyles.get(part).includes(id)).join('')+'</style>');
