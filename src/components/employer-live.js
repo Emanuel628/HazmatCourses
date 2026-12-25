@@ -6,8 +6,8 @@ const liveEmployer=(()=>{
  function resetSelection(){selected.clear();selection();}
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
- function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const button of directory.querySelectorAll('.live-nav button'))button.setAttribute('aria-pressed',String(button.dataset.liveView===name));}
- directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
+ function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
+ directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
  get('liveAddContact').onclick=()=>{clear();form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');form.elements.first.focus();};
  function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
  function clear(){editing=null;form.reset();form.hidden=true;get('liveAddContact').setAttribute('aria-expanded','false');}
