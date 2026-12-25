@@ -40,6 +40,31 @@ with sync_playwright() as w:
         p.locator("#liveEmployerCancel").press("Enter")
         assert not p.locator("#liveEmployerContact").is_visible()
         assert p.locator("#liveAddContact").evaluate("(el)=>document.activeElement===el")
+        # Exercise live contact controls against isolated browser fixtures.
+        edits = []
+        def update_contact(route):
+            edits.append(route.request.post_data_json)
+            route.fulfill(json={"ok": True})
+        p.route("**/api/employer/contacts/update", update_contact)
+        p.get_by_role("button", name="Edit Alex Sample").click()
+        assert p.locator("#liveAddContact").get_attribute("aria-expanded") == "true"
+        assert p.locator("#liveEmployerContact input[name=first]").input_value() == "Alex"
+        p.locator("#liveEmployerContact input[name=department]").fill("Safety")
+        p.locator("#liveEmployerContact button[type=submit], #liveEmployerContact button.ed-primary").click()
+        p.wait_for_selector("#liveEmployerContact", state="hidden")
+        assert edits and edits[-1]["id"] == "fixture-1"
+        assert edits[-1]["version"] == 1
+        assert edits[-1]["contact"]["department"] == "Safety"
+        p.wait_for_selector("#liveEmployerRows table", state="visible")
+        p.locator("#liveEmployerSelectAll").check()
+        assert p.locator("#liveEmployerDeleteSelected").is_enabled()
+        p.locator("#liveEmployerSelectAll").uncheck()
+        assert p.locator("#liveEmployerDeleteSelected").is_disabled()
+        p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
+        p.locator("#liveEmployerSearch button").first.click()
+        p.wait_for_selector("#liveEmployerRows table", state="visible")
+        p.locator("#liveEmployerClearFilters").click()
+        p.wait_for_selector("#liveEmployerRows table", state="visible")
         route("student-login")
         p.click("#student-login button[type=submit]")
         p.wait_for_selector("#readingProgress:visible")
