@@ -49,6 +49,13 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts/update", update_contact)
         p.get_by_role("button", name="Edit Alex Sample").click()
         assert p.locator("#liveAddContact").get_attribute("aria-expanded") == "true"
+        assert p.locator("#liveContactHeading").inner_text() == "Edit employee"
+        assert p.locator("#liveContactSave").inner_text() == "Save changes"
+        p.locator("#liveEmployerContact input[name=first]").fill("   ")
+        p.locator("#liveContactSave").click()
+        assert not p.locator("#liveEmployerContact input[name=first]").evaluate("(el)=>el.validity.valid")
+        assert not edits
+        p.locator("#liveEmployerContact input[name=first]").fill("Alex")
         assert p.locator("#liveEmployerContact input[name=first]").input_value() == "Alex"
         p.locator("#liveEmployerContact input[name=department]").fill("Safety")
         p.locator("#liveEmployerContact button[type=submit], #liveEmployerContact button.ed-primary").click()
