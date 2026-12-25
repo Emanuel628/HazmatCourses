@@ -16,3 +16,5 @@
 .live-workspace-head #liveEmployerCompany{margin:0;font-size:clamp(1.4rem,3vw,2rem);overflow-wrap:anywhere}.live-workspace .live-workspace-head .ed-intro{min-width:0}.live-workspace .live-setup-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
 
 .live-workspace #liveDirectoryEmpty{padding:1rem 0;color:#52677c}.live-workspace #liveDirectoryResults{min-width:0}.live-workspace #liveOpenImport{white-space:normal}
+
+.live-workspace .live-enrollment{max-width:52rem}.live-workspace .live-enrollment fieldset{min-width:0;border:1px solid #dce5ef}.live-workspace .live-enrollment legend{font-weight:700;padding:0 .5rem;color:#142b40}.live-workspace .live-enrollment #liveSuggestions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem}.live-workspace .live-enrollment #liveSuggestions:empty{display:none}.live-workspace #liveEnrollmentReview{max-width:52rem;overflow-wrap:anywhere}
