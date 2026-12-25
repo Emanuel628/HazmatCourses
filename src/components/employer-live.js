@@ -7,7 +7,7 @@ const liveEmployer=(()=>{
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null;
- function focusView(name){get('live-heading-'+name).focus();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){get('live-heading-'+name).focus();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -17,7 +17,7 @@ const liveEmployer=(()=>{
  function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
  function clear(){editing=null;form.reset();form.hidden=true;get('liveAddContact').setAttribute('aria-expanded','false');}
  function overview(total){get('liveDirectoryEmpty').hidden=total!==0;search.hidden=total===null||total===0;get('liveDirectoryResults').hidden=total===null||total===0;get('liveOverviewTotal').textContent=total===null?'Loading…':String(total);get('liveOverviewSetup').hidden=total!==0;get('liveOverviewReady').hidden=total===null||total===0;}
- function hide(){setupAction=null;header(false);view('overview');overview(null);active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
+ function hide(){setupAction=null;header(false);view('overview');overview(null);active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -220,10 +220,12 @@ const liveEmployer=(()=>{
   const result=await request('contacts/import',{items,options:{allowSameNames:confirmForm.elements.allowSameNames.checked,allowNewDepartments:confirmForm.elements.allowNewDepartments.checked}});
   resetImport();offset=0;await list();status(result.added+' added; '+result.duplicates+' duplicates skipped.');
  });};
+ let departmentVersion=0;
+ async function loadDepartments(){const version=++departmentVersion,epoch=routeEpoch;departmentForm.hidden=true;get('liveDepartmentStatus').textContent='Loading departments…';try{const result=await request('contacts/departments');if(version!==departmentVersion||epoch!==routeEpoch)return;const select=departmentForm.elements.previous;select.replaceChildren(new Option('Select a department',''),...result.departments.map(name=>new Option(name,name)));departmentForm.hidden=!result.departments.length;get('liveDepartmentStatus').textContent=result.departments.length?'':'No departments yet. Add a department to an employee contact first.';}catch(error){if(version===departmentVersion&&epoch===routeEpoch){get('liveDepartmentStatus').textContent='Unable to load departments. Reopen Settings to retry.';failure(error);}}}
  departmentForm.onsubmit=e=>{e.preventDefault();run(async()=>{
   const previous=departmentForm.elements.previous.value.trim(),next=departmentForm.elements.next.value.trim();
   if(!confirm('Change department '+previous+' for all matching contacts?'))return;
-  const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();status(result.updated+' contacts updated.');
+  const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();await loadDepartments();status(result.updated+' contacts updated.');
  });};
 
  const enrollment=get('liveEnrollment'),suggestions=get('liveSuggestions'),review=get('liveEnrollmentReview');
