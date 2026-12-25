@@ -18,3 +18,5 @@
 .live-workspace #liveDirectoryEmpty{padding:1rem 0;color:#52677c}.live-workspace #liveDirectoryResults{min-width:0}.live-workspace #liveOpenImport{white-space:normal}
 
 .live-workspace .live-enrollment{max-width:52rem}.live-workspace .live-enrollment fieldset{min-width:0;border:1px solid #dce5ef}.live-workspace .live-enrollment legend{font-weight:700;padding:0 .5rem;color:#142b40}.live-workspace .live-enrollment #liveSuggestions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem}.live-workspace .live-enrollment #liveSuggestions:empty{display:none}.live-workspace #liveEnrollmentReview{max-width:52rem;overflow-wrap:anywhere}
+
+.live-workspace .live-settings-section,.live-workspace .live-danger-section{max-width:52rem}.live-workspace .live-danger-section{border:1px solid #d9b6b6}.live-workspace .live-danger-section summary{color:#922b2b;font-weight:650}
