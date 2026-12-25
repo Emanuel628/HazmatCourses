@@ -2,23 +2,23 @@
  <p id="liveEmployerStatus" role="status">Checking employer session…</p>
  <section id="liveEmployerDirectory" hidden>
   <div class="ed-line live-workspace-head"><div class="ed-intro"><strong id="liveEmployerCompany"></strong><span>Employer workspace</span></div><div class="live-head-actions"><button type="button" class="ed-primary" data-live-view="assign">Assign training</button><button id="liveEmployerLogout" type="button">Sign out</button></div></div>
-  <nav class="live-nav" aria-label="Employer dashboard"><button type="button" data-live-view="overview" aria-pressed="true">Overview</button><button type="button" data-live-view="people" aria-pressed="false">Employees</button><button type="button" data-live-view="assign" aria-pressed="false">Assign training</button><button type="button" data-live-view="certs" aria-pressed="false">Certificates</button><button type="button" data-live-view="settings" aria-pressed="false">Account settings</button></nav>
-  <section data-live-panel="overview"><h2>Training overview</h2><div class="live-metrics"><article><span>Employee contacts</span><strong id="liveOverviewTotal">—</strong></article><article><span>In progress</span><strong>—</strong></article><article><span>Completed training</span><strong>—</strong></article><article><span>Upcoming renewals</span><strong>—</strong></article></div><div class="ed-box live-overview-card"><div class="ed-line"><h3>Employee training</h3><button type="button" class="ed-primary" data-live-view="people">Manage employees</button></div><p>Manage employee contacts and prepare training enrollments.</p><p class="live-muted">Training progress and renewal reporting are not yet connected.</p></div></section>
-  <section data-live-panel="assign" hidden><h2>Assign training</h2>
+  <nav class="live-nav" aria-label="Employer dashboard"><button type="button" data-live-view="overview" aria-controls="live-panel-overview" aria-pressed="true">Overview</button><button type="button" data-live-view="people" aria-controls="live-panel-people" aria-pressed="false">Employees</button><button type="button" data-live-view="assign" aria-controls="live-panel-assign" aria-pressed="false">Assign training</button><button type="button" data-live-view="certs" aria-controls="live-panel-certs" aria-pressed="false">Certificates</button><button type="button" data-live-view="settings" aria-controls="live-panel-settings" aria-pressed="false">Account settings</button></nav>
+  <section data-live-panel="overview" id="live-panel-overview" aria-labelledby="live-heading-overview"><h2 id="live-heading-overview" tabindex="-1">Training overview</h2><div class="live-metrics"><article><span>Employee contacts</span><strong id="liveOverviewTotal">—</strong></article><article><span>In progress</span><strong>—</strong></article><article><span>Completed training</span><strong>—</strong></article><article><span>Upcoming renewals</span><strong>—</strong></article></div><div class="ed-box live-overview-card"><div class="ed-line"><h3>Employee training</h3><button type="button" class="ed-primary" data-live-view="people">Manage employees</button></div><p>Manage employee contacts and prepare training enrollments.</p><p class="live-muted">Training progress and renewal reporting are not yet connected.</p></div></section>
+  <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden><h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
   <details class="ed-box"><summary>Prepare training enrollment</summary>
    <form id="liveEnrollment" class="ed-fields">
     <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>
     <label>Last name<input name="last" required maxlength="80" autocomplete="off"></label>
-    <div id="liveSuggestions" aria-label="Matching contacts"></div>
+    <div id="liveSuggestions" role="group" aria-label="Matching contacts"></div>
     <label>Email<input name="email" type="email" required maxlength="254"></label>
     <label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label>
     <button>Review enrollment</button>
    </form>
    <div id="liveEnrollmentReview" hidden><p id="liveEnrollmentSummary"></p><button id="liveEnrollmentConfirm" type="button">Prepare enrollment request</button></div>
   </details></section>
-  <section data-live-panel="people" hidden class="ed-box"><div class="ed-line"><h2>Employees</h2><button type="button" class="ed-primary" id="liveAddContact">Add employee</button></div>
+  <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button></div>
   <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<input name="department" maxlength="80"></label><label>Location<input name="location" maxlength="80"></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
-  <form id="liveEmployerContact" class="ed-fields live-contact-form" hidden>
+  <form id="liveEmployerContact" aria-label="Employee contact editor" class="ed-fields live-contact-form" hidden>
    <label>First name<input name="first" required maxlength="80"></label>
    <label>Last name<input name="last" required maxlength="80"></label>
    <label>Email (optional)<input name="email" type="email" maxlength="254"></label>
@@ -27,15 +27,15 @@
    <button class="ed-primary">Save contact</button><button id="liveEmployerCancel" type="button">Cancel</button>
   </form>
   <div class="ed-line live-toolbar"><button id="liveEmployerDeleteSelected" type="button" disabled>Delete selected</button><span id="liveEmployerSelection" role="status"></span>
-  <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows"></div>
-  <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount"></span><button id="liveEmployerNext" type="button">Next</button></div>
+  <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows" role="region" aria-label="Employee contacts table" tabindex="0"></div>
+  <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div>
   <details class="ed-box"><summary>Import contacts</summary>
    <p>Choose a spreadsheet or paste tabular data. Only the four mapped contact fields are sent.</p>
    <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><button>Map columns</button></form>
    <form id="liveImportMap" hidden class="ed-fields"><div id="liveImportFields"></div><button>Preview</button></form>
    <form id="liveImportConfirm" hidden><div id="liveImportPreview"></div><label><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><button>Import selected contacts</button></form>
   </details>
-  </section><section data-live-panel="certs" class="ed-box" hidden><h2>Certificates</h2><p>Certificate records are not yet connected.</p></section><section data-live-panel="settings" class="ed-box" hidden><h2>Account settings</h2><h3>Department management</h3><form id="liveDepartment" class="ed-fields"><label>Existing department<input name="previous" required maxlength="80"></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button>Change department</button></form>
+  </section><section data-live-panel="certs" id="live-panel-certs" aria-labelledby="live-heading-certs" class="ed-box" hidden><h2 id="live-heading-certs" tabindex="-1">Certificates</h2><p>Certificate records are not yet connected.</p></section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2><h3>Department management</h3><form id="liveDepartment" class="ed-fields"><label>Existing department<input name="previous" required maxlength="80"></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button>Change department</button></form>
   <details class="ed-box"><summary>Data management</summary>
    <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
    <form id="liveEmployerDeleteAll" class="ed-fields">
