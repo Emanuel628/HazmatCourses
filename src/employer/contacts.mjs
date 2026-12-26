@@ -80,6 +80,63 @@ export function contactService(pool){
    return {contacts,totals,courses,recent:row.recent};
   },false);
  }
+ // Only exact normalized name + email connects a request snapshot to a current
+ // reusable contact. Never infer history from a name or an absent email.
+ async function trainingMatrix(token,{search='',department='',location='',course='',access='',limit=25,offset=0}={}){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>50||!Number.isSafeInteger(offset)||offset<0||offset>100000||
+   !['','ground','air','sea'].includes(course)||!['','granted','unissued','revoked','no_request'].includes(access))throw fail('INVALID_FILTER');
+  const q=clean(search,160)||'',d=clean(department,80),l=clean(location,80);
+  return scoped(token,async(c,e)=>{
+   const result=await c.query(`WITH request_rows AS (
+    SELECT r.id,r.learner_first,r.learner_last,r.learner_email,r.course_key AS course,r.created_at,
+     lower(r.learner_first) AS first_key,lower(r.learner_last) AS last_key,lower(r.learner_email) AS email_key,
+     CASE WHEN a.id IS NULL THEN 'unissued' WHEN a.revoked_at IS NOT NULL THEN 'revoked' ELSE 'granted' END AS access_state
+    FROM enrollment_requests r LEFT JOIN course_entitlements a ON a.employer_id=r.employer_id AND a.request_id=r.id
+    WHERE r.employer_id=$1
+   ), current_contacts AS (
+    SELECT id AS contact_id,first_name,last_name,email,department,location,
+     lower(first_name) AS first_key,lower(last_name) AS last_key,lower(email) AS email_key
+    FROM employee_contacts WHERE employer_id=$1
+   ), snapshots AS (
+    SELECT DISTINCT ON (first_key,last_key,email_key) first_key,last_key,email_key,learner_first,learner_last,learner_email
+    FROM request_rows ORDER BY first_key,last_key,email_key,created_at DESC,id DESC
+   ), people AS (
+    SELECT contact_id,first_name,last_name,email,department,location,first_key,last_key,email_key,true AS in_directory
+    FROM current_contacts
+    UNION ALL
+    SELECT NULL::uuid,s.learner_first,s.learner_last,s.learner_email,NULL::text,NULL::text,s.first_key,s.last_key,s.email_key,false
+    FROM snapshots s WHERE NOT EXISTS (
+     SELECT 1 FROM current_contacts c WHERE c.first_key=s.first_key AND c.last_key=s.last_key AND c.email_key=s.email_key
+    )
+   ), filtered AS (
+    SELECT p.* FROM people p
+    WHERE ($2='' OR strpos(lower(p.first_name||' '||p.last_name||' '||coalesce(p.email,'')),lower($2))>0)
+     AND ($3::text IS NULL OR p.department=$3) AND ($4::text IS NULL OR p.location=$4)
+     AND (($5='' AND $6='') OR ($6='no_request' AND NOT EXISTS (
+      SELECT 1 FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key AND ($5='' OR r.course=$5)
+     )) OR ($6<>'no_request' AND EXISTS (
+      SELECT 1 FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key
+       AND ($5='' OR r.course=$5) AND ($6='' OR r.access_state=$6)
+     )))
+   ), page AS (
+    SELECT * FROM filtered ORDER BY last_key,first_key,email_key NULLS LAST,contact_id NULLS LAST LIMIT $7 OFFSET $8
+   )
+   SELECT (SELECT count(*) FROM filtered) AS total,
+    coalesce((SELECT jsonb_agg(jsonb_build_object(
+     'first',p.first_name,'last',p.last_name,'email',p.email,'department',p.department,'location',p.location,
+     'inDirectory',p.in_directory,'courses',coalesce(a.courses,'{}'::jsonb),'otherRequests',a.other_requests
+    ) ORDER BY p.last_key,p.first_key,p.email_key NULLS LAST,p.contact_id NULLS LAST)
+    FROM page p CROSS JOIN LATERAL (
+     SELECT jsonb_object_agg(r.course,jsonb_build_object('access',r.access_state,'requestedAt',r.created_at))
+      FILTER (WHERE r.course IN ('ground','air','sea')) AS courses,
+      count(*) FILTER (WHERE r.course NOT IN ('ground','air','sea')) AS other_requests
+     FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key
+    ) a),'[]'::jsonb) AS employees`,[e,q,d,l,course,access,limit,offset]);
+   const total=Number(result.rows[0].total),employees=result.rows[0].employees;
+   if(!Number.isSafeInteger(total)||total<0||!Array.isArray(employees)||employees.length>limit)throw Error('Invalid matrix results');
+   return {total,employees};
+  },false);
+ }
  async function suggest(token,first='',last=''){
   const f=clean(first,80)||'',l=clean(last,80)||'';
   if(!f&&!l)return {contacts:[]};
@@ -211,7 +268,8 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,overview,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
+ return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
 }
+
 
 
