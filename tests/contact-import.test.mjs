@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import vm from 'node:vm';
 
-const {parser,mapping}=vm.runInNewContext(readFileSync(new URL('../src/components/contact-import.js',import.meta.url),'utf8')+'\n({parser:contactImportParser,mapping:contactImportMapping})',{TextEncoder,TextDecoder,Blob,DecompressionStream});
+const {parser,mapping,validate}=vm.runInNewContext(readFileSync(new URL('../src/components/contact-import.js',import.meta.url),'utf8')+'\n({parser:contactImportParser,mapping:contactImportMapping,validate:validateImportContact})',{TextEncoder,TextDecoder,Blob,DecompressionStream});
 const plain=x=>JSON.parse(JSON.stringify(x));
 
 test('quoted CSV, CRLF, BOM, escaped quotes and trailing optional fields',()=>{
@@ -68,4 +68,11 @@ test('full name conversion requires explicit format, leaves ambiguous names for 
  assert.equal(mapping.project(rows,{...choice,style:'manual'})[0].manualName,true);
  assert.throws(()=>mapping.project(rows,{...choice,style:'manual',email:'0'}),/different source column/);
  assert.ok(result.every(row=>!JSON.stringify(row.contact).includes('SECRET')));
+});
+
+test('local validation matches contact field constraints and normalizes the four fields',()=>{
+ const base={first:'  Ana  María ',last:"O’Neil",email:' TEST@example.com ',department:' Safety '};
+ assert.deepEqual(plain(validate(base)),{valid:true,errors:{},contact:{first:'Ana María',last:"O’Neil",email:'test@example.com',department:'Safety'}});
+ assert.equal(validate({...base,email:'',department:''}).valid,true);
+ for(const [key,value] of [['first',' '],['last','x'.repeat(81)],['email','a..b@example.com'],['email','a@-example.com'],['department','A\nB'],['department','x'.repeat(81)]])assert.ok(validate({...base,[key]:value}).errors[key],key);
 });

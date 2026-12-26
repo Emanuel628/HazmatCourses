@@ -543,9 +543,19 @@ const liveEmployer=(()=>{
  get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;status('Local data cleared. Server sign-out could not be confirmed. Close this browser on a shared device.');}});
  const importForm=get('liveImportForm'),mapForm=get('liveImportMap'),confirmForm=get('liveImportConfirm'),departmentForm=get('liveDepartment');
  const keys=['first','last','email','department'];
- let sourceRows=[],previewRows=[],importVersion=0;
+ let sourceRows=[],previewRows=[],importVersion=0,importReviewVersion=0,importReview=null;
  const importStatus=message=>{get('liveImportStatus').textContent=message;};
- function clearImportPreview(){previewRows=[];confirmForm.reset();confirmForm.hidden=true;get('liveImportPreview').replaceChildren();get('liveImportReviewHint').textContent='';}
+ function invalidateImportReview(){
+  importReviewVersion++;importReview=null;get('liveImportDirectoryReview').hidden=true;get('liveImportDirectoryResult').textContent='';get('liveImportCommit').disabled=true;get('liveImportCheck').disabled=false;
+  confirmForm.elements.allowSameNames.checked=confirmForm.elements.allowNewDepartments.checked=false;
+  for(const node of get('liveImportPreview').querySelectorAll('.live-import-classification'))node.textContent='';
+ }
+ function importValidationSummary(){
+  const invalid=previewRows.filter(row=>!validateImportContact(row).valid).length;
+  const selected=confirmForm.querySelectorAll('[name=include]:checked:not(:disabled)').length;
+  get('liveImportValidationSummary').textContent=previewRows.length+' rows · '+invalid+' need correction · '+selected+' selected';
+ }
+ function clearImportPreview(){invalidateImportReview();previewRows=[];confirmForm.reset();confirmForm.hidden=true;get('liveImportPreview').replaceChildren();get('liveImportReviewHint').textContent='';get('liveImportValidationSummary').textContent='';}
  function clearImportMapping(){sourceRows=[];clearImportPreview();mapForm.reset();mapForm.hidden=true;get('liveImportFields').replaceChildren();get('liveImportMappingHint').textContent='';}
  get('liveImportTemplate').onclick=()=>{
   const url=URL.createObjectURL(new Blob(['First name,Last name,Email,Department\r\n'],{type:'text/csv;charset=utf-8'}));
@@ -609,24 +619,58 @@ const liveEmployer=(()=>{
     if(manualName){const notice=document.createElement('p');notice.className='live-muted';notice.textContent='Enter first and last name manually; this source name cannot be split using the chosen format.';group.append(notice);}
    }
    const fields=document.createElement('div');fields.className='ed-fields';
-   const eligible=()=>Boolean(row.first.trim()&&row.last.trim());
-   function updateEligibility(){check.disabled=!eligible();if(check.disabled)check.checked=false;}
+   const error=document.createElement('p');error.className='live-import-errors';error.id='liveImportErrors'+i;
+   const classification=document.createElement('p');classification.className='live-import-classification';
+   function updateEligibility(){const validation=validateImportContact(row);check.disabled=!validation.valid;if(check.disabled)check.checked=false;
+    error.textContent=Object.values(validation.errors).join(' ');error.hidden=validation.valid;
+    for(const input of fields.querySelectorAll('input')){if(validation.errors[input.dataset.importField]){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',error.id);}else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');}}
+   }
    for(const [k,title] of [['first','First name'],['last','Last name'],['email','Email (optional)'],['department','Department (optional)']]){
     const l=document.createElement('label'),input=document.createElement('input');l.textContent=title;input.value=row[k];input.maxLength=k==='email'?254:80;input.dataset.importField=k;
-    input.oninput=()=>{row[k]=input.value;if(k==='first'||k==='last'){if(reviewName)check.checked=false;updateEligibility();}};
+    input.oninput=()=>{row[k]=input.value;check.checked=false;invalidateImportReview();updateEligibility();importValidationSummary();};
     l.append(input);fields.append(l);
    }
-   group.append(fields);
-   const label=document.createElement('label');label.className='live-import-include';label.append(check,reviewName?' Confirm reviewed name and include contact':' Include contact');group.append(label);updateEligibility();return group;
-  }));confirmForm.hidden=false;importStatus('Review and select contacts to import.');
+   group.append(fields,error,classification);
+   const label=document.createElement('label');label.className='live-import-include';label.append(check,reviewName?' Confirm reviewed name and include contact':' Include contact');group.append(label);check.onchange=()=>{invalidateImportReview();importValidationSummary();};updateEligibility();return group;
+  }));confirmForm.hidden=false;importValidationSummary();importStatus('Review and select contacts to check against your directory.');
+ };
+ const selectedImportRows=()=>[...confirmForm.querySelectorAll('[name=include]:checked:not(:disabled)')].map(c=>({index:Number(c.value),...validateImportContact(previewRows[Number(c.value)])}));
+ function updateImportCommit(){
+  get('liveImportCommit').disabled=!importReview||!importReview.additions||(importReview.same&&!confirmForm.elements.allowSameNames.checked)||(importReview.departments&&!confirmForm.elements.allowNewDepartments.checked);
+ }
+ confirmForm.elements.allowSameNames.onchange=updateImportCommit;confirmForm.elements.allowNewDepartments.onchange=updateImportCommit;
+ get('liveImportCheck').onclick=async()=>{
+  invalidateImportReview();const chosen=selectedImportRows();
+  if(!chosen.length||chosen.some(row=>!row.valid)){importStatus('Select at least one valid, reviewed contact.');return;}
+  const items=chosen.map(row=>row.contact);
+  if(new TextEncoder().encode(JSON.stringify({items,options:{allowSameNames:true,allowNewDepartments:true}})).length>250000){importStatus('Selected contacts exceed the request size. Check a smaller selection.');return;}
+  const version=importReviewVersion,epoch=routeEpoch;
+  const current=()=>version===importReviewVersion&&epoch===routeEpoch&&active&&!confirmForm.hidden;
+  get('liveImportCheck').disabled=true;importStatus('Checking the selected contacts against your directory…');
+  try{
+   const result=await request('contacts/import-preview',{items});
+   if(!current())return;
+   const kinds=['new','same_name','duplicate','possible_update','batch_duplicate'];
+   if(!Array.isArray(result.rows)||result.rows.length!==items.length||result.rows.some(r=>!r||!kinds.includes(r.kind)||typeof r.newDepartment!=='boolean'))throw Error('Invalid directory review');
+   const labels={new:'New contact',same_name:'Same name — confirm separate person',duplicate:'Already in directory — will be skipped',possible_update:'Existing contact has a different department — will be skipped; edit the directory contact separately',batch_duplicate:'Repeated in selection — will be skipped'};
+   let additions=0,same=0,departments=0,duplicates=0;const additionsOnly=[];
+   result.rows.forEach((r,i)=>{
+    const add=['new','same_name'].includes(r.kind);if(add){additions++;additionsOnly.push(items[i]);}else duplicates++;
+    if(r.kind==='same_name')same++;if(add&&r.newDepartment)departments++;
+    get('liveImportPreview').children[chosen[i].index].querySelector('.live-import-classification').textContent=labels[r.kind]+(add&&r.newDepartment?' · New department: '+items[i].department:'');
+   });
+   importReview={items:additionsOnly,additions,same,departments,duplicates};
+   get('liveImportSameNames').hidden=!same;get('liveImportNewDepartments').hidden=!departments;get('liveImportDirectoryReview').hidden=false;
+   get('liveImportDirectoryResult').textContent=additions+' potential additions · '+duplicates+' duplicates or existing contacts to skip · '+same+' same-name reviews · '+departments+' rows with new departments. Results are a snapshot; the directory is checked again when importing.';
+   updateImportCommit();importStatus('Directory check complete. Review the results before importing.');
+  }catch(error){if(current()){if(error.status===401)failure(error);else importStatus('Unable to check the directory. No contacts imported. Try again.');}}
+  finally{if(current())get('liveImportCheck').disabled=false;}
  };
  confirmForm.onsubmit=e=>{e.preventDefault();run(async()=>{
-  const items=[...confirmForm.querySelectorAll('[name=include]:checked:not(:disabled)')].map(c=>previewRows[Number(c.value)]);
-  if(!items.length){importStatus('Select at least one contact with both names reviewed.');return;}
-  if(items.some(row=>!row?.first.trim()||!row?.last.trim())){importStatus('Complete first and last names for all selected contacts.');return;}
-  const version=importVersion;
+  if(!importReview||get('liveImportCommit').disabled){importStatus('Check the selected contacts and complete the required confirmations first.');return;}
+  const {items,duplicates}=importReview,version=importVersion,reviewVersion=importReviewVersion;
   const result=await request('contacts/import',{items,options:{allowSameNames:confirmForm.elements.allowSameNames.checked,allowNewDepartments:confirmForm.elements.allowNewDepartments.checked}});
-  if(version===importVersion)resetImport();offset=0;await list();status(result.added+' added; '+result.duplicates+' duplicates skipped.');
+  if(version===importVersion&&reviewVersion===importReviewVersion)resetImport();offset=0;await list();status(result.added+' added; '+(result.duplicates+duplicates)+' duplicates or existing contacts skipped.');
  });};
  let departmentVersion=0;
  async function loadDepartments(){const version=++departmentVersion,epoch=routeEpoch;departmentForm.hidden=true;get('liveDepartmentStatus').textContent='Loading departments…';try{const result=await request('contacts/departments');if(version!==departmentVersion||epoch!==routeEpoch)return;const select=departmentForm.elements.previous;select.replaceChildren(new Option('Select a department',''),...result.departments.map(name=>new Option(name,name)));departmentForm.hidden=!result.departments.length;get('liveDepartmentStatus').textContent=result.departments.length?'':'No departments yet. Add a department to an employee contact first.';}catch(error){if(version===departmentVersion&&epoch===routeEpoch){get('liveDepartmentStatus').textContent='Unable to load departments. Reopen Settings to retry.';failure(error);}}}
