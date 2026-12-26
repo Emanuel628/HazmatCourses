@@ -1,3 +1,4 @@
+import {readNoticePreferences} from './notice-preferences.mjs';
 // Read-only renewal notice history. Runs inside contactService's authenticated,
 // tenant-scoped transaction and never reads or returns the encrypted recipient.
 const statusSql=`CASE WHEN n.sent_at IS NOT NULL THEN 'sent' WHEN n.failed_at IS NOT NULL THEN 'stopped' ELSE 'waiting' END`;
@@ -28,7 +29,7 @@ export function noticeStatusService(scoped){
     coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY "queuedAt" DESC,id) FROM page p),'[]'::jsonb) AS notices`,
     [e,status,limit,offset]);
    const {total,counts,notices}=result.rows[0];
-   return {total:Number(total),counts,notices};
+   return {total:Number(total),counts,notices,preferences:await readNoticePreferences(c,e)};
   },false);
  }
  return {listNotices};

@@ -1,94 +1,121 @@
 import {randomUUID} from 'node:crypto';
 import {sealPayload,openPayload} from '../auth/invitation-crypto.mjs';
-import {renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
+import {normalizeEmail} from '../auth/accounts.mjs';
+import {isCalendarDate,renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
 
-// Internal transaction helpers. The caller establishes trusted tenant scope and
-// owns commit/rollback. Never expose these to an HTTP request. A notice is due
-// only once its planning date is reached; no advance-warning threshold is assumed.
+// Internal transaction helpers. The caller establishes trusted tenant scope
+// and holds the tenant advisory lock. Never expose these to an HTTP request.
 const MODES={ground:'ground (49 CFR)',air:'air (IATA/ICAO)',sea:'sea (IMDG)'};
-const context=(employerId,sourceId)=>employerId+':renewal:'+sourceId;
+const context=(e,kind,id,contact)=>e+':renewal-v2:'+kind+':'+id+':'+contact;
+const matchContact=(c,first,last,email)=>`lower(${c}.first_name)=lower(${first}) AND lower(${c}.last_name)=lower(${last}) AND lower(${c}.email)=lower(${email})`;
 
-// A later completion by the same person (exact name and email) in the same mode
-// makes the older record's reminder obsolete. Used only to withhold notices.
-const SUPERSEDED=`
- WITH evidence AS (
-  SELECT t.entitlement_id AS id,r.learner_first AS first,r.learner_last AS last,r.learner_email AS email,r.course_key,(t.completed_at AT TIME ZONE 'UTC')::date AS completed_on
-  FROM platform_training_records t
-  JOIN course_entitlements e ON e.employer_id=t.employer_id AND e.id=t.entitlement_id
-  JOIN enrollment_requests r ON r.employer_id=e.employer_id AND r.id=e.request_id
-  WHERE t.employer_id=$1 AND t.completed_at IS NOT NULL
-  UNION ALL
-  SELECT x.id,x.learner_first,x.learner_last,x.learner_email,x.course_key,x.completed_on
-  FROM external_training_records x
-  WHERE x.employer_id=$1 AND NOT EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=x.employer_id AND w.record_id=x.id)
- )
- SELECT old.id FROM evidence old JOIN evidence newer ON newer.course_key=old.course_key AND newer.completed_on>old.completed_on
-  AND lower(newer.email)=lower(old.email) AND lower(newer.first)=lower(old.first) AND lower(newer.last)=lower(old.last)`;
-
-// External evidence is mailed only while its directory contact still exists with
-// the same address, so deleted contacts and replaced addresses get nothing.
-const LIVE_CONTACT=`EXISTS(SELECT 1 FROM employee_contacts c WHERE c.employer_id=x.employer_id AND c.id=x.source_contact_id AND lower(c.email)=lower(x.learner_email))`;
-
-const DUE=`
- SELECT t.entitlement_id AS source_id,'platform' AS source,r.learner_email AS email,r.learner_first AS first,r.course_key,plan.due_on::text AS planning_date
+// Match the existing matrix identity rule for platform evidence and the exact
+// saved contact ID for external evidence. A later same-mode record is NOT
+// proof that it covers the same functions, requirements or validity period.
+const RECORDS=`
+ SELECT t.entitlement_id AS source_id,'platform' AS source,r.learner_email AS email,r.learner_first AS first,r.course_key,
+  plan.due_on AS planning_date,c.id AS contact_id,e.revoked_at IS NOT NULL AS revoked,false AS withdrawn
  FROM platform_training_records t
  JOIN course_entitlements e ON e.employer_id=t.employer_id AND e.id=t.entitlement_id
  JOIN enrollment_requests r ON r.employer_id=e.employer_id AND r.id=e.request_id
+ LEFT JOIN employee_contacts c ON c.employer_id=t.employer_id AND ${matchContact('c','r.learner_first','r.learner_last','r.learner_email')}
  ${renewalPlanningJoin}
- WHERE t.employer_id=$1 AND e.revoked_at IS NULL AND plan.due_on<=plan.as_of
-  AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=t.employer_id AND n.entitlement_id=t.entitlement_id)
+ WHERE t.employer_id=$1
  UNION ALL
- SELECT x.id,'external',x.learner_email,x.learner_first,x.course_key,x.review_on::text
+ SELECT x.id,'external',x.learner_email,x.learner_first,x.course_key,x.review_on,c.id,false,w.record_id IS NOT NULL
  FROM external_training_records x
- WHERE x.employer_id=$1 AND x.learner_email IS NOT NULL AND x.review_on<=${renewalTodaySql}
-  AND ${LIVE_CONTACT}
-  AND NOT EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=x.employer_id AND w.record_id=x.id)
-  AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=x.employer_id AND n.external_record_id=x.id)`;
+ LEFT JOIN employee_contacts c ON c.employer_id=x.employer_id AND c.id=x.source_contact_id AND ${matchContact('c','x.learner_first','x.learner_last','x.learner_email')}
+ LEFT JOIN external_training_withdrawals w ON w.employer_id=x.employer_id AND w.record_id=x.id
+ WHERE x.employer_id=$1`;
+const PREF=`SELECT * FROM renewal_notice_preferences WHERE employer_id=$1 AND enabled AND public.renewal_owner_verified()`;
+const eligible=`r.planning_date<=${renewalTodaySql} AND (p.include_overdue OR r.planning_date>=p.enabled_on)
+ AND r.contact_id IS NOT NULL AND r.email IS NOT NULL AND NOT r.revoked AND NOT r.withdrawn`;
+const recordJoin=`((r.source='platform' AND r.source_id=n.entitlement_id) OR (r.source='external' AND r.source_id=n.external_record_id))`;
+const reason=`CASE
+ WHEN r.withdrawn THEN 'withdrawn'
+ WHEN r.revoked THEN 'access_revoked'
+ WHEN r.contact_id IS NULL OR r.contact_id IS DISTINCT FROM n.recipient_contact_id THEN 'contact_changed'
+ WHEN r.planning_date IS DISTINCT FROM n.planning_date OR r.planning_date>${renewalTodaySql} THEN 'date_changed'
+ WHEN p.employer_id IS NULL OR NOT (p.include_overdue OR r.planning_date>=p.enabled_on) THEN 'not_authorized'
+ WHEN n.first_attempt_at<=now()-interval '23 hours' THEN 'retry_window'
+ WHEN n.attempts>=5 THEN 'delivery_failed'
+ ELSE NULL END`;
 
 export async function queueRenewalNotices(client,employerId,key,limit=100){
  if(!Number.isInteger(limit)||limit<1||limit>500)throw new TypeError('Invalid batch size');
- const due=await client.query(`SELECT * FROM (${DUE}) due WHERE source_id NOT IN (${SUPERSEDED}) ORDER BY planning_date,source_id LIMIT $2`,[employerId,limit]);
+ const due=await client.query(`WITH records AS (${RECORDS}), preference AS (${PREF})
+  SELECT r.source_id,r.source,r.email,r.first,r.course_key,to_char(r.planning_date,'YYYY-MM-DD') AS planning_date,r.contact_id
+  FROM records r CROSS JOIN preference p WHERE ${eligible}
+   AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=$1 AND ${recordJoin})
+  ORDER BY r.planning_date,r.source,r.source_id LIMIT $2`,[employerId,limit]);
  let queued=0;
  for(const row of due.rows){
-  const payload=sealPayload({email:row.email,first:row.first,course:row.course_key,date:row.planning_date},key,context(employerId,row.source_id));
+  if(!normalizeEmail(row.email))continue;
+  const payload=sealPayload({email:normalizeEmail(row.email),first:row.first,course:row.course_key,date:row.planning_date},key,context(employerId,row.source,row.source_id,row.contact_id));
   const column=row.source==='platform'?'entitlement_id':'external_record_id';
-  const result=await client.query(`INSERT INTO training_notification_outbox(employer_id,${column},planning_date,encrypted_payload) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[employerId,row.source_id,row.planning_date,payload]);
+  const result=await client.query(`INSERT INTO training_notification_outbox(employer_id,${column},planning_date,encrypted_payload,recipient_contact_id)
+   VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,[employerId,row.source_id,row.planning_date,payload,row.contact_id]);
   queued+=result.rowCount;
  }
  return {queued};
 }
 
 export async function leaseRenewalNotice(client,employerId){
- // Retire notices that are exhausted, withdrawn, superseded, for revoked access
- // or addressed to a deleted or changed contact.
- await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL,
- stopped_reason=CASE
-  WHEN EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id) THEN 'withdrawn'
-  WHEN EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL) THEN 'access_revoked'
-  WHEN EXISTS(SELECT 1 FROM external_training_records x WHERE x.employer_id=n.employer_id AND x.id=n.external_record_id AND NOT ${LIVE_CONTACT}) THEN 'contact_changed'
-  WHEN coalesce(n.entitlement_id,n.external_record_id) IN (${SUPERSEDED}) THEN 'superseded'
-  ELSE 'delivery_failed' END
- WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (
-  (n.attempts>=5 AND (n.lease_until IS NULL OR n.lease_until<=now()))
-  OR EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id)
-  OR EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL)
-  OR EXISTS(SELECT 1 FROM external_training_records x WHERE x.employer_id=n.employer_id AND x.id=n.external_record_id AND NOT ${LIVE_CONTACT})
-  OR coalesce(n.entitlement_id,n.external_record_id) IN (${SUPERSEDED}))`,[employerId]);
- const result=await client.query(`UPDATE training_notification_outbox SET attempts=attempts+1,lease_id=$2,lease_until=now()+interval '5 minutes'
- WHERE (employer_id,id)=(SELECT employer_id,id FROM training_notification_outbox WHERE employer_id=$1 AND sent_at IS NULL AND failed_at IS NULL AND attempts<5 AND next_attempt_at<=now() AND (lease_until IS NULL OR lease_until<=now()) ORDER BY next_attempt_at,id LIMIT 1 FOR UPDATE SKIP LOCKED)
- RETURNING id,entitlement_id,external_record_id,lease_id,encrypted_payload,attempts`,[employerId,randomUUID()]);
- return result.rows[0]??null;
+ // Never retire a lease another worker currently owns. In-flight dispatch
+ // rechecks eligibility under the same tenant lock before contacting Resend.
+ await client.query(`WITH records AS (${RECORDS}), preference AS (${PREF}), stopped AS (
+  SELECT n.id,${reason} AS reason FROM training_notification_outbox n
+  LEFT JOIN records r ON ${recordJoin} LEFT JOIN preference p ON true
+  WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (n.lease_until IS NULL OR n.lease_until<=now())
+ )
+ UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL,stopped_reason=s.reason
+ FROM (SELECT * FROM stopped WHERE reason IS NOT NULL LIMIT 100) s WHERE n.employer_id=$1 AND n.id=s.id`,[employerId]);
+ // The persisted throttle works across worker replicas, not only a JS timer.
+ const result=await client.query(`WITH records AS (${RECORDS}), preference AS (${PREF}), candidate AS (
+  SELECT n.id FROM training_notification_outbox n JOIN records r ON ${recordJoin}
+  CROSS JOIN preference p
+  WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND n.attempts<5 AND n.next_attempt_at<=now()
+   AND (n.lease_until IS NULL OR n.lease_until<=now()) AND (n.first_attempt_at IS NULL OR n.first_attempt_at>now()-interval '23 hours')
+   AND (p.last_leased_at IS NULL OR p.last_leased_at<=now()-interval '1 minute')
+   AND ${eligible} AND n.planning_date=r.planning_date AND n.recipient_contact_id=r.contact_id
+  ORDER BY n.next_attempt_at,n.id LIMIT 1 FOR UPDATE OF n SKIP LOCKED
+ )
+ UPDATE training_notification_outbox n SET attempts=n.attempts+1,lease_id=$2,lease_until=now()+interval '5 minutes',first_attempt_at=coalesce(n.first_attempt_at,now())
+ FROM candidate c WHERE n.employer_id=$1 AND n.id=c.id
+ RETURNING n.id,n.entitlement_id,n.external_record_id,n.recipient_contact_id,n.lease_id,n.encrypted_payload,n.attempts`,[employerId,randomUUID()]);
+ if(!result.rowCount)return null;
+ await client.query('UPDATE renewal_notice_preferences SET last_leased_at=now() WHERE employer_id=$1',[employerId]);
+ return result.rows[0];
 }
 
-export function renewalMessage(job,employerId,key){
- const data=openPayload(job.encrypted_payload,key,context(employerId,job.entitlement_id??job.external_record_id));
- const mode=MODES[data.course];
- if(!mode)throw Error('Unsupported course');
+// Lease already committed. Run inside a fresh tenant-locked transaction,
+// preserving the lock through the bounded provider call so an opt-out or
+// contact/evidence mutation cannot succeed between preflight and dispatch.
+export async function validateRenewalLease(client,employerId,job){
+ const {rows:[row]}=await client.query(`WITH records AS (${RECORDS}), preference AS (${PREF})
+  SELECT ${reason.replace("WHEN n.attempts>=5 THEN 'delivery_failed'","WHEN n.attempts>5 THEN 'delivery_failed'")} AS reason,
+   r.email,r.first,r.course_key AS course,to_char(r.planning_date,'YYYY-MM-DD') AS date
+  FROM training_notification_outbox n LEFT JOIN records r ON ${recordJoin} LEFT JOIN preference p ON true
+  WHERE n.employer_id=$1 AND n.id=$2 AND n.lease_id=$3 AND n.lease_until>now() AND n.sent_at IS NULL AND n.failed_at IS NULL
+  FOR UPDATE OF n`,[employerId,job.id,job.lease_id]);
+ if(!row)return null;
+ if(row.reason){
+  await client.query(`UPDATE training_notification_outbox SET failed_at=now(),stopped_reason=$4,encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL
+   WHERE employer_id=$1 AND id=$2 AND lease_id=$3`,[employerId,job.id,job.lease_id,row.reason]);
+  return null;
+ }
+ return row;
+}
+
+export function renewalMessage(job,employerId,key,expected){
+ const kind=job.entitlement_id?'platform':'external',id=job.entitlement_id??job.external_record_id;
+ const data=openPayload(job.encrypted_payload,key,context(employerId,kind,id,job.recipient_contact_id));
+ if(!expected||!Object.hasOwn(MODES,data.course)||!normalizeEmail(data.email)||!isCalendarDate(data.date)||
+  data.email!==normalizeEmail(expected.email)||data.first!==expected.first||data.course!==expected.course||data.date!==expected.date)throw Error('Invalid notice identity');
  return {to:data.email,subject:'Hazardous materials training: renewal review',
-  text:`Hello ${data.first},\n\nYour ${mode} hazardous materials training record has a renewal planning date of ${data.date}. Please contact your employer about next steps.\n\nThis date is for planning. It is not a determination that your training or certification has expired.`,
+  text:`Hello ${data.first},\n\nYour ${MODES[data.course]} hazardous materials training record has a renewal planning date of ${data.date}. Please contact your employer about next steps.\n\nThis date is for planning. It is not a determination that your training or certification has expired.`,
   idempotencyKey:job.id};
 }
-
 export async function finishRenewalNotice(client,employerId,job,accepted){
  if(typeof accepted!=='boolean')throw new TypeError('Invalid delivery result');
  const result=await client.query(`UPDATE training_notification_outbox SET

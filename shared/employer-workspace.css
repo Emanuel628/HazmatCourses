@@ -193,3 +193,7 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace #liveExternalPagination{margin-top:1rem}
 @media(max-width:48rem){.live-workspace .live-external-form,.live-workspace .live-external-record-head,.live-workspace .live-external-details{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:30rem){.live-workspace .live-external-contact-search{grid-template-columns:minmax(0,1fr)}}
+
+.live-workspace .live-notice-preferences label{display:flex;align-items:flex-start;gap:.65rem;margin:.8rem 0;cursor:pointer}
+.live-workspace .live-notice-preferences input[type=checkbox]{flex:none;width:1.2rem;height:1.2rem;min-height:0;margin:.15rem 0 0}
+.live-workspace .live-notice-preferences h3{margin-top:0}
