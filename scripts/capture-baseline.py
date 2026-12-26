@@ -30,6 +30,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
         overview_fixture = {
             "contacts": 1, "totals": {"requests": 7, "granted": 3, "unissued": 3, "revoked": 1},
+            "training": {"started": 1, "completed": 1, "unknown": 5},
             "courses": [
                 {"course": "ground", "requests": 4, "granted": 2, "unissued": 2, "revoked": 0},
                 {"course": "air", "requests": 2, "granted": 1, "unissued": 0, "revoked": 1},
@@ -51,6 +52,9 @@ with sync_playwright() as w:
         assert p.locator("#liveOverviewGranted").inner_text() == "3"
         assert p.locator("#liveOverviewUnissued").inner_text() == "3"
         assert p.locator("#liveOverviewRevoked").inner_text() == "1"
+        assert p.locator("#liveOverviewCompleted").inner_text() == "1"
+        assert p.locator("#liveOverviewStarted").inner_text() == "1"
+        assert p.locator("#liveOverviewUnknown").inner_text() == "5"
         assert p.locator("#liveOverviewCourses .live-course-row").count() == 3
         assert p.locator("#liveOverviewCourses progress").first.evaluate("(el)=>({value:el.value,max:el.max})") == {"value": 2, "max": 4}
         assert p.locator("#liveOverviewRecent .live-access-status").all_text_contents() == ["Access granted", "Access revoked", "Access not issued", "Access not issued", "Access granted"]
@@ -66,6 +70,9 @@ with sync_playwright() as w:
         p.locator("#liveOverviewRefresh").press("Enter")
         p.get_by_text("Could not load the overview. Refresh to retry.", exact=True).wait_for(state="visible")
         assert p.locator("#liveOverviewRequests").inner_text() == "—"
+        assert p.locator("#liveOverviewCompleted").inner_text() == "—"
+        assert p.locator("#liveOverviewStarted").inner_text() == "—"
+        assert p.locator("#liveOverviewUnknown").inner_text() == "—"
         assert p.locator("#liveOverviewRecent .live-recent-row").count() == 0
         p.unroute("**/api/employer/overview")
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=overview_fixture))
@@ -74,8 +81,8 @@ with sync_playwright() as w:
         # Training matrix fixtures distinguish identical names with different
         # email addresses, and retain a request-only identity and a blank email.
         matrix_fixture = [
-            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z"},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z"}},"otherRequests":0},
-            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z"}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z","progress":{"startedAt":"2026-12-25T16:00:00Z","completedAt":"2026-12-25T18:00:00Z","revision":"fixture-2026","correct":9,"total":10}},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z","progress":None}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":None,"revision":"fixture-2026","correct":None,"total":None}}},"otherRequests":0},
             {"first":"Morgan","last":"Example-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None,"inDirectory":True,"courses":{},"otherRequests":0},
         ]
         matrix_calls = []
@@ -86,13 +93,17 @@ with sync_playwright() as w:
             rows = matrix_fixture
             if search == "page":
                 rows = [{**matrix_fixture[2], "first": "Page " + str(i+1), "last": "Fixture"} for i in range(27)]
-            course, access = params.get("course",""), params.get("access","")
+            course, access, learning = params.get("course",""), params.get("access",""), params.get("learning","")
             def matches(row):
                 if search not in (row["first"]+" "+row["last"]+" "+(row["email"] or "")).lower(): return False
                 if any(params.get(key) and row[key] != params[key] for key in ("department","location")): return False
                 courses = [entry for key, entry in row["courses"].items() if not course or key == course]
-                if access == "no_request": return not courses
-                if course or access: return any(not access or entry["access"] == access for entry in courses)
+                if access == "no_request": return not learning and not courses
+                def progress_state(entry):
+                    progress = entry.get("progress")
+                    return "completed" if progress and progress["completedAt"] else "started" if progress else "unknown"
+                if course or access or learning:
+                    return any((not access or entry["access"] == access) and (not learning or progress_state(entry) == learning) for entry in courses)
                 return True
             rows = [row for row in rows if matches(row)]
             offset, limit = int(params.get("offset",0)), int(params.get("limit",25))
@@ -104,6 +115,8 @@ with sync_playwright() as w:
         assert p.locator("#liveTrainingRows .live-matrix-row").count() == 3
         assert p.locator("#liveTrainingRows .live-matrix-source").all_text_contents() == ["Request-only identity"]
         assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued","No request"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-progress-status").all_text_contents() == ["Course completed","No verified progress"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").nth(1).locator(".live-progress-status").all_text_contents() == ["Started · no completion recorded"]
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         issues=p.evaluate("async()=> (await axe.run('#live-panel-training')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues, (width, issues)
@@ -112,9 +125,13 @@ with sync_playwright() as w:
         activity.press("Enter")
         expanded=p.locator(".live-matrix-detail:visible")
         assert expanded.count() == 1
-        assert expanded.locator("time").count() == 2
+        assert expanded.locator("time").count() == 4
+        assert expanded.get_by_text("Final assessment: 9 / 10 (90%)",exact=True).is_visible()
+        assert expanded.get_by_text("Curriculum revision: fixture-2026",exact=True).is_visible()
         assert expanded.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued"]
         assert p.get_by_role("button",name="Hide activity for Alex Sample (alex@example.invalid)",exact=True).get_attribute("aria-expanded") == "true"
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-training')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues, (width, issues)
         capture("employer-training-activity")
         p.get_by_role("button",name="Hide activity for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
         assert expanded.count() == 0
@@ -124,10 +141,18 @@ with sync_playwright() as w:
         filters.locator("[name=location]").select_option("Training site")
         filters.locator("[name=course]").select_option("ground")
         filters.locator("[name=access]").select_option("granted")
+        filters.locator("[name=learning]").select_option("completed")
         filters.get_by_role("button",name="Apply filters").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
         assert matrix_calls[-1]["department"] == "Warehouse" and matrix_calls[-1]["access"] == "granted"
+        assert matrix_calls[-1]["learning"] == "completed"
         assert p.locator("#liveTrainingRows .live-matrix-row").count() == 1
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        filters.locator("[name=learning]").select_option("started")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
+        assert p.locator("#liveTrainingRows .live-matrix-source").all_text_contents() == ["Request-only identity"]
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=search]").fill("Page")
@@ -341,7 +366,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))
         p.unroute("**/api/employer/overview")
         empty_overview = {"contacts": 0, "totals": {"requests": 0, "granted": 0, "unissued": 0, "revoked": 0},
-                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "recent": []}
+                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "training": {"started": 0, "completed": 0, "unknown": 0}, "recent": []}
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=empty_overview))
         # A hash-only navigation retains the authenticated workspace and cached totals.
         # Reload to initialize the workspace against the new empty fixture.
@@ -350,6 +375,9 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveOverviewSetup:visible")
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '0'")
         assert p.locator("#liveOverviewCourses progress").count() == 0
+        assert p.locator("#liveOverviewCompleted").inner_text() == "0"
+        assert p.locator("#liveOverviewStarted").inner_text() == "0"
+        assert p.locator("#liveOverviewUnknown").inner_text() == "0"
         assert p.get_by_text("No enrollment requests yet. Use Assign training to prepare a request.", exact=True).is_visible()
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         capture("employer-empty-overview")

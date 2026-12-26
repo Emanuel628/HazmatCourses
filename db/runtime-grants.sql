@@ -11,6 +11,8 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO hazmat_runtime;
 GRANT SELECT,INSERT ON employers,accounts,employer_owners TO hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON sessions,employee_contacts TO hazmat_runtime;
+REVOKE ALL ON platform_training_records FROM hazmat_runtime;
+GRANT SELECT ON platform_training_records TO hazmat_runtime;
 GRANT SELECT,INSERT ON training_enrollments,enrollment_requests,payment_events TO hazmat_runtime;
 GRANT INSERT ON employer_audit_events TO hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE ON course_entitlements,course_access_tokens,delivery_outbox,payment_orders TO hazmat_runtime;

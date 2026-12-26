@@ -13,6 +13,15 @@
     <div><dt>Access not issued</dt><dd><strong id="liveOverviewUnissued">—</strong><span>Requests without a grant</span></dd></div>
    </dl>
    <article class="ed-box live-overview-setup" id="liveOverviewSetup" hidden><div><h3>Build your employee directory</h3><p>Save contacts individually or import an existing list to make assigning training easier.</p></div><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
+   <section class="ed-box live-overview-records" aria-labelledby="liveOverviewRecordsHeading">
+    <div class="live-overview-section-head"><h3 id="liveOverviewRecordsHeading">Verified training progress</h3><a class="live-matrix-link" href="#employer-live-training">View employee activity</a></div>
+    <dl class="live-record-metrics">
+     <div><dt>Course completed</dt><dd id="liveOverviewCompleted">—</dd></div>
+     <div><dt>Started · no completion recorded</dt><dd id="liveOverviewStarted">—</dd></div>
+     <div><dt>No verified progress</dt><dd id="liveOverviewUnknown">—</dd></div>
+    </dl>
+    <p>Counts are enrollment requests for DOT, air and sea, not unique employees. Only verified platform records count; no record does not mean training has not started. Course completion is not employer certification or regulatory compliance.</p>
+   </section>
    <div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
      <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
@@ -32,11 +41,11 @@
     <div class="live-overview-section-head"><h3 id="liveOverviewActivityHeading">Recent enrollment requests</h3><span class="live-muted">Latest 5</span></div>
     <div id="liveOverviewRecent"></div>
    </section>
-   <section class="ed-box live-overview-records" aria-labelledby="liveOverviewRecordsHeading"><h3 id="liveOverviewRecordsHeading">Training records and renewals</h3><p>Verified completion records and renewal dates are not connected yet. No completion, expiration or compliance status can be determined from enrollment requests alone.</p></section>
+   
   </section>
   <section data-live-panel="training" id="live-panel-training" aria-labelledby="live-heading-training" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-training" tabindex="-1">Training matrix</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
-   <p class="live-muted">Review enrollment and access activity across all three training modes. Access is not proof of training completion.</p>
+   <p class="live-muted">Review course access and verified platform training progress separately. Missing records do not establish whether an employee has started training.</p>
    <div class="ed-box live-matrix-panel">
     <form id="liveTrainingFilters" class="ed-fields live-matrix-filters">
      <label>Search employee<input name="search" type="search" maxlength="160" placeholder="Name or email"></label>
@@ -44,6 +53,7 @@
      <label>Location<select name="location"><option value="">All locations</option></select></label>
      <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option></select></label>
      <label>Access status<select name="access"><option value="">All statuses</option><option value="granted">Access granted</option><option value="unissued">Access not issued</option><option value="revoked">Access revoked</option><option value="no_request">No enrollment request</option></select></label>
+     <label>Training progress<select name="learning"><option value="">All progress states</option><option value="completed">Course completed</option><option value="started">Started · no completion recorded</option><option value="unknown">No verified progress</option></select></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveTrainingClear" type="button">Clear filters</button></div>
     </form>
     <p id="liveTrainingStatus" role="status"></p>
