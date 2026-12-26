@@ -513,6 +513,9 @@ with sync_playwright() as w:
         email_field=p.locator("#liveEnrollment input[name=email]")
         department_field=p.locator("#liveEnrollment input[name=department]")
         options=p.locator("#liveSuggestions [role=option]")
+        # Empty live regions remain in the accessibility tree, even before
+        # announcing new suggestion results. They do not occupy layout space.
+        assert p.locator(".live-suggestion-area").evaluate("(el)=>getComputedStyle(el).display!=='none' && getComputedStyle(el).position==='absolute'")
         suggest_calls=[]
         delayed_suggestions=[]
         fixture_contacts=[
@@ -612,6 +615,7 @@ with sync_playwright() as w:
         p.locator("#liveEnrollment button[type=submit]").click()
         p.wait_for_selector("#liveEnrollmentReview:visible")
         assert not p.locator("#liveContactResolution").is_visible()
+        assert p.locator("#liveEnrollmentStatus").evaluate("(el)=>getComputedStyle(el).display!=='none'")
         assert "will be reused" in p.locator("#liveEnrollmentMatch").inner_text()
         p.locator("#liveEnrollment input[name=email]").fill("new@example.invalid")
         assert not p.locator("#liveEnrollmentReview").is_visible()
