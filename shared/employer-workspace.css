@@ -147,3 +147,26 @@ html[data-contrast] .live-workspace :is(.live-matrix-link,.live-access-none,.liv
 @media(max-width:30rem){.live-workspace .live-record-metrics{grid-template-columns:1fr;gap:.35rem}.live-workspace .live-record-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:1rem}.live-workspace .live-record-metrics dd{margin:0}}
 html[data-contrast] .live-workspace .live-progress-status{color:var(--ink);background:white;border-color:var(--line)}
 @media(max-width:62rem){.live-workspace .live-matrix-table tr.live-matrix-row td>.live-progress-status{grid-column:2;margin-top:0}}
+/* Renewal planning: reuse the same workspace surfaces and status treatments. */
+.live-workspace .live-renewal-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:.85rem 0}
+.live-workspace .live-renewal-metrics>div{min-width:0;padding:.65rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.live-workspace .live-renewal-metrics dt{color:var(--muted);font-weight:650;font-size:.9rem}
+.live-workspace .live-renewal-metrics dd{font-variant-numeric:tabular-nums;margin:.3rem 0 0;font-size:1.65rem;font-weight:750;color:var(--ink)}
+.live-workspace .live-renewal-panel h4{margin:0;font-size:1rem;color:var(--ink)}
+.live-workspace .live-renewal-list{list-style:none;margin:.25rem 0;padding:0}
+.live-workspace .live-renewal-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.5rem 1rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.live-workspace .live-renewal-person{display:grid;gap:.2rem;overflow-wrap:anywhere}
+.live-workspace .live-renewal-status{display:block;width:fit-content;max-width:100%;padding:.23rem .45rem;border:1px solid var(--line);border-radius:5px;font-size:.82rem;font-weight:650;line-height:1.3}
+.live-workspace .live-renewal-past{background:#fae8e8;color:#922b2b;border-color:#e1baba}
+.live-workspace .live-renewal-today{background:#fff1d5;color:#805000;border-color:#efd6a6}
+.live-workspace .live-renewal-future{background:#e2f3e8;color:#195c38;border-color:#c1e1cb}
+.live-workspace .live-renewal-review{background:#f1f5f9;color:#475e76;border-color:#dce5ef}
+.live-workspace .live-renewal-summary{display:grid;gap:.25rem;margin:.35rem 0 0;min-width:0}
+.live-workspace .live-renewal-date{display:grid;gap:.1rem;font-size:.82rem;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.live-workspace .live-renewal-date time{font-weight:650;color:var(--ink)}
+.live-workspace .live-renewal-detail{flex:0 0 100%;min-width:0;overflow-wrap:anywhere}
+.live-workspace .live-renewal-detail p{margin:.35rem 0}
+@media(max-width:62rem){.live-workspace .live-matrix-table tr.live-matrix-row td>.live-renewal-summary{grid-column:2;margin-top:0}}
+@media(max-width:48rem){.live-workspace .live-renewal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:30rem){.live-workspace .live-renewal-row{grid-template-columns:minmax(0,1fr);gap:.25rem}.live-workspace .live-renewal-row .live-renewal-summary{margin:0}}
+html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);background:white;border-color:var(--line)}

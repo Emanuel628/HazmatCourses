@@ -30,7 +30,12 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
         overview_fixture = {
             "contacts": 1, "totals": {"requests": 7, "granted": 3, "unissued": 3, "revoked": 1},
-            "training": {"started": 1, "completed": 1, "unknown": 5},
+            "training": {"started": 1, "completed": 4, "unknown": 2},
+            "renewals": {"asOf":"2026-12-26","past":1,"today":1,"future":1,"review":1,"next":[
+                {"employee":"Jordan Fixture","course":"ground","state":"past","dueOn":"2026-12-24","daysRemaining":-2},
+                {"employee":"Casey Sample-With-A-Long-Hyphenated-Name","course":"ground","state":"today","dueOn":"2026-12-26","daysRemaining":0},
+                {"employee":"Alex Sample","course":"ground","state":"future","dueOn":"2029-12-25","daysRemaining":1095},
+            ]},
             "courses": [
                 {"course": "ground", "requests": 4, "granted": 2, "unissued": 2, "revoked": 0},
                 {"course": "air", "requests": 2, "granted": 1, "unissued": 0, "revoked": 1},
@@ -52,9 +57,15 @@ with sync_playwright() as w:
         assert p.locator("#liveOverviewGranted").inner_text() == "3"
         assert p.locator("#liveOverviewUnissued").inner_text() == "3"
         assert p.locator("#liveOverviewRevoked").inner_text() == "1"
-        assert p.locator("#liveOverviewCompleted").inner_text() == "1"
+        assert p.locator("#liveOverviewCompleted").inner_text() == "4"
         assert p.locator("#liveOverviewStarted").inner_text() == "1"
-        assert p.locator("#liveOverviewUnknown").inner_text() == "5"
+        assert p.locator("#liveOverviewUnknown").inner_text() == "2"
+        for state in ("Past","Today","Future","Review"):
+            assert p.locator("#liveOverviewRenewal"+state).inner_text() == "1"
+        assert p.locator("#liveOverviewRenewalRows .live-renewal-status").all_text_contents() == ["Planning date passed","Planning date today","Future planning date"]
+        assert p.locator("#liveOverviewRenewalRows time").first.get_attribute("datetime") == "2026-12-24"
+        assert p.get_by_text("2 days past date",exact=True).is_visible()
+        assert p.get_by_text("1,095 days remaining",exact=True).is_visible()
         assert p.locator("#liveOverviewCourses .live-course-row").count() == 3
         assert p.locator("#liveOverviewCourses progress").first.evaluate("(el)=>({value:el.value,max:el.max})") == {"value": 2, "max": 4}
         assert p.locator("#liveOverviewRecent .live-access-status").all_text_contents() == ["Access granted", "Access revoked", "Access not issued", "Access not issued", "Access granted"]
@@ -73,6 +84,9 @@ with sync_playwright() as w:
         assert p.locator("#liveOverviewCompleted").inner_text() == "—"
         assert p.locator("#liveOverviewStarted").inner_text() == "—"
         assert p.locator("#liveOverviewUnknown").inner_text() == "—"
+        for state in ("Past","Today","Future","Review"):
+            assert p.locator("#liveOverviewRenewal"+state).inner_text() == "—"
+        assert p.locator("#liveOverviewRenewalRows .live-renewal-row").count() == 0
         assert p.locator("#liveOverviewRecent .live-recent-row").count() == 0
         p.unroute("**/api/employer/overview")
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=overview_fixture))
@@ -81,8 +95,8 @@ with sync_playwright() as w:
         # Training matrix fixtures distinguish identical names with different
         # email addresses, and retain a request-only identity and a blank email.
         matrix_fixture = [
-            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z","progress":{"startedAt":"2026-12-25T16:00:00Z","completedAt":"2026-12-25T18:00:00Z","revision":"fixture-2026","correct":9,"total":10}},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z","progress":None}},"otherRequests":0},
-            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":None,"revision":"fixture-2026","correct":None,"total":None}}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z","progress":{"startedAt":"2026-12-25T16:00:00Z","completedAt":"2026-12-25T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"future","dueOn":"2029-12-25","daysRemaining":1095}},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z","progress":None,"renewal":None}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"air":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":"2026-12-23T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"review","dueOn":None,"daysRemaining":None}},"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":None,"revision":"fixture-2026","correct":None,"total":None},"renewal":None}},"otherRequests":0},
             {"first":"Morgan","last":"Example-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None,"inDirectory":True,"courses":{},"otherRequests":0},
         ]
         matrix_calls = []
@@ -94,29 +108,40 @@ with sync_playwright() as w:
             if search == "page":
                 rows = [{**matrix_fixture[2], "first": "Page " + str(i+1), "last": "Fixture"} for i in range(27)]
             course, access, learning = params.get("course",""), params.get("access",""), params.get("learning","")
+            renewal, through = params.get("renewal",""), params.get("through","")
             def matches(row):
                 if search not in (row["first"]+" "+row["last"]+" "+(row["email"] or "")).lower(): return False
                 if any(params.get(key) and row[key] != params[key] for key in ("department","location")): return False
                 courses = [entry for key, entry in row["courses"].items() if not course or key == course]
-                if access == "no_request": return not learning and not courses
+                if access == "no_request": return not learning and not renewal and not through and not courses
                 def progress_state(entry):
                     progress = entry.get("progress")
                     return "completed" if progress and progress["completedAt"] else "started" if progress else "unknown"
-                if course or access or learning:
-                    return any((not access or entry["access"] == access) and (not learning or progress_state(entry) == learning) for entry in courses)
+                if course or access or learning or renewal or through:
+                    return any((not access or entry["access"] == access) and (not learning or progress_state(entry) == learning)
+                               and (not renewal or (entry.get("renewal") and entry["renewal"]["state"] == renewal))
+                               and (not through or (entry.get("renewal") and entry["renewal"]["dueOn"] and entry["renewal"]["dueOn"] <= through))
+                               for entry in courses)
                 return True
             rows = [row for row in rows if matches(row)]
             offset, limit = int(params.get("offset",0)), int(params.get("limit",25))
             route.fulfill(json={"total":len(rows),"employees":rows[offset:offset+limit]})
         p.route("**/api/employer/training-matrix?*", matrix_response)
-        p.get_by_role("link",name="View training matrix").press("Enter")
-        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        assert p.get_by_role("link",name="View training matrix").get_attribute("href") == "#employer-live-training"
+        p.get_by_role("link",name="Review renewal dates").press("Enter")
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–2 of 2 entries'")
+        assert matrix_calls[-1]["learning"] == "completed"
+        assert p.locator("#liveTrainingFilters [name=learning]").input_value() == "completed"
         assert p.locator("#live-heading-training").evaluate("(el)=>document.activeElement===el")
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         assert p.locator("#liveTrainingRows .live-matrix-row").count() == 3
         assert p.locator("#liveTrainingRows .live-matrix-source").all_text_contents() == ["Request-only identity"]
         assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued","No request"]
         assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-progress-status").all_text_contents() == ["Course completed","No verified progress"]
-        assert p.locator("#liveTrainingRows .live-matrix-row").nth(1).locator(".live-progress-status").all_text_contents() == ["Started · no completion recorded"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").nth(1).locator(".live-progress-status").all_text_contents() == ["Course completed","Started · no completion recorded"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-renewal-status").all_text_contents() == ["Future planning date"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").nth(1).locator(".live-renewal-status").all_text_contents() == ["Employer review needed"]
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         issues=p.evaluate("async()=> (await axe.run('#live-panel-training')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues, (width, issues)
@@ -125,7 +150,9 @@ with sync_playwright() as w:
         activity.press("Enter")
         expanded=p.locator(".live-matrix-detail:visible")
         assert expanded.count() == 1
-        assert expanded.locator("time").count() == 4
+        assert expanded.locator("time").count() == 5
+        assert expanded.locator(".live-renewal-date time").get_attribute("datetime") == "2029-12-25"
+        assert expanded.get_by_role("link",name="View DOT / 49 CFR course").get_attribute("href") == "/courses/ground"
         assert expanded.get_by_text("Final assessment: 9 / 10 (90%)",exact=True).is_visible()
         assert expanded.get_by_text("Curriculum revision: fixture-2026",exact=True).is_visible()
         assert expanded.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued"]
@@ -153,6 +180,23 @@ with sync_playwright() as w:
         filters.get_by_role("button",name="Apply filters").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
         assert p.locator("#liveTrainingRows .live-matrix-source").all_text_contents() == ["Request-only identity"]
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        filters.locator("[name=renewal]").select_option("future")
+        filters.locator("[name=through]").fill("2029-12-25")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
+        assert matrix_calls[-1]["renewal"] == "future" and matrix_calls[-1]["through"] == "2029-12-25"
+        filters.locator("[name=through]").fill("2029-12-24")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.get_by_text("No matching employee contacts or enrollment requests.",exact=True).wait_for(state="visible")
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        filters.locator("[name=renewal]").select_option("review")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
+        assert p.locator("#liveTrainingRows .live-matrix-row").count() == 1
+        assert p.locator("#liveTrainingRows .live-matrix-row .live-renewal-status").all_text_contents() == ["Employer review needed"]
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=search]").fill("Page")
@@ -366,7 +410,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))
         p.unroute("**/api/employer/overview")
         empty_overview = {"contacts": 0, "totals": {"requests": 0, "granted": 0, "unissued": 0, "revoked": 0},
-                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "training": {"started": 0, "completed": 0, "unknown": 0}, "recent": []}
+                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "training": {"started": 0, "completed": 0, "unknown": 0}, "renewals":{"asOf":"2026-12-26","past":0,"today":0,"future":0,"review":0,"next":[]}, "recent": []}
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=empty_overview))
         # A hash-only navigation retains the authenticated workspace and cached totals.
         # Reload to initialize the workspace against the new empty fixture.
@@ -376,6 +420,9 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '0'")
         assert p.locator("#liveOverviewCourses progress").count() == 0
         assert p.locator("#liveOverviewCompleted").inner_text() == "0"
+        for state in ("Past","Today","Future","Review"):
+            assert p.locator("#liveOverviewRenewal"+state).inner_text() == "0"
+        assert p.get_by_text("No verified completions with planning dates yet.",exact=True).is_visible()
         assert p.locator("#liveOverviewStarted").inner_text() == "0"
         assert p.locator("#liveOverviewUnknown").inner_text() == "0"
         assert p.get_by_text("No enrollment requests yet. Use Assign training to prepare a request.", exact=True).is_visible()
