@@ -23,7 +23,11 @@ const liveEmployer=(()=>{
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
-  if(!response.ok)throw Object.assign(Error('Request failed'),{status:response.status});
+  if(!response.ok){
+   const error=await response.json().catch(()=>null);
+   if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
+   throw Object.assign(Error('Request failed'),{status:response.status,code:error?.error});
+  }
   const result=await response.json();if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');return result;
  }
  function failure(error){
@@ -317,7 +321,7 @@ const liveEmployer=(()=>{
    try{await list();}catch(error){if(error.status===401)failure(error);else status('Enrollment request prepared, but the directory could not be refreshed. Reopen the workspace to refresh it.');}
   }catch(error){
    if(pendingEnrollment===current){
-    if(error.status===409){invalidateEnrollment();status('The matching contact changed. Review the enrollment again before submitting.');enrollment.querySelector('button[type=submit]').focus();}
+    if(error.status===409){invalidateEnrollment();status(error.code==='ENROLLMENT_CONFLICT'?'An enrollment request already exists for this employee and course. No new request was created.':'The matching contact or request changed. Review the enrollment again before submitting.');enrollment.querySelector('button[type=submit]').focus();}
     else {confirmEnrollment.disabled=false;throw error;}
    }else throw error;
   }

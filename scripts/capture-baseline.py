@@ -130,7 +130,12 @@ with sync_playwright() as w:
                 route.fulfill(json={"exact": None, "matches": []})
         requests = []
         def prepare_enrollment(route):
-            requests.append(route.request.post_data_json)
+            data = route.request.post_data_json
+            duplicate = any(all(previous[key] == data[key] for key in ("first", "last", "email", "course")) and previous["requestKey"] != data["requestKey"] for previous in requests)
+            requests.append(data)
+            if duplicate:
+                route.fulfill(status=409, json={"error": "ENROLLMENT_CONFLICT"})
+                return
             route.fulfill(json={"id": "fixture-enrollment", "paymentRequired": True})
         p.route("**/api/employer/contacts/enrollment-match", enrollment_match)
         p.route("**/api/employer/enrollment", prepare_enrollment)
@@ -176,6 +181,15 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveEnrollmentReview", state="hidden")
         p.wait_for_selector("#liveEmployerRows table", state="attached")
         assert requests[-1]["resolution"] == {"action":"skip"}
+        p.locator("#liveEnrollment input[name=first]").fill("Jamie")
+        p.locator("#liveEnrollment input[name=last]").fill("Example")
+        p.locator("#liveEnrollment input[name=email]").fill("jamie@example.invalid")
+        p.locator("#liveEnrollment button[type=submit]").click()
+        p.wait_for_selector("#liveContactResolution:visible")
+        p.locator("#liveEnrollmentResolution").select_option("save")
+        p.locator("#liveEnrollmentConfirm").click()
+        p.get_by_text("An enrollment request already exists for this employee and course. No new request was created.", exact=True).wait_for(state="visible")
+        assert not p.locator("#liveEnrollmentReview").is_visible()
         p.click(".live-nav [data-live-view=settings]")
         p.wait_for_selector("#liveDepartment:visible")
         assert p.locator(".live-nav [data-live-view=settings]").get_attribute("aria-current") == "page"

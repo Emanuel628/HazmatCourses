@@ -109,14 +109,22 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const request=await service.requestEnrollment(tokens[0],input);
    assert.deepEqual(await service.requestEnrollment(tokens[0],input),request);
    assert.equal((await service.enrollmentMatch(tokens[0],{first:input.first,last:input.last,email:input.email})).matches.length,0);
-   const save={...input,requestKey:randomUUID(),department:'Safety',resolution:{action:'save'}};
+   // A fresh key does not authorize a second request for the same learner/course.
+   // The save attempted in the rejected transaction must also be rolled back.
+   await assert.rejects(service.requestEnrollment(tokens[0],{...input,requestKey:randomUUID(),department:'Safety',resolution:{action:'save'}}),{code:'ENROLLMENT_CONFLICT'});
+   assert.equal((await service.enrollmentMatch(tokens[0],{first:input.first,last:input.last,email:input.email})).matches.length,0);
+   const save={...input,first:'Saved',email:'saved@example.com',requestKey:randomUUID(),department:'Safety',resolution:{action:'save'}};
    const savedRequest=await service.requestEnrollment(tokens[0],save);
    assert.deepEqual(await service.requestEnrollment(tokens[0],save),savedRequest);
-   const saved=(await service.enrollmentMatch(tokens[0],{first:' service ',last:'FIXTURE',email:'LEARNER@example.com'})).exact;
+   const saved=(await service.enrollmentMatch(tokens[0],{first:' saved ',last:'FIXTURE',email:'SAVED@example.com'})).exact;
    assert.ok(saved);assert.equal(saved.department,'Safety');
-   assert.equal((await service.enrollmentMatch(tokens[1],{first:input.first,last:input.last,email:input.email})).exact,null);
-   await service.requestEnrollment(tokens[0],{...input,requestKey:randomUUID(),department:'Do not overwrite',resolution:{action:'reuse',id:saved.id,version:saved.version}});
-   assert.equal((await service.enrollmentMatch(tokens[0],{first:input.first,last:input.last,email:input.email})).exact.department,'Safety');
+   assert.equal((await service.enrollmentMatch(tokens[1],{first:save.first,last:save.last,email:save.email})).exact,null);
+   const reusable=await service.create(tokens[0],{first:'Reusable',last:'Fixture',email:'reusable@example.com',department:'Safety'});
+   const reuse={...input,first:'Reusable',email:'reusable@example.com',requestKey:randomUUID(),department:'Do not overwrite',resolution:{action:'reuse',id:reusable.id,version:reusable.version}};
+   const reusedRequest=await service.requestEnrollment(tokens[0],reuse);
+   assert.deepEqual(await service.requestEnrollment(tokens[0],reuse),reusedRequest);
+   assert.equal((await service.enrollmentMatch(tokens[0],{first:reuse.first,last:reuse.last,email:reuse.email})).exact.department,'Safety');
+   await assert.rejects(service.requestEnrollment(tokens[0],{...reuse,requestKey:randomUUID()}),{code:'ENROLLMENT_CONFLICT'});
    await assert.rejects(service.requestEnrollment(tokens[0],{...save,requestKey:randomUUID()}),{code:'CONTACT_CONFLICT'});
    const newEmail={first:'Updated',last:'Fixture',email:'updated@example.com',department:'Warehouse',course:'ground',requestKey:randomUUID(),resolution:{action:'update',id:updated.id,version:updated.version}};
    assert.deepEqual((await service.enrollmentMatch(tokens[0],{first:newEmail.first,last:newEmail.last,email:newEmail.email})).matches.map(c=>c.id),[updated.id]);
@@ -126,7 +134,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const changed=(await service.enrollmentMatch(tokens[0],{first:newEmail.first,last:newEmail.last,email:newEmail.email})).exact;
    assert.equal(changed.id,updated.id);assert.equal(changed.location,'Training site');assert.equal(changed.department,'Warehouse');
    await assert.rejects(service.requestEnrollment(tokens[0],{...newEmail,requestKey:randomUUID(),email:'stale@example.com'}),{code:'CONTACT_CONFLICT'});
-   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:changed.id,version:changed.version},{id:saved.id,version:saved.version}]),{deleted:2});
+   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:changed.id,version:changed.version},{id:saved.id,version:saved.version},{id:reusable.id,version:reusable.version}]),{deleted:3});
    assert.deepEqual(await service.requestEnrollment(tokens[0],newEmail),newRequest);
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
