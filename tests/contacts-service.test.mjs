@@ -91,7 +91,7 @@ test('overview is an employer-scoped snapshot of requests and actual access gran
  const calls=[],recent=[{employee:'Example Learner',course:'ground',requestedAt:'2026-12-25T12:00:00Z',access:'granted'}];
  const client={async query(sql,params){calls.push([sql,params]);
   if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
-  if(sql.startsWith('WITH request_access'))return {rows:[{contacts:'4',courses:[{course:'ground',requests:3,granted:1,unissued:1,revoked:1}],recent}]};
+  if(sql.startsWith('WITH request_access'))return {rows:[{contacts:'4',courses:[{course:'ground',requests:3,granted:1,unissued:1,revoked:1}],training:{started:1,completed:1,unknown:1},recent}]};
   return {rows:[]};
  },release(){}};
  const service=contactService({connect:async()=>client});
@@ -100,7 +100,7 @@ test('overview is an employer-scoped snapshot of requests and actual access gran
   {course:'ground',requests:3,granted:1,unissued:1,revoked:1},
   {course:'air',requests:0,granted:0,unissued:0,revoked:0},
   {course:'sea',requests:0,granted:0,unissued:0,revoked:0}
- ],recent});
+ ],training:{started:1,completed:1,unknown:1},recent});
  const [sql,params]=calls.find(([s])=>s.startsWith('WITH request_access'));
  assert.deepEqual(params,['tenant']);
  assert.match(sql,/a\.employer_id=r\.employer_id AND a\.request_id=r\.id/);
@@ -114,7 +114,7 @@ test('overview is an employer-scoped snapshot of requests and actual access gran
 });
 
 test('training matrix uses bounded tenant-derived snapshot matching and validates filters',async()=>{
- const calls=[],employees=[{first:'Alex',last:'Sample',email:'alex@example.com',department:'Safety',location:'Site A',inDirectory:true,courses:{ground:{access:'granted',requestedAt:'2026-12-25T12:00:00Z'}},otherRequests:0}];
+ const calls=[],employees=[{first:'Alex',last:'Sample',email:'alex@example.com',department:'Safety',location:'Site A',inDirectory:true,courses:{ground:{access:'granted',requestedAt:'2026-12-25T12:00:00Z',progress:null}},otherRequests:0}];
  const client={async query(sql,params){calls.push([sql,params]);
   if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
   if(sql.startsWith('WITH request_rows'))return {rows:[{total:'1',employees}]};
@@ -123,15 +123,18 @@ test('training matrix uses bounded tenant-derived snapshot matching and validate
  const service=contactService({connect:async()=>client}),token='a'.repeat(64);
  assert.deepEqual(await service.trainingMatrix(token,{search:' Alex ',department:'Safety',location:'Site A',course:'ground',access:'granted',limit:25,offset:0}),{total:1,employees});
  const [sql,params]=calls.find(([s])=>s.startsWith('WITH request_rows'));
- assert.deepEqual(params,['tenant','Alex','Safety','Site A','ground','granted',25,0]);
+ assert.deepEqual(params,['tenant','Alex','Safety','Site A','ground','granted',25,0,'']);
  assert.match(sql,/a\.employer_id=r\.employer_id AND a\.request_id=r\.id/);
  assert.match(sql,/FROM employee_contacts WHERE employer_id=\$1/);
  assert.match(sql,/c\.first_key=s\.first_key AND c\.last_key=s\.last_key AND c\.email_key=s\.email_key/);
  assert.match(sql,/r\.first_key=p\.first_key AND r\.last_key=p\.last_key AND r\.email_key=p\.email_key/);
  assert.match(sql,/LIMIT \$7 OFFSET \$8/);
+ assert.match(sql,/t\.employer_id=a\.employer_id AND t\.entitlement_id=a\.id/);
+ await service.trainingMatrix(token,{course:'ground',learning:'completed'});
+ assert.deepEqual(calls.filter(([s])=>s.startsWith('WITH request_rows')).at(-1)[1],['tenant','',null,null,'ground','',25,0,'completed']);
  assert.doesNotMatch(sql,/payment_reference|token_hash/);
  assert.equal(calls.some(([s])=>s.includes('pg_advisory_xact_lock')),false);
- for(const input of [{course:'invalid'},{access:'completed'},{limit:51},{offset:-1},{search:'a\nb'}])await assert.rejects(service.trainingMatrix(token,input),/INVALID_FILTER|INVALID_CONTACT/);
+ for(const input of [{course:'invalid'},{access:'completed'},{learning:'invalid'},{limit:51},{offset:-1},{search:'a\nb'}])await assert.rejects(service.trainingMatrix(token,input),/INVALID_FILTER|INVALID_CONTACT/);
  await assert.rejects(service.trainingMatrix('invalid'),/UNAUTHENTICATED/);
 });
 

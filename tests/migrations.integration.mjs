@@ -13,10 +13,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),8);
+  assert.equal(await migrate(client),9);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,8);
+  assert.equal(rows.length,9);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -104,6 +104,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(emptyOverview.contacts,1);
    assert.deepEqual(emptyOverview.totals,{requests:0,granted:0,unissued:0,revoked:0});
    assert.deepEqual(emptyOverview.recent,[]);
+   assert.deepEqual(emptyOverview.training,{started:0,completed:0,unknown:0});
    // Synthetic access fixtures under the restricted role; no payment or delivery services.
    const insertRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Overview',$4,$5) RETURNING id",[tenant,randomUUID(),name,name.toLowerCase()+'@example.com',course])).rows[0].id;
    await client.query('BEGIN');
@@ -118,7 +119,32 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
    await insertRequest(b.id,'OtherTenant','ground');
    await client.query('COMMIT');
+   // A trusted, privileged fixture writer supplies evidence. Runtime can never
+   // manufacture starts or graded completion records, even for its own tenant.
+   await client.query('RESET ROLE');
+   const {rows:[groundGrant]}=await client.query("UPDATE course_entitlements SET claimed_account_id=$3 WHERE employer_id=$1 AND request_id=$2 RETURNING id",[a.id,groundRequest,newAccount.id]);
+   const {rows:[seaGrant]}=await client.query("UPDATE course_entitlements SET claimed_account_id=$3 WHERE employer_id=$1 AND request_id=$2 RETURNING id",[a.id,seaRequest,unverified.id]);
+   const insertEvidence=(tenant,grant,learner,correct,total,completed)=>client.query(
+    "INSERT INTO platform_training_records(employer_id,entitlement_id,learner_account_id,curriculum_revision,evidence_reference,started_at,completed_at,assessment_correct,assessment_total) VALUES($1,$2,$3,'fixture-revision','fixture-evidence',now()-interval '2 hours',CASE WHEN $6::boolean THEN now()-interval '1 hour' END,$4,$5)",
+    [tenant,grant,learner,correct,total,completed]);
+   await assert.rejects(insertEvidence(a.id,groundGrant.id,newAccount.id,7,10,true),{code:'23514'});
+   await assert.rejects(insertEvidence(a.id,groundGrant.id,unverified.id,8,10,true),{code:'23503'});
+   await assert.rejects(insertEvidence(b.id,groundGrant.id,newAccount.id,8,10,true),{code:'23503'});
+   await insertEvidence(a.id,groundGrant.id,newAccount.id,8,10,true);
+   await assert.rejects(insertEvidence(a.id,groundGrant.id,newAccount.id,9,10,true),{code:'23505'});
+   await insertEvidence(a.id,seaGrant.id,unverified.id,null,null,false);
+   await client.query('SET ROLE hazmat_runtime');
+   assert.equal((await client.query('SELECT * FROM platform_training_records')).rowCount,0);
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   assert.equal((await client.query('SELECT * FROM platform_training_records')).rowCount,2);
+   await client.query('COMMIT');
+   await assert.rejects(client.query('UPDATE platform_training_records SET assessment_correct=10'),{code:'42501'});
+   await assert.rejects(client.query('DELETE FROM platform_training_records'),{code:'42501'});
+   await assert.rejects(insertEvidence(a.id,groundGrant.id,newAccount.id,8,10,true),{code:'42501'});
    const overviewA=await service.overview(tokens[0]),overviewB=await service.overview(tokens[1]);
+   assert.deepEqual(overviewA.training,{started:1,completed:1,unknown:1});
+   assert.deepEqual(overviewB.training,{started:0,completed:0,unknown:1});
    assert.equal(overviewA.contacts,1);
    assert.deepEqual(overviewA.totals,{requests:3,granted:1,unissued:1,revoked:1});
    assert.deepEqual(overviewA.courses,[
@@ -141,6 +167,16 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const actual=matrix.employees.find(row=>row.email==='ground@example.com');
    assert.equal(actual.inDirectory,true);assert.equal(actual.department,'Safety');assert.equal(actual.location,'Site A');
    assert.deepEqual(Object.keys(actual.courses),['ground']);assert.equal(actual.courses.ground.access,'granted');
+   assert.equal(actual.courses.ground.progress.correct,8);
+   assert.equal(actual.courses.ground.progress.total,10);
+   assert.ok(actual.courses.ground.progress.completedAt);
+   assert.equal(actual.courses.ground.progress.revision,'fixture-revision');
+   assert.deepEqual(Object.keys(actual.courses.ground.progress).sort(),['completedAt','correct','revision','startedAt','total']);
+   assert.equal((await service.trainingMatrix(tokens[0],{learning:'completed'})).total,1);
+   assert.equal((await service.trainingMatrix(tokens[0],{learning:'started',access:'revoked',course:'sea'})).total,1);
+   assert.equal((await service.trainingMatrix(tokens[0],{learning:'completed',course:'sea'})).total,0);
+   assert.equal((await service.trainingMatrix(tokens[0],{learning:'unknown',course:'air'})).employees[0].courses.air.progress,null);
+   assert.equal((await service.trainingMatrix(tokens[1],{learning:'completed'})).total,0);
    assert.deepEqual(matrix.employees.find(row=>row.email==='different@example.com').courses,{});
    assert.deepEqual(matrix.employees.find(row=>row.email===null).courses,{});
    assert.equal((await service.trainingMatrix(tokens[0],{department:'Safety',location:'Site A',course:'ground',access:'granted'})).total,1);
@@ -156,6 +192,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const preserved=await service.trainingMatrix(tokens[0],{course:'ground',access:'granted'});
    assert.equal(preserved.total,1);assert.equal(preserved.employees[0].inDirectory,false);
    assert.equal(preserved.employees[0].email,'ground@example.com');
+   assert.equal(preserved.employees[0].courses.ground.progress.correct,8);
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:sameName.id,version:sameName.version},{id:noEmail.id,version:noEmail.version}]),{deleted:2});
    const contact=await service.create(tokens[0],{first:'Service',last:'Fixture'});
    await assert.rejects(service.update(tokens[1],contact.id,contact.version,{first:'Other',last:'Tenant'}),{code:'CONTACT_CONFLICT'});
