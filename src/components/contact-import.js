@@ -163,3 +163,61 @@ const contactImportParser=(()=>{
  }
  return Object.freeze({parseText,parseFile});
 })();
+
+// Only explicit, exact header aliases are suggested. No fuzzy or positional guesses.
+const contactImportMapping=(()=>{
+ const keys=Object.freeze(['first','last','email','department']);
+ const aliases=Object.freeze({
+  first:['firstname','givenname','forename','employeefirstname','employeegivenname','legalfirstname','first'],
+  last:['lastname','surname','familyname','employeelastname','employeesurname','employeefamilyname','legallastname','last'],
+  email:['email','emailaddress','workemail','workemailaddress','businessemail','businessemailaddress','employeeemail','employeeemailaddress','mailaddress'],
+  department:['department','dept','departmentname','deptname','employeedepartment','organizationaldepartment'],
+  full:['fullname','employeename','employeefullname','name','legalfullname','employeelegalname']
+ });
+ const labels={first:'First name',last:'Last name',email:'Email',department:'Department',full:'Full name'};
+ const normalizeHeader=value=>value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const cleanName=value=>value.trim().replace(/\s+/gu,' ');
+ function suggest(headers){
+  const normalized=headers.map(normalizeHeader),columns={},ambiguous=[];
+  for(const key of [...keys,'full']){
+   const matches=normalized.flatMap((header,index)=>aliases[key].includes(header)?[String(index)]:[]);
+   columns[key]=matches.length===1?matches[0]:'';
+   if(matches.length>1)ambiguous.push(labels[key]);
+  }
+  // A single full-name suggestion is useful when distinct names are not both available.
+  // The employer must still select the source format and review each derived name.
+  return {columns,ambiguous,mode:columns.first!==''&&columns.last!==''?'separate':columns.full!==''?'full':'separate'};
+ }
+ function splitName(value,style){
+  const raw=cleanName(value);
+  if(style==='first-last'){
+   const parts=raw.split(' ');
+   // Do not guess at compound names, titles, suffixes, or comma-delimited ordering.
+   const title=/^(?:mr|mrs|ms|miss|dr|prof|rev|sir)\.?$/i,suffix=/^(?:jr|sr|II|III|IV|V)\.?$/i;
+   if(parts.length===2&&parts.every(Boolean)&&!raw.includes(',')&&!title.test(parts[0])&&!suffix.test(parts[1]))return {first:parts[0],last:parts[1],manual:false};
+  }
+  if(style==='last-comma-first'){
+   const parts=raw.split(',').map(cleanName);
+   if(parts.length===2&&parts.every(Boolean))return {first:parts[1],last:parts[0],manual:false};
+  }
+  return {first:'',last:'',manual:true};
+ }
+ function project(rows,mapping){
+  const {mode,style}=mapping;
+  if(!['separate','full'].includes(mode))throw Error('Choose how names are stored in your spreadsheet.');
+  if(mode==='full'&&!['first-last','last-comma-first','manual'].includes(style))throw Error('Choose the full-name format before previewing.');
+  const required=mode==='full'?['full']:['first','last'],fields=[...required,'email','department'];
+  const width=rows[0]?.length||0;
+  if(required.some(key=>mapping[key]===''))throw Error(mode==='full'?'Map a full-name column.':'Map both first and last name columns.');
+  const used=fields.map(key=>mapping[key]).filter(value=>value!=='');
+  if(used.some(value=>typeof value!=='string'||!/^\d+$/.test(value)||String(Number(value))!==value||Number(value)>=width))throw Error('Choose valid source columns.');
+  if(new Set(used).size!==used.length)throw Error('Use a different source column for each mapped field.');
+  return rows.slice(1).map(row=>{
+   const cell=key=>mapping[key]===''?'':row[Number(mapping[key])];
+   const originalName=mode==='full'?cell('full'):'';
+   const name=mode==='full'?splitName(originalName,style):{first:cleanName(cell('first')),last:cleanName(cell('last')),manual:false};
+   return {contact:{first:name.first,last:name.last,email:cell('email').trim(),department:cell('department').trim()},originalName,reviewName:mode==='full',manualName:name.manual};
+  });
+ }
+ return Object.freeze({suggest,project});
+})();

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import vm from 'node:vm';
 
-const parser=vm.runInNewContext(readFileSync(new URL('../src/components/contact-import.js',import.meta.url),'utf8')+'\ncontactImportParser',{TextEncoder,TextDecoder,Blob,DecompressionStream});
+const {parser,mapping}=vm.runInNewContext(readFileSync(new URL('../src/components/contact-import.js',import.meta.url),'utf8')+'\n({parser:contactImportParser,mapping:contactImportMapping})',{TextEncoder,TextDecoder,Blob,DecompressionStream});
 const plain=x=>JSON.parse(JSON.stringify(x));
 
 test('quoted CSV, CRLF, BOM, escaped quotes and trailing optional fields',()=>{
@@ -36,4 +36,36 @@ test('file allowlist, early size rejection, text encoding and fixed TSV delimite
  assert.deepEqual(plain(await parser.parseFile(new File([utf16],'EXPORT.TSV'))),[['First name','Last name'],['Zoë','García']]);
  await assert.rejects(parser.parseFile(new File([Uint8Array.of(0xff,0xff)],'invalid.csv')),/Unable to read/);
  await assert.rejects(parser.parseFile(new File(['not a workbook'],'invalid.xlsx')),/malformed Excel/);
+});
+
+test('recognizes exact common aliases without guessing duplicate or unrelated headers',()=>{
+ const result=mapping.suggest([' Employee First Name ','EMPLOYEE SURNAME','E-mail Address','Dept. Name','Employee ID','Home address']);
+ assert.deepEqual(plain(result),{columns:{first:'0',last:'1',email:'2',department:'3',full:''},ambiguous:[],mode:'separate'});
+ const ambiguous=mapping.suggest(['First Name','Given Name','Employee Name','Work Email','Business Email','Location','Department Code']);
+ assert.deepEqual(plain(ambiguous),{columns:{first:'',last:'',email:'',department:'',full:'2'},ambiguous:['First name','Email'],mode:'full'});
+ assert.equal(mapping.suggest(['First name','Last name','Name']).mode,'separate');
+ assert.equal(mapping.suggest(['Full name','Employee name']).columns.full,'');
+});
+test('separate name projection requires distinct in-range columns and retains only four fields',()=>{
+ const rows=[['First','Last','Work email','Dept','Employee ID','Location'],[" Anne  Marie "," O’Neil-Smith "," anne@example.invalid "," Safety ","PRIVATE-ID","PRIVATE-LOCATION"]];
+ const choice={mode:'separate',first:'0',last:'1',email:'2',department:'3'};
+ const [result]=mapping.project(rows,choice);
+ assert.deepEqual(plain(result.contact),{first:'Anne Marie',last:'O’Neil-Smith',email:'anne@example.invalid',department:'Safety'});
+ assert.equal(result.reviewName,false);
+ assert.deepEqual(plain(mapping.project(rows,{...choice,email:'',department:''})[0].contact),{first:'Anne Marie',last:'O’Neil-Smith',email:'',department:''});
+ for(const override of [{last:'0'},{email:'1'},{first:''},{department:'6'},{first:'01'},{first:'-1'}])assert.throws(()=>mapping.project(rows,{...choice,...override}),/map|column/i);
+});
+test('full name conversion requires explicit format, leaves ambiguous names for manual review',()=>{
+ const rows=[['Full name','Email','Private'],['Zoë García','zoe@example.invalid','SECRET'],['Ana María de la Cruz','','SECRET'],['Prince','','SECRET'],['Dr. Smith','','SECRET'],['John Jr.','','SECRET'],['Smith, Jane','','SECRET'],['','','SECRET']];
+ const choice={mode:'full',full:'0',email:'1',department:''};
+ assert.throws(()=>mapping.project(rows,choice),/format/);
+ const result=mapping.project(rows,{...choice,style:'first-last'});
+ assert.deepEqual(plain(result[0]),{contact:{first:'Zoë',last:'García',email:'zoe@example.invalid',department:''},originalName:'Zoë García',reviewName:true,manualName:false});
+ for(const item of result.slice(1)){assert.equal(item.contact.first,'');assert.equal(item.contact.last,'');assert.equal(item.manualName,true);assert.equal(item.reviewName,true);}
+ const comma=mapping.project([rows[0],['de la Cruz, Ana María','','SECRET'],['Smith, Jane, Jr.','','SECRET']],{...choice,style:'last-comma-first'});
+ assert.deepEqual(plain(comma[0].contact),{first:'Ana María',last:'de la Cruz',email:'',department:''});
+ assert.equal(comma[1].manualName,true);
+ assert.equal(mapping.project(rows,{...choice,style:'manual'})[0].manualName,true);
+ assert.throws(()=>mapping.project(rows,{...choice,style:'manual',email:'0'}),/different source column/);
+ assert.ok(result.every(row=>!JSON.stringify(row.contact).includes('SECRET')));
 });

@@ -431,6 +431,97 @@ with sync_playwright() as w:
         issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 4B: template, exact aliases, explicit ambiguous mapping and full-name review.
+        with p.expect_download() as template_event:
+            p.locator("#liveImportTemplate").click()
+        template=template_event.value
+        assert template.suggested_filename == "employee-import-template.csv"
+        assert Path(template.path()).read_bytes() == b"First name,Last name,Email,Department\r\n"
+        paste_input.fill("Employee First Name,Given Name,Employee Surname,Work E-mail,Dept. Name,Employee ID\nAlex,Alexander,Example,alex@example.invalid,Warehouse,PRIVATE-ID")
+        read_button.click()
+        expect(mapping).to_be_visible()
+        assert mapping.locator("[name=first]").input_value() == ""
+        assert mapping.locator("[name=last]").input_value() == "2"
+        assert mapping.locator("[name=email]").input_value() == "3"
+        assert mapping.locator("[name=department]").input_value() == "4"
+        expect(p.locator("#liveImportMappingHint")).to_contain_text("Multiple possible matches for First name")
+        mapping.locator("[name=first]").select_option("1")
+        mapping.locator("[name=email]").select_option("1")
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        expect(import_status).to_contain_text("different source column")
+        assert not p.locator("#liveImportConfirm").is_visible()
+        mapping.locator("[name=email]").select_option("")
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        preview=p.locator("#liveImportPreview")
+        assert preview.locator("[data-import-field=first]").input_value() == "Alexander"
+        assert preview.locator("[data-import-field=email]").input_value() == ""
+        assert "PRIVATE-ID" not in preview.inner_text()
+        mapping.locator("[name=first]").select_option("0")
+        assert not p.locator("#liveImportConfirm").is_visible()
+        assert not import_posts
+        paste_input.fill("Employee Full Name\tE-mail address\tDept\tEmployee ID\tLocation\nZoë García\tzoe@example.invalid\tWarehouse\tPRIVATE-ID-1\tPRIVATE-LOCATION\nAna María de la Cruz\t\tSafety\tPRIVATE-ID-2\tPRIVATE-LOCATION\nGarcía, Luis\t\tSafety\tPRIVATE-ID-3\tPRIVATE-LOCATION")
+        read_button.click()
+        expect(mapping).to_be_visible()
+        assert mapping.locator("[name=nameMode]").input_value() == "full"
+        assert mapping.locator("[name=full]").input_value() == "0"
+        assert not mapping.locator("[name=first]").is_visible()
+        assert mapping.locator("[name=nameStyle]").input_value() == ""
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        expect(import_status).to_contain_text("Choose the full-name format")
+        mapping.locator("[name=nameStyle]").select_option("first-last")
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        expect(preview).to_be_visible()
+        groups=preview.locator("fieldset")
+        assert groups.count() == 3
+        first, ambiguous, comma = groups.nth(0),groups.nth(1),groups.nth(2)
+        assert first.locator("[data-import-field=first]").input_value() == "Zoë"
+        assert first.locator("[data-import-field=last]").input_value() == "García"
+        assert not first.locator("[name=include]").is_checked()
+        expect(ambiguous).to_contain_text("Ana María de la Cruz")
+        assert not ambiguous.locator("[data-import-field=first]").input_value()
+        assert ambiguous.locator("[name=include]").is_disabled()
+        assert comma.locator("[name=include]").is_disabled()
+        assert "PRIVATE-ID" not in preview.inner_text()
+        assert "PRIVATE-LOCATION" not in preview.inner_text()
+        capture("employer-import-full-name-review")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        first.locator("[name=include]").check()
+        first.locator("[data-import-field=first]").fill("Zoë Marie")
+        assert not first.locator("[name=include]").is_checked()
+        ambiguous.locator("[data-import-field=first]").fill("Ana María")
+        ambiguous.locator("[data-import-field=last]").fill("de la Cruz")
+        assert ambiguous.locator("[name=include]").is_enabled()
+        ambiguous.locator("[name=include]").check()
+        mapping.locator("[name=nameStyle]").select_option("last-comma-first")
+        assert not p.locator("#liveImportConfirm").is_visible()
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        assert comma.locator("[data-import-field=first]").input_value() == "Luis"
+        assert comma.locator("[data-import-field=last]").input_value() == "García"
+        assert not comma.locator("[name=include]").is_checked()
+        assert not import_posts
+        mapping.locator("[name=nameStyle]").select_option("manual")
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        assert comma.locator("[name=include]").is_disabled()
+        assert not comma.locator("[data-import-field=first]").input_value()
+        comma.locator("[data-import-field=first]").fill("Luis")
+        comma.locator("[data-import-field=last]").fill("García")
+        comma.locator("[name=include]").check()
+        # No request before explicit confirmation; mock success and assert the precise allowlist.
+        p.unroute("**/api/employer/contacts/import")
+        def confirmed_import(route):
+            import_posts.append(route.request.post_data_json)
+            route.fulfill(json={"added":1,"duplicates":0})
+        p.route("**/api/employer/contacts/import",confirmed_import)
+        p.get_by_role("button",name="Import selected contacts").click()
+        expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 0 duplicates skipped.")
+        assert import_posts == [{"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":False,"allowNewDepartments":False}}]
+        assert not mapping.is_visible()
+        import_posts.clear()
+        p.unroute("**/api/employer/contacts/import")
+        p.route("**/api/employer/contacts/import",unexpected_import)
         paste_input.fill('First name,Last name\n"Unclosed,Sample')
         assert not mapping.is_visible()
         read_button.click()

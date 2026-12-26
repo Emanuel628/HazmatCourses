@@ -207,3 +207,15 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-bulk-save input[type=checkbox]{width:1.15rem;height:1.15rem;min-height:0;flex:none;margin:.15rem 0 0}
 .live-workspace .live-bulk-actions{flex-wrap:wrap;gap:.75rem}
 @media(max-width:48rem){.live-workspace .live-bulk-row{grid-template-columns:minmax(0,1fr);gap:.6rem}}
+
+/* Employee import mapping and explicit full-name review. */
+.live-workspace .live-import-mapping{margin:1.25rem 0;min-width:0}
+.live-workspace .live-import-mapping>label{display:flex;flex-direction:column;gap:.4rem;font-weight:600;font-size:.9rem;max-width:28rem}
+.live-workspace .live-import-mapping .ed-fields{align-items:start}
+.live-workspace #liveImportPreview{display:grid;gap:1rem;margin:1rem 0}
+.live-workspace #liveImportPreview fieldset{min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:1rem;border:1px solid #dce5ef;border-radius:8px}
+.live-workspace #liveImportPreview legend{font-weight:700;padding-inline:.35rem}
+.live-workspace #liveImportPreview .ed-fields{margin:.75rem 0}
+.live-workspace .live-import-original{overflow-wrap:anywhere;margin:.25rem 0}
+.live-workspace .live-import-include{display:flex;gap:.5rem;align-items:center;min-height:44px}
+.live-workspace #liveImportConfirm>label{display:block;margin:.6rem 0}

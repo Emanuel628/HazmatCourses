@@ -545,7 +545,20 @@ const liveEmployer=(()=>{
  const keys=['first','last','email','department'];
  let sourceRows=[],previewRows=[],importVersion=0;
  const importStatus=message=>{get('liveImportStatus').textContent=message;};
- function clearImportMapping(){sourceRows=[];previewRows=[];mapForm.reset();confirmForm.reset();mapForm.hidden=confirmForm.hidden=true;get('liveImportFields').replaceChildren();get('liveImportPreview').replaceChildren();}
+ function clearImportPreview(){previewRows=[];confirmForm.reset();confirmForm.hidden=true;get('liveImportPreview').replaceChildren();get('liveImportReviewHint').textContent='';}
+ function clearImportMapping(){sourceRows=[];clearImportPreview();mapForm.reset();mapForm.hidden=true;get('liveImportFields').replaceChildren();get('liveImportMappingHint').textContent='';}
+ get('liveImportTemplate').onclick=()=>{
+  const url=URL.createObjectURL(new Blob(['First name,Last name,Email,Department\r\n'],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='employee-import-template.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ function updateImportNameMode(){
+  const full=mapForm.elements.nameMode.value==='full';
+  for(const key of ['first','last','full','nameStyle']){
+   const control=mapForm.elements[key];control.disabled=full?['first','last'].includes(key):['full','nameStyle'].includes(key);
+   control.closest('label').hidden=control.disabled;
+  }
+ }
+ mapForm.onchange=()=>{importVersion++;clearImportPreview();updateImportNameMode();importStatus('Mapping changed. Preview the mapped contacts again.');};
  function resetImport(){importVersion++;clearImportMapping();importForm.reset();get('liveImportRead').disabled=false;importStatus('');}
  function sourceChanged(){importVersion++;clearImportMapping();get('liveImportRead').disabled=false;importStatus('');}
  importForm.elements.file.addEventListener('change',sourceChanged);
@@ -563,27 +576,54 @@ const liveEmployer=(()=>{
   catch(error){if(current()){importStatus(error.message);get('liveImportRead').disabled=false;}return;}
   if(!current())return;
   importForm.reset();get('liveImportRead').disabled=false;sourceRows=rows;
-  const aliases=[['firstname','givenname','forename'],['lastname','surname','familyname'],['email','emailaddress','workemail'],['department','dept','departmentname']];
-  get('liveImportFields').replaceChildren(...keys.map((key,i)=>{
-   const label=document.createElement('label'),select=document.createElement('select');label.textContent=['First name','Last name','Email','Department'][i];select.name=key;select.required=i<2;
-   select.add(new Option('Not mapped',''));rows[0].forEach((h,j)=>select.add(new Option(h?h.slice(0,120):'Column '+(j+1),String(j))));
-   const match=rows[0].findIndex(h=>aliases[i].includes(h.toLowerCase().replace(/[^a-z]/g,'')));if(match>=0)select.value=String(match);
+  const suggested=contactImportMapping.suggest(rows[0]);
+  const fields=[['first','First name'],['last','Last name'],['full','Full name'],['nameStyle','Full-name format'],['email','Email (optional)'],['department','Department (optional)']];
+  get('liveImportFields').replaceChildren(...fields.map(([key,title])=>{
+   const label=document.createElement('label'),select=document.createElement('select');label.textContent=title;select.name=key;
+   if(key==='nameStyle'){
+    select.add(new Option('Choose a format',''));select.add(new Option('First name Last name (two words)','first-last'));select.add(new Option('Last name, First name (comma separated)','last-comma-first'));select.add(new Option('Enter each name manually','manual'));
+   }else{
+    select.add(new Option('Not mapped',''));
+    rows[0].forEach((header,index)=>select.add(new Option('Column '+(index+1)+(header?' — '+header.slice(0,120):''),String(index))));
+    select.value=suggested.columns[key];
+   }
    label.append(select);return label;
-  }));mapForm.hidden=false;importStatus((rows.length-1)+' employee rows read locally. Map the four approved fields.');
+  }));
+  mapForm.elements.nameMode.value=suggested.mode;updateImportNameMode();
+  get('liveImportMappingHint').textContent=suggested.ambiguous.length?'Multiple possible matches for '+suggested.ambiguous.join(', ')+'. Choose the intended columns. Unmapped columns are not imported.':'Check the suggested columns. Unmapped columns are not imported.';
+  mapForm.hidden=false;importStatus((rows.length-1)+' employee rows read locally. Map the four approved fields.');
  };
- mapForm.onsubmit=e=>{e.preventDefault();const mapping=keys.map(k=>mapForm.elements[k].value),used=mapping.filter(x=>x!=='');
-  if(!mapping[0]||!mapping[1]||new Set(used).size!==used.length){status('Map distinct first and last name columns.');return;}
-  previewRows=sourceRows.slice(1).map(row=>Object.fromEntries(keys.map((k,i)=>[k,mapping[i]===''?'':row[Number(mapping[i])].trim()])));
-  get('liveImportPreview').replaceChildren(...previewRows.map((row,i)=>{
+ mapForm.onsubmit=e=>{e.preventDefault();clearImportPreview();
+  if(!sourceRows.length)return;
+  const mapping=Object.fromEntries([...keys,'full'].map(k=>[k,mapForm.elements[k].value]));
+  mapping.mode=mapForm.elements.nameMode.value;mapping.style=mapForm.elements.nameStyle.value;
+  let projected;
+  try{projected=contactImportMapping.project(sourceRows,mapping);}catch(error){importStatus(error.message);return;}
+  previewRows=projected.map(row=>row.contact);
+  get('liveImportReviewHint').textContent=mapping.mode==='full'?'Review the original full name and both resulting name fields for every selected contact. Correct ambiguous names before including them.':'Review the mapped fields and select the contacts to import.';
+  get('liveImportPreview').replaceChildren(...projected.map(({contact:row,originalName,reviewName,manualName},i)=>{
    const group=document.createElement('fieldset'),legend=document.createElement('legend'),check=document.createElement('input');check.type='checkbox';check.name='include';check.value=String(i);legend.textContent='Row '+(i+1);group.append(legend);
-   const label=document.createElement('label');label.append(check,' Include contact');group.append(label);
-   for(const k of keys){const l=document.createElement('label'),input=document.createElement('input');l.textContent=k;input.value=row[k];input.maxLength=k==='email'?254:80;input.oninput=()=>row[k]=input.value;l.append(input);group.append(l);}
-   return group;
-  }));confirmForm.hidden=false;status('Review and select contacts to import.');
+   if(reviewName){
+    const original=document.createElement('p');original.className='live-import-original';
+    original.textContent='Source full name: '+(originalName?originalName.slice(0,200)+(originalName.length>200?'… (truncated)':''):'(blank)');group.append(original);
+    if(manualName){const notice=document.createElement('p');notice.className='live-muted';notice.textContent='Enter first and last name manually; this source name cannot be split using the chosen format.';group.append(notice);}
+   }
+   const fields=document.createElement('div');fields.className='ed-fields';
+   const eligible=()=>Boolean(row.first.trim()&&row.last.trim());
+   function updateEligibility(){check.disabled=!eligible();if(check.disabled)check.checked=false;}
+   for(const [k,title] of [['first','First name'],['last','Last name'],['email','Email (optional)'],['department','Department (optional)']]){
+    const l=document.createElement('label'),input=document.createElement('input');l.textContent=title;input.value=row[k];input.maxLength=k==='email'?254:80;input.dataset.importField=k;
+    input.oninput=()=>{row[k]=input.value;if(k==='first'||k==='last'){if(reviewName)check.checked=false;updateEligibility();}};
+    l.append(input);fields.append(l);
+   }
+   group.append(fields);
+   const label=document.createElement('label');label.className='live-import-include';label.append(check,reviewName?' Confirm reviewed name and include contact':' Include contact');group.append(label);updateEligibility();return group;
+  }));confirmForm.hidden=false;importStatus('Review and select contacts to import.');
  };
  confirmForm.onsubmit=e=>{e.preventDefault();run(async()=>{
-  const items=[...confirmForm.querySelectorAll('[name=include]:checked')].map(c=>previewRows[Number(c.value)]);
-  if(!items.length){status('Select at least one contact.');return;}
+  const items=[...confirmForm.querySelectorAll('[name=include]:checked:not(:disabled)')].map(c=>previewRows[Number(c.value)]);
+  if(!items.length){importStatus('Select at least one contact with both names reviewed.');return;}
+  if(items.some(row=>!row?.first.trim()||!row?.last.trim())){importStatus('Complete first and last names for all selected contacts.');return;}
   const version=importVersion;
   const result=await request('contacts/import',{items,options:{allowSameNames:confirmForm.elements.allowSameNames.checked,allowNewDepartments:confirmForm.elements.allowNewDepartments.checked}});
   if(version===importVersion)resetImport();offset=0;await list();status(result.added+' added; '+result.duplicates+' duplicates skipped.');
