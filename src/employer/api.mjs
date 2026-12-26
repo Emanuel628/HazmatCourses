@@ -63,9 +63,9 @@ export async function employerApi(pool,origin){
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
    if(path==='/api/employer/overview'&&req.method==='GET')return send(res,200,await contacts.overview(token));
    if(path==='/api/employer/training-matrix'&&req.method==='GET'){
-    const params=url.searchParams,keys=['search','department','location','course','access','learning','limit','offset'];
+    const params=url.searchParams,keys=['search','department','location','course','access','learning','renewal','through','limit','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
-    return send(res,200,await contacts.trainingMatrix(token,{search:params.get('search')||'',department:params.get('department')||'',location:params.get('location')||'',course:params.get('course')||'',access:params.get('access')||'',learning:params.get('learning')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
+    return send(res,200,await contacts.trainingMatrix(token,{search:params.get('search')||'',department:params.get('department')||'',location:params.get('location')||'',course:params.get('course')||'',access:params.get('access')||'',learning:params.get('learning')||'',renewal:params.get('renewal')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
    }
    if(path==='/api/employer/contacts/departments'&&req.method==='GET')return send(res,200,await contacts.departments(token));
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));

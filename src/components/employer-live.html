@@ -22,6 +22,18 @@
     </dl>
     <p>Counts are enrollment requests for DOT, air and sea, not unique employees. Only verified platform records count; no record does not mean training has not started. Course completion is not employer certification or regulatory compliance.</p>
    </section>
+   <section class="ed-box live-overview-records live-renewal-panel" aria-labelledby="liveOverviewRenewalHeading">
+    <div class="live-overview-section-head"><h3 id="liveOverviewRenewalHeading">Renewal planning</h3><a id="liveOverviewRenewalLink" class="live-matrix-link" href="#employer-live-training">Review renewal dates</a></div>
+    <dl class="live-renewal-metrics">
+     <div><dt>Planning date passed</dt><dd id="liveOverviewRenewalPast">—</dd></div>
+     <div><dt>Planning date today</dt><dd id="liveOverviewRenewalToday">—</dd></div>
+     <div><dt>Future planning dates</dt><dd id="liveOverviewRenewalFuture">—</dd></div>
+     <div><dt>Employer review needed</dt><dd id="liveOverviewRenewalReview">—</dd></div>
+    </dl>
+    <div class="live-overview-section-head"><h4>Earliest planning dates</h4><span id="liveOverviewRenewalAsOf" class="live-muted"></span></div>
+    <div id="liveOverviewRenewalRows"></div>
+    <p>Counts are verified course completions. DOT dates use the three-year planning interval from the platform completion date (UTC), not a certification expiry. Air requires verified competency and previous validity records; sea requires an applicable refresher policy. Earlier employer training obligations may apply.</p>
+   </section>
    <div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
      <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
@@ -54,6 +66,8 @@
      <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option></select></label>
      <label>Access status<select name="access"><option value="">All statuses</option><option value="granted">Access granted</option><option value="unissued">Access not issued</option><option value="revoked">Access revoked</option><option value="no_request">No enrollment request</option></select></label>
      <label>Training progress<select name="learning"><option value="">All progress states</option><option value="completed">Course completed</option><option value="started">Started · no completion recorded</option><option value="unknown">No verified progress</option></select></label>
+     <label>Renewal planning<select name="renewal"><option value="">All renewal states</option><option value="past">Planning date passed</option><option value="today">Planning date today</option><option value="future">Future planning dates</option><option value="review">Employer review needed</option></select></label>
+     <label>Planning date through<input name="through" type="date" max="9999-12-31"></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveTrainingClear" type="button">Clear filters</button></div>
     </form>
     <p id="liveTrainingStatus" role="status"></p>

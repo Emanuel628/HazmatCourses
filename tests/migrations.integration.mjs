@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {accountService} from '../src/auth/accounts.mjs';
 import {contactService} from '../src/employer/contacts.mjs';
+import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
 import {Client} from 'pg';
 import {readFile} from 'node:fs/promises';
 import {migrate} from '../db/migrate.mjs';
@@ -22,6 +23,27 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await assert.rejects(migrate(client),/Migration history mismatch/);
   await client.query('UPDATE public.hazmat_schema_migrations SET checksum=$1 WHERE name=$2',[rows[0].checksum,rows[0].name]);
   assert.equal(await migrate(client),0);
+  // Run the actual shared SQL projection with a fixed test clock. The public
+  // service never accepts a caller-supplied as-of date.
+  const boundary=await client.query(`WITH fixtures(id,course_key,completed_at) AS (VALUES
+   (1,'ground','2024-02-27T23:59:59Z'::timestamptz),
+   (2,'ground','2024-02-29T01:30:00Z'::timestamptz),
+   (3,'ground','2024-02-29T23:30:00-02:00'::timestamptz),
+   (4,'air','2024-02-29T01:30:00Z'::timestamptz),
+   (5,'sea','2024-02-29T01:30:00Z'::timestamptz),
+   (6,'ground',NULL::timestamptz),(7,'other','2024-02-29T01:30:00Z'::timestamptz))
+   SELECT r.id,plan.due_on::text AS "dueOn",renewal.state,renewal.days_remaining AS "daysRemaining"
+   FROM fixtures r CROSS JOIN LATERAL (SELECT r.completed_at) t
+   ${renewalPlanningJoin.replace(renewalTodaySql,"DATE '2027-02-28'")} ORDER BY r.id`);
+  assert.deepEqual(boundary.rows,[
+   {id:1,dueOn:'2027-02-27',state:'past',daysRemaining:-1},
+   {id:2,dueOn:'2027-02-28',state:'today',daysRemaining:0},
+   {id:3,dueOn:'2027-03-01',state:'future',daysRemaining:1},
+   {id:4,dueOn:null,state:'review',daysRemaining:null},
+   {id:5,dueOn:null,state:'review',daysRemaining:null},
+   {id:6,dueOn:null,state:null,daysRemaining:null},
+   {id:7,dueOn:null,state:null,daysRemaining:null}
+  ]);
   await client.query('CREATE ROLE hazmat_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
   await client.query(await readFile(new URL('../db/runtime-grants.sql',import.meta.url),'utf8'));
   const {rows:[a,b]}=await client.query("INSERT INTO employers(name) VALUES('Tenant A'),('Tenant B') RETURNING id");
@@ -105,6 +127,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual(emptyOverview.totals,{requests:0,granted:0,unissued:0,revoked:0});
    assert.deepEqual(emptyOverview.recent,[]);
    assert.deepEqual(emptyOverview.training,{started:0,completed:0,unknown:0});
+   assert.deepEqual(emptyOverview.renewals,{asOf:emptyOverview.renewals.asOf,past:0,today:0,future:0,review:0,next:[]});
    // Synthetic access fixtures under the restricted role; no payment or delivery services.
    const insertRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Overview',$4,$5) RETURNING id",[tenant,randomUUID(),name,name.toLowerCase()+'@example.com',course])).rows[0].id;
    await client.query('BEGIN');
@@ -145,6 +168,9 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const overviewA=await service.overview(tokens[0]),overviewB=await service.overview(tokens[1]);
    assert.deepEqual(overviewA.training,{started:1,completed:1,unknown:1});
    assert.deepEqual(overviewB.training,{started:0,completed:0,unknown:1});
+   assert.equal(overviewA.renewals.future,1);assert.equal(overviewA.renewals.past,0);assert.equal(overviewA.renewals.review,0);
+   assert.equal(overviewA.renewals.next.length,1);assert.equal(overviewA.renewals.next[0].employee,'Ground Overview');
+   assert.deepEqual(overviewB.renewals,{asOf:overviewB.renewals.asOf,past:0,today:0,future:0,review:0,next:[]});
    assert.equal(overviewA.contacts,1);
    assert.deepEqual(overviewA.totals,{requests:3,granted:1,unissued:1,revoked:1});
    assert.deepEqual(overviewA.courses,[
@@ -170,6 +196,16 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(actual.courses.ground.progress.correct,8);
    assert.equal(actual.courses.ground.progress.total,10);
    assert.ok(actual.courses.ground.progress.completedAt);
+   const renewal=actual.courses.ground.renewal;
+   assert.equal(renewal.state,'future');
+   assert.equal(renewal.dueOn,overviewA.renewals.next[0].dueOn);
+   assert.equal(renewal.daysRemaining,(Date.parse(renewal.dueOn)-Date.parse(renewal.asOf))/86400000);
+   assert.equal((await service.trainingMatrix(tokens[0],{course:'ground',renewal:'future',through:renewal.dueOn})).total,1);
+   assert.equal((await service.trainingMatrix(tokens[0],{renewal:'future',through:'2000-01-01'})).total,0);
+   assert.equal((await service.trainingMatrix(tokens[1],{renewal:'future'})).total,0);
+   assert.equal((await service.trainingMatrix(tokens[0],{course:'sea',renewal:'review'})).total,0);
+   assert.equal((await service.trainingMatrix(tokens[0],{course:'air',access:'unissued'})).employees[0].courses.air.renewal,null);
+   await assert.rejects(service.trainingMatrix(tokens[0],{through:'2026-02-30'}),{code:'INVALID_FILTER'});
    assert.equal(actual.courses.ground.progress.revision,'fixture-revision');
    assert.deepEqual(Object.keys(actual.courses.ground.progress).sort(),['completedAt','correct','revision','startedAt','total']);
    assert.equal((await service.trainingMatrix(tokens[0],{learning:'completed'})).total,1);
@@ -193,6 +229,18 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(preserved.total,1);assert.equal(preserved.employees[0].inDirectory,false);
    assert.equal(preserved.employees[0].email,'ground@example.com');
    assert.equal(preserved.employees[0].courses.ground.progress.correct,8);
+   assert.equal(preserved.employees[0].courses.ground.renewal.dueOn,renewal.dueOn);
+   // Completed sea evidence on a revoked entitlement still needs policy review.
+   // Only the privileged fixture writer may record completion.
+   await client.query('RESET ROLE');
+   await client.query("UPDATE platform_training_records SET completed_at=started_at,assessment_correct=9,assessment_total=10 WHERE employer_id=$1 AND entitlement_id=$2",[a.id,seaGrant.id]);
+   await client.query('SET ROLE hazmat_runtime');
+   const seaReview=await service.trainingMatrix(tokens[0],{course:'sea',renewal:'review',access:'revoked'});
+   assert.equal(seaReview.total,1);
+   assert.deepEqual(seaReview.employees[0].courses.sea.renewal,{asOf:seaReview.employees[0].courses.sea.renewal.asOf,state:'review',dueOn:null,daysRemaining:null});
+   assert.equal((await service.trainingMatrix(tokens[0],{course:'sea',renewal:'review',through:'9999-12-31'})).total,0);
+   assert.equal((await service.overview(tokens[0])).renewals.review,1);
+   assert.equal((await service.overview(tokens[1])).renewals.review,0);
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:sameName.id,version:sameName.version},{id:noEmail.id,version:noEmail.version}]),{deleted:2});
    const contact=await service.create(tokens[0],{first:'Service',last:'Fixture'});
    await assert.rejects(service.update(tokens[1],contact.id,contact.version,{first:'Other',last:'Tenant'}),{code:'CONTACT_CONFLICT'});

@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {normalizeEmail} from '../auth/accounts.mjs';
+import {isCalendarDate,renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const fail=(code)=>Object.assign(new Error(code),{code});
 const fields=['first','last','email','department','location'];
@@ -54,10 +55,12 @@ export function contactService(pool){
     SELECT r.id,r.learner_first,r.learner_last,r.created_at,
      CASE WHEN r.course_key IN ('ground','air','sea') THEN r.course_key ELSE 'other' END AS course,
      CASE WHEN a.id IS NULL THEN 'unissued' WHEN a.revoked_at IS NOT NULL THEN 'revoked' ELSE 'granted' END AS access,
-     CASE WHEN t.completed_at IS NOT NULL THEN 'completed' WHEN t.started_at IS NOT NULL THEN 'started' ELSE 'unknown' END AS learning
+     CASE WHEN t.completed_at IS NOT NULL THEN 'completed' WHEN t.started_at IS NOT NULL THEN 'started' ELSE 'unknown' END AS learning,
+     plan.due_on,renewal.state AS renewal_state,renewal.days_remaining
     FROM enrollment_requests r LEFT JOIN course_entitlements a
      ON a.employer_id=r.employer_id AND a.request_id=r.id
     LEFT JOIN platform_training_records t ON t.employer_id=a.employer_id AND t.entitlement_id=a.id
+    ${renewalPlanningJoin}
     WHERE r.employer_id=$1
    ), course_counts AS (
     SELECT course,count(*) AS requests,count(*) FILTER (WHERE access='granted') AS granted,
@@ -65,12 +68,21 @@ export function contactService(pool){
     FROM request_access GROUP BY course
    ), recent AS (
     SELECT * FROM request_access ORDER BY created_at DESC,id DESC LIMIT 5
+   ), next_renewals AS (
+    SELECT * FROM request_access WHERE due_on IS NOT NULL ORDER BY due_on,id LIMIT 5
    )
    SELECT (SELECT count(*) FROM employee_contacts WHERE employer_id=$1) AS contacts,
     coalesce((SELECT jsonb_agg(to_jsonb(course_counts) ORDER BY course) FROM course_counts),'[]'::jsonb) AS courses,
     (SELECT jsonb_build_object('started',count(*) FILTER (WHERE learning='started'),
      'completed',count(*) FILTER (WHERE learning='completed'),'unknown',count(*) FILTER (WHERE learning='unknown'))
      FROM request_access WHERE course IN ('ground','air','sea')) AS training,
+    (SELECT jsonb_build_object('asOf',${renewalTodaySql},
+     'past',count(*) FILTER (WHERE renewal_state='past'),'today',count(*) FILTER (WHERE renewal_state='today'),
+     'future',count(*) FILTER (WHERE renewal_state='future'),'review',count(*) FILTER (WHERE renewal_state='review'),
+     'next',coalesce((SELECT jsonb_agg(jsonb_build_object('employee',learner_first||' '||learner_last,
+      'course',course,'dueOn',due_on,'state',renewal_state,'daysRemaining',days_remaining)
+      ORDER BY due_on,id) FROM next_renewals),'[]'::jsonb))
+     FROM request_access) AS renewals,
     coalesce((SELECT jsonb_agg(jsonb_build_object('employee',learner_first||' '||learner_last,
       'course',course,'requestedAt',created_at,'access',access) ORDER BY created_at DESC,id DESC) FROM recent),'[]'::jsonb) AS recent`,[e]);
    const row=result.rows[0],metrics=['requests','granted','unissued','revoked'];
@@ -85,14 +97,19 @@ export function contactService(pool){
    const training=row.training;
    if(!training||!['started','completed','unknown'].every(key=>Number.isSafeInteger(training[key])&&training[key]>=0)||
     training.started+training.completed+training.unknown!==courses.filter(c=>c.course!=='other').reduce((sum,c)=>sum+c.requests,0))throw Error('Invalid training counts');
-   return {contacts,totals,courses,training,recent:row.recent};
+   const renewals=row.renewals,states=['past','today','future','review'];
+   if(!renewals||!isCalendarDate(renewals.asOf)||!states.every(state=>Number.isSafeInteger(renewals[state])&&renewals[state]>=0)||
+    states.reduce((sum,state)=>sum+renewals[state],0)!==training.completed||!Array.isArray(renewals.next)||
+    renewals.next.length!==Math.min(5,renewals.past+renewals.today+renewals.future))throw Error('Invalid renewal counts');
+   return {contacts,totals,courses,training,renewals,recent:row.recent};
   },false);
  }
  // Only exact normalized name + email connects a request snapshot to a current
  // reusable contact. Never infer history from a name or an absent email.
- async function trainingMatrix(token,{search='',department='',location='',course='',access='',learning='',limit=25,offset=0}={}){
+ async function trainingMatrix(token,{search='',department='',location='',course='',access='',learning='',renewal='',through='',limit=25,offset=0}={}){
   if(!Number.isSafeInteger(limit)||limit<1||limit>50||!Number.isSafeInteger(offset)||offset<0||offset>100000||
-   !['','ground','air','sea'].includes(course)||!['','granted','unissued','revoked','no_request'].includes(access)||!['','started','completed','unknown'].includes(learning))throw fail('INVALID_FILTER');
+   !['','ground','air','sea'].includes(course)||!['','granted','unissued','revoked','no_request'].includes(access)||!['','started','completed','unknown'].includes(learning)||!['','past','today','future','review'].includes(renewal)||
+   (through!==''&&!isCalendarDate(through)))throw fail('INVALID_FILTER');
   const q=clean(search,160)||'',d=clean(department,80),l=clean(location,80);
   return scoped(token,async(c,e)=>{
    const result=await c.query(`WITH request_rows AS (
@@ -101,9 +118,13 @@ export function contactService(pool){
      CASE WHEN a.id IS NULL THEN 'unissued' WHEN a.revoked_at IS NOT NULL THEN 'revoked' ELSE 'granted' END AS access_state,
      CASE WHEN t.completed_at IS NOT NULL THEN 'completed' WHEN t.started_at IS NOT NULL THEN 'started' ELSE 'unknown' END AS learning_state,
      CASE WHEN t.started_at IS NOT NULL THEN jsonb_build_object('startedAt',t.started_at,'completedAt',t.completed_at,
-      'revision',t.curriculum_revision,'correct',t.assessment_correct,'total',t.assessment_total) ELSE NULL END AS progress
+      'revision',t.curriculum_revision,'correct',t.assessment_correct,'total',t.assessment_total) ELSE NULL END AS progress,
+     plan.due_on,renewal.state AS renewal_state,
+     CASE WHEN renewal.state IS NOT NULL THEN jsonb_build_object('asOf',plan.as_of,'dueOn',plan.due_on,
+      'state',renewal.state,'daysRemaining',renewal.days_remaining) ELSE NULL END AS renewal
     FROM enrollment_requests r LEFT JOIN course_entitlements a ON a.employer_id=r.employer_id AND a.request_id=r.id
     LEFT JOIN platform_training_records t ON t.employer_id=a.employer_id AND t.entitlement_id=a.id
+    ${renewalPlanningJoin}
     WHERE r.employer_id=$1
    ), current_contacts AS (
     SELECT id AS contact_id,first_name,last_name,email,department,location,
@@ -124,12 +145,13 @@ export function contactService(pool){
     SELECT p.* FROM people p
     WHERE ($2='' OR strpos(lower(p.first_name||' '||p.last_name||' '||coalesce(p.email,'')),lower($2))>0)
      AND ($3::text IS NULL OR p.department=$3) AND ($4::text IS NULL OR p.location=$4)
-     AND (($5='' AND $6='' AND $9='') OR ($6='no_request' AND $9='' AND NOT EXISTS (
+     AND (($5='' AND $6='' AND $9='' AND $10='' AND $11='') OR ($6='no_request' AND $9='' AND $10='' AND $11='' AND NOT EXISTS (
       SELECT 1 FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key AND ($5='' OR r.course=$5)
      )) OR ($6<>'no_request' AND EXISTS (
       SELECT 1 FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key
        AND ($5='' OR r.course=$5) AND ($6='' OR r.access_state=$6)
        AND ($9='' OR (r.course IN ('ground','air','sea') AND r.learning_state=$9))
+       AND ($10='' OR r.renewal_state=$10) AND ($11='' OR r.due_on<=nullif($11,'')::date)
      )))
    ), page AS (
     SELECT * FROM filtered ORDER BY last_key,first_key,email_key NULLS LAST,contact_id NULLS LAST LIMIT $7 OFFSET $8
@@ -140,11 +162,11 @@ export function contactService(pool){
      'inDirectory',p.in_directory,'courses',coalesce(a.courses,'{}'::jsonb),'otherRequests',a.other_requests
     ) ORDER BY p.last_key,p.first_key,p.email_key NULLS LAST,p.contact_id NULLS LAST)
     FROM page p CROSS JOIN LATERAL (
-     SELECT jsonb_object_agg(r.course,jsonb_build_object('access',r.access_state,'requestedAt',r.created_at,'progress',r.progress))
+     SELECT jsonb_object_agg(r.course,jsonb_build_object('access',r.access_state,'requestedAt',r.created_at,'progress',r.progress,'renewal',r.renewal))
       FILTER (WHERE r.course IN ('ground','air','sea')) AS courses,
       count(*) FILTER (WHERE r.course NOT IN ('ground','air','sea')) AS other_requests
      FROM request_rows r WHERE r.first_key=p.first_key AND r.last_key=p.last_key AND r.email_key=p.email_key
-    ) a),'[]'::jsonb) AS employees`,[e,q,d,l,course,access,limit,offset,learning]);
+    ) a),'[]'::jsonb) AS employees`,[e,q,d,l,course,access,limit,offset,learning,renewal,through]);
    const total=Number(result.rows[0].total),employees=result.rows[0].employees;
    if(!Number.isSafeInteger(total)||total<0||!Array.isArray(employees)||employees.length>limit)throw Error('Invalid matrix results');
    return {total,employees};
