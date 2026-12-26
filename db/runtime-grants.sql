@@ -18,7 +18,14 @@ GRANT SELECT ON external_training_records,external_training_withdrawals TO hazma
 GRANT INSERT (employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by) ON external_training_records TO hazmat_runtime;
 GRANT INSERT (employer_id,record_id,withdrawn_by) ON external_training_withdrawals TO hazmat_runtime;
 REVOKE ALL ON training_notification_outbox FROM hazmat_runtime;
-GRANT SELECT,INSERT,UPDATE ON training_notification_outbox TO hazmat_runtime;
+GRANT SELECT ON training_notification_outbox TO hazmat_runtime;
+GRANT INSERT (employer_id,entitlement_id,external_record_id,planning_date,encrypted_payload,recipient_contact_id) ON training_notification_outbox TO hazmat_runtime;
+GRANT UPDATE (encrypted_payload,attempts,next_attempt_at,lease_id,lease_until,sent_at,failed_at,stopped_reason,first_attempt_at) ON training_notification_outbox TO hazmat_runtime;
+REVOKE ALL ON renewal_notice_preferences FROM hazmat_runtime;
+GRANT SELECT ON renewal_notice_preferences TO hazmat_runtime;
+GRANT INSERT (employer_id,enabled,include_overdue,enabled_on,changed_by) ON renewal_notice_preferences TO hazmat_runtime;
+GRANT UPDATE (enabled,include_overdue,enabled_on,version,changed_by,changed_at,last_leased_at) ON renewal_notice_preferences TO hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.renewal_owner_verified() TO hazmat_runtime;
 GRANT SELECT,INSERT ON training_enrollments,enrollment_requests,payment_events TO hazmat_runtime;
 GRANT INSERT ON employer_audit_events TO hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE ON course_entitlements,course_access_tokens,delivery_outbox,payment_orders TO hazmat_runtime;

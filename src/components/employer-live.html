@@ -136,20 +136,28 @@
   <section data-live-panel="notices" id="live-panel-notices" aria-labelledby="live-heading-notices" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-notices" tabindex="-1">Renewal emails</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
    <p id="liveNoticeEnabled"></p>
+   <form id="liveNoticePreferences" class="ed-box live-notice-preferences" hidden>
+    <h3>Automatic renewal email preferences</h3>
+    <p>Send only fixed-wording reminders to current employee contacts whose recorded training identity matches. Reminders are planning notices, not expiration or certification decisions.</p>
+    <label><input type="checkbox" name="enabled"> Enable automatic renewal emails for this company</label>
+    <label><input type="checkbox" name="includeOverdue"> Include planning dates that already passed before enabling reminders</label>
+    <button type="submit">Save preferences</button>
+   </form>
+   <p id="liveNoticePreferenceStatus" role="status"></p>
    <dl class="live-renewal-metrics" aria-label="Renewal email summary">
     <div><dt>Waiting to send</dt><dd id="liveNoticeWaiting">—</dd></div>
-    <div><dt>Sent</dt><dd id="liveNoticeSent">—</dd></div>
-    <div><dt>Not sent</dt><dd id="liveNoticeStopped">—</dd></div>
+    <div><dt>Accepted by email service</dt><dd id="liveNoticeSent">—</dd></div>
+    <div><dt>Stopped</dt><dd id="liveNoticeStopped">—</dd></div>
    </dl>
    <div class="ed-box live-matrix-panel">
     <form id="liveNoticeFilters" class="ed-fields live-matrix-filters">
-     <label>Email status<select name="status"><option value="">All statuses</option><option value="waiting">Waiting to send</option><option value="sent">Sent</option><option value="stopped">Not sent</option></select></label>
+     <label>Email status<select name="status"><option value="">All statuses</option><option value="waiting">Waiting to send</option><option value="sent">Accepted by email service</option><option value="stopped">Stopped</option></select></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filter</button></div>
     </form>
     <p id="liveNoticeStatus" role="status"></p>
     <div id="liveNoticeRows"></div>
     <div id="liveNoticePagination" class="ed-line" hidden><button id="liveNoticePrevious" type="button">Previous</button><button id="liveNoticeNext" type="button">Next</button></div>
-    <p class="live-muted">Sent means the email service accepted the message, not that it was delivered or read. Records that are not yet due or have no email address are not listed.</p>
+    <p class="live-muted">Accepted means the email service accepted the message, not that it was delivered or read. Stopped includes notices withheld or whose acceptance could not be confirmed. Only queued notices appear here.</p>
    </div>
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>

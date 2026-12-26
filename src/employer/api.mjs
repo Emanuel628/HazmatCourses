@@ -4,6 +4,7 @@ import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from 
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
+import {renewalDeliveryConfigured} from './notice-preferences.mjs';
 const send=(res,status,data)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
 async function body(req){
  let size=0;const chunks=[];
@@ -17,7 +18,7 @@ export async function employerApi(pool,origin){
  const key=process.env.ACCOUNT_EMAIL_KEY;
  const queue=/^[a-f0-9]{64}$/i.test(key||'')?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  // Mirrors the server.mjs condition for starting the renewal notice worker.
- const noticesEnabled=Boolean(process.env.RENEWAL_NOTICES_ENABLED==='true'&&queue&&process.env.RESEND_API_KEY&&process.env.ACCOUNT_EMAIL_FROM);
+ const noticesConfigured=renewalDeliveryConfigured();
  const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
  return async(req,res)=>{
   try{
@@ -77,7 +78,8 @@ export async function employerApi(pool,origin){
    if(path==='/api/employer/renewal-notices'&&req.method==='GET'){
     const params=url.searchParams,keys=['status','limit','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
-    return send(res,200,{enabled:noticesEnabled,...await contacts.listNotices(token,{status:params.get('status')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)})});
+    const result=await contacts.listNotices(token,{status:params.get('status')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)});
+    return send(res,200,{enabled:noticesConfigured&&result.preferences.verified&&result.preferences.enabled,configured:noticesConfigured,...result});
    }
    if(path==='/api/employer/contacts/departments'&&req.method==='GET')return send(res,200,await contacts.departments(token));
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));
@@ -85,6 +87,7 @@ export async function employerApi(pool,origin){
    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
    const input=await body(req);
    const actions={
+    '/api/employer/renewal-notice-preferences':async()=>({configured:noticesConfigured,...await contacts.saveNoticePreferences(token,input,noticesConfigured)}),
     '/api/employer/external-records':()=>contacts.createExternal(token,input),
     '/api/employer/external-records/withdraw':()=>contacts.withdrawExternal(token,input),
     '/api/employer/contacts':()=>contacts.create(token,input),
@@ -102,9 +105,10 @@ export async function employerApi(pool,origin){
   }catch(error){
    const code=error.code;
    if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
+   if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
-   if(code==='23505'||['EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});

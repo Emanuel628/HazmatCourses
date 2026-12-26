@@ -3,6 +3,7 @@ import {normalizeEmail} from '../auth/accounts.mjs';
 import {isCalendarDate,renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
 import {externalTrainingService,externalOverviewSql} from './external-training.mjs';
 import {noticeStatusService} from './notice-status.mjs';
+import {noticePreferenceService} from './notice-preferences.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const fail=(code)=>Object.assign(new Error(code),{code});
 const fields=['first','last','email','department','location'];
@@ -309,7 +310,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment,...externalTrainingService(scoped),...noticeStatusService(scoped)});
+ return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment,...externalTrainingService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
 }
 
 

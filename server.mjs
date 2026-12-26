@@ -87,8 +87,9 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
       };
       const worker=accountEmailWorker({pool:employerPool,key:Buffer.from(key,'hex'),origin,send:sendEmail});
       emailTimer=setInterval(()=>worker.runOnce().catch(()=>console.error('Account email worker failed')),5000);emailTimer.unref();
-      // Opt-in: enabling sends a notice for every record that is already due.
-      if(process.env.RENEWAL_NOTICES_ENABLED==='true'){
+      // Both deployment availability and explicit tenant authorization are required.
+      const {renewalDeliveryConfigured}=await import('./src/employer/notice-preferences.mjs');
+      if(renewalDeliveryConfigured()){
         const {renewalNoticeWorker}=await import('./src/employer/notification-worker.mjs');
         const notices=renewalNoticeWorker({pool:employerPool,key:Buffer.from(key,'hex'),send:sendEmail});
         const run=()=>notices.runOnce().then(result=>{if(result.errors)console.error('Renewal notice worker failed for some employers');}).catch(()=>console.error('Renewal notice worker failed'));

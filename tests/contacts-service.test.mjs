@@ -199,3 +199,15 @@ test('external write binds exact version and actor, and retries do not duplicate
  await assert.rejects(service.listExternal(token,{contact:'not-a-uuid'}),{code:'INVALID_FILTER'});
  await assert.rejects(service.withdrawExternal(token,{id:externalFixture.id,confirm:false}),{code:'INVALID_EXTERNAL_RECORD'});
 });
+
+import {noticePreferenceInput,renewalDeliveryConfigured} from '../src/employer/notice-preferences.mjs';
+test('renewal notice authorization is explicit and deployment availability is not consent',()=>{
+ const env={EMPLOYER_BACKEND_ENABLED:'true',RENEWAL_NOTICES_ENABLED:'true',ACCOUNT_EMAIL_KEY:'a'.repeat(64),RESEND_API_KEY:'fixture',ACCOUNT_EMAIL_FROM:'fixture'};
+ assert.equal(renewalDeliveryConfigured(env),true);
+ for(const patch of [{RENEWAL_NOTICES_ENABLED:'false'},{EMPLOYER_BACKEND_ENABLED:'false'},{EMPLOYER_EMAIL_VERIFICATION_REQUIRED:'false'},{ACCOUNT_EMAIL_KEY:'invalid'},{RESEND_API_KEY:''},{ACCOUNT_EMAIL_FROM:''}])
+  assert.equal(renewalDeliveryConfigured({...env,...patch}),false);
+ const input={enabled:true,includeOverdue:false,version:'0'};
+ assert.deepEqual(noticePreferenceInput(input),input);
+ for(const bad of [{...input,employerId:'another'},{...input,enabled:'true'},{...input,includeOverdue:undefined},{...input,version:0},{...input,version:'01'},{...input,enabled:false,includeOverdue:true}])
+  assert.throws(()=>noticePreferenceInput(bad),/INVALID_NOTICE_PREFERENCE/);
+});

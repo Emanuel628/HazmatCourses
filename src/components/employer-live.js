@@ -367,12 +367,13 @@ const liveEmployer=(()=>{
  get('liveExternalClear').onclick=()=>{externalFilters.reset();externalContact=null;externalApplied=readExternalFilters();externalOffset=0;loadExternal();};
  get('liveExternalPrevious').onclick=()=>{externalOffset=Math.max(0,externalOffset-25);loadExternal();};
  get('liveExternalNext').onclick=()=>{externalOffset+=25;loadExternal();};
- const noticeFilters=get('liveNoticeFilters'),noticeNames={waiting:'Waiting to send',sent:'Sent',stopped:'Not sent'};
- const noticeReasons={delivery_failed:'Sending could not be confirmed after several attempts.',withdrawn:'The external record was withdrawn.',access_revoked:'Course access was revoked.',contact_changed:'The contact was deleted or their email changed.',superseded:'A later completion is on record.'};
- let noticeVersion=0,noticeOffset=0,noticeStatus='';
+ const noticeFilters=get('liveNoticeFilters'),noticeForm=get('liveNoticePreferences'),noticeNames={waiting:'Waiting to send',sent:'Accepted by email service',stopped:'Stopped'};
+ const noticeReasons={delivery_failed:'Sending could not be confirmed after several attempts.',withdrawn:'The external record was withdrawn.',access_revoked:'Course access was revoked.',contact_changed:'The contact was deleted or their name or email changed.',superseded:'Stopped under an earlier notice policy.',not_authorized:'Renewal email authorization was unavailable or withdrawn.',date_changed:'The planning date changed.',retry_window:'The safe retry window ended; acceptance could not be confirmed.'};
+ let noticeVersion=0,noticeOffset=0,noticeStatus='',noticePreference=null,noticeSaving=false;
  const noticesVisible=()=>active&&!get('live-panel-notices').hidden&&!directory.hidden;
  function clearNotices(){
   get('liveNoticeRows').replaceChildren();get('liveNoticePagination').hidden=true;get('liveNoticeEnabled').textContent='';
+  noticePreference=null;noticeSaving=false;noticeForm.reset();noticeForm.hidden=true;get('liveNoticePreferenceStatus').textContent='';
   for(const id of ['liveNoticeWaiting','liveNoticeSent','liveNoticeStopped'])get(id).textContent='—';
  }
  function resetNotices(){noticeVersion++;noticeOffset=0;noticeStatus='';noticeFilters.reset();clearNotices();get('liveNoticeStatus').textContent='';}
@@ -384,7 +385,13 @@ const liveEmployer=(()=>{
   const validCount=n=>Number.isSafeInteger(n)&&n>=0;
   const valid=n=>n&&typeof n.first==='string'&&typeof n.last==='string'&&trainingModes.includes(n.course)&&['platform','external'].includes(n.source)&&Object.hasOwn(noticeNames,n.status)&&calendarDate(n.planningDate)&&Number.isSafeInteger(n.attempts)&&typeof n.queuedAt==='string';
   if(!result||typeof result.enabled!=='boolean'||!validCount(result.total)||!result.counts||!Object.keys(noticeNames).every(key=>validCount(result.counts[key]))||!Array.isArray(result.notices)||result.notices.length>25||!result.notices.every(valid))throw Error('Invalid notice data');
-  get('liveNoticeEnabled').textContent=result.enabled?'Automatic renewal emails are on. An email is sent once a planning or review date is reached.':'Automatic renewal emails are off. No new renewal emails are being sent.';
+  const pref=result.preferences;
+  if(typeof result.configured!=='boolean'||!pref||typeof pref.verified!=='boolean'||typeof pref.enabled!=='boolean'||typeof pref.includeOverdue!=='boolean'||typeof pref.version!=='string'||!/^(0|[1-9][0-9]{0,17})$/.test(pref.version)||result.enabled!==(result.configured&&pref.verified&&pref.enabled))throw Error('Invalid notice preferences');
+  noticePreference={...pref,available:result.configured&&pref.verified};
+  get('liveNoticeEnabled').textContent=result.enabled?'Automatic renewal emails are on for this company.':'Automatic renewal emails are off for this company.'+(!result.configured?' Email delivery is not configured.':!pref.verified?' Verified account email ownership is required.':'');
+  noticeForm.elements.enabled.checked=pref.enabled;
+  noticeForm.elements.includeOverdue.checked=pref.includeOverdue;
+  noticeForm.hidden=false;updateNoticeForm();
   for(const [id,key] of [['liveNoticeWaiting','waiting'],['liveNoticeSent','sent'],['liveNoticeStopped','stopped']])get(id).textContent=overviewNumber.format(result.counts[key]);
   const list=overviewElement('ul','live-external-list');
   for(const notice of result.notices){
@@ -400,14 +407,41 @@ const liveEmployer=(()=>{
   get('liveNoticeStatus').textContent=result.total?overviewNumber.format(noticeOffset+1)+'–'+overviewNumber.format(noticeOffset+result.notices.length)+' of '+overviewNumber.format(result.total)+' emails':'No matching emails.';
   get('liveNoticePagination').hidden=result.total<=25;get('liveNoticePrevious').disabled=noticeOffset===0;get('liveNoticeNext').disabled=noticeOffset+25>=result.total;
  }
- async function loadNotices(){
-  if(!noticesVisible())return;
+ function updateNoticeForm(){
+  if(!noticePreference)return;
+  const enabled=noticeForm.elements.enabled,overdue=noticeForm.elements.includeOverdue;
+  enabled.disabled=noticeSaving||(!noticePreference.available&&!noticePreference.enabled);
+  if(!enabled.checked)overdue.checked=false;
+  overdue.disabled=noticeSaving||!enabled.checked||!noticePreference.available;
+  noticeForm.querySelector('button').disabled=noticeSaving||(!noticePreference.available&&enabled.checked)||(!noticePreference.available&&!noticePreference.enabled);
+ }
+ noticeForm.onchange=updateNoticeForm;
+ noticeForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(!noticePreference||noticeSaving||!noticesVisible())return;
+  const version=noticeVersion,enabled=noticeForm.elements.enabled.checked;
+  const data={enabled,includeOverdue:enabled&&noticeForm.elements.includeOverdue.checked,version:noticePreference.version};
+  if(enabled&&!noticePreference.available)return;
+  noticeSaving=true;updateNoticeForm();get('liveNoticePreferenceStatus').textContent='Saving preferences…';
+  let message;
+  try{
+   await request('renewal-notice-preferences',data);message='Renewal email preferences saved.';
+  }catch(error){
+   if(version!==noticeVersion||!noticesVisible())return;
+   if(error.status===401){failure(error);return;}
+   message=error.status===409?'Preferences changed. Review the latest preferences and try again.':error.status===403?'Email delivery or account verification is unavailable.':'Save not confirmed. Review the latest preferences before retrying.';
+  }
+  if(version!==noticeVersion||!noticesVisible())return;
+  await loadNotices(message);
+ };
+ async function loadNotices(message=''){
+  if(!noticesVisible()||noticeSaving&&!message)return;
   const version=++noticeVersion;clearNotices();get('liveNoticeStatus').textContent='Loading renewal emails…';
   try{
    const result=await request('renewal-notices?'+new URLSearchParams({status:noticeStatus,limit:'25',offset:String(noticeOffset)}));
    if(version!==noticeVersion||!noticesVisible())return;
    if(noticeOffset>0&&noticeOffset>=result.total){noticeOffset=Math.max(0,Math.floor((result.total-1)/25)*25);return loadNotices();}
-   renderNotices(result);
+   renderNotices(result);if(message)get('liveNoticePreferenceStatus').textContent=message;
   }catch(error){if(version===noticeVersion&&noticesVisible()){if(error.status===401)failure(error);else{clearNotices();get('liveNoticeStatus').textContent='Could not load renewal emails. Apply the filter to retry.';}}}
  }
  noticeFilters.onsubmit=event=>{event.preventDefault();noticeStatus=noticeFilters.elements.status.value;noticeOffset=0;loadNotices();};
