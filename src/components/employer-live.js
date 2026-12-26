@@ -8,7 +8,7 @@ const liveEmployer=(()=>{
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
  const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null;
- function focusView(name){if(name!=='assign')clearSuggestions();get('live-heading-'+name).focus();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){if(name!=='assign'){clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -23,7 +23,11 @@ const liveEmployer=(()=>{
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
-  if(!response.ok)throw Object.assign(Error('Request failed'),{status:response.status});
+  if(!response.ok){
+   const error=await response.json().catch(()=>null);
+   if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
+   throw Object.assign(Error('Request failed'),{status:response.status,code:error?.error});
+  }
   const result=await response.json();if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');return result;
  }
  function failure(error){
@@ -39,6 +43,7 @@ const liveEmployer=(()=>{
   const current=++generation;
   const choices=await request('contacts/departments');
   if(current!==generation||directory.hidden)return;
+  get('liveEnrollmentDepartments').replaceChildren(...choices.departments.map(value=>new Option(value,value)));
   for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
    const select=search.elements[key],previous=select.value;
    select.replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
@@ -238,12 +243,14 @@ const liveEmployer=(()=>{
  });};
 
  const enrollment=get('liveEnrollment'),suggestions=get('liveSuggestions'),review=get('liveEnrollmentReview');
- let suggestionTimer,suggestionVersion=0,pendingEnrollment=null;
+ const resolutionSelect=get('liveEnrollmentResolution'),confirmEnrollment=get('liveEnrollmentConfirm');
+ let suggestionTimer,suggestionVersion=0,enrollmentVersion=0,pendingEnrollment=null;
  function clearSuggestions(){clearTimeout(suggestionTimer);suggestionVersion++;suggestions.replaceChildren();get('liveSuggestionStatus').textContent='';}
- function resetEnrollment(){clearSuggestions();pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';enrollment.reset();}
- function invalidateEnrollment(){pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';}
+ function resetEnrollment(){clearSuggestions();invalidateEnrollment();enrollment.reset();get('liveEnrollmentDepartments').replaceChildren();}
+ function invalidateEnrollment(){enrollmentVersion++;pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';get('liveEnrollmentMatch').textContent='';get('liveContactResolution').hidden=true;resolutionSelect.replaceChildren();resolutionSelect.disabled=false;confirmEnrollment.disabled=true;}
+ const contactLabel=c=>c.first_name+' '+c.last_name+' — '+(c.email||'No email')+(c.department?' — '+c.department:'')+(c.location?' — '+c.location:'');
  for(const key of ['first','last'])enrollment.elements[key].oninput=()=>{
-  invalidateEnrollment();clearSuggestions();enrollment.elements.email.value='';
+  invalidateEnrollment();clearSuggestions();enrollment.elements.email.value='';enrollment.elements.department.value='';
   const first=enrollment.elements.first.value.trim(),last=enrollment.elements.last.value.trim(),version=suggestionVersion;
   if(!first&&!last)return;
   suggestionTimer=setTimeout(async()=>{
@@ -252,13 +259,14 @@ const liveEmployer=(()=>{
     if(version!==suggestionVersion||directory.hidden)return;
     get('liveSuggestionStatus').textContent=result.contacts.length?result.contacts.length+' matching contacts. Use Down Arrow to browse.':'No matching contacts. You can enter a new employee.';
     suggestions.replaceChildren(...result.contacts.map(c=>{
-     const button=document.createElement('button');button.type='button';button.textContent=c.first_name+' '+c.last_name+' — '+(c.email||'No email')+(c.department?' — '+c.department:'');
-     button.onclick=()=>{enrollment.elements.first.value=c.first_name;enrollment.elements.last.value=c.last_name;enrollment.elements.email.value=c.email||'';clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();};return button;
+     const button=document.createElement('button');button.type='button';button.textContent=contactLabel(c);
+     button.onclick=()=>{enrollment.elements.first.value=c.first_name;enrollment.elements.last.value=c.last_name;enrollment.elements.email.value=c.email||'';enrollment.elements.department.value=c.department||'';clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();};return button;
     }));
    }catch(error){if(version===suggestionVersion)failure(error);}
   },250);
  };
  enrollment.elements.email.oninput=invalidateEnrollment;
+ enrollment.elements.department.oninput=invalidateEnrollment;
  enrollment.elements.course.onchange=invalidateEnrollment;
  enrollment.onkeydown=e=>{
   const buttons=[...suggestions.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
@@ -267,19 +275,57 @@ const liveEmployer=(()=>{
   if(!buttons.length||(!nameField&&index<0))return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const next=index<0?(e.key==='ArrowDown'?0:buttons.length-1):(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();}
  };
+ resolutionSelect.onchange=()=>{confirmEnrollment.disabled=!resolutionSelect.value;};
  enrollment.onsubmit=e=>{e.preventDefault();clearSuggestions();
-  const data=Object.fromEntries(['first','last','email','course'].map(k=>[k,enrollment.elements[k].value.trim()]));
-  if(!data.first||!data.last||!data.email)return;
-  if(!pendingEnrollment||JSON.stringify(pendingEnrollment.data)!==JSON.stringify(data))pendingEnrollment={data,requestKey:crypto.randomUUID()};
-  get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+') — DOT / 49 CFR. Payment is required before access.';
-  review.hidden=false;get('liveReviewHeading').focus();
+  const data=Object.fromEntries(['first','last','email','department','course'].map(k=>[k,enrollment.elements[k].value.trim()]));
+  if(!data.first||!data.last||!data.email){status('Enter a first name, last name and email.');return;}
+  if(pendingEnrollment&&JSON.stringify(pendingEnrollment.data)===JSON.stringify(data)){get('liveReviewHeading').focus();return;}
+  invalidateEnrollment();const version=enrollmentVersion;
+  run(async()=>{
+   const result=await request('contacts/enrollment-match',{first:data.first,last:data.last,email:data.email});
+   if(version!==enrollmentVersion||directory.hidden)return;
+   const {exact,matches}=result;
+   pendingEnrollment={data,requestKey:crypto.randomUUID(),matches,exact,resolution:null};
+   get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+')'+(data.department?' — '+data.department:'')+' — DOT / 49 CFR. Payment is required before access.';
+   if(exact){
+    get('liveEnrollmentMatch').textContent='Matching contact found: '+contactLabel(exact)+'. This contact will be reused without changing its saved details.';
+    confirmEnrollment.disabled=false;
+   }else{
+    get('liveEnrollmentMatch').textContent=matches.length?'Contacts with the same name exist, but none has this email address. Choose how to proceed.':'No matching contact exists. Choose whether to save this employee.';
+    resolutionSelect.replaceChildren(new Option('Choose an option',''),new Option('Save as new contact','save'),new Option('Continue without saving','skip'),...matches.map((c,i)=>new Option('Update existing: '+contactLabel(c),'update:'+i)));
+    get('liveContactResolution').hidden=false;
+   }
+   status('');review.hidden=false;get('liveReviewHeading').focus();
+  });
  };
- get('liveEnrollmentConfirm').onclick=()=>run(async()=>{
+ confirmEnrollment.onclick=()=>run(async()=>{
   if(!pendingEnrollment)return;
   const current=pendingEnrollment;
-  const result=await request('enrollment',{...current.data,requestKey:current.requestKey});
-  if(result.paymentRequired!==true)throw Error('Unexpected enrollment state');
-  if(pendingEnrollment===current){resetEnrollment();status('Enrollment request prepared. No payment, course access or invitation has been issued.');}
+  if(!current.resolution){
+   if(current.exact)current.resolution={action:'reuse',id:current.exact.id,version:current.exact.version};
+   else if(['save','skip'].includes(resolutionSelect.value))current.resolution={action:resolutionSelect.value};
+   else if(resolutionSelect.value.startsWith('update:')){
+    const contact=current.matches[Number(resolutionSelect.value.slice(7))];
+    if(!contact)return;
+    current.resolution={action:'update',id:contact.id,version:contact.version};
+   }else return;
+  }
+  confirmEnrollment.disabled=true;resolutionSelect.disabled=true;
+  try{
+   const result=await request('enrollment',{...current.data,requestKey:current.requestKey,resolution:current.resolution});
+   if(result.paymentRequired!==true)throw Error('Unexpected enrollment state');
+   if(pendingEnrollment===current){
+    clearSuggestions();invalidateEnrollment();enrollment.reset();
+   }
+   status('Enrollment request prepared. No payment, course access or invitation has been issued.');
+   try{await list();}catch(error){if(error.status===401)failure(error);else status('Enrollment request prepared, but the directory could not be refreshed. Reopen the workspace to refresh it.');}
+  }catch(error){
+   if(pendingEnrollment===current){
+    if(error.status===409){invalidateEnrollment();status(error.code==='ENROLLMENT_CONFLICT'?'An enrollment request already exists for this employee and course. No new request was created.':'The matching contact or request changed. Review the enrollment again before submitting.');enrollment.querySelector('button[type=submit]').focus();}
+    else {confirmEnrollment.disabled=false;throw error;}
+   }else throw error;
+  }
  });
  return {open,hide};
 })();
+

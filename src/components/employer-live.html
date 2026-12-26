@@ -20,11 +20,20 @@
      <label>Last name<input name="last" required maxlength="80" autocomplete="off"></label>
      <div><p id="liveSuggestionStatus" role="status"></p><div id="liveSuggestions" role="group" aria-label="Matching contacts"></div></div>
      <label>Email<input name="email" type="email" required maxlength="254"></label>
+     <label>Department (optional)<input name="department" list="liveEnrollmentDepartments" maxlength="80" autocomplete="off"><datalist id="liveEnrollmentDepartments"></datalist></label>
     </div></fieldset>
     <fieldset class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label></div></fieldset>
     <button class="ed-primary" type="submit">Review enrollment</button>
    </form>
-   <section id="liveEnrollmentReview" class="ed-box" aria-labelledby="liveReviewHeading" hidden><h3 id="liveReviewHeading" tabindex="-1">3. Review enrollment</h3><p id="liveEnrollmentSummary"></p><button id="liveEnrollmentConfirm" class="ed-primary" type="button">Prepare enrollment request</button></section>
+   <section id="liveEnrollmentReview" class="ed-box" aria-labelledby="liveReviewHeading" hidden>
+    <h3 id="liveReviewHeading" tabindex="-1">3. Review enrollment</h3><p id="liveEnrollmentSummary"></p>
+    <p id="liveEnrollmentMatch"></p>
+    <div id="liveContactResolution" class="ed-fields" hidden>
+     <label>Employee directory<select id="liveEnrollmentResolution" required></select></label>
+     <p class="live-muted">Saving or updating affects only the reusable contact. Updating replaces its email and department (a blank department removes it). You can continue without saving.</p>
+    </div>
+    <button id="liveEnrollmentConfirm" class="ed-primary" type="button" disabled>Prepare enrollment request</button>
+   </section>
   </section>
   <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button><button type="button" id="liveOpenImport" aria-controls="liveImportDetails" aria-expanded="false">Import employees</button></div>
   <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list to get started.</p>

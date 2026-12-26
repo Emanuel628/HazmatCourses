@@ -118,6 +118,52 @@ with sync_playwright() as w:
         p.locator("#liveSuggestions button").press("Enter")
         assert p.locator("#liveEnrollment input[name=last]").input_value() == "Sample"
         assert p.locator("#liveEnrollment input[name=email]").input_value() == "alex@example.invalid"
+        assert p.locator("#liveEnrollment input[name=department]").input_value() == "Warehouse"
+        assert p.locator("#liveEnrollmentDepartments option").all_text_contents() == ["Safety", "Warehouse"]
+        enrollment_contact = {"id": "00000000-0000-4000-8000-000000000001", "version": "1", "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse"}
+        def enrollment_match(route):
+            data = route.request.post_data_json
+            if data["first"] == "Alex" and data["last"] == "Sample":
+                exact = data["email"] == enrollment_contact["email"]
+                route.fulfill(json={"exact": enrollment_contact if exact else None, "matches": [] if exact else [enrollment_contact]})
+            else:
+                route.fulfill(json={"exact": None, "matches": []})
+        requests = []
+        def prepare_enrollment(route):
+            data = route.request.post_data_json
+            duplicate = any(all(previous[key] == data[key] for key in ("first", "last", "email", "course")) and previous["requestKey"] != data["requestKey"] for previous in requests)
+            requests.append(data)
+            if duplicate:
+                route.fulfill(status=409, json={"error": "ENROLLMENT_CONFLICT"})
+                return
+            route.fulfill(json={"id": "fixture-enrollment", "paymentRequired": True})
+        p.route("**/api/employer/contacts/enrollment-match", enrollment_match)
+        p.route("**/api/employer/enrollment", prepare_enrollment)
+        p.locator("#liveEnrollment button[type=submit]").click()
+        p.wait_for_selector("#liveEnrollmentReview:visible")
+        assert not p.locator("#liveContactResolution").is_visible()
+        assert "will be reused" in p.locator("#liveEnrollmentMatch").inner_text()
+        p.locator("#liveEnrollment input[name=email]").fill("new@example.invalid")
+        assert not p.locator("#liveEnrollmentReview").is_visible()
+        p.locator("#liveEnrollment button[type=submit]").click()
+        p.wait_for_selector("#liveContactResolution:visible")
+        assert not p.locator("#liveEnrollmentConfirm").is_enabled()
+        assert "same name" in p.locator("#liveEnrollmentMatch").inner_text()
+        assert p.locator("#liveEnrollmentResolution option").all_text_contents() == ["Choose an option", "Save as new contact", "Continue without saving", "Update existing: Alex Sample — alex@example.invalid — Warehouse"]
+        capture("employer-contact-resolution")
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        p.locator("#liveEnrollmentResolution").select_option("update:0")
+        p.locator("#liveEnrollment input[name=department]").fill("Safety")
+        assert not p.locator("#liveEnrollmentReview").is_visible()
+        p.locator("#liveEnrollment button[type=submit]").click()
+        p.wait_for_selector("#liveContactResolution:visible")
+        assert not p.locator("#liveEnrollmentConfirm").is_enabled()
+        p.locator("#liveEnrollmentResolution").select_option("update:0")
+        p.locator("#liveEnrollmentConfirm").click()
+        p.wait_for_selector("#liveEnrollmentReview", state="hidden")
+        p.wait_for_selector("#liveEmployerRows table", state="attached")
+        assert requests[-1]["resolution"] == {"action":"update","id":enrollment_contact["id"],"version":"1"}
+        assert requests[-1]["department"] == "Safety"
         p.unroute("**/api/employer/contacts/suggest?*")
         p.route("**/api/employer/contacts/suggest?*", lambda request: request.fulfill(json={"contacts": []}))
         p.locator("#liveEnrollment input[name=first]").fill("Jamie")
@@ -127,7 +173,23 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveEnrollmentReview:visible")
         assert "jamie@example.invalid" in p.locator("#liveEnrollmentSummary").inner_text()
         assert p.locator("#liveReviewHeading").evaluate("(el)=>document.activeElement===el")
+        assert p.locator("#liveEnrollmentResolution option").all_text_contents() == ["Choose an option", "Save as new contact", "Continue without saving"]
+        assert not p.locator("#liveEnrollmentConfirm").is_enabled()
         capture("employer-assignment")
+        p.locator("#liveEnrollmentResolution").select_option("skip")
+        p.locator("#liveEnrollmentConfirm").click()
+        p.wait_for_selector("#liveEnrollmentReview", state="hidden")
+        p.wait_for_selector("#liveEmployerRows table", state="attached")
+        assert requests[-1]["resolution"] == {"action":"skip"}
+        p.locator("#liveEnrollment input[name=first]").fill("Jamie")
+        p.locator("#liveEnrollment input[name=last]").fill("Example")
+        p.locator("#liveEnrollment input[name=email]").fill("jamie@example.invalid")
+        p.locator("#liveEnrollment button[type=submit]").click()
+        p.wait_for_selector("#liveContactResolution:visible")
+        p.locator("#liveEnrollmentResolution").select_option("save")
+        p.locator("#liveEnrollmentConfirm").click()
+        p.get_by_text("An enrollment request already exists for this employee and course. No new request was created.", exact=True).wait_for(state="visible")
+        assert not p.locator("#liveEnrollmentReview").is_visible()
         p.click(".live-nav [data-live-view=settings]")
         p.wait_for_selector("#liveDepartment:visible")
         assert p.locator(".live-nav [data-live-view=settings]").get_attribute("aria-current") == "page"
@@ -170,3 +232,4 @@ with sync_playwright() as w:
         capture("guest-exam")
         context.close()
     browser.close()
+

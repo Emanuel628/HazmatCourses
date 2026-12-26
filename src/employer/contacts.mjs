@@ -54,6 +54,16 @@ export function contactService(pool){
    return {contacts:result.rows};
   },false);
  }
+ async function enrollmentMatch(token,input){
+  if(!input||Object.keys(input).some(k=>!['first','last','email'].includes(k)))throw fail('INVALID_ENROLLMENT');
+  const [first,last,email]=contactInput(input);
+  if(!email)throw fail('INVALID_ENROLLMENT');
+  return scoped(token,async(c,e)=>{
+   const result=await c.query('SELECT '+columns+' FROM employee_contacts WHERE employer_id=$1 AND lower(first_name)=lower($2) AND lower(last_name)=lower($3) ORDER BY (lower(email)=lower($4)) DESC NULLS LAST,id LIMIT 50',[e,first,last,email]);
+   const exact=result.rows.find(row=>row.email?.toLowerCase()===email)||null;
+   return {exact,matches:exact?[]:result.rows};
+  },false);
+ }
  async function rejectDuplicate(c,e,values,exclude=null){
   const [first,last,email]=values;
   // Without an email, identical names may represent different people.
@@ -130,10 +140,15 @@ export function contactService(pool){
   });
  }
  async function requestEnrollment(token,input){
-  if(!input||Object.keys(input).some(k=>!['first','last','email','course','requestKey'].includes(k))||!uuid(input.requestKey)||input.course!=='ground')throw fail('INVALID_ENROLLMENT');
-  const [first,last,email]=contactInput({first:input.first,last:input.last,email:input.email});
+  if(!input||Object.keys(input).some(k=>!['first','last','email','department','course','requestKey','resolution'].includes(k))||!uuid(input.requestKey)||input.course!=='ground')throw fail('INVALID_ENROLLMENT');
+  const [first,last,email,department]=contactInput({first:input.first,last:input.last,email:input.email,department:input.department});
   if(!email)throw fail('INVALID_ENROLLMENT');
-  return scoped(token,async(c,e)=>{
+  const resolution=input.resolution;
+  if(!resolution||typeof resolution!=='object'||Array.isArray(resolution)||!['reuse','save','skip','update'].includes(resolution.action))throw fail('INVALID_ENROLLMENT');
+  const targeted=['reuse','update'].includes(resolution.action);
+  if(Object.keys(resolution).some(k=>!(targeted?['action','id','version']:['action']).includes(k))||
+   (targeted&&(!uuid(resolution.id)||typeof resolution.version!=='string'||!/^[1-9][0-9]{0,17}$/.test(resolution.version))))throw fail('INVALID_ENROLLMENT');
+  return scoped(token,async(c,e,audit)=>{
    const params=[e,input.requestKey,first,last,email,input.course];
    const existing=await c.query('SELECT id,learner_first,learner_last,learner_email,course_key FROM enrollment_requests WHERE employer_id=$1 AND request_key=$2',params.slice(0,2));
    if(existing.rowCount){
@@ -141,10 +156,27 @@ export function contactService(pool){
     if(row.learner_first!==first||row.learner_last!==last||row.learner_email!==email||row.course_key!==input.course)throw fail('REQUEST_CONFLICT');
     return {id:row.id,paymentRequired:true};
    }
+   // Resolve reusable contacts under the same tenant lock as the new request.
+   // Replays return above, so a lost response cannot repeat a contact mutation.
+   if(resolution.action==='reuse'){
+    const match=await c.query('SELECT 1 FROM employee_contacts WHERE employer_id=$1 AND id=$2 AND version=$3 AND lower(first_name)=lower($4) AND lower(last_name)=lower($5) AND lower(email)=lower($6)',[e,resolution.id,resolution.version,first,last,email]);
+    if(match.rowCount!==1)throw fail('CONTACT_CONFLICT');
+   }else if(resolution.action==='save'){
+    await rejectDuplicate(c,e,[first,last,email]);
+    await c.query('INSERT INTO employee_contacts(employer_id,first_name,last_name,email,department) VALUES ($1,$2,$3,$4,$5)',[e,first,last,email,department]);
+    await audit('contacts.created',1);
+   }else if(resolution.action==='update'){
+    await rejectDuplicate(c,e,[first,last,email],resolution.id);
+    // Same-name, explicitly selected version only; keep existing name and location.
+    const changed=await c.query('UPDATE employee_contacts SET email=$6,department=$7,version=version+1 WHERE employer_id=$1 AND id=$2 AND version=$3 AND lower(first_name)=lower($4) AND lower(last_name)=lower($5)',[e,resolution.id,resolution.version,first,last,email,department]);
+    if(changed.rowCount!==1)throw fail('CONTACT_CONFLICT');
+    await audit('contacts.updated',1);
+   }
    const result=await c.query('INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING id',params);
    if(result.rowCount!==1)throw fail('ENROLLMENT_CONFLICT');
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,suggest,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
+ return Object.freeze({list,departments,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
 }
+
