@@ -297,7 +297,7 @@ with sync_playwright() as w:
         dot_record=p.locator("#liveExternalRows .live-external-record").filter(has_text="External DOT training")
         dot_record.locator("summary").click()
         p.once("dialog",lambda dialog: dialog.accept())
-        dot_record.get_by_role("button",name="Mark External DOT training for Alex Sample entered in error").click()
+        dot_record.get_by_role("button",name="Mark entered in error: External DOT training for Alex Sample").click()
         p.wait_for_function("document.querySelector('#liveExternalStatus').textContent.startsWith('Record withdrawn.')")
         assert p.locator("#liveExternalRows .live-external-record").count()==1
         p.locator("#liveExternalFilters [name=state]").select_option("withdrawn")

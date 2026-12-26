@@ -290,12 +290,12 @@ const liveEmployer=(()=>{
    if(record.reviewOn){const line=overviewElement('p','live-muted');line.append('Employer review: ',renewalTime(record.reviewOn));if(record.state!=='withdrawn'){const days=(Date.parse(record.reviewOn)-Date.parse(record.asOf))/86400000;line.append(' · '+(days===0?'Today':days<0?overviewNumber.format(-days)+' days past date':overviewNumber.format(days)+' days remaining'));}dates.append(line);}
    head.append(identity,dates);item.append(head);
    const details=document.createElement('details');details.append(overviewElement('summary','','View record details'));const fields=overviewElement('dl','live-external-details');
-   for(const [label,value] of [['Training and assessment scope',record.scope],['Provider address',record.providerAddress],['Materials reference',record.materials],['Evidence reference',record.evidence],['Review date basis',record.reviewBasis||'Not recorded'],['Recorded (UTC)',record.recordedAt.slice(0,10)],...(record.withdrawnAt?[['Withdrawn (UTC)',record.withdrawnAt.slice(0,10)]]:[])]){
+   for(const [label,value] of [['Training and assessment scope',record.scope],['Provider address',record.providerAddress],['Materials reference',record.materials],['Evidence reference',record.evidence],['Review date basis',record.reviewBasis||'Not recorded'],['Recorded (UTC)',new Date(record.recordedAt).toISOString().slice(0,10)],...(record.withdrawnAt?[['Withdrawn (UTC)',new Date(record.withdrawnAt).toISOString().slice(0,10)]]:[])]){
     const field=overviewElement('div');field.append(overviewElement('dt','',label),overviewElement('dd','',value));fields.append(field);
    }
    details.append(fields);
    if(record.state!=='withdrawn'){
-    const withdraw=overviewElement('button','','Mark entered in error');withdraw.type='button';withdraw.setAttribute('aria-label','Mark '+record.title+' for '+name+' entered in error');
+    const withdraw=overviewElement('button','','Mark entered in error');withdraw.type='button';withdraw.setAttribute('aria-label','Mark entered in error: '+record.title+' for '+name);
     withdraw.onclick=async()=>{if(externalSaving||!confirm('Withdraw this external record from active review planning? The original record will be retained.'))return;
      const version=externalVersion;withdraw.disabled=true;
      try{await request('external-records/withdraw',{id:record.id,confirm:true});if(version===externalVersion&&externalVisible()){await loadExternal();get('liveExternalStatus').textContent='Record withdrawn. '+get('liveExternalStatus').textContent;get('live-heading-external').focus();}}
