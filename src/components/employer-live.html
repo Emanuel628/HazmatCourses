@@ -33,6 +33,7 @@
     <div class="live-overview-section-head"><h4>Earliest planning dates</h4><span id="liveOverviewRenewalAsOf" class="live-muted"></span></div>
     <div id="liveOverviewRenewalRows"></div>
     <p>Counts are verified course completions. DOT dates use the three-year planning interval from the platform completion date (UTC), not a certification expiry. Air requires verified competency and previous validity records; sea requires an applicable refresher policy. Earlier employer training obligations may apply.</p>
+    <p><a class="live-matrix-link" href="#employer-live-notices">Renewal email status</a></p>
    </section>
    <section class="ed-box live-overview-records" aria-labelledby="liveOverviewExternalHeading">
     <div class="live-overview-section-head"><h3 id="liveOverviewExternalHeading">External training records</h3><a class="live-matrix-link" href="#employer-live-external">Manage external records</a></div>
@@ -131,6 +132,25 @@
     <div id="liveExternalRows"></div>
     <div id="liveExternalPagination" class="ed-line" hidden><button id="liveExternalPrevious" type="button">Previous</button><button id="liveExternalNext" type="button">Next</button></div>
    </section>
+  </section>
+  <section data-live-panel="notices" id="live-panel-notices" aria-labelledby="live-heading-notices" hidden>
+   <div class="live-overview-heading"><h2 id="live-heading-notices" tabindex="-1">Renewal emails</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
+   <p id="liveNoticeEnabled"></p>
+   <dl class="live-renewal-metrics" aria-label="Renewal email summary">
+    <div><dt>Waiting to send</dt><dd id="liveNoticeWaiting">—</dd></div>
+    <div><dt>Sent</dt><dd id="liveNoticeSent">—</dd></div>
+    <div><dt>Not sent</dt><dd id="liveNoticeStopped">—</dd></div>
+   </dl>
+   <div class="ed-box live-matrix-panel">
+    <form id="liveNoticeFilters" class="ed-fields live-matrix-filters">
+     <label>Email status<select name="status"><option value="">All statuses</option><option value="waiting">Waiting to send</option><option value="sent">Sent</option><option value="stopped">Not sent</option></select></label>
+     <div class="live-matrix-filter-actions"><button type="submit">Apply filter</button></div>
+    </form>
+    <p id="liveNoticeStatus" role="status"></p>
+    <div id="liveNoticeRows"></div>
+    <div id="liveNoticePagination" class="ed-line" hidden><button id="liveNoticePrevious" type="button">Previous</button><button id="liveNoticeNext" type="button">Next</button></div>
+    <p class="live-muted">Sent means the email service accepted the message, not that it was delivered or read. Records that are not yet due or have no email address are not listed.</p>
+   </div>
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>

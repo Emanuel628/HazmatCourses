@@ -16,6 +16,8 @@ export async function employerApi(pool,origin){
  const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
  const key=process.env.ACCOUNT_EMAIL_KEY;
  const queue=/^[a-f0-9]{64}$/i.test(key||'')?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
+ // Mirrors the server.mjs condition for starting the renewal notice worker.
+ const noticesEnabled=Boolean(process.env.RENEWAL_NOTICES_ENABLED==='true'&&queue&&process.env.RESEND_API_KEY&&process.env.ACCOUNT_EMAIL_FROM);
  const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
  return async(req,res)=>{
   try{
@@ -71,6 +73,11 @@ export async function employerApi(pool,origin){
     const params=url.searchParams,keys=['search','contact','course','state','through','limit','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.listExternal(token,{search:params.get('search')||'',contact:params.get('contact')||'',course:params.get('course')||'',state:params.get('state')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
+   }
+   if(path==='/api/employer/renewal-notices'&&req.method==='GET'){
+    const params=url.searchParams,keys=['status','limit','offset'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,{enabled:noticesEnabled,...await contacts.listNotices(token,{status:params.get('status')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)})});
    }
    if(path==='/api/employer/contacts/departments'&&req.method==='GET')return send(res,200,await contacts.departments(token));
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));

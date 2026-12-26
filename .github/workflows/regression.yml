@@ -32,3 +32,4 @@ jobs:
           python tests/offline.py
           python tests/browser.py
           python tests/workspace.py
+          python tests/notices.py
