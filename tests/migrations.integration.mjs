@@ -310,6 +310,20 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.ok(saved);assert.equal(saved.department,'Safety');
    assert.equal((await service.enrollmentMatch(tokens[1],{first:save.first,last:save.last,email:save.email})).exact,null);
    const reusable=await service.create(tokens[0],{first:'Reusable',last:'Fixture',email:'reusable@example.com',department:'Safety'});
+   // Predictive names are literal, case-insensitive prefixes; independent
+   // last-name and joint queries stay within the authenticated tenant.
+   const foreignSuggestion=await service.create(tokens[1],{first:'Saved',last:'Fixture',email:'other-tenant-suggestion@example.invalid'});
+   assert.deepEqual((await service.suggest(tokens[0],' sAv ','')).contacts.map(c=>c.id),[saved.id]);
+   assert.deepEqual((await service.suggest(tokens[0],'sav','fiX')).contacts.map(c=>c.id),[saved.id]);
+   assert.deepEqual((await service.suggest(tokens[0],'','fixT')).contacts.map(c=>c.id).sort(),[updated.id,saved.id,reusable.id].sort());
+   assert.deepEqual((await service.suggest(tokens[0],'av','')).contacts,[]);
+   assert.deepEqual((await service.suggest(tokens[0],'sav','other')).contacts,[]);
+   assert.deepEqual((await service.suggest(tokens[0],'%','')).contacts,[]);
+   assert.deepEqual((await service.suggest(tokens[0],'','')).contacts,[]);
+   assert.deepEqual((await service.suggest(tokens[1],'sav','fix')).contacts.map(c=>c.id),[foreignSuggestion.id]);
+   await assert.rejects(service.suggest(randomBytes(32).toString('hex'),'',''),{code:'UNAUTHENTICATED'});
+   assert.deepEqual(await service.deleteSelected(tokens[1],[{id:foreignSuggestion.id,version:foreignSuggestion.version}]),{deleted:1});
+
    const reuse={...input,first:'Reusable',email:'reusable@example.com',requestKey:randomUUID(),department:'Do not overwrite',resolution:{action:'reuse',id:reusable.id,version:reusable.version}};
    const reusedRequest=await service.requestEnrollment(tokens[0],reuse);
    assert.deepEqual(await service.requestEnrollment(tokens[0],reuse),reusedRequest);
@@ -326,6 +340,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(service.requestEnrollment(tokens[0],{...newEmail,requestKey:randomUUID(),email:'stale@example.com'}),{code:'CONTACT_CONFLICT'});
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:changed.id,version:changed.version},{id:saved.id,version:saved.version},{id:reusable.id,version:reusable.version}]),{deleted:3});
    assert.deepEqual(await service.requestEnrollment(tokens[0],newEmail),newRequest);
+   assert.deepEqual((await service.suggest(tokens[0],'updated','fixture')).contacts,[]);
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
    await assert.rejects(service.list(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});

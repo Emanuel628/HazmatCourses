@@ -224,3 +224,25 @@ test('bulk enrollment validates an explicit bounded and unique selection',()=>{
   {...input,targets:[{...row,version:'0'}]},{...input,targets:[{...row,saveEmail:'yes'}]},{...input,targets:[{...row,email:''}]},{...input,targets:[{...row,paymentRequired:false}]}])
   assert.throws(()=>bulkEnrollmentInput(bad,contactInput),/INVALID_BULK_ENROLLMENT|INVALID_CONTACT/);
 });
+
+test('predictive contacts use bounded literal normalized prefixes and authenticate empty searches',async()=>{
+ const calls=[];
+ const client={async query(sql,params){
+  calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.includes('FROM employee_contacts'))return {rows:[{id:'matching-contact'}]};
+  return {rows:[]};
+ },release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64);
+ assert.deepEqual(await service.suggest(token,'  María  ','  de  la  '),{contacts:[{id:'matching-contact'}]});
+ const query=calls.find(([sql])=>sql.includes('FROM employee_contacts'));
+ assert.deepEqual(query[1],['tenant','María','de la']);
+ assert.match(query[0],/employer_id=\$1 AND strpos\(lower\(first_name\),lower\(\$2\)\)=1 AND strpos\(lower\(last_name\),lower\(\$3\)\)=1/);
+ assert.match(query[0],/LIMIT 12/);
+ calls.length=0;
+ assert.deepEqual(await service.suggest(token,'',''),{contacts:[]});
+ assert.ok(calls.some(([sql])=>sql.includes('FROM sessions')));
+ assert.ok(!calls.some(([sql])=>sql.includes('FROM employee_contacts')));
+ await assert.rejects(service.suggest('invalid','',''),{code:'UNAUTHENTICATED'});
+ await assert.rejects(service.suggest(token,'A'.repeat(81),''),{code:'INVALID_CONTACT'});
+});

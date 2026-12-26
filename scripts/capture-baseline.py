@@ -506,16 +506,87 @@ with sync_playwright() as w:
         p.click(".live-workspace-head [data-live-view=assign]")
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollment").is_visible()
-        p.route("**/api/employer/contacts/suggest?*", lambda request: request.fulfill(json={"contacts": [{"first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse"}]}))
-        p.locator("#liveEnrollment input[name=first]").fill("Al")
-        p.locator("#liveSuggestions button").wait_for(state="visible")
-        p.locator("#liveEnrollment input[name=first]").press("ArrowDown")
-        assert p.locator("#liveSuggestions button").evaluate("(el)=>document.activeElement===el")
-        p.locator("#liveSuggestions button").press("Enter")
-        assert p.locator("#liveEnrollment input[name=last]").input_value() == "Sample"
-        assert p.locator("#liveEnrollment input[name=email]").input_value() == "alex@example.invalid"
-        assert p.locator("#liveEnrollment input[name=department]").input_value() == "Warehouse"
-        assert p.locator("#liveEnrollmentDepartments option").all_text_contents() == ["Safety", "Warehouse"]
+        # Both prefixes drive an accessible editable combobox, with DOM focus
+        # retained on the active input and distinct matching identities.
+        name_first=p.locator("#liveEnrollment input[name=first]")
+        name_last=p.locator("#liveEnrollment input[name=last]")
+        email_field=p.locator("#liveEnrollment input[name=email]")
+        department_field=p.locator("#liveEnrollment input[name=department]")
+        options=p.locator("#liveSuggestions [role=option]")
+        suggest_calls=[]
+        delayed_suggestions=[]
+        fixture_contacts=[
+            {"first_name":"Alex","last_name":"Sample","email":"alex@example.invalid","department":"Warehouse"},
+            {"first_name":"Alex","last_name":"Sample","email":"another@example.invalid","department":"Safety"}
+        ]
+        def suggest(request):
+            params=parse_qs(urlsplit(request.request.url).query,keep_blank_values=True)
+            suggest_calls.append(params)
+            if params.get("first")==["Stale"]:
+                delayed_suggestions.append(request)
+                return
+            prefix_first=params.get("first",[""])[0].lower()
+            prefix_last=params.get("last",[""])[0].lower()
+            matches=[c for c in fixture_contacts if c["first_name"].lower().startswith(prefix_first) and c["last_name"].lower().startswith(prefix_last)]
+            request.fulfill(json={"contacts":matches})
+        p.route("**/api/employer/contacts/suggest?*",suggest)
+        email_field.fill("manual@example.invalid")
+        department_field.fill("Safety")
+        name_last.fill("Sa")
+        options.nth(1).wait_for(state="visible")
+        assert suggest_calls[-1]=={"first":[""],"last":["Sa"]}
+        assert name_last.get_attribute("aria-expanded")=="true"
+        assert name_first.get_attribute("aria-expanded")=="false"
+        assert email_field.input_value()=="manual@example.invalid"
+        assert department_field.input_value()=="Safety"
+        name_last.press("ArrowDown")
+        assert name_last.evaluate("(el)=>document.activeElement===el")
+        assert name_last.get_attribute("aria-activedescendant")==options.first.get_attribute("id")
+        assert options.first.get_attribute("aria-selected")=="true"
+        name_last.press("ArrowUp")
+        assert options.nth(1).get_attribute("aria-selected")=="true"
+        name_last.press("Escape")
+        assert not p.locator("#liveSuggestions").is_visible()
+        assert name_last.get_attribute("aria-expanded")=="false"
+        assert name_last.get_attribute("aria-activedescendant") is None
+        assert name_last.input_value()=="Sa"
+        with p.expect_request(lambda req: "contacts/suggest?" in req.url and parse_qs(urlsplit(req.url).query).get("first")==["Stale"]):
+            name_first.fill("Stale")
+        name_first.fill("Al")
+        options.nth(1).wait_for(state="visible")
+        assert suggest_calls[-1]=={"first":["Al"],"last":["Sa"]}
+        assert delayed_suggestions
+        with p.expect_response(lambda res: "contacts/suggest?" in res.url and parse_qs(urlsplit(res.url).query).get("first")==["Stale"]):
+            delayed_suggestions[0].fulfill(json={"contacts":[{"first_name":"Stale","last_name":"Record","email":"stale@example.invalid","department":"Wrong"}]})
+        assert options.all_text_contents()==["Alex Sample — alex@example.invalid — Warehouse","Alex Sample — another@example.invalid — Safety"]
+        assert name_first.get_attribute("role")=="combobox"
+        assert name_first.get_attribute("aria-controls")=="liveSuggestions"
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveEnrollment')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-autocomplete")
+        # Pointer selection disambiguates same-name rows; editing an autofilled
+        # identity removes only data copied from that former contact.
+        options.nth(1).click()
+        assert email_field.input_value()=="another@example.invalid"
+        assert department_field.input_value()=="Safety"
+        name_first.fill("Other")
+        assert email_field.input_value()==""
+        assert department_field.input_value()==""
+        email_field.fill("manual@example.invalid")
+        department_field.fill("Safety")
+        name_first.fill("Al")
+        options.nth(1).wait_for(state="visible")
+        assert email_field.input_value()=="manual@example.invalid"
+        name_first.press("ArrowDown")
+        assert name_first.evaluate("(el)=>document.activeElement===el")
+        name_first.press("Enter")
+        assert name_last.input_value()=="Sample"
+        assert email_field.input_value()=="alex@example.invalid"
+        assert department_field.input_value()=="Warehouse"
+        assert email_field.evaluate("(el)=>document.activeElement===el")
+        assert not p.locator("#liveSuggestions").is_visible()
+        assert p.locator("#liveEnrollmentDepartments option").all_text_contents()==["Safety","Warehouse"]
         enrollment_contact = {"id": "00000000-0000-4000-8000-000000000001", "version": "1", "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse"}
         def enrollment_match(route):
             data = route.request.post_data_json
@@ -529,6 +600,9 @@ with sync_playwright() as w:
             data = route.request.post_data_json
             duplicate = any(all(previous[key] == data[key] for key in ("first", "last", "email", "course")) and previous["requestKey"] != data["requestKey"] for previous in requests)
             requests.append(data)
+            if len(requests)==1:
+                route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
+                return
             if duplicate:
                 route.fulfill(status=409, json={"error": "ENROLLMENT_CONFLICT"})
                 return
@@ -556,7 +630,23 @@ with sync_playwright() as w:
         assert not p.locator("#liveEnrollmentConfirm").is_enabled()
         p.locator("#liveEnrollmentResolution").select_option("update:0")
         p.locator("#liveEnrollmentConfirm").click()
+        p.get_by_text("Preparation not confirmed. Retry the same request",exact=False).wait_for()
+        assert name_first.is_disabled() and name_last.is_disabled() and email_field.is_disabled() and department_field.is_disabled()
+        assert p.locator("#liveEnrollmentResolution").is_disabled()
+        assert p.locator("#liveEnrollment button[type=submit]").is_disabled()
+        # Returning via Employees/Assign training preserves the same frozen
+        # request; bulk assignment may not silently replace an uncertain one.
+        p.locator(".live-nav [data-live-view=people]").click()
+        p.wait_for_selector("#liveEmployerRows table",state="visible")
+        p.locator("#liveEmployerSelectAll").check()
+        p.locator("#liveEmployerAssignSelected").click()
+        p.wait_for_selector("#liveEnrollmentReview:visible")
+        assert not p.locator("#liveBulkEnrollment").is_visible()
+        assert email_field.is_disabled()
+        p.locator("#liveEnrollmentConfirm").click()
         p.wait_for_selector("#liveEnrollmentReview", state="hidden")
+        assert requests[0]==requests[1]
+        assert not email_field.is_disabled()
         p.wait_for_selector("#liveEmployerRows table", state="attached")
         assert requests[-1]["resolution"] == {"action":"update","id":enrollment_contact["id"],"version":"1"}
         assert requests[-1]["department"] == "Safety"

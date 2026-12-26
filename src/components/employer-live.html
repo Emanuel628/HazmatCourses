@@ -165,9 +165,9 @@
    <p id="liveSingleEnrollmentIntro" class="live-muted">Prepare an enrollment for an employee. Payment is required before training access can be issued.</p>
    <form id="liveEnrollment" class="live-enrollment">
     <fieldset class="ed-box"><legend>1. Employee information</legend><p>Enter a new employee or choose a matching contact.</p><div class="ed-fields">
-     <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>
-     <label>Last name<input name="last" required maxlength="80" autocomplete="off"></label>
-     <div><p id="liveSuggestionStatus" role="status"></p><div id="liveSuggestions" role="group" aria-label="Matching contacts"></div></div>
+     <label>First name<input name="first" required maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liveSuggestions"></label>
+     <label>Last name<input name="last" required maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liveSuggestions"></label>
+     <div class="live-suggestion-area"><p id="liveSuggestionStatus" role="status"></p><div id="liveSuggestions" role="listbox" aria-label="Matching contacts" hidden></div></div>
      <label>Email<input name="email" type="email" required maxlength="254"></label>
      <label>Department (optional)<input name="department" list="liveEnrollmentDepartments" maxlength="80" autocomplete="off"><datalist id="liveEnrollmentDepartments"></datalist></label>
     </div></fieldset>
@@ -181,7 +181,8 @@
      <label>Employee directory<select id="liveEnrollmentResolution" required></select></label>
      <p class="live-muted">Saving or updating affects only the reusable contact. Updating replaces its email and department (a blank department removes it). You can continue without saving.</p>
     </div>
-    <button id="liveEnrollmentConfirm" class="ed-primary" type="button" disabled>Prepare enrollment request</button>
+    <div class="ed-line live-enrollment-actions"><button id="liveEnrollmentConfirm" class="ed-primary" type="button" disabled>Prepare enrollment request</button><button id="liveEnrollmentClose" type="button">Close review</button></div>
+    <p id="liveEnrollmentStatus" role="status"></p>
    </section>
    <section id="liveBulkEnrollment" aria-labelledby="liveBulkHeading" hidden>
     <div class="live-overview-heading"><h3 id="liveBulkHeading" tabindex="-1">Assign training to selected employees</h3><a class="live-matrix-link" href="#employer-live-people">Back to Employees</a></div>
