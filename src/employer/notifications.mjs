@@ -8,6 +8,23 @@ import {renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
 const MODES={ground:'ground (49 CFR)',air:'air (IATA/ICAO)',sea:'sea (IMDG)'};
 const context=(employerId,sourceId)=>employerId+':renewal:'+sourceId;
 
+// A later completion by the same person (exact name and email) in the same mode
+// makes the older record's reminder obsolete. Used only to withhold notices.
+const SUPERSEDED=`
+ WITH evidence AS (
+  SELECT t.entitlement_id AS id,r.learner_first AS first,r.learner_last AS last,r.learner_email AS email,r.course_key,(t.completed_at AT TIME ZONE 'UTC')::date AS completed_on
+  FROM platform_training_records t
+  JOIN course_entitlements e ON e.employer_id=t.employer_id AND e.id=t.entitlement_id
+  JOIN enrollment_requests r ON r.employer_id=e.employer_id AND r.id=e.request_id
+  WHERE t.employer_id=$1 AND t.completed_at IS NOT NULL
+  UNION ALL
+  SELECT x.id,x.learner_first,x.learner_last,x.learner_email,x.course_key,x.completed_on
+  FROM external_training_records x
+  WHERE x.employer_id=$1 AND NOT EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=x.employer_id AND w.record_id=x.id)
+ )
+ SELECT old.id FROM evidence old JOIN evidence newer ON newer.course_key=old.course_key AND newer.completed_on>old.completed_on
+  AND lower(newer.email)=lower(old.email) AND lower(newer.first)=lower(old.first) AND lower(newer.last)=lower(old.last)`;
+
 const DUE=`
  SELECT t.entitlement_id AS source_id,'platform' AS source,r.learner_email AS email,r.learner_first AS first,r.course_key,plan.due_on::text AS planning_date
  FROM platform_training_records t
@@ -25,7 +42,7 @@ const DUE=`
 
 export async function queueRenewalNotices(client,employerId,key,limit=100){
  if(!Number.isInteger(limit)||limit<1||limit>500)throw new TypeError('Invalid batch size');
- const due=await client.query(`SELECT * FROM (${DUE}) due ORDER BY planning_date,source_id LIMIT $2`,[employerId,limit]);
+ const due=await client.query(`SELECT * FROM (${DUE}) due WHERE source_id NOT IN (${SUPERSEDED}) ORDER BY planning_date,source_id LIMIT $2`,[employerId,limit]);
  let queued=0;
  for(const row of due.rows){
   const payload=sealPayload({email:row.email,first:row.first,course:row.course_key,date:row.planning_date},key,context(employerId,row.source_id));
@@ -37,12 +54,13 @@ export async function queueRenewalNotices(client,employerId,key,limit=100){
 }
 
 export async function leaseRenewalNotice(client,employerId){
- // Retire notices that are exhausted, withdrawn or for revoked access.
+ // Retire notices that are exhausted, withdrawn, superseded or for revoked access.
  await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL
  WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (
   (n.attempts>=5 AND (n.lease_until IS NULL OR n.lease_until<=now()))
   OR EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id)
-  OR EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL))`,[employerId]);
+  OR EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL)
+  OR coalesce(n.entitlement_id,n.external_record_id) IN (${SUPERSEDED}))`,[employerId]);
  const result=await client.query(`UPDATE training_notification_outbox SET attempts=attempts+1,lease_id=$2,lease_until=now()+interval '5 minutes'
  WHERE (employer_id,id)=(SELECT employer_id,id FROM training_notification_outbox WHERE employer_id=$1 AND sent_at IS NULL AND failed_at IS NULL AND attempts<5 AND next_attempt_at<=now() AND (lease_until IS NULL OR lease_until<=now()) ORDER BY next_attempt_at,id LIMIT 1 FOR UPDATE SKIP LOCKED)
  RETURNING id,entitlement_id,external_record_id,lease_id,encrypted_payload,attempts`,[employerId,randomUUID()]);

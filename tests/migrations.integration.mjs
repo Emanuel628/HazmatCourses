@@ -332,11 +332,14 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   // Renewal notices: due-date trigger, idempotency, tenant scope, withdrawal.
   const key=randomBytes(32);
   const {rows:[owner]}=await client.query('SELECT account_id FROM employer_owners WHERE employer_id=$1',[a.id]);
-  const external=async(reviewOn,email)=>{const id=randomUUID();await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by)
-   VALUES($1,$2,$3,1,'Notice','Fixture',$4,'sea','Course','Scope','Provider','Address','Materials','Evidence',DATE '2020-01-01','day',$5::date,'Policy',$6)`,[a.id,id,randomUUID(),email,reviewOn,owner.account_id]);return id;};
+  const external=async(reviewOn,email,first='Notice',completed='2020-01-01')=>{const id=randomUUID();await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by)
+   VALUES($1,$2,$3,1,$7,'Fixture',$4,'sea','Course','Scope','Provider','Address','Materials','Evidence',$8::date,'day',$5::date,'Policy',$6)`,[a.id,id,randomUUID(),email,reviewOn,owner.account_id,first,completed]);return id;};
   const dueId=await external('2021-01-01','notice@example.com');
   await external('9999-01-01','later@example.com');
   await external('2021-01-01',null);
+  // Retrained since: the older due record must not be queued.
+  await external('2021-01-01','retrained@example.com','Retrained');
+  await external('9999-01-01','RETRAINED@example.com','Retrained','2024-01-01');
   // A verified ground completion more than three years old is also due.
   const {rows:[req]}=await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,'Platform','Fixture','platform-notice@example.com','ground') RETURNING id",[a.id,randomUUID()]);
   const {rows:[grant]}=await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference,claimed_account_id) VALUES($1,$2,'fixture-notice',$3) RETURNING id",[a.id,req.id,owner.account_id]);
@@ -357,6 +360,12 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(await finishRenewalNotice(client,a.id,platform,true),true);
    assert.equal(renewalMessage(job,a.id,key).to,'notice@example.com');
    assert.equal(await finishRenewalNotice(client,a.id,job,false),true);
+   // Retraining after a notice is queued retires it before the next attempt.
+   await client.query('SAVEPOINT retrain');
+   await external('9999-01-01','notice@example.com','Notice','2025-01-01');
+   await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
+   assert.equal(await leaseRenewalNotice(client,a.id),null);
+   await client.query('ROLLBACK TO SAVEPOINT retrain');
    await client.query('INSERT INTO external_training_withdrawals(employer_id,record_id,withdrawn_by) VALUES($1,$2,$3)',[a.id,dueId,owner.account_id]);
    await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
    assert.equal(await leaseRenewalNotice(client,a.id),null);
