@@ -226,9 +226,16 @@
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div></div>
   <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
    <p>Choose an XLSX (one worksheet), CSV or TSV file, or paste a table with headers. Maximum 1 MB, 1,000 employee rows and 100 columns. Data is read on this device; only the four mapped contact fields are sent after confirmation.</p>
+   <button type="button" id="liveImportTemplate">Download CSV template</button>
    <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><div class="ed-line"><button id="liveImportRead" class="ed-primary">Map columns</button><button id="liveImportClear" type="button">Clear import</button></div></form><p id="liveImportStatus" role="status"></p>
-   <form id="liveImportMap" hidden class="ed-fields"><div id="liveImportFields"></div><button>Preview</button></form>
-   <form id="liveImportConfirm" hidden><div id="liveImportPreview"></div><label><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><button>Import selected contacts</button></form>
+   <form id="liveImportMap" hidden class="live-import-mapping">
+    <h3>Map columns</h3>
+    <label>How names are stored<select name="nameMode"><option value="separate">Separate first and last name columns</option><option value="full">One full-name column</option></select></label>
+    <div id="liveImportFields" class="ed-fields"></div>
+    <p id="liveImportMappingHint" class="live-muted"></p>
+    <button class="ed-primary">Preview mapped contacts</button>
+   </form>
+   <form id="liveImportConfirm" hidden><h3>Review mapped contacts</h3><p id="liveImportReviewHint"></p><div id="liveImportPreview"></div><label><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><button>Import selected contacts</button></form>
   </details>
   </section><section data-live-panel="certs" id="live-panel-certs" aria-labelledby="live-heading-certs" class="ed-box" hidden><h2 id="live-heading-certs" tabindex="-1">Certificates</h2><p>Certificate records are not yet connected.</p></section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
   <details class="ed-box live-danger-section"><summary>Delete all employee contacts</summary>
