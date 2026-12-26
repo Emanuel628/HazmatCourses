@@ -126,4 +126,6 @@ The owner requested prioritizing the visible employer Overview after Phase 3B, d
 ## 18. Phase 5F — standardized renewal notifications
 - Queue one fixed-wording renewal notice per evidence record once its planning date is reached: verified ground platform completions and employer-recorded external review dates. No advance-warning threshold is assumed. Records without a date or email are not queued; revoked access and withdrawn evidence are not sent, nor is a record followed by a later completion in the same mode with the same name and email.
 - Notices go to the learner. No composer, editable text or inbox. Recipient data is encrypted and cleared after success or five failed attempts. Migration 011 is tenant-isolated; apply it, then reconcile runtime grants.
-- This batch does not include a scheduler, mail provider or employer-facing delivery status. Nothing is sent until those are built and the release gates are met.
+- External records are mailed only while the source contact still exists with the same email.
+- A worker sends through the existing Resend configuration, at most one notice per employer per minute. It is off unless `RENEWAL_NOTICES_ENABLED=true`. Enabling it sends for every record already due; keep it off until the release gates are met.
+- This batch does not include advance warnings or employer-facing delivery status.

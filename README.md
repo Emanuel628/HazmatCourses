@@ -46,3 +46,6 @@ Hosted assignments provide an email draft by default. The employer sends it thro
 Public links open available content or planned course details. They never include student data or synchronize progress across devices. Offline builds cannot send invitations.
 
 Set Railway `CONTACT_EMAIL` to the actual public business contact address before advertising contact availability. Do not commit secrets or invent an address.
+
+## Renewal notices
+With the employer backend and account email (`ACCOUNT_EMAIL_KEY`, `RESEND_API_KEY`, `ACCOUNT_EMAIL_FROM`) configured, set `RENEWAL_NOTICES_ENABLED=true` to send renewal notices. Apply migration 011 and reconcile runtime grants first. It is off by default, and enabling it sends a notice for every record already due.

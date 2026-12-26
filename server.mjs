@@ -69,7 +69,7 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-let employerPool, employerHandler, emailTimer;
+let employerPool, employerHandler, emailTimer, noticeTimer;
 if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
   if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
@@ -81,11 +81,19 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
     if(/^[a-f0-9]{64}$/i.test(key||'')&&apiKey&&from){
       const {accountEmailWorker}=await import('./src/auth/account-email-worker.mjs');
-      const worker=accountEmailWorker({pool:employerPool,key:Buffer.from(key,'hex'),origin,send:async(message,{idempotencyKey,signal})=>{
+      const sendEmail=async(message,{idempotencyKey,signal})=>{
         const response=await fetch('https://api.resend.com/emails',{method:'POST',signal,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from,to:[message.to],subject:message.subject,text:message.text})});
         if(!response.ok)throw Error('Email delivery failed');
-      }});
+      };
+      const worker=accountEmailWorker({pool:employerPool,key:Buffer.from(key,'hex'),origin,send:sendEmail});
       emailTimer=setInterval(()=>worker.runOnce().catch(()=>console.error('Account email worker failed')),5000);emailTimer.unref();
+      // Opt-in: enabling sends a notice for every record that is already due.
+      if(process.env.RENEWAL_NOTICES_ENABLED==='true'){
+        const {renewalNoticeWorker}=await import('./src/employer/notification-worker.mjs');
+        const notices=renewalNoticeWorker({pool:employerPool,key:Buffer.from(key,'hex'),send:sendEmail});
+        const run=()=>notices.runOnce().then(result=>{if(result.errors)console.error('Renewal notice worker failed for some employers');}).catch(()=>console.error('Renewal notice worker failed'));
+        noticeTimer=setInterval(run,60000);noticeTimer.unref();
+      }
     }
   }
   catch(error){await employerPool.end();throw error;}
@@ -126,6 +134,7 @@ if(employerPool){
     if(stopping)return;
     stopping=true;
     clearInterval(emailTimer);
+    clearInterval(noticeTimer);
     const timeout=setTimeout(()=>process.exit(1),30000);
     timeout.unref();
     server.close(async()=>{try{await employerPool.end();clearTimeout(timeout);}catch{process.exitCode=1;}});

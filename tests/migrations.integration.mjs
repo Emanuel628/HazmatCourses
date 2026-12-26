@@ -7,6 +7,7 @@ import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-plann
 import {Client} from 'pg';
 import {readFile} from 'node:fs/promises';
 import {queueRenewalNotices,leaseRenewalNotice,renewalMessage,finishRenewalNotice} from '../src/employer/notifications.mjs';
+import {renewalNoticeWorker} from '../src/employer/notification-worker.mjs';
 import {migrate} from '../db/migrate.mjs';
 test('migration ledger, replay, and checksum drift on disposable PostgreSQL',async()=>{
  const connectionString=process.env.TEST_DATABASE_URL;
@@ -332,8 +333,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   // Renewal notices: due-date trigger, idempotency, tenant scope, withdrawal.
   const key=randomBytes(32);
   const {rows:[owner]}=await client.query('SELECT account_id FROM employer_owners WHERE employer_id=$1',[a.id]);
-  const external=async(reviewOn,email,first='Notice',completed='2020-01-01')=>{const id=randomUUID();await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by)
-   VALUES($1,$2,$3,1,$7,'Fixture',$4,'sea','Course','Scope','Provider','Address','Materials','Evidence',$8::date,'day',$5::date,'Policy',$6)`,[a.id,id,randomUUID(),email,reviewOn,owner.account_id,first,completed]);return id;};
+  const external=async(reviewOn,email,first='Notice',completed='2020-01-01')=>{const id=randomUUID(),contact=randomUUID();if(email)await client.query('INSERT INTO employee_contacts(employer_id,id,first_name,last_name,email) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING',[a.id,contact,first,'Fixture-'+id,email.toLowerCase()]);await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by)
+   VALUES($1,$2,$3,1,$7,'Fixture',$4,'sea','Course','Scope','Provider','Address','Materials','Evidence',$8::date,'day',$5::date,'Policy',$6)`,[a.id,id,contact,email,reviewOn,owner.account_id,first,completed]);return id;};
   const dueId=await external('2021-01-01','notice@example.com');
   await external('9999-01-01','later@example.com');
   await external('2021-01-01',null);
@@ -366,6 +367,14 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
    assert.equal(await leaseRenewalNotice(client,a.id),null);
    await client.query('ROLLBACK TO SAVEPOINT retrain');
+   // So does deleting the contact or changing its address.
+   for(const change of ["DELETE FROM employee_contacts WHERE email='notice@example.com'","UPDATE employee_contacts SET email='moved@example.com' WHERE email='notice@example.com'"]){
+    await client.query('SAVEPOINT contact');
+    assert.equal((await client.query(change)).rowCount,1);
+    await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
+    assert.equal(await leaseRenewalNotice(client,a.id),null);
+    await client.query('ROLLBACK TO SAVEPOINT contact');
+   }
    await client.query('INSERT INTO external_training_withdrawals(employer_id,record_id,withdrawn_by) VALUES($1,$2,$3)',[a.id,dueId,owner.account_id]);
    await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
    assert.equal(await leaseRenewalNotice(client,a.id),null);
@@ -373,6 +382,15 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.ok(row.failed_at);assert.equal(row.size,0);
    await assert.rejects(client.query('DELETE FROM training_notification_outbox'),{code:'42501'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // The worker end to end with real commits, restricted role and a fake provider.
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const sent=[];
+   const worker=renewalNoticeWorker({key,pool:{query:(...args)=>client.query(...args),connect:async()=>({query:client.query.bind(client),release(){}})},send:async(message,{idempotencyKey})=>{sent.push([message.to,idempotencyKey]);}});
+   for(let i=0;i<3;i++)assert.equal((await worker.runOnce()).errors,0);
+   assert.deepEqual(sent.map(s=>s[0]).sort(),['notice@example.com','platform-notice@example.com']);
+   assert.equal(new Set(sent.map(s=>s[1])).size,2);
+  }finally{await client.query('RESET ROLE');}
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });

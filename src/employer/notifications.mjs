@@ -25,6 +25,10 @@ const SUPERSEDED=`
  SELECT old.id FROM evidence old JOIN evidence newer ON newer.course_key=old.course_key AND newer.completed_on>old.completed_on
   AND lower(newer.email)=lower(old.email) AND lower(newer.first)=lower(old.first) AND lower(newer.last)=lower(old.last)`;
 
+// External evidence is mailed only while its directory contact still exists with
+// the same address, so deleted contacts and replaced addresses get nothing.
+const LIVE_CONTACT=`EXISTS(SELECT 1 FROM employee_contacts c WHERE c.employer_id=x.employer_id AND c.id=x.source_contact_id AND lower(c.email)=lower(x.learner_email))`;
+
 const DUE=`
  SELECT t.entitlement_id AS source_id,'platform' AS source,r.learner_email AS email,r.learner_first AS first,r.course_key,plan.due_on::text AS planning_date
  FROM platform_training_records t
@@ -37,6 +41,7 @@ const DUE=`
  SELECT x.id,'external',x.learner_email,x.learner_first,x.course_key,x.review_on::text
  FROM external_training_records x
  WHERE x.employer_id=$1 AND x.learner_email IS NOT NULL AND x.review_on<=${renewalTodaySql}
+  AND ${LIVE_CONTACT}
   AND NOT EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=x.employer_id AND w.record_id=x.id)
   AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=x.employer_id AND n.external_record_id=x.id)`;
 
@@ -54,12 +59,14 @@ export async function queueRenewalNotices(client,employerId,key,limit=100){
 }
 
 export async function leaseRenewalNotice(client,employerId){
- // Retire notices that are exhausted, withdrawn, superseded or for revoked access.
+ // Retire notices that are exhausted, withdrawn, superseded, for revoked access
+ // or addressed to a deleted or changed contact.
  await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL
  WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (
   (n.attempts>=5 AND (n.lease_until IS NULL OR n.lease_until<=now()))
   OR EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id)
   OR EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL)
+  OR EXISTS(SELECT 1 FROM external_training_records x WHERE x.employer_id=n.employer_id AND x.id=n.external_record_id AND NOT ${LIVE_CONTACT})
   OR coalesce(n.entitlement_id,n.external_record_id) IN (${SUPERSEDED}))`,[employerId]);
  const result=await client.query(`UPDATE training_notification_outbox SET attempts=attempts+1,lease_id=$2,lease_until=now()+interval '5 minutes'
  WHERE (employer_id,id)=(SELECT employer_id,id FROM training_notification_outbox WHERE employer_id=$1 AND sent_at IS NULL AND failed_at IS NULL AND attempts<5 AND next_attempt_at<=now() AND (lease_until IS NULL OR lease_until<=now()) ORDER BY next_attempt_at,id LIMIT 1 FOR UPDATE SKIP LOCKED)
