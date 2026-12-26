@@ -225,8 +225,8 @@
   <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows" role="region" aria-label="Employee contacts table" tabindex="0"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div></div>
   <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
-   <p>Choose a spreadsheet or paste tabular data. Only the four mapped contact fields are sent.</p>
-   <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><button>Map columns</button></form>
+   <p>Choose an XLSX (one worksheet), CSV or TSV file, or paste a table with headers. Maximum 1 MB, 1,000 employee rows and 100 columns. Data is read on this device; only the four mapped contact fields are sent after confirmation.</p>
+   <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><div class="ed-line"><button id="liveImportRead" class="ed-primary">Map columns</button><button id="liveImportClear" type="button">Clear import</button></div></form><p id="liveImportStatus" role="status"></p>
    <form id="liveImportMap" hidden class="ed-fields"><div id="liveImportFields"></div><button>Preview</button></form>
    <form id="liveImportConfirm" hidden><div id="liveImportPreview"></div><label><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><button>Import selected contacts</button></form>
   </details>

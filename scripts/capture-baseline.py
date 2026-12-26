@@ -1,8 +1,10 @@
 """Capture reproducible visual references without changing application source."""
 import os
+import io
+import zipfile
 from urllib.parse import urlsplit, parse_qs
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 base = os.environ.get("COURSE_URL", "http://127.0.0.1:3000")
 out = Path(os.environ.get("BASELINE_SCREENSHOTS", "baseline/screenshots"))
@@ -403,6 +405,94 @@ with sync_playwright() as w:
         p.get_by_role("button", name="Edit Alex Sample").wait_for(state="visible")
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 4A: local parsing, file integrity and draft lifecycle (fictional data only).
+        import_posts = []
+        def unexpected_import(route):
+            import_posts.append(route.request.post_data_json)
+            route.fulfill(status=400, json={"error":"UNEXPECTED_IMPORT"})
+        p.route("**/api/employer/contacts/import", unexpected_import)
+        p.locator("#liveOpenImport").click()
+        import_form = p.locator("#liveImportForm")
+        file_input = import_form.locator("[name=file]")
+        paste_input = import_form.locator("[name=paste]")
+        read_button = p.locator("#liveImportRead")
+        import_status = p.locator("#liveImportStatus")
+        mapping = p.locator("#liveImportMap")
+        paste_input.fill('First name,Last name,Email,Department,Unrelated field\n"Jo, Jr.",Sample,,Shipping,PRIVATE-FIXTURE')
+        read_button.click()
+        expect(import_status).to_contain_text("1 employee rows read locally.")
+        assert mapping.is_visible()
+        assert mapping.locator("[name=first]").input_value() == "0"
+        assert mapping.locator("[name=last]").input_value() == "1"
+        assert not paste_input.input_value()
+        assert not import_posts
+        capture("employer-import-mapping")
+        issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        paste_input.fill('First name,Last name\n"Unclosed,Sample')
+        assert not mapping.is_visible()
+        read_button.click()
+        assert import_status.inner_text() == "Unclosed quoted field."
+        file_input.set_input_files({"name":"not-supported.xlsm","mimeType":"application/octet-stream","buffer":b"fixture"})
+        read_button.click()
+        assert "not both" in import_status.inner_text()
+        paste_input.fill("")
+        read_button.click()
+        expect(import_status).to_contain_text("Choose an XLSX, CSV or TSV file.")
+        assert not mapping.is_visible()
+
+        def workbook(formula=False, corrupt=False, wide=False, macro=False):
+            # Real OOXML ZIP with shared and inline strings, no external assets.
+            stream=io.BytesIO()
+            ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+            rns="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+            cell='<c r="B2" t="inlineStr"><is><t>Sample</t></is></c>'
+            if formula:
+                cell='<c r="B2"><f>1+1</f><v>2</v></c>'
+            if wide:
+                cell='<c r="CW2" t="inlineStr"><is><t>Sample</t></is></c>'
+            with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                content_type="application/vnd.ms-excel.sheet.macroEnabled.main+xml" if macro else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
+                z.writestr("[Content_Types].xml",f'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/xl/workbook.xml" ContentType="{content_type}"/></Types>')
+                z.writestr("xl/workbook.xml",f'<workbook xmlns="{ns}" xmlns:r="{rns}"><sheets><sheet name="Employees" sheetId="1" r:id="rId1"/></sheets></workbook>')
+                z.writestr("xl/_rels/workbook.xml.rels",f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="{rns}/worksheet" Target="worksheets/employees.xml"/></Relationships>')
+                z.writestr("xl/sharedStrings.xml",f'<sst xmlns="{ns}"><si><t>First name</t></si><si><t>Last name</t></si><si><t>Élise</t></si></sst>')
+                z.writestr("xl/worksheets/employees.xml",f'<worksheet xmlns="{ns}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="s"><v>2</v></c>{cell}</row></sheetData></worksheet>')
+            data=bytearray(stream.getvalue())
+            if corrupt:
+                # Damage the first central directory CRC, leaving its local header intact.
+                index=data.index(b"PK\x01\x02")
+                data[index+16]^=1
+            return bytes(data)
+        for options, expected in [({}, "1 employee rows read locally."),({"formula":True},"Formula cells are not supported."),({"corrupt":True},"Unsupported or malformed Excel workbook."),({"wide":True},"Maximum 100 columns."),({"macro":True},"Unsupported or malformed Excel workbook.")]:
+            file_input.set_input_files({"name":"employees.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":workbook(**options)})
+            read_button.click()
+            expect(import_status).to_contain_text(expected)
+            assert mapping.is_visible() == (not options)
+            assert not import_posts
+        # A delayed browser file read cannot restore a cleared draft.
+        file_input.set_input_files({"name":"employees.csv","mimeType":"text/csv","buffer":b"First name,Last name\nA,B"})
+        p.evaluate("""()=>{const original=File.prototype.arrayBuffer; File.prototype.arrayBuffer=function(){const file=this;return new Promise(resolve=>{window.finishImportRead=()=>{File.prototype.arrayBuffer=original;resolve(original.call(file));};});};}""")
+        read_button.click()
+        expect(import_status).to_contain_text("Reading data on this device")
+        p.locator("#liveImportClear").click()
+        p.evaluate("async()=>{window.finishImportRead();await new Promise(r=>setTimeout(r,50));}")
+        assert not mapping.is_visible()
+        assert not import_status.inner_text()
+        paste_input.fill("First name,Last name\nA,B")
+        read_button.click()
+        mapping.wait_for(state="visible")
+        p.locator(".live-nav [data-live-view=overview]").click()
+        p.locator("#live-panel-overview").wait_for(state="visible")
+        p.locator(".live-nav [data-live-view=people]").click()
+        p.locator("#live-panel-people").wait_for(state="visible")
+        p.locator("#liveOpenImport").click()
+        assert not mapping.is_visible()
+        assert not paste_input.input_value()
+        assert not import_posts
+        p.locator("#liveImportDetails summary").click()
+        p.unroute("**/api/employer/contacts/import")
         # Phase 3C: displayed-only selection, accessible bulk review, optional
         # missing-email save, unchanged idempotent retry, and conflict recovery.
         bulk_contacts = [
