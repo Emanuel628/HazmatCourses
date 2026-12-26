@@ -28,10 +28,50 @@ with sync_playwright() as w:
         p.route("**/api/employer/session", lambda request: request.fulfill(json={"company": "Example Training Company"}))
         p.route("**/api/employer/contacts/departments", lambda request: request.fulfill(json={"departments": ["Safety", "Warehouse"], "locations": ["Training site"]}))
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
+        overview_fixture = {
+            "contacts": 1, "totals": {"requests": 7, "granted": 3, "unissued": 3, "revoked": 1},
+            "courses": [
+                {"course": "ground", "requests": 4, "granted": 2, "unissued": 2, "revoked": 0},
+                {"course": "air", "requests": 2, "granted": 1, "unissued": 0, "revoked": 1},
+                {"course": "sea", "requests": 1, "granted": 0, "unissued": 1, "revoked": 0},
+            ],
+            "recent": [
+                {"employee": "Alex Sample", "course": "ground", "requestedAt": "2026-12-25T15:00:00Z", "access": "granted"},
+                {"employee": "Morgan Example", "course": "air", "requestedAt": "2026-12-24T15:00:00Z", "access": "revoked"},
+                {"employee": "Jordan Fixture", "course": "sea", "requestedAt": "2026-12-23T15:00:00Z", "access": "unissued"},
+                {"employee": "Casey Sample-With-A-Long-Hyphenated-Name", "course": "ground", "requestedAt": "2026-12-22T15:00:00Z", "access": "unissued"},
+                {"employee": "Taylor Sample", "course": "air", "requestedAt": "2026-12-21T15:00:00Z", "access": "granted"},
+            ],
+        }
+        p.route("**/api/employer/overview", lambda request: request.fulfill(json=overview_fixture))
         route("employer-live", "#liveEmployerDirectory:visible")
         p.wait_for_selector("#liveEmployerRows table", state="attached")
+        p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
+        assert p.locator("#liveOverviewTotal").inner_text() == "1"
+        assert p.locator("#liveOverviewGranted").inner_text() == "3"
+        assert p.locator("#liveOverviewUnissued").inner_text() == "3"
+        assert p.locator("#liveOverviewRevoked").inner_text() == "1"
+        assert p.locator("#liveOverviewCourses .live-course-row").count() == 3
+        assert p.locator("#liveOverviewCourses progress").first.evaluate("(el)=>({value:el.value,max:el.max})") == {"value": 2, "max": 4}
+        assert p.locator("#liveOverviewRecent .live-access-status").all_text_contents() == ["Access granted", "Access revoked", "Access not issued", "Access not issued", "Access granted"]
+        assert not p.locator("#liveOverviewSetup").is_visible()
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-overview')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues, (width, issues)
         capture("employer-overview")
-        p.click(".live-nav [data-live-view=people]")
+        # The overview never presents unavailable data as zero or retains old numbers after a failed refresh.
+        p.unroute("**/api/employer/overview")
+        p.route("**/api/employer/overview", lambda request: request.fulfill(status=503, json={"error":"SERVICE_UNAVAILABLE"}))
+        p.locator("#liveOverviewRefresh").press("Enter")
+        p.get_by_text("Could not load the overview. Refresh to retry.", exact=True).wait_for(state="visible")
+        assert p.locator("#liveOverviewRequests").inner_text() == "—"
+        assert p.locator("#liveOverviewRecent .live-recent-row").count() == 0
+        p.unroute("**/api/employer/overview")
+        p.route("**/api/employer/overview", lambda request: request.fulfill(json=overview_fixture))
+        p.locator("#liveOverviewRefresh").click()
+        p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
+        p.locator("#liveOverviewReady").press("Enter")
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         capture("employer-employees")
         assert p.locator("#live-heading-people").evaluate("(el)=>document.activeElement===el")
@@ -206,11 +246,19 @@ with sync_playwright() as w:
         # Empty directory must offer setup actions, not irrelevant table controls.
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))
+        p.unroute("**/api/employer/overview")
+        empty_overview = {"contacts": 0, "totals": {"requests": 0, "granted": 0, "unissued": 0, "revoked": 0},
+                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "recent": []}
+        p.route("**/api/employer/overview", lambda request: request.fulfill(json=empty_overview))
         # A hash-only navigation retains the authenticated workspace and cached totals.
         # Reload to initialize the workspace against the new empty fixture.
         p.goto(base+"#employer-live")
         p.reload()
         p.wait_for_selector("#liveOverviewSetup:visible")
+        p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '0'")
+        assert p.locator("#liveOverviewCourses progress").count() == 0
+        assert p.get_by_text("No enrollment requests yet. Use Assign training to prepare a request.", exact=True).is_visible()
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         capture("employer-empty-overview")
         p.click("[data-live-setup=add]")
         p.wait_for_selector("#liveEmployerContact:visible")
@@ -232,4 +280,5 @@ with sync_playwright() as w:
         capture("guest-exam")
         context.close()
     browser.close()
+
 

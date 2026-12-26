@@ -85,3 +85,12 @@ The following navigation and hierarchy refinements supersede conflicting present
 - 1D: extend existing employer-workspace.css isolation, align heading/content widths, ensure responsive navigation without page overflow, and separate frontend responsibilities incrementally. Preserve existing shared public/student styles and delivery budgets.
 - 1E: verify every live view on desktop/mobile, keyboard navigation, refresh/Back, empty/populated/filtered states, authentication, and full regression/accessibility checks before merge. Do not weaken tests. Record evidence and unresolved blockers.
 No new functional scope, pricing changes, or production security exceptions are authorized by this amendment. Phase 1 corrective work is not complete until these gates pass.
+
+## 13. Owner-prioritized Phase 5A — live Overview presentation
+The owner requested prioritizing the visible employer Overview after Phase 3B, deferring the remainder of assignment and import work. This changes the work order, not the completion or release requirements.
+- Reuse the live horizontal workspace navigation, white/light surfaces, existing typography, navy text, amber primary action and shared design tokens. The Overview is composed of a summary strip, course-level access view, enrollment follow-up and recent requests, with a responsive mobile layout.
+- Read only authoritative, employer-scoped contact, enrollment-request and access-entitlement data. Count requests separately from contacts. An unrevoked access grant is not evidence of delivery, training progress, completion, certification or regulatory compliance. The course bars represent active access grants divided by requests, not course completion. Recent activity is bounded to five requests and omits email, payment and access secrets.
+- Display zero only when a successful query confirms zero. Loading or service failure is unavailable, not zero. Empty directories retain the existing add/import actions. Do not simulate renewal dates, completed training or other unavailable records.
+- This batch does not implement verified training records, training progress, mode-specific renewal rules, employee history, external records or notifications. Those remain subsequent Phase 5 work; the full phase and commercial release are not complete.
+- Acceptance: authenticated and restricted-tenant integration tests; populated, empty and unavailable Overview fixtures at both 390px and 1280px; keyboard/axe checks; full regression and visual review before merge.
+

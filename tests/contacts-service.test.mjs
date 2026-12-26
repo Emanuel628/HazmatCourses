@@ -87,6 +87,32 @@ test('directory filter choices are scoped to the authenticated employer',async()
  assert.equal(calls.length,2);for(const [sql,params] of calls){assert.match(sql,/WHERE employer_id=\$1/);assert.deepEqual(params,['tenant']);}
 });
 
+test('overview is an employer-scoped snapshot of requests and actual access grants',async()=>{
+ const calls=[],recent=[{employee:'Example Learner',course:'ground',requestedAt:'2026-12-25T12:00:00Z',access:'granted'}];
+ const client={async query(sql,params){calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH request_access'))return {rows:[{contacts:'4',courses:[{course:'ground',requests:3,granted:1,unissued:1,revoked:1}],recent}]};
+  return {rows:[]};
+ },release(){}};
+ const service=contactService({connect:async()=>client});
+ const result=await service.overview('a'.repeat(64));
+ assert.deepEqual(result,{contacts:4,totals:{requests:3,granted:1,unissued:1,revoked:1},courses:[
+  {course:'ground',requests:3,granted:1,unissued:1,revoked:1},
+  {course:'air',requests:0,granted:0,unissued:0,revoked:0},
+  {course:'sea',requests:0,granted:0,unissued:0,revoked:0}
+ ],recent});
+ const [sql,params]=calls.find(([s])=>s.startsWith('WITH request_access'));
+ assert.deepEqual(params,['tenant']);
+ assert.match(sql,/a\.employer_id=r\.employer_id AND a\.request_id=r\.id/);
+ assert.match(sql,/WHERE r\.employer_id=\$1/);
+ assert.match(sql,/employee_contacts WHERE employer_id=\$1/);
+ assert.match(sql,/LIMIT 5/);
+ assert.doesNotMatch(sql,/learner_email|payment_reference|token_hash/);
+ assert.equal(calls.some(([s])=>s.includes('pg_advisory_xact_lock')),false);
+ assert.equal(calls.at(-1)[0],'COMMIT');
+ await assert.rejects(service.overview('invalid'),/UNAUTHENTICATED/);
+});
+
 test('manual contact writes reject exact name and email duplicates without merging people',async()=>{
  const calls=[];let duplicate=true;
  const client={async query(sql,params){calls.push([sql,params]);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT 1 FROM employee_contacts'))return {rowCount:duplicate?1:0,rows:[]};if(sql.startsWith('INSERT INTO employee_contacts')||sql.startsWith('UPDATE employee_contacts'))return {rowCount:1,rows:[{id:'fixture'}]};return {rows:[]};},release(){}};
@@ -101,4 +127,5 @@ test('manual contact writes reject exact name and email duplicates without mergi
  duplicate=true;
  assert.deepEqual(await service.create(token,{first:'Alex',last:'Sample'}),{id:'fixture'});
 });
+
 
