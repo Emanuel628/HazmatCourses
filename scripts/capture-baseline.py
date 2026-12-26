@@ -71,6 +71,93 @@ with sync_playwright() as w:
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=overview_fixture))
         p.locator("#liveOverviewRefresh").click()
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
+        # Training matrix fixtures distinguish identical names with different
+        # email addresses, and retain a request-only identity and a blank email.
+        matrix_fixture = [
+            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z"},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z"}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z"}},"otherRequests":0},
+            {"first":"Morgan","last":"Example-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None,"inDirectory":True,"courses":{},"otherRequests":0},
+        ]
+        matrix_calls = []
+        def matrix_response(route):
+            params = {key: values[0] for key, values in parse_qs(urlsplit(route.request.url).query).items()}
+            matrix_calls.append(params)
+            search = params.get("search","").lower()
+            rows = matrix_fixture
+            if search == "page":
+                rows = [{**matrix_fixture[2], "first": "Page " + str(i+1), "last": "Fixture"} for i in range(27)]
+            course, access = params.get("course",""), params.get("access","")
+            def matches(row):
+                if search not in (row["first"]+" "+row["last"]+" "+(row["email"] or "")).lower(): return False
+                if any(params.get(key) and row[key] != params[key] for key in ("department","location")): return False
+                courses = [entry for key, entry in row["courses"].items() if not course or key == course]
+                if access == "no_request": return not courses
+                if course or access: return any(not access or entry["access"] == access for entry in courses)
+                return True
+            rows = [row for row in rows if matches(row)]
+            offset, limit = int(params.get("offset",0)), int(params.get("limit",25))
+            route.fulfill(json={"total":len(rows),"employees":rows[offset:offset+limit]})
+        p.route("**/api/employer/training-matrix?*", matrix_response)
+        p.get_by_role("link",name="View training matrix").press("Enter")
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        assert p.locator("#live-heading-training").evaluate("(el)=>document.activeElement===el")
+        assert p.locator("#liveTrainingRows .live-matrix-row").count() == 3
+        assert p.locator("#liveTrainingRows .live-matrix-source").all_text_contents() == ["Request-only identity"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").first.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued","No request"]
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-training')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues, (width, issues)
+        capture("employer-training-matrix")
+        activity=p.get_by_role("button",name="View activity for Alex Sample (alex@example.invalid)",exact=True)
+        activity.press("Enter")
+        expanded=p.locator(".live-matrix-detail:visible")
+        assert expanded.count() == 1
+        assert expanded.locator("time").count() == 2
+        assert expanded.locator(".live-access-status").all_text_contents() == ["Access granted","Access not issued"]
+        assert p.get_by_role("button",name="Hide activity for Alex Sample (alex@example.invalid)",exact=True).get_attribute("aria-expanded") == "true"
+        capture("employer-training-activity")
+        p.get_by_role("button",name="Hide activity for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
+        assert expanded.count() == 0
+        filters=p.locator("#liveTrainingFilters")
+        filters.locator("[name=search]").fill("Alex")
+        filters.locator("[name=department]").select_option("Warehouse")
+        filters.locator("[name=location]").select_option("Training site")
+        filters.locator("[name=course]").select_option("ground")
+        filters.locator("[name=access]").select_option("granted")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
+        assert matrix_calls[-1]["department"] == "Warehouse" and matrix_calls[-1]["access"] == "granted"
+        assert p.locator("#liveTrainingRows .live-matrix-row").count() == 1
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        filters.locator("[name=search]").fill("Page")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–25 of 27 entries'")
+        p.locator("#liveTrainingNext").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '26–27 of 27 entries'")
+        assert matrix_calls[-1]["offset"] == "25"
+        assert p.locator("#liveTrainingNext").is_disabled()
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        filters.locator("[name=search]").fill("No matching employee")
+        filters.get_by_role("button",name="Apply filters").click()
+        p.get_by_text("No matching employee contacts or enrollment requests.",exact=True).wait_for(state="visible")
+        assert p.locator("#liveTrainingClear").is_visible()
+        p.locator("#liveTrainingClear").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        p.unroute("**/api/employer/training-matrix?*")
+        p.route("**/api/employer/training-matrix?*",lambda request: request.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"}))
+        filters.get_by_role("button",name="Apply filters").click()
+        p.get_by_text("Could not load the training matrix. Apply filters to retry.",exact=True).wait_for(state="visible")
+        assert p.locator("#liveTrainingRows .live-matrix-row").count() == 0
+        p.unroute("**/api/employer/training-matrix?*")
+        p.route("**/api/employer/training-matrix?*",matrix_response)
+        filters.get_by_role("button",name="Apply filters").click()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        p.reload()
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        p.get_by_role("link",name="Back to Overview").click()
+        p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
         p.locator("#liveOverviewReady").press("Enter")
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         capture("employer-employees")
@@ -280,5 +367,6 @@ with sync_playwright() as w:
         capture("guest-exam")
         context.close()
     browser.close()
+
 
 

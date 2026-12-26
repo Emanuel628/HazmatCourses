@@ -80,6 +80,46 @@ html[data-contrast] .live-workspace :is(.live-overview-metrics dd a,#liveOvervie
 html[data-contrast] .live-workspace .live-course-track progress{appearance:auto}
 @media(forced-colors:active){.live-workspace .live-course-track progress{appearance:auto}}
 
+/* Phase 5B: a read-only, responsive employee enrollment/access matrix. */
+.live-workspace .live-matrix-link{display:inline-flex;align-items:center;min-height:44px;color:#185898;text-decoration:underline;font-weight:650;font-size:.9rem;overflow-wrap:anywhere}
+.live-workspace .live-matrix-panel{margin-top:1rem;box-shadow:0 3px 9px #16355408}
+.live-workspace .live-matrix-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 1rem;align-items:end}
+.live-workspace .live-matrix-filter-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.live-workspace #liveTrainingStatus{color:var(--muted);margin:.75rem 0;font-size:.9rem}
+.live-workspace #liveTrainingRows{max-width:100%;min-width:0;overflow-x:auto}
+.live-workspace #liveTrainingRows:focus-visible{outline:3px solid #185898;outline-offset:2px}
+.live-workspace .live-matrix-table{margin:.5rem 0;width:100%;max-width:none;border-collapse:collapse;table-layout:fixed;overflow-wrap:anywhere}
+.live-workspace .live-matrix-table thead th:first-child{width:24%}
+.live-workspace .live-matrix-table th,.live-workspace .live-matrix-table td{padding:.75rem .55rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+.live-workspace .live-matrix-table tbody th{background:transparent;color:var(--ink);font-weight:400}
+.live-workspace .live-matrix-table tbody th strong,.live-workspace .live-matrix-table tbody th span,.live-workspace .live-matrix-table tbody td small{display:block;margin-top:.2rem}
+.live-workspace .live-matrix-table tbody td small:empty{display:none}
+.live-workspace .live-matrix-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.live-workspace .live-matrix-source{font-size:.8rem;font-weight:650;color:#52677c}
+.live-workspace .live-access-none{background:#f1f5f9;color:#475e76;border-color:#dce5ef}
+.live-workspace .live-matrix-detail>td{background:var(--pale);padding:1rem}
+.live-workspace .live-matrix-detail h3{font-size:1rem;margin:0 0 .65rem;color:var(--ink)}
+.live-workspace .live-matrix-detail p{margin:.65rem 0 0}
+.live-workspace .live-matrix-history{list-style:none;padding:0;margin:0}
+.live-workspace .live-matrix-history li{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .85rem;padding:.65rem 0;border-bottom:1px solid var(--line)}
+.live-workspace .live-matrix-history li strong{flex:1;min-width:min(100%,10rem)}
+.live-workspace #liveTrainingPagination{margin:1rem 0}
+@media(max-width:62rem){
+ .live-workspace .live-matrix-table{display:block}
+ .live-workspace .live-matrix-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .live-workspace .live-matrix-table tbody,.live-workspace .live-matrix-table tr{display:block}
+ .live-workspace .live-matrix-table tr.live-matrix-row{margin:.75rem 0 0;padding:.75rem;border:1px solid var(--line);border-radius:var(--ui-radius,.75rem)}
+ .live-workspace .live-matrix-table tr.live-matrix-row th{display:block;border-bottom:1px solid var(--line);padding:.15rem 0 .6rem;margin:0 0 .4rem}
+ .live-workspace .live-matrix-table tr.live-matrix-row td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.25rem .75rem;border:0;padding:.45rem 0}
+ .live-workspace .live-matrix-table tr.live-matrix-row td:before{content:attr(data-label);font-weight:650;color:var(--muted);font-size:.83rem;overflow-wrap:anywhere}
+ .live-workspace .live-matrix-table tr.live-matrix-row td small:not(:empty){grid-column:2}
+ .live-workspace .live-matrix-table tr.live-matrix-detail td{display:block;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--ui-radius,.75rem) var(--ui-radius,.75rem)}
+ .live-workspace .live-matrix-table .live-access-status{justify-self:start}
+}
+@media(max-width:48rem){.live-workspace .live-matrix-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:30rem){.live-workspace .live-matrix-filters{grid-template-columns:minmax(0,1fr)}.live-workspace .live-matrix-filter-actions button{flex:1}}
+html[data-contrast] .live-workspace :is(.live-matrix-link,.live-access-none,.live-matrix-source){color:var(--ink);background:white;border-color:var(--line)}
+
 .live-workspace .live-workspace-head #liveEmployerCompany{margin:0;font-size:clamp(1.4rem,3vw,2rem);overflow-wrap:anywhere}.live-workspace .live-workspace-head .ed-intro{min-width:0}.live-workspace .live-setup-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
 
 .live-workspace #liveDirectoryEmpty{padding:1rem 0;color:#52677c}.live-workspace #liveDirectoryResults{min-width:0}.live-workspace #liveOpenImport{white-space:normal}
@@ -92,4 +132,5 @@ html[data-contrast] .live-workspace .live-course-track progress{appearance:auto}
 .live-workspace #liveEmployerDirectory,.live-workspace [data-live-panel]{min-width:0;max-width:100%;box-sizing:border-box}.live-workspace [data-live-panel] > h2{margin-top:0}.live-workspace .ed-fields > *{min-width:0}.live-workspace .ed-fields input,.live-workspace .ed-fields select,.live-workspace .ed-fields textarea{max-width:100%}.live-workspace .live-nav{overflow-x:auto;max-width:100%;box-sizing:border-box}.live-workspace .live-nav a{border-bottom:3px solid transparent}.live-workspace .live-nav a[aria-current=page]{border-bottom-color:#185898}@media(max-width:30rem){.live-workspace .live-nav a{flex:1;justify-content:center;padding-inline:.4rem}.live-workspace .ed-box{padding:.85rem}}
 
 .live-workspace #liveContactHeading{grid-column:1/-1;margin:0;font-size:1.1rem}
+
 

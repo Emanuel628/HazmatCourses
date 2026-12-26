@@ -113,6 +113,28 @@ test('overview is an employer-scoped snapshot of requests and actual access gran
  await assert.rejects(service.overview('invalid'),/UNAUTHENTICATED/);
 });
 
+test('training matrix uses bounded tenant-derived snapshot matching and validates filters',async()=>{
+ const calls=[],employees=[{first:'Alex',last:'Sample',email:'alex@example.com',department:'Safety',location:'Site A',inDirectory:true,courses:{ground:{access:'granted',requestedAt:'2026-12-25T12:00:00Z'}},otherRequests:0}];
+ const client={async query(sql,params){calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH request_rows'))return {rows:[{total:'1',employees}]};
+  return {rows:[]};
+ },release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64);
+ assert.deepEqual(await service.trainingMatrix(token,{search:' Alex ',department:'Safety',location:'Site A',course:'ground',access:'granted',limit:25,offset:0}),{total:1,employees});
+ const [sql,params]=calls.find(([s])=>s.startsWith('WITH request_rows'));
+ assert.deepEqual(params,['tenant','Alex','Safety','Site A','ground','granted',25,0]);
+ assert.match(sql,/a\.employer_id=r\.employer_id AND a\.request_id=r\.id/);
+ assert.match(sql,/FROM employee_contacts WHERE employer_id=\$1/);
+ assert.match(sql,/c\.first_key=s\.first_key AND c\.last_key=s\.last_key AND c\.email_key=s\.email_key/);
+ assert.match(sql,/r\.first_key=p\.first_key AND r\.last_key=p\.last_key AND r\.email_key=p\.email_key/);
+ assert.match(sql,/LIMIT \$7 OFFSET \$8/);
+ assert.doesNotMatch(sql,/payment_reference|token_hash/);
+ assert.equal(calls.some(([s])=>s.includes('pg_advisory_xact_lock')),false);
+ for(const input of [{course:'invalid'},{access:'completed'},{limit:51},{offset:-1},{search:'a\nb'}])await assert.rejects(service.trainingMatrix(token,input),/INVALID_FILTER|INVALID_CONTACT/);
+ await assert.rejects(service.trainingMatrix('invalid'),/UNAUTHENTICATED/);
+});
+
 test('manual contact writes reject exact name and email duplicates without merging people',async()=>{
  const calls=[];let duplicate=true;
  const client={async query(sql,params){calls.push([sql,params]);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT 1 FROM employee_contacts'))return {rowCount:duplicate?1:0,rows:[]};if(sql.startsWith('INSERT INTO employee_contacts')||sql.startsWith('UPDATE employee_contacts'))return {rowCount:1,rows:[{id:'fixture'}]};return {rows:[]};},release(){}};
@@ -127,5 +149,6 @@ test('manual contact writes reject exact name and email duplicates without mergi
  duplicate=true;
  assert.deepEqual(await service.create(token,{first:'Alex',last:'Sample'}),{id:'fixture'});
 });
+
 
 

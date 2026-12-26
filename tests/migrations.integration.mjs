@@ -131,6 +131,32 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual(overviewB.totals,{requests:1,granted:0,unissued:1,revoked:0});
    assert.deepEqual(overviewB.recent.map(r=>r.employee),['OtherTenant Overview']);
    assert.equal((await client.query('SELECT * FROM enrollment_requests')).rowCount,0);
+   // Match exact name/email, never name alone. Request-only identities persist
+   // after contact deletion and are never replaced with another same-name contact.
+   const matchedContact=await service.create(tokens[0],{first:'Ground',last:'Overview',email:'ground@example.com',department:'Safety',location:'Site A'});
+   const sameName=await service.create(tokens[0],{first:'Ground',last:'Overview',email:'different@example.com',department:'Warehouse'});
+   const noEmail=await service.create(tokens[0],{first:'Ground',last:'Overview'});
+   const matrix=await service.trainingMatrix(tokens[0],{search:'Ground Overview'});
+   assert.equal(matrix.total,3);
+   const actual=matrix.employees.find(row=>row.email==='ground@example.com');
+   assert.equal(actual.inDirectory,true);assert.equal(actual.department,'Safety');assert.equal(actual.location,'Site A');
+   assert.deepEqual(Object.keys(actual.courses),['ground']);assert.equal(actual.courses.ground.access,'granted');
+   assert.deepEqual(matrix.employees.find(row=>row.email==='different@example.com').courses,{});
+   assert.deepEqual(matrix.employees.find(row=>row.email===null).courses,{});
+   assert.equal((await service.trainingMatrix(tokens[0],{department:'Safety',location:'Site A',course:'ground',access:'granted'})).total,1);
+   const missing=await service.trainingMatrix(tokens[0],{search:'Ground Overview',course:'ground',access:'no_request'});
+   assert.equal(missing.total,2);assert.ok(missing.employees.every(row=>!row.courses.ground));
+   const pending=await service.trainingMatrix(tokens[0],{course:'air',access:'unissued'});
+   assert.equal(pending.total,1);assert.equal(pending.employees[0].first,'Air');assert.equal(pending.employees[0].inDirectory,false);
+   const paged=await service.trainingMatrix(tokens[0],{search:'Ground Overview',limit:1,offset:1});
+   assert.equal(paged.total,3);assert.equal(paged.employees.length,1);
+   assert.deepEqual(await service.trainingMatrix(tokens[0],{search:'Ground Overview',limit:1,offset:10}),{total:3,employees:[]});
+   const otherTenant=await service.trainingMatrix(tokens[1]);assert.equal(otherTenant.total,1);assert.equal(otherTenant.employees[0].first,'OtherTenant');
+   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:matchedContact.id,version:matchedContact.version}]),{deleted:1});
+   const preserved=await service.trainingMatrix(tokens[0],{course:'ground',access:'granted'});
+   assert.equal(preserved.total,1);assert.equal(preserved.employees[0].inDirectory,false);
+   assert.equal(preserved.employees[0].email,'ground@example.com');
+   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:sameName.id,version:sameName.version},{id:noEmail.id,version:noEmail.version}]),{deleted:2});
    const contact=await service.create(tokens[0],{first:'Service',last:'Fixture'});
    await assert.rejects(service.update(tokens[1],contact.id,contact.version,{first:'Other',last:'Tenant'}),{code:'CONTACT_CONFLICT'});
    const updated=await service.update(tokens[0],contact.id,contact.version,{first:'Updated',last:'Fixture',location:'Training site'});
@@ -174,5 +200,6 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });
+
 
 

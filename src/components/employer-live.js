@@ -6,12 +6,12 @@ const liveEmployer=(()=>{
  function resetSelection(){selected.clear();for(const check of get('liveEmployerRows').querySelectorAll('tbody input[type=checkbox]'))check.checked=false;selection();}
  get('liveEmployerClearSelection').onclick=()=>{resetSelection();get('liveEmployerSelectAll')?.focus();};
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
- const viewRoutes={overview:'employer-live',people:'employer-live-people',assign:'employer-live-assign',settings:'employer-live-settings'};
+ const viewRoutes={overview:'employer-live',people:'employer-live-people',training:'employer-live-training',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null,overviewVersion=0;
  const overviewNumber=new Intl.NumberFormat();
  const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',other:'Other courses'};
  const accessNames={granted:'Access granted',unissued:'Access not issued',revoked:'Access revoked'};
- function focusView(name){if(name!=='assign'){clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else overviewVersion++;if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){if(name!=='assign'){clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else overviewVersion++;if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -73,7 +73,91 @@ const liveEmployer=(()=>{
   }finally{if(version===overviewVersion&&active)refresh.disabled=false;}
  }
  get('liveOverviewRefresh').onclick=()=>loadOverview();
- function hide(){setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ const trainingForm=get('liveTrainingFilters'),trainingKeys=['search','department','location','course','access'],trainingModes=['ground','air','sea'],trainingLimit=25;
+ let trainingVersion=0,trainingOffset=0,trainingTotal=0,trainingChoicesReady=false,trainingApplied=Object.fromEntries(trainingKeys.map(key=>[key,'']));
+ const readTrainingFilters=()=>Object.fromEntries(trainingKeys.map(key=>[key,trainingForm.elements[key].value.trim()]));
+ function clearTrainingResults(){get('liveTrainingRows').replaceChildren();get('liveTrainingPagination').hidden=true;get('liveTrainingPrevious').disabled=get('liveTrainingNext').disabled=true;get('liveTrainingCount').textContent='';trainingTotal=0;}
+ function resetTraining(){
+  trainingVersion++;trainingOffset=0;trainingChoicesReady=false;clearTrainingResults();get('liveTrainingStatus').textContent='';trainingForm.reset();
+  for(const [key,label] of [['department','All departments'],['location','All locations']])trainingForm.elements[key].replaceChildren(new Option(label,''));
+  trainingApplied=readTrainingFilters();
+ }
+ function matrixBadge(entry){return overviewElement('span','live-access-status live-access-'+(entry?.access||'none'),entry?accessNames[entry.access]:'No request');}
+ function validTrainingRow(row){
+  const nullable=value=>value===null||typeof value==='string';
+  return row&&typeof row.first==='string'&&typeof row.last==='string'&&[row.email,row.department,row.location].every(nullable)&&typeof row.inDirectory==='boolean'&&
+   row.courses&&typeof row.courses==='object'&&!Array.isArray(row.courses)&&Object.entries(row.courses).every(([key,value])=>trainingModes.includes(key)&&value&&Object.hasOwn(accessNames,value.access)&&Number.isFinite(Date.parse(value.requestedAt)))&&
+   Number.isSafeInteger(row.otherRequests)&&row.otherRequests>=0;
+ }
+ function renderTraining(result){
+  if(!result||!Number.isSafeInteger(result.total)||result.total<0||!Array.isArray(result.employees)||result.employees.length>trainingLimit||!result.employees.every(validTrainingRow))throw Error('Invalid training matrix');
+  const table=document.createElement('table');table.className='live-matrix-table';table.setAttribute('role','table');
+  const caption=table.createCaption();caption.textContent='Employee enrollment request and access status by course';caption.className='live-matrix-caption';
+  const thead=table.createTHead(),head=thead.insertRow(),headers=['Employee','Department / location',...trainingModes.map(key=>courseNames[key]),'Activity'];
+  thead.setAttribute('role','rowgroup');head.setAttribute('role','row');
+  for(const title of headers){const th=document.createElement('th');th.scope='col';th.setAttribute('role','columnheader');th.textContent=title;head.append(th);}
+  const body=table.createTBody();body.setAttribute('role','rowgroup');
+  result.employees.forEach((employee,index)=>{
+   const row=body.insertRow(),name=employee.first+' '+employee.last,identity=document.createElement('th');
+   row.className='live-matrix-row';row.setAttribute('role','row');identity.scope='row';identity.setAttribute('role','rowheader');identity.className='live-matrix-identity';
+   identity.append(overviewElement('strong','',name),overviewElement('span','live-muted',employee.email||'No saved email'));
+   if(!employee.inDirectory)identity.append(overviewElement('span','live-matrix-source','Request-only identity'));
+   row.append(identity);
+   const dept=row.insertCell();dept.setAttribute('role','cell');dept.dataset.label=headers[1];dept.append(overviewElement('span','',employee.department||'—'),overviewElement('small','live-muted',employee.location||''));
+   for(const key of trainingModes){const cell=row.insertCell();cell.setAttribute('role','cell');cell.dataset.label=courseNames[key];cell.append(matrixBadge(employee.courses[key]));}
+   const actions=row.insertCell();actions.setAttribute('role','cell');actions.dataset.label='Activity';
+   if(!Object.keys(employee.courses).length&&!employee.otherRequests){actions.textContent='—';return;}
+   const button=overviewElement('button','','View activity'),detail=body.insertRow();detail.className='live-matrix-detail';detail.setAttribute('role','row');detail.hidden=true;detail.id='live-training-detail-'+index;
+   button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',detail.id);button.setAttribute('aria-label','View activity for '+name+(employee.email?' ('+employee.email+')':''));
+   button.onclick=()=>{detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.textContent=detail.hidden?'View activity':'Hide activity';button.setAttribute('aria-label',(detail.hidden?'View':'Hide')+' activity for '+name+(employee.email?' ('+employee.email+')':''));};
+   actions.append(button);
+   const content=detail.insertCell();content.setAttribute('role','cell');content.colSpan=headers.length;content.append(overviewElement('h3','','Enrollment activity — '+name));
+   const history=overviewElement('ul','live-matrix-history');
+   for(const key of trainingModes){
+    const entry=employee.courses[key];if(!entry)continue;
+    const item=overviewElement('li',''),when=document.createElement('time');when.dateTime=entry.requestedAt;when.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(entry.requestedAt));
+    const requested=overviewElement('span','live-muted','Requested ');requested.append(when);
+    item.append(overviewElement('strong','',courseNames[key]),requested,matrixBadge(entry));history.append(item);
+   }
+   if(history.childElementCount)content.append(history);
+   if(employee.otherRequests)content.append(overviewElement('p','live-muted',overviewNumber.format(employee.otherRequests)+' additional course request(s) outside the three displayed modes.'));
+   content.append(overviewElement('p','live-muted','Verified completion, certificate and renewal records are not connected.'));
+  });
+  get('liveTrainingRows').replaceChildren(result.employees.length?table:overviewElement('p','live-muted','No matching employee contacts or enrollment requests.'));
+  trainingTotal=result.total;
+  const count=result.employees.length?overviewNumber.format(trainingOffset+1)+'–'+overviewNumber.format(trainingOffset+result.employees.length)+' of '+overviewNumber.format(result.total)+' entries':overviewNumber.format(result.total)+' entries';
+  get('liveTrainingStatus').textContent=count;get('liveTrainingCount').textContent=count;
+  get('liveTrainingPagination').hidden=trainingTotal<=trainingLimit;get('liveTrainingPrevious').disabled=trainingOffset===0;get('liveTrainingNext').disabled=trainingOffset+trainingLimit>=trainingTotal;
+ }
+ async function loadTraining(refreshChoices=false){
+  if(!active||directory.hidden||get('live-panel-training').hidden)return;
+  const version=++trainingVersion,stillCurrent=()=>active&&version===trainingVersion&&!get('live-panel-training').hidden;
+  clearTrainingResults();get('liveTrainingStatus').textContent='Loading training matrix…';
+  try{
+   if(refreshChoices||!trainingChoicesReady){
+    const choices=await request('contacts/departments');if(!stillCurrent())return;
+    for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
+     trainingForm.elements[key].replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
+     if(trainingApplied[key]&&!values.includes(trainingApplied[key])){trainingApplied[key]='';trainingOffset=0;}
+    }
+    for(const key of trainingKeys)trainingForm.elements[key].value=trainingApplied[key];
+    trainingChoicesReady=true;
+   }
+   const params=new URLSearchParams({...trainingApplied,limit:String(trainingLimit),offset:String(trainingOffset)});
+   const result=await request('training-matrix?'+params);if(!stillCurrent())return;
+   if(Number.isSafeInteger(result.total)&&result.total>=0&&trainingOffset>0&&trainingOffset>=result.total){trainingOffset=Math.max(0,Math.floor((result.total-1)/trainingLimit)*trainingLimit);return loadTraining();}
+   renderTraining(result);
+  }catch(error){
+   if(!stillCurrent())return;
+   if(error.status===401){failure(error);return;}
+   clearTrainingResults();get('liveTrainingStatus').textContent='Could not load the training matrix. Apply filters to retry.';
+  }
+ }
+ trainingForm.onsubmit=e=>{e.preventDefault();trainingOffset=0;trainingApplied=readTrainingFilters();loadTraining();};
+ get('liveTrainingClear').onclick=()=>{trainingForm.reset();trainingApplied=readTrainingFilters();trainingOffset=0;loadTraining();};
+ get('liveTrainingPrevious').onclick=()=>{if(trainingOffset>0){trainingOffset=Math.max(0,trainingOffset-trainingLimit);loadTraining();}};
+ get('liveTrainingNext').onclick=()=>{if(trainingOffset+trainingLimit<trainingTotal){trainingOffset+=trainingLimit;loadTraining();}};
+ function hide(){setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -383,5 +467,6 @@ const liveEmployer=(()=>{
  });
  return {open,hide};
 })();
+
 
 

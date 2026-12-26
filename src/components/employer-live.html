@@ -15,7 +15,7 @@
    <article class="ed-box live-overview-setup" id="liveOverviewSetup" hidden><div><h3>Build your employee directory</h3><p>Save contacts individually or import an existing list to make assigning training easier.</p></div><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
    <div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
-     <h3 id="liveOverviewCoursesHeading">Training by course</h3>
+     <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
      <p class="live-muted">Active access grants compared with enrollment requests.</p>
      <div id="liveOverviewCourses"></div>
     </section>
@@ -33,6 +33,24 @@
     <div id="liveOverviewRecent"></div>
    </section>
    <section class="ed-box live-overview-records" aria-labelledby="liveOverviewRecordsHeading"><h3 id="liveOverviewRecordsHeading">Training records and renewals</h3><p>Verified completion records and renewal dates are not connected yet. No completion, expiration or compliance status can be determined from enrollment requests alone.</p></section>
+  </section>
+  <section data-live-panel="training" id="live-panel-training" aria-labelledby="live-heading-training" hidden>
+   <div class="live-overview-heading"><h2 id="live-heading-training" tabindex="-1">Training matrix</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
+   <p class="live-muted">Review enrollment and access activity across all three training modes. Access is not proof of training completion.</p>
+   <div class="ed-box live-matrix-panel">
+    <form id="liveTrainingFilters" class="ed-fields live-matrix-filters">
+     <label>Search employee<input name="search" type="search" maxlength="160" placeholder="Name or email"></label>
+     <label>Department<select name="department"><option value="">All departments</option></select></label>
+     <label>Location<select name="location"><option value="">All locations</option></select></label>
+     <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option></select></label>
+     <label>Access status<select name="access"><option value="">All statuses</option><option value="granted">Access granted</option><option value="unissued">Access not issued</option><option value="revoked">Access revoked</option><option value="no_request">No enrollment request</option></select></label>
+     <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveTrainingClear" type="button">Clear filters</button></div>
+    </form>
+    <p id="liveTrainingStatus" role="status"></p>
+    <div id="liveTrainingRows" role="region" tabindex="0" aria-label="Employee training matrix"></div>
+    <div id="liveTrainingPagination" class="ed-line" hidden><button id="liveTrainingPrevious" type="button">Previous</button><span id="liveTrainingCount"></span><button id="liveTrainingNext" type="button">Next</button></div>
+    <p class="live-muted">Request-only identities are shown separately if their exact name and email no longer match a saved contact. A missing request does not mean the employee is required to take that course.</p>
+   </div>
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
@@ -90,4 +108,5 @@
   </details>
  </section></section>
 </div>
+
 
