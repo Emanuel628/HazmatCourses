@@ -1,0 +1,70 @@
+import {randomUUID} from 'node:crypto';
+import {sealPayload,openPayload} from '../auth/invitation-crypto.mjs';
+import {renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
+
+// Internal transaction helpers. The caller establishes trusted tenant scope and
+// owns commit/rollback. Never expose these to an HTTP request. A notice is due
+// only once its planning date is reached; no advance-warning threshold is assumed.
+const MODES={ground:'ground (49 CFR)',air:'air (IATA/ICAO)',sea:'sea (IMDG)'};
+const context=(employerId,sourceId)=>employerId+':renewal:'+sourceId;
+
+const DUE=`
+ SELECT t.entitlement_id AS source_id,'platform' AS source,r.learner_email AS email,r.learner_first AS first,r.course_key,plan.due_on::text AS planning_date
+ FROM platform_training_records t
+ JOIN course_entitlements e ON e.employer_id=t.employer_id AND e.id=t.entitlement_id
+ JOIN enrollment_requests r ON r.employer_id=e.employer_id AND r.id=e.request_id
+ ${renewalPlanningJoin}
+ WHERE t.employer_id=$1 AND e.revoked_at IS NULL AND plan.due_on<=plan.as_of
+  AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=t.employer_id AND n.entitlement_id=t.entitlement_id)
+ UNION ALL
+ SELECT x.id,'external',x.learner_email,x.learner_first,x.course_key,x.review_on::text
+ FROM external_training_records x
+ WHERE x.employer_id=$1 AND x.learner_email IS NOT NULL AND x.review_on<=${renewalTodaySql}
+  AND NOT EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=x.employer_id AND w.record_id=x.id)
+  AND NOT EXISTS(SELECT 1 FROM training_notification_outbox n WHERE n.employer_id=x.employer_id AND n.external_record_id=x.id)`;
+
+export async function queueRenewalNotices(client,employerId,key,limit=100){
+ if(!Number.isInteger(limit)||limit<1||limit>500)throw new TypeError('Invalid batch size');
+ const due=await client.query(`SELECT * FROM (${DUE}) due ORDER BY planning_date,source_id LIMIT $2`,[employerId,limit]);
+ let queued=0;
+ for(const row of due.rows){
+  const payload=sealPayload({email:row.email,first:row.first,course:row.course_key,date:row.planning_date},key,context(employerId,row.source_id));
+  const column=row.source==='platform'?'entitlement_id':'external_record_id';
+  const result=await client.query(`INSERT INTO training_notification_outbox(employer_id,${column},planning_date,encrypted_payload) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING`,[employerId,row.source_id,row.planning_date,payload]);
+  queued+=result.rowCount;
+ }
+ return {queued};
+}
+
+export async function leaseRenewalNotice(client,employerId){
+ // Retire notices that are exhausted, withdrawn or for revoked access.
+ await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL
+ WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (
+  (n.attempts>=5 AND (n.lease_until IS NULL OR n.lease_until<=now()))
+  OR EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id)
+  OR EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL))`,[employerId]);
+ const result=await client.query(`UPDATE training_notification_outbox SET attempts=attempts+1,lease_id=$2,lease_until=now()+interval '5 minutes'
+ WHERE (employer_id,id)=(SELECT employer_id,id FROM training_notification_outbox WHERE employer_id=$1 AND sent_at IS NULL AND failed_at IS NULL AND attempts<5 AND next_attempt_at<=now() AND (lease_until IS NULL OR lease_until<=now()) ORDER BY next_attempt_at,id LIMIT 1 FOR UPDATE SKIP LOCKED)
+ RETURNING id,entitlement_id,external_record_id,lease_id,encrypted_payload,attempts`,[employerId,randomUUID()]);
+ return result.rows[0]??null;
+}
+
+export function renewalMessage(job,employerId,key){
+ const data=openPayload(job.encrypted_payload,key,context(employerId,job.entitlement_id??job.external_record_id));
+ const mode=MODES[data.course];
+ if(!mode)throw Error('Unsupported course');
+ return {to:data.email,subject:'Hazardous materials training: renewal review',
+  text:`Hello ${data.first},\n\nYour ${mode} hazardous materials training record has a renewal planning date of ${data.date}. Please contact your employer about next steps.\n\nThis date is for planning. It is not a determination that your training or certification has expired.`,
+  idempotencyKey:job.id};
+}
+
+export async function finishRenewalNotice(client,employerId,job,accepted){
+ if(typeof accepted!=='boolean')throw new TypeError('Invalid delivery result');
+ const result=await client.query(`UPDATE training_notification_outbox SET
+ sent_at=CASE WHEN $4 THEN now() ELSE sent_at END,
+ failed_at=CASE WHEN NOT $4 AND attempts>=5 THEN now() ELSE failed_at END,
+ encrypted_payload=CASE WHEN $4 OR attempts>=5 THEN ''::bytea ELSE encrypted_payload END,
+ next_attempt_at=now()+least(60,power(2,attempts))*interval '1 minute',lease_id=NULL,lease_until=NULL
+ WHERE employer_id=$1 AND id=$2 AND lease_id=$3 AND lease_until>now() AND sent_at IS NULL AND failed_at IS NULL`,[employerId,job.id,job.lease_id,accepted]);
+ return result.rowCount===1;
+}

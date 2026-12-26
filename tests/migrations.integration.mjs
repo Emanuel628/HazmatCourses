@@ -6,6 +6,7 @@ import {contactService} from '../src/employer/contacts.mjs';
 import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
 import {Client} from 'pg';
 import {readFile} from 'node:fs/promises';
+import {queueRenewalNotices,leaseRenewalNotice,renewalMessage,finishRenewalNotice} from '../src/employer/notifications.mjs';
 import {migrate} from '../db/migrate.mjs';
 test('migration ledger, replay, and checksum drift on disposable PostgreSQL',async()=>{
  const connectionString=process.env.TEST_DATABASE_URL;
@@ -14,10 +15,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),10);
+  assert.equal(await migrate(client),11);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,10);
+  assert.equal(rows.length,11);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -327,6 +328,41 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
    await assert.rejects(service.list(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // Renewal notices: due-date trigger, idempotency, tenant scope, withdrawal.
+  const key=randomBytes(32);
+  const {rows:[owner]}=await client.query('SELECT account_id FROM employer_owners WHERE employer_id=$1',[a.id]);
+  const external=async(reviewOn,email)=>{const id=randomUUID();await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by)
+   VALUES($1,$2,$3,1,'Notice','Fixture',$4,'sea','Course','Scope','Provider','Address','Materials','Evidence',DATE '2020-01-01','day',$5::date,'Policy',$6)`,[a.id,id,randomUUID(),email,reviewOn,owner.account_id]);return id;};
+  const dueId=await external('2021-01-01','notice@example.com');
+  await external('9999-01-01','later@example.com');
+  await external('2021-01-01',null);
+  // A verified ground completion more than three years old is also due.
+  const {rows:[req]}=await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,'Platform','Fixture','platform-notice@example.com','ground') RETURNING id",[a.id,randomUUID()]);
+  const {rows:[grant]}=await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference,claimed_account_id) VALUES($1,$2,'fixture-notice',$3) RETURNING id",[a.id,req.id,owner.account_id]);
+  await client.query("INSERT INTO platform_training_records(employer_id,entitlement_id,learner_account_id,curriculum_revision,evidence_reference,started_at,completed_at,assessment_correct,assessment_total) VALUES($1,$2,$3,'fixture','fixture','2020-01-01','2020-01-02',10,10)",[a.id,grant.id,owner.account_id]);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.deepEqual(await queueRenewalNotices(client,a.id,key),{queued:0});
+   await client.query('ROLLBACK');
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   assert.deepEqual(await queueRenewalNotices(client,a.id,key),{queued:2});
+   assert.deepEqual(await queueRenewalNotices(client,a.id,key),{queued:0});
+   const first=await leaseRenewalNotice(client,a.id),second=await leaseRenewalNotice(client,a.id);
+   const job=[first,second].find(j=>j.external_record_id===dueId),platform=[first,second].find(j=>j.entitlement_id===grant.id);
+   assert.equal(renewalMessage(platform,a.id,key).to,'platform-notice@example.com');
+   assert.equal(await finishRenewalNotice(client,a.id,platform,true),true);
+   assert.equal(renewalMessage(job,a.id,key).to,'notice@example.com');
+   assert.equal(await finishRenewalNotice(client,a.id,job,false),true);
+   await client.query('INSERT INTO external_training_withdrawals(employer_id,record_id,withdrawn_by) VALUES($1,$2,$3)',[a.id,dueId,owner.account_id]);
+   await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
+   assert.equal(await leaseRenewalNotice(client,a.id),null);
+   const {rows:[row]}=await client.query('SELECT failed_at,octet_length(encrypted_payload) AS size FROM training_notification_outbox WHERE external_record_id=$1',[dueId]);
+   assert.ok(row.failed_at);assert.equal(row.size,0);
+   await assert.rejects(client.query('DELETE FROM training_notification_outbox'),{code:'42501'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
