@@ -27,9 +27,10 @@ with sync_playwright() as w:
         # Browser-only fixtures: never create accounts or contact a production API.
         p.route("**/api/employer/session", lambda request: request.fulfill(json={"company": "Example Training Company"}))
         p.route("**/api/employer/contacts/departments", lambda request: request.fulfill(json={"departments": ["Safety", "Warehouse"], "locations": ["Training site"]}))
-        p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
+        p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [{"id": "00000000-0000-4000-8000-000000000001", "version": "1", "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1}))
         overview_fixture = {
             "contacts": 1, "totals": {"requests": 7, "granted": 3, "unissued": 3, "revoked": 1},
+            "external": {"total": 3, "past": 1, "today": 0, "future": 1, "review": 1},
             "training": {"started": 1, "completed": 4, "unknown": 2},
             "renewals": {"asOf":"2026-12-26","past":1,"today":1,"future":1,"review":1,"next":[
                 {"employee":"Jordan Fixture","course":"ground","state":"past","dueOn":"2026-12-24","daysRemaining":-2},
@@ -57,6 +58,8 @@ with sync_playwright() as w:
         assert p.locator("#liveOverviewGranted").inner_text() == "3"
         assert p.locator("#liveOverviewUnissued").inner_text() == "3"
         assert p.locator("#liveOverviewRevoked").inner_text() == "1"
+        assert p.locator("#liveExternalTotal").inner_text() == "3"
+        assert p.locator("#liveExternalPast").inner_text() == "1"
         assert p.locator("#liveOverviewCompleted").inner_text() == "4"
         assert p.locator("#liveOverviewStarted").inner_text() == "1"
         assert p.locator("#liveOverviewUnknown").inner_text() == "2"
@@ -81,6 +84,7 @@ with sync_playwright() as w:
         p.locator("#liveOverviewRefresh").press("Enter")
         p.get_by_text("Could not load the overview. Refresh to retry.", exact=True).wait_for(state="visible")
         assert p.locator("#liveOverviewRequests").inner_text() == "—"
+        assert p.locator("#liveExternalTotal").inner_text() == "—"
         assert p.locator("#liveOverviewCompleted").inner_text() == "—"
         assert p.locator("#liveOverviewStarted").inner_text() == "—"
         assert p.locator("#liveOverviewUnknown").inner_text() == "—"
@@ -95,9 +99,9 @@ with sync_playwright() as w:
         # Training matrix fixtures distinguish identical names with different
         # email addresses, and retain a request-only identity and a blank email.
         matrix_fixture = [
-            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z","progress":{"startedAt":"2026-12-25T16:00:00Z","completedAt":"2026-12-25T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"future","dueOn":"2029-12-25","daysRemaining":1095}},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z","progress":None,"renewal":None}},"otherRequests":0},
-            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"courses":{"air":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":"2026-12-23T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"review","dueOn":None,"daysRemaining":None}},"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":None,"revision":"fixture-2026","correct":None,"total":None},"renewal":None}},"otherRequests":0},
-            {"first":"Morgan","last":"Example-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None,"inDirectory":True,"courses":{},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site","inDirectory":True,"contactId":"00000000-0000-4000-8000-000000000001","courses":{"ground":{"access":"granted","requestedAt":"2026-12-25T15:00:00Z","progress":{"startedAt":"2026-12-25T16:00:00Z","completedAt":"2026-12-25T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"future","dueOn":"2029-12-25","daysRemaining":1095}},"air":{"access":"unissued","requestedAt":"2026-12-24T15:00:00Z","progress":None,"renewal":None}},"otherRequests":0},
+            {"first":"Alex","last":"Sample","email":"different@example.invalid","department":None,"location":None,"inDirectory":False,"contactId":None,"courses":{"air":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":"2026-12-23T18:00:00Z","revision":"fixture-2026","correct":9,"total":10},"renewal":{"asOf":"2026-12-26","state":"review","dueOn":None,"daysRemaining":None}},"sea":{"access":"revoked","requestedAt":"2026-12-23T15:00:00Z","progress":{"startedAt":"2026-12-23T16:00:00Z","completedAt":None,"revision":"fixture-2026","correct":None,"total":None},"renewal":None}},"otherRequests":0},
+            {"first":"Morgan","last":"Example-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None,"inDirectory":True,"contactId":"00000000-0000-4000-8000-000000000002","courses":{},"otherRequests":0},
         ]
         matrix_calls = []
         def matrix_response(route):
@@ -223,6 +227,97 @@ with sync_playwright() as w:
         p.route("**/api/employer/training-matrix?*",matrix_response)
         filters.get_by_role("button",name="Apply filters").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        # External records: selected-contact history, distinct source, month-only
+        # air evidence, error/empty states, idempotent retry and withdrawal.
+        external_id="00000000-0000-4000-8000-000000000101"
+        employee_id="00000000-0000-4000-8000-000000000001"
+        external_records=[{"id":external_id,"contactId":employee_id,"contactVersion":"1","first":"Alex","last":"Sample","email":"alex@example.invalid",
+            "course":"ground","title":"External DOT training","scope":"Documented training and assessment","provider":"Fixture trainer","providerAddress":"Fixture business address",
+            "materials":"Edition reference","evidence":"Training file reference","completedOn":"2024-02-29","reviewOn":"2026-12-24","reviewBasis":"Employer planning policy",
+            "state":"past","inDirectory":True,"asOf":"2026-12-26","recordedAt":"2026-12-26T12:00:00Z","withdrawnAt":None}]
+        external_posts=[]
+        def external_response(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            rows=[r for r in external_records if (not params.get("contact") or r["contactId"]==params["contact"])
+                  and (not params.get("course") or r["course"]==params["course"])
+                  and (r["state"]==params["state"] if params.get("state") else r["state"]!="withdrawn")
+                  and (not params.get("search") or params["search"].lower() in (r["first"]+" "+r["last"]+" "+r["title"]).lower())]
+            route.fulfill(json={"total":len(rows),"records":rows})
+        def external_save(route):
+            data=route.request.post_data_json
+            external_posts.append(data)
+            if len(external_posts)==1:
+                # Simulate a lost response after the server committed.
+                external_records.append({**external_records[0],**{k:v for k,v in data.items() if k!="reviewed"},
+                    "reviewOn":None,"reviewBasis":None,"state":"review"})
+                route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
+            else:
+                route.fulfill(json={"id":data["id"]})
+        def external_withdraw(route):
+            data=route.request.post_data_json
+            assert data == {"id":external_id,"confirm":True}
+            external_records[0].update({"state":"withdrawn","withdrawnAt":"2026-12-26T12:30:00Z"})
+            route.fulfill(json={"id":external_id,"withdrawn":True})
+        p.route("**/api/employer/external-records?*",external_response)
+        p.route("**/api/employer/external-records",external_save)
+        p.route("**/api/employer/external-records/withdraw",external_withdraw)
+        p.get_by_role("button",name="External records for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
+        p.wait_for_selector("#live-panel-external:visible")
+        p.wait_for_function("document.querySelector('#liveExternalStatus').textContent === '1–1 of 1 records'")
+        assert p.locator("#liveExternalEmployeeFilter").inner_text().startswith("Employee history: Alex Sample")
+        assert p.locator("#liveExternalRows").get_by_text("External · employer reviewed",exact=True).is_visible()
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-external')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-external-records")
+        p.locator("#liveExternalRows summary").click()
+        assert p.locator("#liveExternalRows").get_by_text("Training file reference",exact=True).is_visible()
+        p.locator("#liveExternalAdd").click()
+        p.wait_for_function("document.querySelector('#liveExternalForm [name=contact]').options.length === 2")
+        ef=p.locator("#liveExternalForm")
+        ef.locator("[name=contact]").select_option(employee_id)
+        ef.locator("[name=course]").select_option("air")
+        ef.locator("[name=monthOnly]").check()
+        ef.locator("[name=completedMonth]").fill("2024-02")
+        for key,value in {"title":"External air training","scope":"Documented function assessment","provider":"Fixture provider","providerAddress":"Fixture provider address",
+                          "materials":"Material reference","evidence":"External evidence reference"}.items():
+            ef.locator("[name="+key+"]").fill(value)
+        ef.locator("[name=reviewed]").check()
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-external')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        capture("employer-external-entry")
+        p.locator("#liveExternalSave").click()
+        p.get_by_text("Save not confirmed. Retry the same submission or cancel and review the records.",exact=True).wait_for(state="visible")
+        p.locator("#liveExternalSave").click()
+        p.wait_for_function("document.querySelector('#liveExternalStatus').textContent.startsWith('External record saved.')")
+        assert len(external_posts)==2 and external_posts[0]==external_posts[1]
+        assert external_posts[0]["completedOn"]=="2024-02" and external_posts[0]["reviewed"] is True
+        assert p.locator("#liveExternalRows time[datetime='2024-02']").is_visible()
+        dot_record=p.locator("#liveExternalRows .live-external-record").filter(has_text="External DOT training")
+        dot_record.locator("summary").click()
+        p.once("dialog",lambda dialog: dialog.accept())
+        dot_record.get_by_role("button",name="Mark External DOT training for Alex Sample entered in error").click()
+        p.wait_for_function("document.querySelector('#liveExternalStatus').textContent.startsWith('Record withdrawn.')")
+        assert p.locator("#liveExternalRows .live-external-record").count()==1
+        p.locator("#liveExternalFilters [name=state]").select_option("withdrawn")
+        p.locator("#liveExternalFilters button[type=submit]").click()
+        p.get_by_text("Withdrawn · entered in error",exact=True).wait_for(state="visible")
+        p.locator("#liveExternalClear").click()
+        p.wait_for_function("document.querySelector('#liveExternalStatus').textContent === '1–1 of 1 records'")
+        p.unroute("**/api/employer/external-records?*")
+        p.route("**/api/employer/external-records?*",lambda route: route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"}))
+        p.locator("#liveExternalFilters button[type=submit]").click()
+        p.get_by_text("Could not load external records. Apply filters to retry.",exact=True).wait_for(state="visible")
+        assert p.locator("#liveExternalRows .live-external-record").count()==0
+        p.unroute("**/api/employer/external-records?*")
+        p.route("**/api/employer/external-records?*",external_response)
+        p.locator("#liveExternalFilters [name=search]").fill("no matches")
+        p.locator("#liveExternalFilters button[type=submit]").click()
+        p.get_by_text("No matching external training records.",exact=True).wait_for(state="visible")
+        p.get_by_role("link",name="Back to training matrix",exact=True).press("Enter")
+        p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
+        assert p.locator("#liveExternalRows .live-external-record").count()==0
         p.reload()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         # Confirm the return navigation and its actual overview request independently.
@@ -263,8 +358,8 @@ with sync_playwright() as w:
         p.locator("#liveEmployerContact input[name=department]").fill("Safety")
         p.locator("#liveEmployerContact button[type=submit], #liveEmployerContact button.ed-primary").click()
         p.wait_for_selector("#liveEmployerContact", state="hidden")
-        assert edits and edits[-1]["id"] == "fixture-1"
-        assert edits[-1]["version"] == 1
+        assert edits and edits[-1]["id"] == "00000000-0000-4000-8000-000000000001"
+        assert edits[-1]["version"] == "1"
         assert edits[-1]["contact"]["department"] == "Safety"
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         p.locator("#liveEmployerSelectAll").check()
@@ -291,7 +386,7 @@ with sync_playwright() as w:
             if params.get("search") == ["No matching employee"]:
                 route.fulfill(json={"contacts": [], "total": 0})
             else:
-                route.fulfill(json={"contacts": [{"id": "fixture-1", "version": 1, "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1})
+                route.fulfill(json={"contacts": [{"id": "00000000-0000-4000-8000-000000000001", "version": "1", "first_name": "Alex", "last_name": "Sample", "email": "alex@example.invalid", "department": "Warehouse", "location": "Training site"}], "total": 1})
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*", filtered_contacts)
         p.locator("#liveEmployerSelectAll").check()
@@ -410,7 +505,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))
         p.unroute("**/api/employer/overview")
         empty_overview = {"contacts": 0, "totals": {"requests": 0, "granted": 0, "unissued": 0, "revoked": 0},
-                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "training": {"started": 0, "completed": 0, "unknown": 0}, "renewals":{"asOf":"2026-12-26","past":0,"today":0,"future":0,"review":0,"next":[]}, "recent": []}
+                          "courses": [{"course": key, "requests": 0, "granted": 0, "unissued": 0, "revoked": 0} for key in ("ground","air","sea")], "training": {"started": 0, "completed": 0, "unknown": 0}, "external": {"total":0,"past":0,"today":0,"future":0,"review":0}, "renewals":{"asOf":"2026-12-26","past":0,"today":0,"future":0,"review":0,"next":[]}, "recent": []}
         p.route("**/api/employer/overview", lambda request: request.fulfill(json=empty_overview))
         # A hash-only navigation retains the authenticated workspace and cached totals.
         # Reload to initialize the workspace against the new empty fixture.

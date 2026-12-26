@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {normalizeEmail} from '../auth/accounts.mjs';
 import {isCalendarDate,renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
+import {externalTrainingService,externalOverviewSql} from './external-training.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const fail=(code)=>Object.assign(new Error(code),{code});
 const fields=['first','last','email','department','location'];
@@ -30,7 +31,7 @@ export function contactService(pool){
    await client.query("SELECT set_config('app.employer_id',$1,true)",[employer_id]);
    const audit=(event,count)=>client.query('INSERT INTO employer_audit_events(employer_id,actor_id,event_type,affected_count) VALUES ($1,$2,$3,$4)',[employer_id,account_id,event,count]);
    if(mutation)await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))',[employer_id]);
-   const result=await work(client,employer_id,audit,auth.rows[0].recent_auth);
+   const result=await work(client,employer_id,audit,auth.rows[0].recent_auth,account_id);
    await client.query('COMMIT');return result;
   }catch(error){try{await client.query('ROLLBACK')}catch{broken=true}throw error;}
   finally{client.release(broken);}
@@ -83,6 +84,7 @@ export function contactService(pool){
       'course',course,'dueOn',due_on,'state',renewal_state,'daysRemaining',days_remaining)
       ORDER BY due_on,id) FROM next_renewals),'[]'::jsonb))
      FROM request_access) AS renewals,
+    ${externalOverviewSql} AS external,
     coalesce((SELECT jsonb_agg(jsonb_build_object('employee',learner_first||' '||learner_last,
       'course',course,'requestedAt',created_at,'access',access) ORDER BY created_at DESC,id DESC) FROM recent),'[]'::jsonb) AS recent`,[e]);
    const row=result.rows[0],metrics=['requests','granted','unissued','revoked'];
@@ -101,7 +103,10 @@ export function contactService(pool){
    if(!renewals||!isCalendarDate(renewals.asOf)||!states.every(state=>Number.isSafeInteger(renewals[state])&&renewals[state]>=0)||
     states.reduce((sum,state)=>sum+renewals[state],0)!==training.completed||!Array.isArray(renewals.next)||
     renewals.next.length!==Math.min(5,renewals.past+renewals.today+renewals.future))throw Error('Invalid renewal counts');
-   return {contacts,totals,courses,training,renewals,recent:row.recent};
+   const external=row.external;
+   if(!external||!['total',...states].every(key=>Number.isSafeInteger(external[key])&&external[key]>=0)||
+    states.reduce((sum,key)=>sum+external[key],0)!==external.total)throw Error('Invalid external counts');
+   return {contacts,totals,courses,training,renewals,external,recent:row.recent};
   },false);
  }
  // Only exact normalized name + email connects a request snapshot to a current
@@ -159,7 +164,7 @@ export function contactService(pool){
    SELECT (SELECT count(*) FROM filtered) AS total,
     coalesce((SELECT jsonb_agg(jsonb_build_object(
      'first',p.first_name,'last',p.last_name,'email',p.email,'department',p.department,'location',p.location,
-     'inDirectory',p.in_directory,'courses',coalesce(a.courses,'{}'::jsonb),'otherRequests',a.other_requests
+     'inDirectory',p.in_directory,'contactId',p.contact_id,'courses',coalesce(a.courses,'{}'::jsonb),'otherRequests',a.other_requests
     ) ORDER BY p.last_key,p.first_key,p.email_key NULLS LAST,p.contact_id NULLS LAST)
     FROM page p CROSS JOIN LATERAL (
      SELECT jsonb_object_agg(r.course,jsonb_build_object('access',r.access_state,'requestedAt',r.created_at,'progress',r.progress,'renewal',r.renewal))
@@ -303,7 +308,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
+ return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment,...externalTrainingService(scoped)});
 }
 
 

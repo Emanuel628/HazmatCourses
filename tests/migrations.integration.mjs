@@ -14,10 +14,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),9);
+  assert.equal(await migrate(client),10);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,9);
+  assert.equal(rows.length,10);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -128,6 +128,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual(emptyOverview.recent,[]);
    assert.deepEqual(emptyOverview.training,{started:0,completed:0,unknown:0});
    assert.deepEqual(emptyOverview.renewals,{asOf:emptyOverview.renewals.asOf,past:0,today:0,future:0,review:0,next:[]});
+   assert.deepEqual(emptyOverview.external,{total:0,past:0,today:0,future:0,review:0});
    // Synthetic access fixtures under the restricted role; no payment or delivery services.
    const insertRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Overview',$4,$5) RETURNING id",[tenant,randomUUID(),name,name.toLowerCase()+'@example.com',course])).rows[0].id;
    await client.query('BEGIN');
@@ -224,7 +225,52 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(paged.total,3);assert.equal(paged.employees.length,1);
    assert.deepEqual(await service.trainingMatrix(tokens[0],{search:'Ground Overview',limit:1,offset:10}),{total:3,employees:[]});
    const otherTenant=await service.trainingMatrix(tokens[1]);assert.equal(otherTenant.total,1);assert.equal(otherTenant.employees[0].first,'OtherTenant');
+   // External evidence is independent of platform progress, selected by exact
+   // contact identity/version, reviewed by the authenticated employer.
+   assert.equal(actual.contactId,matchedContact.id);
+   const external={id:randomUUID(),contactId:matchedContact.id,contactVersion:matchedContact.version,course:'ground',
+    title:'External DOT training',scope:'Training and assessment documented',provider:'Fixture trainer',providerAddress:'Business address',
+    materials:'Material reference',evidence:'Completion evidence reference',reviewed:true,completedOn:'2024-02-29',reviewOn:'9999-12-31',reviewBasis:'Employer planning policy'};
+   await assert.rejects(service.createExternal(tokens[1],external),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(service.createExternal(tokens[0],{...external,contactVersion:'999'}),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(service.createExternal(tokens[0],{...external,completedOn:'9999-01-01'}),{code:'INVALID_EXTERNAL_RECORD'});
+   assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
+   assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
+   await assert.rejects(service.createExternal(tokens[0],{...external,title:'Changed'}),{code:'EXTERNAL_RECORD_CONFLICT'});
+   await assert.rejects(service.createExternal(tokens[0],{...external,id:randomUUID()}),{code:'EXTERNAL_RECORD_CONFLICT'});
+   const airExternal={...external,id:randomUUID(),contactId:noEmail.id,contactVersion:noEmail.version,course:'air',completedOn:'2024-02',reviewOn:'',reviewBasis:''};
+   await service.createExternal(tokens[0],airExternal);
+   const seaExternal={...external,id:randomUUID(),contactId:sameName.id,contactVersion:sameName.version,course:'sea',completedOn:'2024-02-29',reviewOn:'2024-03-01'};
+   await service.createExternal(tokens[0],seaExternal);
+   assert.deepEqual((await service.overview(tokens[0])).external,{total:3,past:1,today:0,future:1,review:1});
+   assert.deepEqual((await service.overview(tokens[0])).training,overviewA.training);
+   assert.deepEqual((await service.overview(tokens[1])).external,{total:0,past:0,today:0,future:0,review:0});
+   assert.equal((await service.listExternal(tokens[0],{contact:matchedContact.id})).total,1);
+   assert.equal((await service.listExternal(tokens[0],{course:'air',state:'review'})).records[0].completedOn,'2024-02');
+   assert.equal((await service.listExternal(tokens[0],{through:'2024-03-01',state:'past'})).records[0].id,seaExternal.id);
+   assert.equal((await service.listExternal(tokens[0],{limit:1,offset:2})).records.length,1);
+   assert.deepEqual(await service.listExternal(tokens[1],{contact:matchedContact.id}),{total:0,records:[]});
+   await assert.rejects(service.withdrawExternal(tokens[1],{id:external.id,confirm:true}),{code:'EXTERNAL_RECORD_CONFLICT'});
+   assert.equal((await client.query('SELECT * FROM external_training_records')).rowCount,0);
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.equal((await client.query('SELECT * FROM external_training_records')).rowCount,0);
+   await assert.rejects(client.query('INSERT INTO external_training_withdrawals(employer_id,record_id,withdrawn_by) VALUES($1,$2,$3)',[a.id,external.id,newAccount.id]),{code:'42501'});
+   await client.query('ROLLBACK');
+   await assert.rejects(client.query('UPDATE external_training_records SET course_title=course_title'),{code:'42501'});
+   await assert.rejects(client.query('DELETE FROM external_training_records'),{code:'42501'});
+   await service.withdrawExternal(tokens[0],{id:seaExternal.id,confirm:true});
+   assert.deepEqual(await service.withdrawExternal(tokens[0],{id:seaExternal.id,confirm:true}),{id:seaExternal.id,withdrawn:true});
+   assert.equal((await service.listExternal(tokens[0],{state:'withdrawn'})).records[0].id,seaExternal.id);
+   assert.equal((await service.overview(tokens[0])).external.total,2);
+   await assert.rejects(client.query('DELETE FROM external_training_withdrawals'),{code:'42501'});
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:matchedContact.id,version:matchedContact.version}]),{deleted:1});
+   const externalPreserved=(await service.listExternal(tokens[0],{contact:matchedContact.id})).records[0];
+   assert.equal(externalPreserved.inDirectory,false);
+   assert.equal(externalPreserved.email,'ground@example.com');
+   assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
+   await assert.rejects(service.createExternal(tokens[0],{...external,id:randomUUID()}),{code:'CONTACT_CONFLICT'});
+
    const preserved=await service.trainingMatrix(tokens[0],{course:'ground',access:'granted'});
    assert.equal(preserved.total,1);assert.equal(preserved.employees[0].inDirectory,false);
    assert.equal(preserved.employees[0].email,'ground@example.com');
