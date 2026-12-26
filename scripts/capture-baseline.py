@@ -427,6 +427,7 @@ with sync_playwright() as w:
         assert not paste_input.input_value()
         assert not import_posts
         capture("employer-import-mapping")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
         issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
