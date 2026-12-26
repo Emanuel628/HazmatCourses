@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {contactInput,contactService} from '../src/employer/contacts.mjs';
+import {externalTrainingInput} from '../src/employer/external-training.mjs';
 import {isCalendarDate} from '../src/employer/renewal-planning.mjs';
 test('contact allowlist and normalization',()=>{
  assert.deepEqual(contactInput({first:' María ',last:'de la Cruz',email:'TEST@example.com'}),['María','de la Cruz','test@example.com',null,null]);
@@ -90,10 +91,11 @@ test('directory filter choices are scoped to the authenticated employer',async()
 
 test('overview is an employer-scoped snapshot of requests and actual access grants',async()=>{
  const renewals={asOf:'2026-12-25',past:0,today:0,future:1,review:0,next:[{employee:'Example Learner',course:'ground',dueOn:'2026-12-26',state:'future',daysRemaining:1}]};
+ const external={total:2,past:0,today:1,future:0,review:1};
  const calls=[],recent=[{employee:'Example Learner',course:'ground',requestedAt:'2026-12-25T12:00:00Z',access:'granted'}];
  const client={async query(sql,params){calls.push([sql,params]);
   if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
-  if(sql.startsWith('WITH request_access'))return {rows:[{contacts:'4',courses:[{course:'ground',requests:3,granted:1,unissued:1,revoked:1}],training:{started:1,completed:1,unknown:1},renewals,recent}]};
+  if(sql.startsWith('WITH request_access'))return {rows:[{contacts:'4',courses:[{course:'ground',requests:3,granted:1,unissued:1,revoked:1}],training:{started:1,completed:1,unknown:1},renewals,external,recent}]};
   return {rows:[]};
  },release(){}};
  const service=contactService({connect:async()=>client});
@@ -102,7 +104,7 @@ test('overview is an employer-scoped snapshot of requests and actual access gran
   {course:'ground',requests:3,granted:1,unissued:1,revoked:1},
   {course:'air',requests:0,granted:0,unissued:0,revoked:0},
   {course:'sea',requests:0,granted:0,unissued:0,revoked:0}
- ],training:{started:1,completed:1,unknown:1},renewals,recent});
+ ],training:{started:1,completed:1,unknown:1},renewals,external,recent});
  const [sql,params]=calls.find(([s])=>s.startsWith('WITH request_access'));
  assert.deepEqual(params,['tenant']);
  assert.match(sql,/a\.employer_id=r\.employer_id AND a\.request_id=r\.id/);
@@ -164,4 +166,36 @@ test('manual contact writes reject exact name and email duplicates without mergi
 test('renewal through date validation rejects impossible and ambiguous dates',()=>{
  for(const valid of ['2024-02-29','2026-12-26','2027-01-01','9999-12-31'])assert.equal(isCalendarDate(valid),true);
  for(const invalid of ['0000-01-01','2025-02-29','2026-04-31','2026-13-01','26/12/2026','2026-1-1','2026-12-26T00:00:00Z',null,42])assert.equal(isCalendarDate(invalid),false);
+});
+
+
+const externalFixture={id:'00000000-0000-4000-8000-000000000101',contactId:'00000000-0000-4000-8000-000000000102',contactVersion:'1',
+ course:'air',title:'Air training',scope:'Documented function assessment',provider:'External provider',providerAddress:'Provider business address',materials:'Materials version 1',
+ evidence:'Evidence reference 123',completedOn:'2024-02',reviewOn:'2026-02-28',reviewBasis:'Documented employer review policy',reviewed:true};
+test('external record validates date precision, provenance, mode, and review attestation',()=>{
+ assert.equal(externalTrainingInput(externalFixture).completedOn,'2024-02');
+ assert.equal(externalTrainingInput({...externalFixture,course:'ground',completedOn:'2024-02-29'}).completedOn,'2024-02-29');
+ assert.equal(externalTrainingInput({...externalFixture,reviewOn:'',reviewBasis:''}).reviewOn,null);
+ for(const patch of [{reviewed:false},{course:'sea'},{completedOn:'2024-13'},{completedOn:'2025-02-29'},{completedOn:'0000-02'},{reviewOn:'2024-01-31'},{reviewBasis:''},{providerAddress:''},{evidence:' '},{scope:'x'.repeat(501)},{contactVersion:1},{employerId:'forbidden'},{certificate:'fake'}])assert.throws(()=>externalTrainingInput({...externalFixture,...patch}),{code:'INVALID_EXTERNAL_RECORD'});
+});
+test('external write binds exact version and actor, and retries do not duplicate',async()=>{
+ let stored=null;const calls=[];
+ const client={async query(sql,params){calls.push([sql,params]);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('SELECT r.id,'))return {rowCount:stored?1:0,rows:stored?[stored]:[]};
+  if(sql.startsWith('SELECT (CURRENT_TIMESTAMP'))return {rows:[{today:'2026-12-26'}]};
+  if(sql.startsWith('SELECT 1 FROM employee_contacts'))return {rowCount:1,rows:[{}]};
+  if(sql.startsWith('INSERT INTO external_training_records')){stored=externalTrainingInput(externalFixture);return {rowCount:1,rows:[{id:stored.id}]};}
+  return {rows:[]};
+ },release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64);
+ assert.deepEqual(await service.createExternal(token,externalFixture),{id:externalFixture.id});
+ assert.deepEqual(await service.createExternal(token,externalFixture),{id:externalFixture.id});
+ await assert.rejects(service.createExternal(token,{...externalFixture,title:'Conflicting title'}),{code:'EXTERNAL_RECORD_CONFLICT'});
+ const inserts=calls.filter(([sql])=>sql.startsWith('INSERT INTO external_training_records'));
+ assert.equal(inserts.length,1);assert.equal(inserts[0][1][0],'tenant');assert.equal(inserts[0][1].at(-1),'actor');assert.equal(inserts[0][1][11],'2024-02-01');assert.equal(inserts[0][1][12],'month');
+ assert.match(inserts[0][0],/WHERE employer_id=\$1 AND id=\$3 AND version=\$4/);
+ assert.equal(calls.at(-1)[0],'ROLLBACK');
+ assert.equal(calls.some(([sql])=>sql.startsWith('INSERT INTO platform_training_records')),false);
+ await assert.rejects(service.listExternal(token,{contact:'not-a-uuid'}),{code:'INVALID_FILTER'});
+ await assert.rejects(service.withdrawExternal(token,{id:externalFixture.id,confirm:false}),{code:'INVALID_EXTERNAL_RECORD'});
 });

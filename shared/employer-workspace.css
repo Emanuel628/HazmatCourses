@@ -170,3 +170,26 @@ html[data-contrast] .live-workspace .live-progress-status{color:var(--ink);backg
 @media(max-width:48rem){.live-workspace .live-renewal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:30rem){.live-workspace .live-renewal-row{grid-template-columns:minmax(0,1fr);gap:.25rem}.live-workspace .live-renewal-row .live-renewal-summary{margin:0}}
 html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);background:white;border-color:var(--line)}
+
+/* Employer-reviewed external evidence: shared light workspace controls. */
+.live-workspace .live-external-entry{margin:1rem 0;max-width:58rem}
+.live-workspace .live-external-contact-search{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.live-workspace .live-external-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.live-workspace .live-external-wide{grid-column:1/-1}
+.live-workspace .live-external-form label.live-external-attestation{display:flex;flex-direction:row;align-items:flex-start;gap:.6rem;line-height:1.5}
+.live-workspace .live-external-attestation input{width:auto;flex:none;margin-top:.25rem}
+.live-workspace .live-external-actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.live-workspace .live-external-list{display:grid;gap:.75rem;list-style:none;padding:0;margin:0}
+.live-workspace .live-external-record{border:1px solid var(--line);border-radius:var(--ui-radius,.75rem);padding:1rem;min-width:0;overflow-wrap:anywhere}
+.live-workspace .live-external-record h3{margin:.1rem 0 .35rem;font-size:1.05rem}
+.live-workspace .live-external-record-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem}
+.live-workspace .live-external-record p{margin:.3rem 0}
+.live-workspace .live-external-record details{margin-top:.75rem}
+.live-workspace .live-external-record summary{min-height:44px;display:list-item;cursor:pointer;font-weight:650;color:var(--ink);padding:.6rem 0}
+.live-workspace .live-external-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:0 0 1rem}
+.live-workspace .live-external-details dt{font-weight:650;color:var(--muted);font-size:.85rem}
+.live-workspace .live-external-details dd{margin:.25rem 0 0}
+.live-workspace .live-matrix-row td[data-label=Activity] button+button{margin-top:.4rem}
+.live-workspace #liveExternalPagination{margin-top:1rem}
+@media(max-width:48rem){.live-workspace .live-external-form,.live-workspace .live-external-record-head,.live-workspace .live-external-details{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:30rem){.live-workspace .live-external-contact-search{grid-template-columns:minmax(0,1fr)}}

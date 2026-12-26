@@ -67,12 +67,19 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.trainingMatrix(token,{search:params.get('search')||'',department:params.get('department')||'',location:params.get('location')||'',course:params.get('course')||'',access:params.get('access')||'',learning:params.get('learning')||'',renewal:params.get('renewal')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
    }
+   if(path==='/api/employer/external-records'&&req.method==='GET'){
+    const params=url.searchParams,keys=['search','contact','course','state','through','limit','offset'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.listExternal(token,{search:params.get('search')||'',contact:params.get('contact')||'',course:params.get('course')||'',state:params.get('state')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
+   }
    if(path==='/api/employer/contacts/departments'&&req.method==='GET')return send(res,200,await contacts.departments(token));
    if(path==='/api/employer/contacts'&&req.method==='GET')return send(res,200,await contacts.list(token,{search:url.searchParams.get('search')||'',department:url.searchParams.get('department')||'',location:url.searchParams.get('location')||'',limit:Number(url.searchParams.get('limit')??50),offset:Number(url.searchParams.get('offset')??0)}));
    if(path==='/api/employer/contacts/suggest'&&req.method==='GET')return send(res,200,await contacts.suggest(token,url.searchParams.get('first')||'',url.searchParams.get('last')||''));
    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
    const input=await body(req);
    const actions={
+    '/api/employer/external-records':()=>contacts.createExternal(token,input),
+    '/api/employer/external-records/withdraw':()=>contacts.withdrawExternal(token,input),
     '/api/employer/contacts':()=>contacts.create(token,input),
     '/api/employer/contacts/update':()=>contacts.update(token,input.id,input.version,input.contact),
     '/api/employer/contacts/delete':()=>contacts.deleteSelected(token,input.targets),
@@ -90,7 +97,7 @@ export async function employerApi(pool,origin){
    if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
-   if(code==='23505'||['CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});

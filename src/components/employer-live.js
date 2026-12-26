@@ -6,14 +6,14 @@ const liveEmployer=(()=>{
  function resetSelection(){selected.clear();for(const check of get('liveEmployerRows').querySelectorAll('tbody input[type=checkbox]'))check.checked=false;selection();}
  get('liveEmployerClearSelection').onclick=()=>{resetSelection();get('liveEmployerSelectAll')?.focus();};
  const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
- const viewRoutes={overview:'employer-live',people:'employer-live-people',training:'employer-live-training',assign:'employer-live-assign',settings:'employer-live-settings'};
+ const viewRoutes={overview:'employer-live',people:'employer-live-people',training:'employer-live-training',external:'employer-live-external',assign:'employer-live-assign',settings:'employer-live-settings'};
  let setupAction=null,overviewVersion=0;
  const overviewNumber=new Intl.NumberFormat();
  const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',other:'Other courses'};
  const renewalNames={past:'Planning date passed',today:'Planning date today',future:'Future planning date',review:'Employer review needed'};
  const coursePaths={ground:'/courses/ground',air:'/courses/air',sea:'/courses/sea'};
  const accessNames={granted:'Access granted',unissued:'Access not issued',revoked:'Access revoked'};
- function focusView(name){if(name!=='assign'){clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else overviewVersion++;if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){if(name!=='assign'){clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else overviewVersion++;if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='external'){if(externalTarget){externalContact=externalTarget;externalTarget=null;externalApplied=readExternalFilters();externalOffset=0;}loadExternal();}else resetExternal();if(name==='settings')loadDepartments();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -25,7 +25,7 @@ const liveEmployer=(()=>{
  function overview(total){get('liveDirectoryEmpty').hidden=total!==0;search.hidden=total===null||total===0;get('liveDirectoryResults').hidden=total===null||total===0;get('liveOverviewTotal').textContent=total===null?'—':overviewNumber.format(total);get('liveOverviewSetup').hidden=total!==0;get('liveOverviewReady').hidden=total===null||total===0;get('liveOverviewContactHint').hidden=total!==null&&total!==0;}
  function overviewElement(tag,className='',value=''){const node=document.createElement(tag);if(className)node.className=className;node.textContent=value;return node;}
  function clearOverview(message=''){
-  for(const id of ['liveOverviewRequests','liveOverviewGranted','liveOverviewUnissued','liveOverviewFollowupUnissued','liveOverviewRevoked','liveOverviewCompleted','liveOverviewStarted','liveOverviewUnknown','liveOverviewRenewalPast','liveOverviewRenewalToday','liveOverviewRenewalFuture','liveOverviewRenewalReview'])get(id).textContent='—';
+  for(const id of ['liveOverviewRequests','liveOverviewGranted','liveOverviewUnissued','liveOverviewFollowupUnissued','liveOverviewRevoked','liveOverviewCompleted','liveOverviewStarted','liveOverviewUnknown','liveOverviewRenewalPast','liveOverviewRenewalToday','liveOverviewRenewalFuture','liveOverviewRenewalReview','liveExternalTotal','liveExternalPast','liveExternalToday','liveExternalReview'])get(id).textContent='—';
   get('liveOverviewRenewalAsOf').textContent='';
   for(const id of ['liveOverviewCourses','liveOverviewRecent','liveOverviewRenewalRows'])get(id).replaceChildren(overviewElement('p','live-muted',message||'Enrollment data not loaded.'));
  }
@@ -75,6 +75,9 @@ const liveEmployer=(()=>{
    states.reduce((sum,state)=>sum+renewals[state],0)!==data.training.completed||!Array.isArray(renewals.next)||
    renewals.next.length!==Math.min(5,renewals.past+renewals.today+renewals.future)||
    !renewals.next.every((entry,i)=>typeof entry.employee==='string'&&entry.course==='ground'&&validRenewal({...entry,asOf:renewals.asOf},entry.course)&&(!i||entry.dueOn>=renewals.next[i-1].dueOn)))throw Error('Invalid renewal data');
+  const external=data.external;
+  if(!external||!['total',...states].every(key=>validCount(external[key]))||states.reduce((sum,key)=>sum+external[key],0)!==external.total)throw Error('Invalid external record counts');
+  for(const [id,key] of [['liveExternalTotal','total'],['liveExternalPast','past'],['liveExternalToday','today'],['liveExternalReview','review']])get(id).textContent=overviewNumber.format(external[key]);
   overview(data.contacts);
   renderRenewals(renewals);
   for(const [id,value] of Object.entries({liveOverviewRequests:data.totals.requests,liveOverviewGranted:data.totals.granted,liveOverviewUnissued:data.totals.unissued,liveOverviewFollowupUnissued:data.totals.unissued,liveOverviewRevoked:data.totals.revoked,liveOverviewCompleted:data.training.completed,liveOverviewStarted:data.training.started,liveOverviewUnknown:data.training.unknown}))get(id).textContent=overviewNumber.format(value);
@@ -163,7 +166,10 @@ const liveEmployer=(()=>{
    const dept=row.insertCell();dept.setAttribute('role','cell');dept.dataset.label=headers[1];dept.append(overviewElement('span','',employee.department||'—'),overviewElement('small','live-muted',employee.location||''));
    for(const key of trainingModes){const cell=row.insertCell();cell.setAttribute('role','cell');cell.dataset.label=courseNames[key];const entry=employee.courses[key];cell.append(matrixBadge(entry));if(entry)cell.append(progressBadge(entry));if(entry?.renewal)cell.append(renewalDescription(entry.renewal));}
    const actions=row.insertCell();actions.setAttribute('role','cell');actions.dataset.label='Activity';
-   if(!Object.keys(employee.courses).length&&!employee.otherRequests){actions.textContent='—';return;}
+   if(employee.inDirectory&&externalUuid(employee.contactId)){
+    const externalButton=overviewElement('button','','External records');externalButton.type='button';externalButton.setAttribute('aria-label','External records for '+name+(employee.email?' ('+employee.email+')':''));externalButton.onclick=()=>openExternalHistory(employee.contactId,name);actions.append(externalButton);
+   }
+   if(!Object.keys(employee.courses).length&&!employee.otherRequests){if(!actions.children.length)actions.textContent='—';return;}
    const button=overviewElement('button','','View activity'),detail=body.insertRow();detail.className='live-matrix-detail';detail.setAttribute('role','row');detail.hidden=true;detail.id='live-training-detail-'+index;
    button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',detail.id);button.setAttribute('aria-label','View activity for '+name+(employee.email?' ('+employee.email+')':''));
    button.onclick=()=>{detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));button.textContent=detail.hidden?'View activity':'Hide activity';button.setAttribute('aria-label',(detail.hidden?'View':'Hide')+' activity for '+name+(employee.email?' ('+employee.email+')':''));};
@@ -231,7 +237,137 @@ const liveEmployer=(()=>{
  get('liveTrainingClear').onclick=()=>{trainingForm.reset();trainingApplied=readTrainingFilters();trainingOffset=0;loadTraining();};
  get('liveTrainingPrevious').onclick=()=>{if(trainingOffset>0){trainingOffset=Math.max(0,trainingOffset-trainingLimit);loadTraining();}};
  get('liveTrainingNext').onclick=()=>{if(trainingOffset+trainingLimit<trainingTotal){trainingOffset+=trainingLimit;loadTraining();}};
- function hide(){setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ // Phase 5E: separate employer-reviewed evidence; never reuse platform status.
+ const externalForm=get('liveExternalForm'),externalFilters=get('liveExternalFilters'),externalSearch=get('liveExternalContactSearch');
+ const externalKeys=['search','course','state','through'],externalFields=['course','completedOn','reviewOn','reviewBasis','title','scope','provider','providerAddress','materials','evidence'];
+ const externalUuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+ const externalStates={past:'Review date passed',today:'Review date today',future:'Future review date',review:'Review date not recorded',withdrawn:'Withdrawn · entered in error'};
+ const readExternalFilters=()=>Object.fromEntries(externalKeys.map(key=>[key,externalFilters.elements[key].value.trim()]));
+ let externalVersion=0,externalPickerVersion=0,externalOffset=0,externalContact=null,externalTarget=null,externalApplied=readExternalFilters(),externalChoices=new Map(),externalPending=null,externalSaving=false;
+ const externalVisible=()=>active&&!get('live-panel-external').hidden&&!directory.hidden;
+ function openExternalHistory(id,name){
+  externalTarget={id,name};location.hash=viewRoutes.external;
+ }
+ function clearExternalResults(){
+  get('liveExternalRows').replaceChildren();get('liveExternalPagination').hidden=true;get('liveExternalPrevious').disabled=get('liveExternalNext').disabled=true;
+ }
+ function externalCompletionFields(){
+  const air=externalForm.elements.course.value==='air',month=air&&externalForm.elements.monthOnly.checked;
+  get('liveExternalMonthChoice').hidden=!air;if(!air)externalForm.elements.monthOnly.checked=false;
+  get('liveExternalDay').hidden=month;get('liveExternalMonth').hidden=!month;
+  externalForm.elements.completedOn.disabled=month;externalForm.elements.completedOn.required=!month;
+  externalForm.elements.completedMonth.disabled=!month;externalForm.elements.completedMonth.required=month;
+ }
+ externalForm.elements.course.onchange=externalCompletionFields;externalForm.elements.monthOnly.onchange=externalCompletionFields;
+ function clearExternalEntry(){
+  externalPickerVersion++;externalPending=null;externalSaving=false;externalChoices.clear();externalSearch.reset();externalForm.reset();
+  for(const el of [...externalForm.elements,...externalSearch.elements])el.disabled=false;get('liveExternalAdd').disabled=false;get('liveExternalSave').textContent='Save external record';externalCompletionFields();
+  externalForm.elements.contact.replaceChildren(new Option('Choose a contact',''));
+  get('liveExternalContactStatus').textContent='';get('liveExternalEntryStatus').textContent='';get('liveExternalEntry').hidden=true;get('liveExternalAdd').setAttribute('aria-expanded','false');
+ }
+ function resetExternal(){
+  externalVersion++;externalOffset=0;externalContact=null;externalFilters.reset();externalApplied=readExternalFilters();clearExternalResults();clearExternalEntry();
+  get('liveExternalEmployeeFilter').hidden=true;get('liveExternalEmployeeFilter').textContent='';get('liveExternalStatus').textContent='';
+ }
+ function validExternal(record){
+  if(!record||!externalUuid(record.id)||!externalUuid(record.contactId)||!trainingModes.includes(record.course)||!Object.hasOwn(externalStates,record.state)||
+   !['first','last','title','scope','provider','providerAddress','materials','evidence'].every(key=>typeof record[key]==='string'&&record[key].trim())||
+   !(record.email===null||typeof record.email==='string')||typeof record.inDirectory!=='boolean'||!(calendarDate(record.completedOn)||(record.course==='air'&&typeof record.completedOn==='string'&&/^\d{4}-\d{2}$/.test(record.completedOn)&&calendarDate(record.completedOn+'-01')))||!calendarDate(record.asOf)||
+   record.completedOn>record.asOf||!Number.isFinite(Date.parse(record.recordedAt)))return false;
+  if(record.reviewOn===null?record.reviewBasis!==null:(!calendarDate(record.reviewOn)||record.reviewOn<record.completedOn||typeof record.reviewBasis!=='string'||!record.reviewBasis.trim()))return false;
+  if(record.state==='withdrawn')return Number.isFinite(Date.parse(record.withdrawnAt));
+  return record.withdrawnAt===null&&record.state===(record.reviewOn===null?'review':record.reviewOn<record.asOf?'past':record.reviewOn===record.asOf?'today':'future');
+ }
+ function renderExternal(result){
+  if(!result||!Number.isSafeInteger(result.total)||result.total<0||!Array.isArray(result.records)||result.records.length>25||!result.records.every(validExternal))throw Error('Invalid external record data');
+  const list=overviewElement('ul','live-external-list');
+  for(const record of result.records){
+   const item=overviewElement('li','live-external-record'),head=overviewElement('div','live-external-record-head'),identity=overviewElement('div'),name=record.first+' '+record.last;
+   identity.append(overviewElement('h3','',record.title),overviewElement('p','',name),overviewElement('p','live-muted',record.email||'No recorded email'),overviewElement('p','live-muted',courseNames[record.course]+' · '+record.provider));
+   if(!record.inDirectory)identity.append(overviewElement('p','live-matrix-source','Contact removed · record retained'));
+   const dates=overviewElement('div'),completion=overviewElement('p');if(record.completedOn.length===7){const month=document.createElement('time');month.dateTime=record.completedOn;month.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(record.completedOn+'-01T00:00:00Z'));completion.append('Completion month: ',month);}else completion.append('Completed: ',renewalTime(record.completedOn));dates.append(overviewElement('p','live-matrix-source','External · employer reviewed'),completion);
+   dates.append(overviewElement('span','live-renewal-status live-renewal-'+(record.state==='withdrawn'?'review':record.state),externalStates[record.state]));
+   if(record.reviewOn){const line=overviewElement('p','live-muted');line.append('Employer review: ',renewalTime(record.reviewOn));if(record.state!=='withdrawn'){const days=(Date.parse(record.reviewOn)-Date.parse(record.asOf))/86400000;line.append(' · '+(days===0?'Today':days<0?overviewNumber.format(-days)+' days past date':overviewNumber.format(days)+' days remaining'));}dates.append(line);}
+   head.append(identity,dates);item.append(head);
+   const details=document.createElement('details');details.append(overviewElement('summary','','View record details'));const fields=overviewElement('dl','live-external-details');
+   for(const [label,value] of [['Training and assessment scope',record.scope],['Provider address',record.providerAddress],['Materials reference',record.materials],['Evidence reference',record.evidence],['Review date basis',record.reviewBasis||'Not recorded'],['Recorded (UTC)',new Date(record.recordedAt).toISOString().slice(0,10)],...(record.withdrawnAt?[['Withdrawn (UTC)',new Date(record.withdrawnAt).toISOString().slice(0,10)]]:[])]){
+    const field=overviewElement('div');field.append(overviewElement('dt','',label),overviewElement('dd','',value));fields.append(field);
+   }
+   details.append(fields);
+   if(record.state!=='withdrawn'){
+    const withdraw=overviewElement('button','','Mark entered in error');withdraw.type='button';withdraw.setAttribute('aria-label','Mark entered in error: '+record.title+' for '+name);
+    withdraw.onclick=async()=>{if(externalSaving||!confirm('Withdraw this external record from active review planning? The original record will be retained.'))return;
+     const version=externalVersion;withdraw.disabled=true;
+     try{await request('external-records/withdraw',{id:record.id,confirm:true});if(version===externalVersion&&externalVisible()){await loadExternal();get('liveExternalStatus').textContent='Record withdrawn. '+get('liveExternalStatus').textContent;get('live-heading-external').focus();}}
+     catch(error){if(version===externalVersion&&externalVisible()){if(error.status===401)failure(error);else{get('liveExternalStatus').textContent='Withdrawal not confirmed. Refresh the records before retrying.';withdraw.disabled=false;}}}
+    };details.append(withdraw);
+   }
+   item.append(details);list.append(item);
+  }
+  get('liveExternalRows').replaceChildren(result.records.length?list:overviewElement('p','live-muted','No matching external training records.'));
+  get('liveExternalStatus').textContent=result.total?overviewNumber.format(externalOffset+1)+'–'+overviewNumber.format(externalOffset+result.records.length)+' of '+overviewNumber.format(result.total)+' records':'No matching records.';
+  get('liveExternalPagination').hidden=result.total<=25;get('liveExternalPrevious').disabled=externalOffset===0;get('liveExternalNext').disabled=externalOffset+25>=result.total;
+ }
+ async function loadExternal(){
+  if(!externalVisible())return;
+  const version=++externalVersion;clearExternalResults();get('liveExternalStatus').textContent='Loading external records…';
+  const scope=get('liveExternalEmployeeFilter');scope.hidden=!externalContact;scope.textContent=externalContact?'Employee history: '+externalContact.name+'. Clear filters to view all employees.':'';
+  try{
+   const params=new URLSearchParams({...externalApplied,contact:externalContact?.id||'',limit:'25',offset:String(externalOffset)});
+   const result=await request('external-records?'+params);
+   if(version!==externalVersion||!externalVisible())return;
+   if(externalOffset>0&&externalOffset>=result.total){externalOffset=Math.max(0,Math.floor((result.total-1)/25)*25);return loadExternal();}
+   renderExternal(result);
+  }catch(error){if(version===externalVersion&&externalVisible()){if(error.status===401)failure(error);else get('liveExternalStatus').textContent='Could not load external records. Apply filters to retry.';}}
+ }
+ async function findExternalContacts(){
+  if(!externalVisible()||get('liveExternalEntry').hidden||externalSaving)return;
+  const version=++externalPickerVersion,select=externalForm.elements.contact,status=get('liveExternalContactStatus');externalChoices.clear();select.replaceChildren(new Option('Choose a contact',''));status.textContent='Searching contacts…';
+  try{
+   const result=await request('contacts?'+new URLSearchParams({search:externalSearch.elements.search.value.trim(),limit:'25'}));
+   if(version!==externalPickerVersion||!externalVisible()||get('liveExternalEntry').hidden)return;
+   if(!Array.isArray(result.contacts)||result.contacts.length>25||!Number.isSafeInteger(result.total))throw Error('Invalid contacts');
+   for(const c of result.contacts){
+    if(!externalUuid(c.id)||typeof c.version!=='string'||typeof c.first_name!=='string'||typeof c.last_name!=='string')throw Error('Invalid contact');
+    externalChoices.set(c.id,c);
+    select.add(new Option(c.first_name+' '+c.last_name+' · '+(c.email||'No email')+(c.department?' · '+c.department:'')+(c.location?' · '+c.location:''),c.id));
+   }
+   status.textContent=result.total>25?'Showing first 25 matches. Refine your search to find the exact employee.':result.total?result.total+' matching contacts. Choose the exact employee.':'No contacts match. Add an employee in the directory before recording training.';
+   if(externalContact&&externalChoices.has(externalContact.id))select.value=externalContact.id;
+  }catch(error){if(version===externalPickerVersion&&externalVisible()){externalChoices.clear();select.replaceChildren(new Option('Choose a contact',''));if(error.status===401)failure(error);else status.textContent='Could not load contacts. Search again to retry.';}}
+ }
+ get('liveExternalAdd').onclick=()=>{if(!externalVisible()||!get('liveExternalEntry').hidden)return;clearExternalEntry();get('liveExternalEntry').hidden=false;get('liveExternalAdd').setAttribute('aria-expanded','true');externalSearch.elements.search.value=externalContact?.name||'';externalSearch.elements.search.focus();findExternalContacts();};
+ externalSearch.onsubmit=event=>{event.preventDefault();findExternalContacts();};
+ get('liveExternalCancel').onclick=()=>{if(externalSaving)return;if(externalPending&&!confirm('A save was not confirmed. Cancel this form and review the records before adding another copy?'))return;clearExternalEntry();loadExternal();get('liveExternalAdd').focus();};
+ externalForm.onsubmit=async event=>{
+  event.preventDefault();if(!externalVisible()||externalSaving)return;
+  const contact=externalChoices.get(externalForm.elements.contact.value),notice=get('liveExternalEntryStatus'),save=get('liveExternalSave');
+  if(!contact&&!externalPending){notice.textContent='Choose a matching employee contact.';return;}
+  if(!externalPending){
+   const values=Object.fromEntries(externalFields.map(key=>[key,externalForm.elements[key].value.trim()]));if(values.course==='air'&&externalForm.elements.monthOnly.checked)values.completedOn=externalForm.elements.completedMonth.value;
+   if(!['title','scope','provider','providerAddress','materials','evidence'].every(key=>values[key])){notice.textContent='Complete all required evidence fields.';return;}
+   if(Boolean(values.reviewOn)!==Boolean(values.reviewBasis)||(values.reviewOn&&values.reviewOn<values.completedOn)){notice.textContent='Enter both review date and basis, or leave both blank. Review date cannot precede completion.';return;}
+   if(!externalForm.elements.reviewed.checked)return;
+   externalPending={id:crypto.randomUUID(),contactId:contact.id,contactVersion:contact.version,reviewed:true,...values};
+  }
+  const version=externalPickerVersion;externalSaving=true;for(const el of externalForm.elements)el.disabled=true;for(const el of externalSearch.elements)el.disabled=true;get('liveExternalAdd').disabled=true;notice.textContent='Saving external record…';
+  try{
+   const result=await request('external-records',externalPending);
+   if(version!==externalPickerVersion||!externalVisible())return;
+   if(result.id!==externalPending.id)throw Error('Invalid save result');
+   clearExternalEntry();externalFilters.reset();externalApplied=readExternalFilters();externalContact=null;externalOffset=0;await loadExternal();if(externalVisible()){get('liveExternalStatus').textContent='External record saved. '+get('liveExternalStatus').textContent;get('liveExternalAdd').focus();}
+  }catch(error){
+   if(version!==externalPickerVersion||!externalVisible())return;
+   if(error.status===401){failure(error);return;}
+   if(error.status===400||error.status===409){externalPending=null;for(const el of externalForm.elements)el.disabled=false;for(const el of externalSearch.elements)el.disabled=false;externalCompletionFields();save.textContent='Save external record';notice.textContent=error.code==='EXTERNAL_RECORD_CONFLICT'?'This evidence already exists or its request conflicts. Review existing records before adding a new entry.':error.status===409?'Contact changed. Search for the current contact and try again.':'Record rejected. Check the dates and required evidence.';}
+   else{notice.textContent='Save not confirmed. Retry the same submission or cancel and review the records.';save.textContent='Retry save';save.disabled=false;get('liveExternalCancel').disabled=false;}
+  }finally{if(version===externalPickerVersion&&externalVisible()){externalSaving=false;get('liveExternalAdd').disabled=false;}}
+ };
+ externalFilters.onsubmit=event=>{event.preventDefault();externalApplied=readExternalFilters();externalOffset=0;loadExternal();};
+ get('liveExternalClear').onclick=()=>{externalFilters.reset();externalContact=null;externalApplied=readExternalFilters();externalOffset=0;loadExternal();};
+ get('liveExternalPrevious').onclick=()=>{externalOffset=Math.max(0,externalOffset-25);loadExternal();};
+ get('liveExternalNext').onclick=()=>{externalOffset+=25;loadExternal();};
+ function hide(){setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -277,7 +413,7 @@ const liveEmployer=(()=>{
    edit.textContent='Edit';remove.textContent='Delete';edit.setAttribute('aria-label','Edit '+c.first_name+' '+c.last_name);remove.setAttribute('aria-label','Delete '+c.first_name+' '+c.last_name);edit.type=remove.type='button';
    edit.onclick=()=>{form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Edit employee';get('liveContactSave').textContent='Save changes';for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
    remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});clear();offset=0;await list();status('Contact deleted.');});};
-   actions.append(edit,remove);
+   const history=overviewElement('button','','External records');history.type='button';history.setAttribute('aria-label','External records for '+c.first_name+' '+c.last_name+(c.email?' ('+c.email+')':''));history.onclick=()=>openExternalHistory(c.id,c.first_name+' '+c.last_name);actions.append(edit,remove,history);
   }
   const all=document.createElement('input');all.type='checkbox';all.id='liveEmployerSelectAll';all.setAttribute('aria-label','Select all displayed contacts');all.disabled=!displayed.length;
   all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};

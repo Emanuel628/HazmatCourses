@@ -34,6 +34,16 @@
     <div id="liveOverviewRenewalRows"></div>
     <p>Counts are verified course completions. DOT dates use the three-year planning interval from the platform completion date (UTC), not a certification expiry. Air requires verified competency and previous validity records; sea requires an applicable refresher policy. Earlier employer training obligations may apply.</p>
    </section>
+   <section class="ed-box live-overview-records" aria-labelledby="liveOverviewExternalHeading">
+    <div class="live-overview-section-head"><h3 id="liveOverviewExternalHeading">External training records</h3><a class="live-matrix-link" href="#employer-live-external">Manage external records</a></div>
+    <dl class="live-renewal-metrics">
+     <div><dt>Active records</dt><dd id="liveExternalTotal">—</dd></div>
+     <div><dt>Review date passed</dt><dd id="liveExternalPast">—</dd></div>
+     <div><dt>Review date today</dt><dd id="liveExternalToday">—</dd></div>
+     <div><dt>Review date not recorded</dt><dd id="liveExternalReview">—</dd></div>
+    </dl>
+    <p>Employer-reviewed external evidence only. These records do not count toward platform course completions or certificates.</p>
+   </section>
    <div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
      <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
@@ -57,6 +67,7 @@
   </section>
   <section data-live-panel="training" id="live-panel-training" aria-labelledby="live-heading-training" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-training" tabindex="-1">Training matrix</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
+   <p><a class="live-matrix-link" href="#employer-live-external">External training records</a></p>
    <p class="live-muted">Review course access and verified platform training progress separately. Missing records do not establish whether an employee has started training.</p>
    <div class="ed-box live-matrix-panel">
     <form id="liveTrainingFilters" class="ed-fields live-matrix-filters">
@@ -75,6 +86,51 @@
     <div id="liveTrainingPagination" class="ed-line" hidden><button id="liveTrainingPrevious" type="button">Previous</button><span id="liveTrainingCount"></span><button id="liveTrainingNext" type="button">Next</button></div>
     <p class="live-muted">Request-only identities are shown separately if their exact name and email no longer match a saved contact. A missing request does not mean the employee is required to take that course.</p>
    </div>
+  </section>
+  <section data-live-panel="external" id="live-panel-external" aria-labelledby="live-heading-external" hidden>
+   <div class="live-overview-heading"><h2 id="live-heading-external" tabindex="-1">External training records</h2><a class="live-matrix-link" href="#employer-live-training">Back to training matrix</a></div>
+   <p class="live-muted">Record training completed with another provider after reviewing the original evidence. Keep that evidence with your employer records; this portal does not issue a certificate for external training or establish compliance.</p>
+   <div class="ed-line"><button id="liveExternalAdd" class="ed-primary" type="button" aria-controls="liveExternalEntry" aria-expanded="false">Add external record</button></div>
+   <section id="liveExternalEntry" class="ed-box live-external-entry" aria-labelledby="liveExternalEntryHeading" hidden>
+    <h3 id="liveExternalEntryHeading">Add external training record</h3>
+    <form id="liveExternalContactSearch" class="ed-fields live-external-contact-search">
+     <label>Find an employee<input name="search" type="search" maxlength="160" placeholder="Name or email"></label><button type="submit">Find contacts</button>
+    </form>
+    <p id="liveExternalContactStatus" role="status"></p>
+    <form id="liveExternalForm" class="ed-fields live-external-form">
+     <label class="live-external-wide">Employee<select name="contact" required><option value="">Choose a contact</option></select></label>
+     <label>Training mode<select name="course" required><option value="">Choose mode</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option></select></label>
+     <label id="liveExternalDay">Completion date<input type="date" name="completedOn" required min="0001-01-01" max="9999-12-31"></label>
+     <label id="liveExternalMonthChoice" class="live-external-attestation live-external-wide" hidden><input type="checkbox" name="monthOnly"><span>Air training evidence records only the completion month</span></label>
+     <label id="liveExternalMonth" hidden>Completion month<input type="month" name="completedMonth" min="0001-01" max="9999-12" disabled></label>
+     <label class="live-external-wide">Course title<input name="title" required maxlength="160"></label>
+     <label class="live-external-wide">Training and assessment scope<input name="scope" required maxlength="500"></label>
+     <label>Training provider<input name="provider" required maxlength="160"></label>
+     <label>Provider address<input name="providerAddress" required maxlength="300"></label>
+     <label>Training materials reference<input name="materials" required maxlength="300"></label>
+     <label>Completion evidence reference<input name="evidence" required maxlength="300"></label>
+     <p class="live-muted live-external-wide">Enter a description or reference to the records you retain, not a credential, password, or uploaded document.</p>
+     <label>Employer review date (optional)<input type="date" name="reviewOn" min="0001-01-01" max="9999-12-31"></label>
+     <label>Basis for review date<input name="reviewBasis" maxlength="300" placeholder="Provider validity or employer policy"></label>
+     <p class="live-muted live-external-wide">Leave both review fields blank if the applicable date is unknown. A review date is a planning reminder, not an automatic expiry.</p>
+     <label class="live-external-attestation live-external-wide"><input type="checkbox" name="reviewed" required><span>I reviewed the original evidence and confirm the employee, course, completion date and record references are accurate.</span></label>
+     <div class="live-external-actions live-external-wide"><button id="liveExternalSave" class="ed-primary" type="submit">Save external record</button><button id="liveExternalCancel" type="button">Cancel</button></div>
+    </form>
+    <p id="liveExternalEntryStatus" role="status"></p>
+   </section>
+   <section class="ed-box live-matrix-panel" aria-label="External training history">
+    <p id="liveExternalEmployeeFilter" hidden></p>
+    <form id="liveExternalFilters" class="ed-fields live-matrix-filters">
+     <label>Search records<input name="search" type="search" maxlength="160" placeholder="Employee, email or course"></label>
+     <label>Training mode<select name="course"><option value="">All modes</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option></select></label>
+     <label>Review status<select name="state"><option value="">All active records</option><option value="past">Review date passed</option><option value="today">Review date today</option><option value="future">Future review date</option><option value="review">Review date not recorded</option><option value="withdrawn">Withdrawn records</option></select></label>
+     <label>Review date through<input name="through" type="date" max="9999-12-31"></label>
+     <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveExternalClear" type="button">Clear filters</button></div>
+    </form>
+    <p id="liveExternalStatus" role="status"></p>
+    <div id="liveExternalRows"></div>
+    <div id="liveExternalPagination" class="ed-line" hidden><button id="liveExternalPrevious" type="button">Previous</button><button id="liveExternalNext" type="button">Next</button></div>
+   </section>
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
