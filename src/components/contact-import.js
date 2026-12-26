@@ -221,3 +221,21 @@ const contactImportMapping=(()=>{
  }
  return Object.freeze({suggest,project});
 })();
+
+// Match contactInput's field bounds and email syntax; server remains authoritative.
+function validateImportContact(row){
+ const errors={},contact={};
+ for(const key of ['first','last','email','department']){
+  const value=row[key],title={first:'First name',last:'Last name',email:'Email',department:'Department'}[key],limit=key==='email'?254:80;
+  const clean=value.trim().replace(/\s+/g,' ');
+  if(/[\u0000-\u001f\u007f]/.test(value))errors[key]=title+' contains unsupported characters.';
+  else if((key==='first'||key==='last')&&!clean)errors[key]=title+' is required.';
+  else if([...clean].length>limit)errors[key]=title+' exceeds '+limit+' characters.';
+  if(key==='email'&&clean&&!errors[key]){
+   const email=clean.toLowerCase(),[local,domain]=email.split('@');
+   if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$/.test(email)||local.length>64||local.startsWith('.')||local.endsWith('.')||local.includes('..')||domain.split('.').some(label=>label.length>63||label.startsWith('-')||label.endsWith('-')||!label))errors[key]='Enter a valid email address or leave it blank.';
+  }
+  contact[key]=key==='email'?clean.toLowerCase():clean;
+ }
+ return {contact,errors,valid:!Object.keys(errors).length};
+}

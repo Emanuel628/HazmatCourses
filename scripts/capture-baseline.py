@@ -509,6 +509,51 @@ with sync_playwright() as w:
         comma.locator("[data-import-field=first]").fill("Luis")
         comma.locator("[data-import-field=last]").fill("García")
         comma.locator("[name=include]").check()
+        # Phase 4C: validate locally, explicitly check the directory, then confirm.
+        assert not p.locator("#liveImportDirectoryReview").is_visible()
+        comma.locator("[data-import-field=email]").fill("invalid")
+        assert comma.locator("[name=include]").is_disabled()
+        expect(comma.locator(".live-import-errors")).to_contain_text("valid email address")
+        comma.locator("[data-import-field=email]").fill("")
+        assert comma.locator("[name=include]").is_enabled()
+        assert not comma.locator("[name=include]").is_checked()
+        comma.locator("[name=include]").check()
+        first.locator("[data-import-field=first]").fill("Zoë")
+        first.locator("[data-import-field=last]").fill("García")
+        first.locator("[name=include]").check()
+        preview_posts=[]
+        def directory_check(route):
+            preview_posts.append(route.request.post_data_json)
+            route.fulfill(json={"rows":[{"kind":"duplicate","newDepartment":False},{"kind":"same_name","newDepartment":True}]})
+        p.route("**/api/employer/contacts/import-preview",directory_check)
+        assert not preview_posts
+        p.locator("#liveImportCheck").click()
+        expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
+        assert preview_posts == [{"items":[{"first":"Zoë","last":"García","email":"zoe@example.invalid","department":"Warehouse"},{"first":"Luis","last":"García","email":"","department":"Safety"}]}]
+        expect(first.locator(".live-import-classification")).to_contain_text("Already in directory")
+        assert p.locator("#liveImportCommit").is_disabled()
+        expect(comma.locator(".live-import-classification")).to_contain_text("Same name")
+        expect(comma.locator(".live-import-classification")).to_contain_text("New department: Safety")
+        p.locator("#liveImportSameNames input").check()
+        assert p.locator("#liveImportCommit").is_disabled()
+        p.locator("#liveImportNewDepartments input").check()
+        assert p.locator("#liveImportCommit").is_enabled()
+        capture("employer-import-directory-review")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Editing invalidates the checked result and requires fresh selection/check.
+        comma.locator("[data-import-field=department]").fill("Warehouse")
+        assert not p.locator("#liveImportDirectoryReview").is_visible()
+        assert not comma.locator("[name=include]").is_checked()
+        comma.locator("[data-import-field=department]").fill("Safety")
+        comma.locator("[name=include]").check()
+        p.locator("#liveImportCheck").click()
+        expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
+        p.locator("#liveImportSameNames input").check()
+        p.locator("#liveImportNewDepartments input").check()
+        p.unroute("**/api/employer/contacts/import-preview")
         # No request before explicit confirmation; mock success and assert the precise allowlist.
         p.unroute("**/api/employer/contacts/import")
         def confirmed_import(route):
@@ -516,8 +561,8 @@ with sync_playwright() as w:
             route.fulfill(json={"added":1,"duplicates":0})
         p.route("**/api/employer/contacts/import",confirmed_import)
         p.get_by_role("button",name="Import selected contacts").click()
-        expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 0 duplicates skipped.")
-        assert import_posts == [{"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":False,"allowNewDepartments":False}}]
+        expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 1 duplicates or existing contacts skipped.")
+        assert import_posts == [{"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":True,"allowNewDepartments":True}}]
         assert not mapping.is_visible()
         import_posts.clear()
         p.unroute("**/api/employer/contacts/import")

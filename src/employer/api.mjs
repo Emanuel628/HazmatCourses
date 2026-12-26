@@ -98,6 +98,7 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts/update':()=>contacts.update(token,input.id,input.version,input.contact),
     '/api/employer/contacts/delete':()=>contacts.deleteSelected(token,input.targets),
     '/api/employer/contacts/delete-all':()=>contacts.deleteAll(token,input.confirmation,input.expectedCount),
+    '/api/employer/contacts/import-preview':()=>{if(Object.keys(input).length!==1||!Object.hasOwn(input,'items'))throw Object.assign(Error('Invalid preview'),{code:'INVALID_IMPORT'});return contacts.previewImport(token,input.items);},
     '/api/employer/contacts/import':()=>contacts.importContacts(token,input.items,input.options),
     '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
     '/api/employer/contacts/enrollment-match':()=>contacts.enrollmentMatch(token,input),

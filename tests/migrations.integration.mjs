@@ -124,6 +124,15 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await service.list(tokens[1])).total,0);
+   const reviewItems=[{first:'Test',last:'Learner',email:'',department:''},{first:'Test',last:'Learner',email:'',department:'New Dept'},{first:'Test',last:'Learner',email:'other@example.com',department:'New Dept'},{first:'New',last:'Person',email:'new@example.com',department:''},{first:'NEW',last:'PERSON',email:'new@example.com',department:''}];
+   const preview=await service.previewImport(tokens[0],reviewItems);
+   assert.deepEqual(preview.rows,[{kind:'duplicate',newDepartment:false},{kind:'possible_update',newDepartment:false},{kind:'same_name',newDepartment:true},{kind:'new',newDepartment:false},{kind:'batch_duplicate',newDepartment:false}]);
+   assert.deepEqual((await service.previewImport(tokens[1],[reviewItems[0]])).rows,[{kind:'new',newDepartment:false}]);
+   await assert.rejects(service.previewImport('a'.repeat(64),[reviewItems[0]]),{code:'UNAUTHENTICATED'});
+   await assert.rejects(service.previewImport(tokens[0],[{...reviewItems[0],location:'Forbidden'}]),{code:'INVALID_IMPORT'});
+   assert.equal((await service.list(tokens[0])).total,1);
+   assert.equal((await service.list(tokens[1])).total,0);
+
    const emptyOverview=await service.overview(tokens[0]);
    assert.equal(emptyOverview.contacts,1);
    assert.deepEqual(emptyOverview.totals,{requests:0,granted:0,unissued:0,revoked:0});

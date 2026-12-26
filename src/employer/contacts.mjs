@@ -252,6 +252,30 @@ export function contactService(pool){
    await audit('department.changed',result.rowCount);return {updated:result.rowCount};
   });
  }
+ // Read-only, tenant-scoped snapshot of the explicitly selected four-field rows.
+ async function previewImport(token,items){
+  if(!Array.isArray(items)||!items.length||items.length>1000)throw fail('INVALID_IMPORT');
+  const values=items.map((item,idx)=>{
+   if(!item||Object.keys(item).some(k=>!['first','last','email','department'].includes(k)))throw fail('INVALID_IMPORT');
+   const [first,last,email,department]=contactInput(item);
+   return {idx,first,last,email,department};
+  });
+  return scoped(token,async(c,e)=>{
+   const result=await c.query(`WITH incoming AS (
+    SELECT * FROM jsonb_to_recordset($2::jsonb) AS i(idx int,first text,last text,email text,department text)
+   ), classified AS (
+    SELECT i.idx,
+     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last) AND coalesce(lower(x.email),'')=coalesce(lower(i.email),'')) AS duplicate,
+     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last) AND coalesce(lower(x.email),'')=coalesce(lower(i.email),'') AND x.department IS DISTINCT FROM i.department) AS possible_update,
+     EXISTS(SELECT 1 FROM incoming j WHERE j.idx<i.idx AND lower(j.first)=lower(i.first) AND lower(j.last)=lower(i.last) AND coalesce(lower(j.email),'')=coalesce(lower(i.email),'')) AS batch_duplicate,
+     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last)) OR
+     EXISTS(SELECT 1 FROM incoming j WHERE j.idx<>i.idx AND lower(j.first)=lower(i.first) AND lower(j.last)=lower(i.last) AND coalesce(lower(j.email),'')<>coalesce(lower(i.email),'')) AS same_name,
+     i.department IS NOT NULL AND NOT EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND x.department=i.department) AS new_department
+    FROM incoming i
+   ) SELECT * FROM classified ORDER BY idx`,[e,JSON.stringify(values)]);
+   return {rows:result.rows.map(r=>({kind:r.possible_update?'possible_update':r.duplicate?'duplicate':r.batch_duplicate?'batch_duplicate':r.same_name?'same_name':'new',newDepartment:!r.duplicate&&!r.batch_duplicate&&r.new_department}))};
+  },false);
+ }
  async function importContacts(token,items,{allowNewDepartments=false,allowSameNames=false}={}){
   if(!Array.isArray(items)||!items.length||items.length>1000||typeof allowNewDepartments!=='boolean'||typeof allowSameNames!=='boolean')throw fail('INVALID_IMPORT');
   const values=items.map(item=>{
@@ -311,7 +335,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment,...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
+ return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,previewImport,importContacts,requestEnrollment,...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
 }
 
 
