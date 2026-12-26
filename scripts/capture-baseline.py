@@ -195,7 +195,8 @@ with sync_playwright() as w:
         filters.locator("[name=renewal]").select_option("review")
         filters.get_by_role("button",name="Apply filters").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–1 of 1 entries'")
-        assert p.locator("#liveTrainingRows .live-renewal-status").all_text_contents() == ["Employer review needed"]
+        assert p.locator("#liveTrainingRows .live-matrix-row").count() == 1
+        assert p.locator("#liveTrainingRows .live-matrix-row .live-renewal-status").all_text_contents() == ["Employer review needed"]
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=search]").fill("Page")
