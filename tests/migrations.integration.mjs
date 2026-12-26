@@ -100,6 +100,37 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const service=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await service.list(tokens[1])).total,0);
+   const emptyOverview=await service.overview(tokens[0]);
+   assert.equal(emptyOverview.contacts,1);
+   assert.deepEqual(emptyOverview.totals,{requests:0,granted:0,unissued:0,revoked:0});
+   assert.deepEqual(emptyOverview.recent,[]);
+   // Synthetic access fixtures under the restricted role; no payment or delivery services.
+   const insertRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Overview',$4,$5) RETURNING id",[tenant,randomUUID(),name,name.toLowerCase()+'@example.com',course])).rows[0].id;
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   const groundRequest=await insertRequest(a.id,'Ground','ground');
+   await insertRequest(a.id,'Air','air');
+   const seaRequest=await insertRequest(a.id,'Sea','sea');
+   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference) VALUES($1,$2,'fixture-grant')",[a.id,groundRequest]);
+   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference,revoked_at) VALUES($1,$2,'fixture-revoked',now())",[a.id,seaRequest]);
+   await client.query('COMMIT');
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   await insertRequest(b.id,'OtherTenant','ground');
+   await client.query('COMMIT');
+   const overviewA=await service.overview(tokens[0]),overviewB=await service.overview(tokens[1]);
+   assert.equal(overviewA.contacts,1);
+   assert.deepEqual(overviewA.totals,{requests:3,granted:1,unissued:1,revoked:1});
+   assert.deepEqual(overviewA.courses,[
+    {course:'ground',requests:1,granted:1,unissued:0,revoked:0},
+    {course:'air',requests:1,granted:0,unissued:1,revoked:0},
+    {course:'sea',requests:1,granted:0,unissued:0,revoked:1}
+   ]);
+   assert.deepEqual(overviewA.recent.map(r=>r.employee).sort(),['Air Overview','Ground Overview','Sea Overview']);
+   assert.ok(overviewA.recent.every(r=>Object.keys(r).sort().join(',')==='access,course,employee,requestedAt'));
+   assert.deepEqual(overviewB.totals,{requests:1,granted:0,unissued:1,revoked:0});
+   assert.deepEqual(overviewB.recent.map(r=>r.employee),['OtherTenant Overview']);
+   assert.equal((await client.query('SELECT * FROM enrollment_requests')).rowCount,0);
    const contact=await service.create(tokens[0],{first:'Service',last:'Fixture'});
    await assert.rejects(service.update(tokens[1],contact.id,contact.version,{first:'Other',last:'Tenant'}),{code:'CONTACT_CONFLICT'});
    const updated=await service.update(tokens[0],contact.id,contact.version,{first:'Updated',last:'Fixture',location:'Training site'});
@@ -143,4 +174,5 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });
+
 

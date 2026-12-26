@@ -4,12 +4,35 @@
   <div class="ed-line live-workspace-head"><div class="ed-intro"><h1 id="liveEmployerCompany">Employer Dashboard</h1></div><div class="live-head-actions"><button type="button" class="ed-primary" data-live-view="assign">Assign training</button><button id="liveEmployerLogout" type="button">Sign out</button></div></div>
   <nav class="live-nav" aria-label="Employer dashboard"><a href="#employer-live" data-live-view="overview" aria-current="page">Overview</a><a href="#employer-live-people" data-live-view="people">Employees</a><a href="#employer-live-settings" data-live-view="settings">Settings</a></nav>
   <section data-live-panel="overview" id="live-panel-overview" aria-labelledby="live-heading-overview">
-   <h2 id="live-heading-overview" tabindex="-1">Overview</h2>
+   <div class="live-overview-heading"><h2 id="live-heading-overview" tabindex="-1">Overview</h2><button id="liveOverviewRefresh" type="button">Refresh overview</button></div>
+   <p id="liveOverviewStatus" role="status"></p>
+   <dl class="live-overview-metrics" aria-label="Employer training summary">
+    <div><dt>Employee contacts</dt><dd><strong id="liveOverviewTotal">—</strong><a id="liveOverviewReady" href="#employer-live-people" hidden>View employees</a><span id="liveOverviewContactHint">Saved in your directory</span></dd></div>
+    <div><dt>Enrollment requests</dt><dd><strong id="liveOverviewRequests">—</strong><span>Across all courses</span></dd></div>
+    <div><dt>Active access grants</dt><dd><strong id="liveOverviewGranted">—</strong><span>Not course completions</span></dd></div>
+    <div><dt>Access not issued</dt><dd><strong id="liveOverviewUnissued">—</strong><span>Requests without a grant</span></dd></div>
+   </dl>
+   <article class="ed-box live-overview-setup" id="liveOverviewSetup" hidden><div><h3>Build your employee directory</h3><p>Save contacts individually or import an existing list to make assigning training easier.</p></div><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
    <div class="live-overview-grid">
-    <article class="ed-box live-overview-card" id="liveOverviewSetup" hidden><h3>Get started with employee training</h3><p>Add employees individually or import your existing contact list, then prepare training enrollments.</p><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
-    <article class="ed-box live-overview-card" id="liveOverviewReady" hidden><h3>Manage employee training</h3><p>Use your employee directory to maintain contacts, or select Assign training to prepare an enrollment.</p><a class="live-overview-link" href="#employer-live-people">View employees</a></article>
-    <article class="ed-box live-overview-count"><h3>Employee contacts</h3><strong id="liveOverviewTotal" role="status">Loading…</strong><p class="live-muted">Reusable contacts in your directory.</p></article>
+    <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
+     <h3 id="liveOverviewCoursesHeading">Training by course</h3>
+     <p class="live-muted">Active access grants compared with enrollment requests.</p>
+     <div id="liveOverviewCourses"></div>
+    </section>
+    <section class="ed-box live-overview-card" aria-labelledby="liveOverviewFollowupHeading">
+     <h3 id="liveOverviewFollowupHeading">Enrollment follow-up</h3>
+     <dl class="live-overview-followup">
+      <div><dt>Access not issued<small>Requests that have no access grant.</small></dt><dd id="liveOverviewFollowupUnissued">—</dd></div>
+      <div><dt>Access revoked<small>Previously granted access is no longer active.</small></dt><dd id="liveOverviewRevoked">—</dd></div>
+     </dl>
+     <p class="live-muted">Access status does not indicate that an employee has started or completed training.</p>
+    </section>
    </div>
+   <section class="ed-box live-overview-activity" aria-labelledby="liveOverviewActivityHeading">
+    <div class="live-overview-section-head"><h3 id="liveOverviewActivityHeading">Recent enrollment requests</h3><span class="live-muted">Latest 5</span></div>
+    <div id="liveOverviewRecent"></div>
+   </section>
+   <section class="ed-box live-overview-records" aria-labelledby="liveOverviewRecordsHeading"><h3 id="liveOverviewRecordsHeading">Training records and renewals</h3><p>Verified completion records and renewal dates are not connected yet. No completion, expiration or compliance status can be determined from enrollment requests alone.</p></section>
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
@@ -67,3 +90,4 @@
   </details>
  </section></section>
 </div>
+

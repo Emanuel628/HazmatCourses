@@ -46,6 +46,40 @@ export function contactService(pool){
   },false);
  }
  async function departments(token){return scoped(token,async(c,e)=>{const result=await c.query('SELECT DISTINCT department FROM employee_contacts WHERE employer_id=$1 AND department IS NOT NULL ORDER BY department',[e]);const locations=await c.query('SELECT DISTINCT location FROM employee_contacts WHERE employer_id=$1 AND location IS NOT NULL ORDER BY location',[e]);return {departments:result.rows.map(row=>row.department),locations:locations.rows.map(row=>row.location)};},false);}
+ // Overview deliberately reports grants, not course attempts or completion.
+ // One statement gives a consistent, bounded snapshot without exposing email or payment data.
+ async function overview(token){
+  return scoped(token,async(c,e)=>{
+   const result=await c.query(`WITH request_access AS (
+    SELECT r.id,r.learner_first,r.learner_last,r.created_at,
+     CASE WHEN r.course_key IN ('ground','air','sea') THEN r.course_key ELSE 'other' END AS course,
+     CASE WHEN a.id IS NULL THEN 'unissued' WHEN a.revoked_at IS NOT NULL THEN 'revoked' ELSE 'granted' END AS access
+    FROM enrollment_requests r LEFT JOIN course_entitlements a
+     ON a.employer_id=r.employer_id AND a.request_id=r.id
+    WHERE r.employer_id=$1
+   ), course_counts AS (
+    SELECT course,count(*) AS requests,count(*) FILTER (WHERE access='granted') AS granted,
+     count(*) FILTER (WHERE access='unissued') AS unissued,count(*) FILTER (WHERE access='revoked') AS revoked
+    FROM request_access GROUP BY course
+   ), recent AS (
+    SELECT * FROM request_access ORDER BY created_at DESC,id DESC LIMIT 5
+   )
+   SELECT (SELECT count(*) FROM employee_contacts WHERE employer_id=$1) AS contacts,
+    coalesce((SELECT jsonb_agg(to_jsonb(course_counts) ORDER BY course) FROM course_counts),'[]'::jsonb) AS courses,
+    coalesce((SELECT jsonb_agg(jsonb_build_object('employee',learner_first||' '||learner_last,
+      'course',course,'requestedAt',created_at,'access',access) ORDER BY created_at DESC,id DESC) FROM recent),'[]'::jsonb) AS recent`,[e]);
+   const row=result.rows[0],metrics=['requests','granted','unissued','revoked'];
+   const contacts=Number(row.contacts),totals={requests:0,granted:0,unissued:0,revoked:0};
+   const counts=new Map(row.courses.map(item=>[item.course,item]));
+   const courses=['ground','air','sea',...(counts.has('other')?['other']:[])].map(course=>{
+    const item=counts.get(course)||{course,requests:0,granted:0,unissued:0,revoked:0};
+    for(const key of metrics)totals[key]+=item[key];
+    return item;
+   });
+   if(![contacts,...Object.values(totals)].every(n=>Number.isSafeInteger(n)&&n>=0)||totals.requests!==totals.granted+totals.unissued+totals.revoked)throw Error('Invalid overview counts');
+   return {contacts,totals,courses,recent:row.recent};
+  },false);
+ }
  async function suggest(token,first='',last=''){
   const f=clean(first,80)||'',l=clean(last,80)||'';
   if(!f&&!l)return {contacts:[]};
@@ -177,6 +211,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
+ return Object.freeze({list,departments,overview,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,importContacts,requestEnrollment});
 }
+
 
