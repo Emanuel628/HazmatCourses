@@ -16,10 +16,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),11);
+  assert.equal(await migrate(client),12);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,11);
+  assert.equal(rows.length,12);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -373,13 +373,14 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     assert.equal((await client.query(change)).rowCount,1);
     await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
     assert.equal(await leaseRenewalNotice(client,a.id),null);
+    assert.equal((await client.query('SELECT stopped_reason FROM training_notification_outbox WHERE external_record_id=$1',[dueId])).rows[0].stopped_reason,'contact_changed');
     await client.query('ROLLBACK TO SAVEPOINT contact');
    }
    await client.query('INSERT INTO external_training_withdrawals(employer_id,record_id,withdrawn_by) VALUES($1,$2,$3)',[a.id,dueId,owner.account_id]);
    await client.query('UPDATE training_notification_outbox SET next_attempt_at=now()');
    assert.equal(await leaseRenewalNotice(client,a.id),null);
-   const {rows:[row]}=await client.query('SELECT failed_at,octet_length(encrypted_payload) AS size FROM training_notification_outbox WHERE external_record_id=$1',[dueId]);
-   assert.ok(row.failed_at);assert.equal(row.size,0);
+   const {rows:[row]}=await client.query('SELECT failed_at,stopped_reason,octet_length(encrypted_payload) AS size FROM training_notification_outbox WHERE external_record_id=$1',[dueId]);
+   assert.ok(row.failed_at);assert.equal(row.size,0);assert.equal(row.stopped_reason,'withdrawn');
    await assert.rejects(client.query('DELETE FROM training_notification_outbox'),{code:'42501'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
   // The worker end to end with real commits, restricted role and a fake provider.
@@ -390,6 +391,17 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    for(let i=0;i<3;i++)assert.equal((await worker.runOnce()).errors,0);
    assert.deepEqual(sent.map(s=>s[0]).sort(),['notice@example.com','platform-notice@example.com']);
    assert.equal(new Set(sent.map(s=>s[1])).size,2);
+   // Employer view: own notices only, no recipient data.
+   const status=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
+   const own=await status.listNotices(tokens[0]);
+   assert.deepEqual(own.counts,{waiting:0,sent:2,stopped:0});assert.equal(own.total,2);
+   assert.deepEqual(own.notices.map(n=>n.source).sort(),['external','platform']);
+   assert.ok(own.notices.every(n=>n.first&&n.sentAt&&!('email' in n)&&!JSON.stringify(n).includes('@')));
+   assert.equal((await status.listNotices(tokens[0],{status:'stopped'})).total,0);
+   assert.equal((await status.listNotices(tokens[0],{limit:1,offset:1})).notices.length,1);
+   assert.equal((await status.listNotices(tokens[1])).total,0);
+   await assert.rejects(status.listNotices(tokens[0],{status:'bogus'}),{code:'INVALID_FILTER'});
+   await assert.rejects(status.listNotices(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});
   }finally{await client.query('RESET ROLE');}
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}

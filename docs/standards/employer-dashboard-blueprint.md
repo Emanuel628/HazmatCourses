@@ -128,4 +128,9 @@ The owner requested prioritizing the visible employer Overview after Phase 3B, d
 - Notices go to the learner. No composer, editable text or inbox. Recipient data is encrypted and cleared after success or five failed attempts. Migration 011 is tenant-isolated; apply it, then reconcile runtime grants.
 - External records are mailed only while the source contact still exists with the same email.
 - A worker sends through the existing Resend configuration, at most one notice per employer per minute. It is off unless `RENEWAL_NOTICES_ENABLED=true`. Enabling it sends for every record already due; keep it off until the release gates are met.
-- This batch does not include advance warnings or employer-facing delivery status.
+- This batch does not include advance warnings; delivery status is Phase 5G.
+
+## 19. Phase 5G — renewal email status
+- A read-only, employer-scoped view linked from the Overview renewal panel: waiting, sent and not-sent counts, a status filter and paginated history with the reason a notice stopped. No recipient address, editing, resending or composing.
+- "Sent" means the email service accepted the message, not that it was delivered or read. The view states whether automatic renewal emails are on.
+- Apply migration 012 before deploying. It adds only the stop reason.

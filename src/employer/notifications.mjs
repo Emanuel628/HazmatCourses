@@ -61,7 +61,13 @@ export async function queueRenewalNotices(client,employerId,key,limit=100){
 export async function leaseRenewalNotice(client,employerId){
  // Retire notices that are exhausted, withdrawn, superseded, for revoked access
  // or addressed to a deleted or changed contact.
- await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL
+ await client.query(`UPDATE training_notification_outbox n SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL,
+ stopped_reason=CASE
+  WHEN EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id) THEN 'withdrawn'
+  WHEN EXISTS(SELECT 1 FROM course_entitlements e WHERE e.employer_id=n.employer_id AND e.id=n.entitlement_id AND e.revoked_at IS NOT NULL) THEN 'access_revoked'
+  WHEN EXISTS(SELECT 1 FROM external_training_records x WHERE x.employer_id=n.employer_id AND x.id=n.external_record_id AND NOT ${LIVE_CONTACT}) THEN 'contact_changed'
+  WHEN coalesce(n.entitlement_id,n.external_record_id) IN (${SUPERSEDED}) THEN 'superseded'
+  ELSE 'delivery_failed' END
  WHERE n.employer_id=$1 AND n.sent_at IS NULL AND n.failed_at IS NULL AND (
   (n.attempts>=5 AND (n.lease_until IS NULL OR n.lease_until<=now()))
   OR EXISTS(SELECT 1 FROM external_training_withdrawals w WHERE w.employer_id=n.employer_id AND w.record_id=n.external_record_id)
@@ -88,6 +94,7 @@ export async function finishRenewalNotice(client,employerId,job,accepted){
  const result=await client.query(`UPDATE training_notification_outbox SET
  sent_at=CASE WHEN $4 THEN now() ELSE sent_at END,
  failed_at=CASE WHEN NOT $4 AND attempts>=5 THEN now() ELSE failed_at END,
+ stopped_reason=CASE WHEN NOT $4 AND attempts>=5 THEN 'delivery_failed' ELSE stopped_reason END,
  encrypted_payload=CASE WHEN $4 OR attempts>=5 THEN ''::bytea ELSE encrypted_payload END,
  next_attempt_at=now()+least(60,power(2,attempts))*interval '1 minute',lease_id=NULL,lease_until=NULL
  WHERE employer_id=$1 AND id=$2 AND lease_id=$3 AND lease_until>now() AND sent_at IS NULL AND failed_at IS NULL`,[employerId,job.id,job.lease_id,accepted]);
