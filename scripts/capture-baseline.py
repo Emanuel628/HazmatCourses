@@ -156,7 +156,13 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         p.reload()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
-        p.get_by_role("link",name="Back to Overview").click()
+        # Confirm the return navigation and its actual overview request independently.
+        # Keyboard activation avoids pointer hit-testing against the responsive header.
+        with p.expect_response(lambda response: urlsplit(response.url).path == "/api/employer/overview") as returned_overview:
+            p.get_by_role("link",name="Back to Overview").press("Enter")
+        assert returned_overview.value.ok, returned_overview.value.status
+        p.wait_for_url("**/#employer-live")
+        p.wait_for_selector("#live-panel-overview:visible")
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
         p.locator("#liveOverviewReady").press("Enter")
         p.wait_for_selector("#liveEmployerRows table", state="visible")
