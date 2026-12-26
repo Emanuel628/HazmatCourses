@@ -21,3 +21,12 @@ Use transactional writes and concurrency checks; serialize conflicting departmen
 
 ## Acceptance tests before enabling real data
 Authentication and tenant isolation; malformed and unknown fields; optional fields and Unicode; duplicate handling; stale version conflicts; mixed-tenant batch rollback; department rename collision and removal; deletion preserves independent training evidence; cache invalidation; import allowlist; audit redaction; backup restore safeguards. No production release until blueprint security and regulatory gates pass.
+
+## Phase 3B enrollment contact resolution
+The Phase 3B implementation extends the authenticated employer API (the historical proposed routes above remain design background).
+- POST /api/employer/contacts/enrollment-match accepts only first, last and email. It returns an exact normalized name/email match or up to 50 same-name contacts within the signed-in employer. The exact match is ordered ahead of the bounded candidate list. No client-supplied tenant.
+- POST /api/employer/enrollment accepts department as optional contact metadata and requires an explicit resolution: reuse (exact contact ID and version), save (new contact), skip (continue without saving), or update (selected same-name contact ID and version). An update replaces email and department only; existing name and location are preserved. An exact match is reused without any overwrite. No new fields are added to the independent enrollment-request snapshot.
+- Resolve contact changes and prepare the unpaid request within one employer-scoped transaction. Exact duplicates and stale or foreign targets fail without creating a request. Existing request-key replays return the prior request without repeating contact mutations. Contact deletion does not remove or recreate an enrollment request.
+- This batch preserves the current ground-only request flow. Air/sea selection and bulk assignment are subsequent scope; no payment, course access, certificate or invitation is issued.
+- Acceptance evidence: focused contact-service tests, restricted PostgreSQL integration cases and desktop/mobile browser fixture cases; full regression and visual CI must pass before merge. Production release remains separately gated.
+

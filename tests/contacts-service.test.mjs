@@ -37,12 +37,47 @@ test('bulk deletion rolls back partial matches and requires recent authenticatio
 test('enrollment request never grants paid access and retries reuse the request',async()=>{
  let saved;const calls=[];
  const client={async query(sql,params){calls.push(sql);if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};if(sql.startsWith('SELECT id,learner_first'))return {rowCount:saved?1:0,rows:saved?[saved]:[]};if(sql.startsWith('INSERT INTO enrollment_requests')){saved={id:'request',learner_first:params[2],learner_last:params[3],learner_email:params[4],course_key:params[5]};return {rowCount:1,rows:[saved]}}return {rows:[]}},release(){}};
- const service=contactService({connect:async()=>client}),token='a'.repeat(64),input={first:'A',last:'B',email:'a@example.com',course:'ground',requestKey:'00000000-0000-4000-8000-000000000001'};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64),input={first:'A',last:'B',email:'a@example.com',course:'ground',requestKey:'00000000-0000-4000-8000-000000000001',resolution:{action:'skip'}};
  assert.deepEqual(await service.requestEnrollment(token,input),{id:'request',paymentRequired:true});
  assert.deepEqual(await service.requestEnrollment(token,input),{id:'request',paymentRequired:true});
  await assert.rejects(service.requestEnrollment(token,{...input,first:'C'}),/REQUEST_CONFLICT/);
  assert.equal(calls.filter(s=>s.startsWith('INSERT INTO enrollment_requests')).length,1);
  assert.equal(calls.some(s=>s.includes('INSERT INTO training_enrollments')),false);
+ assert.equal(calls.some(s=>/^(INSERT INTO|UPDATE) employee_contacts/.test(s)),false);
+});
+
+test('enrollment contact decisions are explicit, scoped and safe to retry',async()=>{
+ const calls=[];let saved=null,duplicate=false,matched=true;
+ const id='00000000-0000-4000-8000-000000000001',contact={id,version:'3',first_name:'Alex',last_name:'Sample',email:'old@example.com',department:'Safety',location:'Site A'};
+ const client={async query(sql,params){calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('SELECT id,first_name'))return {rows:[contact]};
+  if(sql.startsWith('SELECT id,learner_first'))return {rowCount:saved?1:0,rows:saved?[saved]:[]};
+  if(sql.startsWith('SELECT 1 FROM employee_contacts'))return {rowCount:sql.includes('AND id=$2')?(matched?1:0):(duplicate?1:0)};
+  if(sql.startsWith('UPDATE employee_contacts'))return {rowCount:matched?1:0};
+  if(sql.startsWith('INSERT INTO enrollment_requests')){saved={id:'request',learner_first:params[2],learner_last:params[3],learner_email:params[4],course_key:params[5]};return {rowCount:1,rows:[saved]};}
+  return {rows:[]};
+ },release(){}};
+ const service=contactService({connect:async()=>client}),token='a'.repeat(64),input={first:' Alex ',last:'Sample',email:'NEW@example.com',department:'Warehouse',course:'ground',requestKey:id};
+ assert.deepEqual(await service.enrollmentMatch(token,{first:' Alex ',last:'Sample',email:'old@example.com'}),{exact:contact,matches:[]});
+ assert.deepEqual(await service.enrollmentMatch(token,{first:'Alex',last:'Sample',email:'new@example.com'}),{exact:null,matches:[contact]});
+ assert.deepEqual(calls.find(([sql])=>sql.startsWith('SELECT id,first_name'))[1],['tenant','Alex','Sample','old@example.com']);
+ await assert.rejects(service.requestEnrollment(token,input),/INVALID_ENROLLMENT/);
+ await assert.rejects(service.requestEnrollment(token,{...input,resolution:{action:'save',id}}),/INVALID_ENROLLMENT/);
+ duplicate=true;
+ await assert.rejects(service.requestEnrollment(token,{...input,resolution:{action:'save'}}),/CONTACT_CONFLICT/);
+ duplicate=false;matched=false;
+ await assert.rejects(service.requestEnrollment(token,{...input,resolution:{action:'update',id,version:'3'}}),/CONTACT_CONFLICT/);
+ assert.equal(calls.at(-1)[0],'ROLLBACK');
+ matched=true;
+ const update={...input,resolution:{action:'update',id,version:'3'}};
+ await service.requestEnrollment(token,update);
+ await service.requestEnrollment(token,update);
+ const updates=calls.filter(([sql])=>sql.startsWith('UPDATE employee_contacts'));
+ assert.equal(updates.length,2); // one rejected, one successful, no repeated mutation
+ assert.match(updates.at(-1)[0],/WHERE employer_id=\$1 AND id=\$2 AND version=\$3 AND lower\(first_name\)/);
+ assert.deepEqual(updates.at(-1)[1],['tenant',id,'3','Alex','Sample','new@example.com','Warehouse']);
+ assert.equal(calls.filter(([sql])=>sql.startsWith('INSERT INTO enrollment_requests')).length,1);
 });
 
 test('directory filter choices are scoped to the authenticated employer',async()=>{
@@ -66,3 +101,4 @@ test('manual contact writes reject exact name and email duplicates without mergi
  duplicate=true;
  assert.deepEqual(await service.create(token,{first:'Alex',last:'Sample'}),{id:'fixture'});
 });
+

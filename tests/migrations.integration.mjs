@@ -102,13 +102,32 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await service.list(tokens[1])).total,0);
    const contact=await service.create(tokens[0],{first:'Service',last:'Fixture'});
    await assert.rejects(service.update(tokens[1],contact.id,contact.version,{first:'Other',last:'Tenant'}),{code:'CONTACT_CONFLICT'});
-   const updated=await service.update(tokens[0],contact.id,contact.version,{first:'Updated',last:'Fixture'});
+   const updated=await service.update(tokens[0],contact.id,contact.version,{first:'Updated',last:'Fixture',location:'Training site'});
    await assert.rejects(service.update(tokens[0],contact.id,contact.version,{first:'Stale',last:'Fixture'}),{code:'CONTACT_CONFLICT'});
    await assert.rejects(service.deleteAll(tokens[0],'DELETE',2),{code:'REAUTH_REQUIRED'});
-   const input={first:'Service',last:'Fixture',email:'learner@example.com',course:'ground',requestKey:randomUUID()};
+   const input={first:'Service',last:'Fixture',email:'learner@example.com',course:'ground',requestKey:randomUUID(),resolution:{action:'skip'}};
    const request=await service.requestEnrollment(tokens[0],input);
    assert.deepEqual(await service.requestEnrollment(tokens[0],input),request);
-   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:updated.id,version:updated.version}]),{deleted:1});
+   assert.equal((await service.enrollmentMatch(tokens[0],{first:input.first,last:input.last,email:input.email})).matches.length,0);
+   const save={...input,requestKey:randomUUID(),department:'Safety',resolution:{action:'save'}};
+   const savedRequest=await service.requestEnrollment(tokens[0],save);
+   assert.deepEqual(await service.requestEnrollment(tokens[0],save),savedRequest);
+   const saved=(await service.enrollmentMatch(tokens[0],{first:' service ',last:'FIXTURE',email:'LEARNER@example.com'})).exact;
+   assert.ok(saved);assert.equal(saved.department,'Safety');
+   assert.equal((await service.enrollmentMatch(tokens[1],{first:input.first,last:input.last,email:input.email})).exact,null);
+   await service.requestEnrollment(tokens[0],{...input,requestKey:randomUUID(),department:'Do not overwrite',resolution:{action:'reuse',id:saved.id,version:saved.version}});
+   assert.equal((await service.enrollmentMatch(tokens[0],{first:input.first,last:input.last,email:input.email})).exact.department,'Safety');
+   await assert.rejects(service.requestEnrollment(tokens[0],{...save,requestKey:randomUUID()}),{code:'CONTACT_CONFLICT'});
+   const newEmail={first:'Updated',last:'Fixture',email:'updated@example.com',department:'Warehouse',course:'ground',requestKey:randomUUID(),resolution:{action:'update',id:updated.id,version:updated.version}};
+   assert.deepEqual((await service.enrollmentMatch(tokens[0],{first:newEmail.first,last:newEmail.last,email:newEmail.email})).matches.map(c=>c.id),[updated.id]);
+   await assert.rejects(service.requestEnrollment(tokens[1],newEmail),{code:'CONTACT_CONFLICT'});
+   const newRequest=await service.requestEnrollment(tokens[0],newEmail);
+   assert.deepEqual(await service.requestEnrollment(tokens[0],newEmail),newRequest);
+   const changed=(await service.enrollmentMatch(tokens[0],{first:newEmail.first,last:newEmail.last,email:newEmail.email})).exact;
+   assert.equal(changed.id,updated.id);assert.equal(changed.location,'Training site');assert.equal(changed.department,'Warehouse');
+   await assert.rejects(service.requestEnrollment(tokens[0],{...newEmail,requestKey:randomUUID(),email:'stale@example.com'}),{code:'CONTACT_CONFLICT'});
+   assert.deepEqual(await service.deleteSelected(tokens[0],[{id:changed.id,version:changed.version},{id:saved.id,version:saved.version}]),{deleted:2});
+   assert.deepEqual(await service.requestEnrollment(tokens[0],newEmail),newRequest);
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await client.query('SELECT * FROM employee_contacts')).rowCount,0);
    await assert.rejects(service.list(randomBytes(32).toString('hex')),{code:'UNAUTHENTICATED'});
@@ -116,3 +135,4 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });
+
