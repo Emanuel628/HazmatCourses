@@ -98,6 +98,7 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
     '/api/employer/contacts/enrollment-match':()=>contacts.enrollmentMatch(token,input),
     '/api/employer/enrollment':()=>contacts.requestEnrollment(token,input),
+    '/api/employer/enrollment/bulk':()=>contacts.requestBulkEnrollment(token,input),
     '/api/employer/reauthenticate':async()=>{if(!limiter.consume('reauth:'+token).allowed)throw Object.assign(Error('Rate limit'),{code:'RATE_LIMIT'});return {authenticated:await accounts.reauthenticate(token,input.password)};}
    };
    if(!Object.hasOwn(actions,path))return send(res,404,{error:'NOT_FOUND'});

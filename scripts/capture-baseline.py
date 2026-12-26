@@ -403,6 +403,89 @@ with sync_playwright() as w:
         p.get_by_role("button", name="Edit Alex Sample").wait_for(state="visible")
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 3C: displayed-only selection, accessible bulk review, optional
+        # missing-email save, unchanged idempotent retry, and conflict recovery.
+        bulk_contacts = [
+            {"id":"00000000-0000-4000-8000-000000000001","version":"1","first_name":"Alex","last_name":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site"},
+            {"id":"00000000-0000-4000-8000-000000000002","version":"3","first_name":"Morgan","last_name":"Sample-With-A-Long-Hyphenated-Name","email":None,"department":"Safety","location":None},
+        ]
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",lambda request:request.fulfill(json={"contacts":bulk_contacts,"total":2}))
+        p.locator("#liveEmployerClearFilters").click()
+        p.wait_for_function("document.querySelectorAll('#liveEmployerRows tbody input[type=checkbox]').length===2")
+        p.locator("#liveEmployerSelectAll").check()
+        assert p.locator("#liveEmployerAssignSelected").is_visible()
+        p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
+        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        p.locator("#liveEmployerSearch input[name=search]").fill("")
+        p.locator("#liveEmployerSelectAll").check()
+        p.locator("#liveEmployerAssignSelected").press("Enter")
+        p.wait_for_selector("#liveBulkEnrollment:visible")
+        assert not p.locator("#liveEnrollment").is_visible()
+        assert p.locator("#liveBulkRows .live-bulk-row").count()==2
+        assert p.locator("#liveBulkRows input[type=email]").count()==1
+        p.locator("#liveBulkReviewButton").click()
+        assert not p.locator("#liveBulkReview").is_visible()
+        p.locator("#liveBulkRows input[type=email]").fill("morgan@example.invalid")
+        assert not p.locator("#liveBulkRows input[type=checkbox]").is_checked()
+        p.locator("#liveBulkRows input[type=checkbox]").check()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveBulkEnrollment')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        p.locator("#liveBulkReviewButton").press("Enter")
+        p.wait_for_selector("#liveBulkReview:visible")
+        assert "2 enrollment requests" in p.locator("#liveBulkSummary").inner_text()
+        assert p.locator("#liveBulkReviewHeading").evaluate("(el)=>document.activeElement===el")
+        capture("employer-bulk-assignment")
+        submissions=[]
+        def bulk_prepare(request):
+            data=request.request.post_data_json
+            submissions.append(data)
+            if len(submissions)==1:
+                return request.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
+            if len(submissions)==3:
+                return request.fulfill(status=409,json={"error":"ENROLLMENT_CONFLICT"})
+            return request.fulfill(json={"paymentRequired":True,"requests":[{"requestKey":t["requestKey"],"id":"fixture-"+str(i)} for i,t in enumerate(data["targets"])]})
+        p.route("**/api/employer/enrollment/bulk",bulk_prepare)
+        p.locator("#liveBulkConfirm").click()
+        p.get_by_text("Preparation not confirmed.",exact=False).wait_for()
+        assert p.locator("#liveBulkEdit").is_disabled()
+        assert p.locator("#liveBulkRows input[type=email]").is_disabled()
+        p.locator("#liveBulkConfirm").click()
+        p.wait_for_selector("#liveBulkResult:visible")
+        assert submissions[0]==submissions[1]
+        assert submissions[0]["course"]=="ground"
+        assert [t["id"] for t in submissions[0]["targets"]]==[c["id"] for c in bulk_contacts]
+        assert [t["version"] for t in submissions[0]["targets"]]==["1","3"]
+        assert [t["email"] for t in submissions[0]["targets"]]==["alex@example.invalid","morgan@example.invalid"]
+        assert [t["saveEmail"] for t in submissions[0]["targets"]]==[False,True]
+        assert len({t["requestKey"] for t in submissions[0]["targets"]})==2
+        assert "2 enrollment requests were prepared" in p.locator("#liveBulkResultText").inner_text()
+        p.wait_for_selector("#liveEmployerRows table",state="attached")
+        p.locator("#liveBulkResult a[href='#employer-live-people']").press("Enter")
+        p.wait_for_selector("#liveEmployerRows table",state="visible")
+        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        p.locator("#liveEmployerRows tbody input[type=checkbox]").first.check()
+        p.locator("#liveEmployerAssignSelected").click()
+        p.wait_for_selector("#liveBulkEnrollment:visible")
+        assert p.locator("#liveBulkRows .live-bulk-row").count()==1
+        p.locator("#liveBulkReviewButton").click()
+        p.locator("#liveBulkEdit").click()
+        assert not p.locator("#liveBulkReview").is_visible()
+        p.locator("#liveBulkReviewButton").click()
+        p.locator("#liveBulkConfirm").click()
+        p.get_by_text("No new requests were created by this batch.",exact=False).wait_for()
+        assert p.locator("#liveBulkConfirm").is_disabled()
+        assert not p.locator("#liveBulkResult").is_visible()
+        # Leaving or refreshing never persists the selected employee data.
+        p.locator("#liveBulkEnrollment a[href='#employer-live-people']").first.press("Enter")
+        p.wait_for_selector("#liveEmployerRows table",state="visible")
+        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",filtered_contacts)
+        p.locator("#liveEmployerClearFilters").click()
+        p.wait_for_function("document.querySelectorAll('#liveEmployerRows tbody input[type=checkbox]').length===1")
         # Verify the remaining live views, direct routes and responsive containment.
         p.click(".live-workspace-head [data-live-view=assign]")
         p.wait_for_selector("#liveEnrollment:visible")

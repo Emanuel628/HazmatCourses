@@ -197,3 +197,13 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-notice-preferences label{display:flex;align-items:flex-start;gap:.65rem;margin:.8rem 0;cursor:pointer}
 .live-workspace .live-notice-preferences input[type=checkbox]{flex:none;width:1.2rem;height:1.2rem;min-height:0;margin:.15rem 0 0}
 .live-workspace .live-notice-preferences h3{margin-top:0}
+
+.live-workspace .live-bulk-rows{display:grid;gap:0}
+.live-workspace .live-bulk-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;padding:1rem 0;border-top:1px solid #dce5ef;align-items:start;min-width:0}
+.live-workspace .live-bulk-row h4,.live-workspace .live-bulk-row p{margin:0;overflow-wrap:anywhere}
+.live-workspace .live-bulk-row h4{margin-bottom:.25rem}
+.live-workspace .live-bulk-row label{display:flex;flex-direction:column;gap:.35rem;font-weight:600;min-width:0}
+.live-workspace .live-bulk-row .live-bulk-save{display:flex;flex-direction:row;align-items:flex-start;gap:.5rem;margin-top:.6rem;font-weight:400}
+.live-workspace .live-bulk-save input[type=checkbox]{width:1.15rem;height:1.15rem;min-height:0;flex:none;margin:.15rem 0 0}
+.live-workspace .live-bulk-actions{flex-wrap:wrap;gap:.75rem}
+@media(max-width:48rem){.live-workspace .live-bulk-row{grid-template-columns:minmax(0,1fr);gap:.6rem}}

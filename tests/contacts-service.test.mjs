@@ -211,3 +211,16 @@ test('renewal notice authorization is explicit and deployment availability is no
  for(const bad of [{...input,employerId:'another'},{...input,enabled:'true'},{...input,includeOverdue:undefined},{...input,version:0},{...input,version:'01'},{...input,enabled:false,includeOverdue:true}])
   assert.throws(()=>noticePreferenceInput(bad),/INVALID_NOTICE_PREFERENCE/);
 });
+
+import {bulkEnrollmentInput} from '../src/employer/bulk-enrollment.mjs';
+test('bulk enrollment validates an explicit bounded and unique selection',()=>{
+ const row={id:'00000000-0000-4000-8000-000000000001',version:'1',requestKey:'00000000-0000-4000-8000-000000000002',first:' Ada ',last:'Sample',email:'ADA@example.invalid',saveEmail:false};
+ const other={...row,id:'00000000-0000-4000-8000-000000000003',requestKey:'00000000-0000-4000-8000-000000000004',email:'other@example.invalid'};
+ const input={course:'ground',targets:[row,other]};
+ assert.equal(bulkEnrollmentInput(input,contactInput).targets[0].first,'Ada');
+ assert.equal(bulkEnrollmentInput(input,contactInput).targets[0].email,'ada@example.invalid');
+ for(const bad of [{...input,employerId:'forged'},{...input,course:'sea'},{...input,targets:[]},{...input,targets:Array(51).fill(row)},
+  {...input,targets:[row,{...other,id:row.id}]},{...input,targets:[row,{...other,requestKey:row.requestKey}]},{...input,targets:[row,{...other,email:row.email}]},
+  {...input,targets:[{...row,version:'0'}]},{...input,targets:[{...row,saveEmail:'yes'}]},{...input,targets:[{...row,email:''}]},{...input,targets:[{...row,paymentRequired:false}]}])
+  assert.throws(()=>bulkEnrollmentInput(bad,contactInput),/INVALID_BULK_ENROLLMENT|INVALID_CONTACT/);
+});
