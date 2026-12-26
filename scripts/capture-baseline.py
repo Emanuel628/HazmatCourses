@@ -482,6 +482,22 @@ with sync_playwright() as w:
         p.locator("#liveBulkEnrollment a[href='#employer-live-people']").first.press("Enter")
         p.wait_for_selector("#liveEmployerRows table",state="visible")
         assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        # Cancelling bulk mode must preserve the normal single-assignment
+        # department suggestions even without refreshing the directory.
+        p.locator(".live-workspace-head [data-live-view=assign]").click()
+        p.wait_for_selector("#liveEnrollment:visible")
+        assert p.locator("#liveEnrollmentDepartments option").all_text_contents()==["Safety","Warehouse"]
+        p.locator(".live-nav [data-live-view=people]").click()
+        p.wait_for_selector("#liveEmployerRows table",state="visible")
+        p.locator("#liveEmployerSelectAll").check()
+        p.locator("#liveEmployerAssignSelected").click()
+        p.wait_for_selector("#liveBulkEnrollment:visible")
+        p.reload()
+        p.wait_for_selector("#liveEnrollment:visible")
+        assert not p.locator("#liveBulkEnrollment").is_visible()
+        assert p.locator("#liveBulkRows .live-bulk-row").count()==0
+        p.locator(".live-nav [data-live-view=people]").click()
+        p.wait_for_selector("#liveEmployerRows table",state="visible")
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",filtered_contacts)
         p.locator("#liveEmployerClearFilters").click()

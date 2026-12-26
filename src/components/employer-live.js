@@ -692,7 +692,7 @@ const liveEmployer=(()=>{
   get('liveSingleEnrollmentIntro').hidden=false;get('liveEnrollment').hidden=false;
  }
  function startBulk(targets){
-  resetBulk();resetEnrollment();get('liveSingleEnrollmentIntro').hidden=true;get('liveEnrollment').hidden=true;
+  resetBulk();clearSuggestions();invalidateEnrollment();enrollment.reset();get('liveSingleEnrollmentIntro').hidden=true;get('liveEnrollment').hidden=true;
   get('liveBulkCount').textContent=targets.length+' selected '+(targets.length===1?'employee':'employees')+'. Only these displayed contacts are included.';
   bulkDraft=targets.map((c,index)=>{
    const item=overviewElement('div','live-bulk-row'),identity=overviewElement('div'),delivery=overviewElement('div'),name=c.first_name+' '+c.last_name;
