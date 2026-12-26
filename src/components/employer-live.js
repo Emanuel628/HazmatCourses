@@ -509,6 +509,7 @@ const liveEmployer=(()=>{
  for(const input of search.querySelectorAll('input,select'))input.addEventListener('input',resetSelection);
  get('liveEmployerAssignSelected').onclick=()=>{
   if(busy||!active||get('live-panel-people').hidden)return;
+  if(pendingEnrollment?.submitted){status('Resolve or close the unconfirmed individual enrollment review before preparing a new batch.');location.hash=viewRoutes.assign;return;}
   const targets=displayed.filter(c=>selected.has(c.id)&&selected.get(c.id)===c.version).map(c=>({...c}));
   if(!targets.length||targets.length!==selected.size||targets.length>50)return;
   bulkTarget=targets;resetSelection();location.hash=viewRoutes.assign;
@@ -692,7 +693,7 @@ const liveEmployer=(()=>{
   get('liveSingleEnrollmentIntro').hidden=false;get('liveEnrollment').hidden=false;
  }
  function startBulk(targets){
-  resetBulk();clearSuggestions();invalidateEnrollment();enrollment.reset();get('liveSingleEnrollmentIntro').hidden=true;get('liveEnrollment').hidden=true;
+  resetBulk();clearIndividualDraft();get('liveSingleEnrollmentIntro').hidden=true;get('liveEnrollment').hidden=true;
   get('liveBulkCount').textContent=targets.length+' selected '+(targets.length===1?'employee':'employees')+'. Only these displayed contacts are included.';
   bulkDraft=targets.map((c,index)=>{
    const item=overviewElement('div','live-bulk-row'),identity=overviewElement('div'),delivery=overviewElement('div'),name=c.first_name+' '+c.last_name;
@@ -757,52 +758,118 @@ const liveEmployer=(()=>{
   }finally{if(epoch===bulkEpoch)bulkSaving=false;}
  };
  const enrollment=get('liveEnrollment'),suggestions=get('liveSuggestions'),review=get('liveEnrollmentReview');
- const resolutionSelect=get('liveEnrollmentResolution'),confirmEnrollment=get('liveEnrollmentConfirm');
- let suggestionTimer,suggestionVersion=0,enrollmentVersion=0,pendingEnrollment=null;
- function clearSuggestions(){clearTimeout(suggestionTimer);suggestionVersion++;suggestions.replaceChildren();get('liveSuggestionStatus').textContent='';}
- function resetEnrollment(){clearSuggestions();invalidateEnrollment();enrollment.reset();get('liveEnrollmentDepartments').replaceChildren();}
- function invalidateEnrollment(){enrollmentVersion++;pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';get('liveEnrollmentMatch').textContent='';get('liveContactResolution').hidden=true;resolutionSelect.replaceChildren();resolutionSelect.disabled=false;confirmEnrollment.disabled=true;}
+ const resolutionSelect=get('liveEnrollmentResolution'),confirmEnrollment=get('liveEnrollmentConfirm'),closeEnrollment=get('liveEnrollmentClose');
+ const nameFields=[enrollment.elements.first,enrollment.elements.last];
+ let suggestionTimer,suggestionVersion=0,suggestionField=null,suggestionRows=[],activeSuggestion=-1,autofilled=null;
+ let enrollmentVersion=0,pendingEnrollment=null;
+ const individualVisible=()=>active&&!directory.hidden&&!get('live-panel-assign').hidden&&!enrollment.hidden;
+ function clearSuggestions(){
+  clearTimeout(suggestionTimer);suggestionVersion++;suggestionField=null;suggestionRows=[];activeSuggestion=-1;
+  suggestions.replaceChildren();suggestions.hidden=true;get('liveSuggestionStatus').textContent='';
+  for(const input of nameFields){input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
+ }
+ function lockIndividual(locked){
+  for(const control of enrollment.querySelectorAll('fieldset,button[type=submit]'))control.disabled=locked;
+ }
+ function clearIndividualDraft(){clearSuggestions();invalidateEnrollment();enrollment.reset();autofilled=null;}
+ function resetEnrollment(){clearIndividualDraft();get('liveEnrollmentDepartments').replaceChildren();}
+ function invalidateEnrollment(){
+  enrollmentVersion++;pendingEnrollment=null;review.hidden=true;get('liveEnrollmentSummary').textContent='';get('liveEnrollmentMatch').textContent='';get('liveEnrollmentStatus').textContent='';
+  get('liveContactResolution').hidden=true;resolutionSelect.replaceChildren();resolutionSelect.disabled=false;confirmEnrollment.disabled=true;
+  confirmEnrollment.textContent='Prepare enrollment request';closeEnrollment.disabled=false;closeEnrollment.textContent='Close review';lockIndividual(false);
+ }
  const contactLabel=c=>c.first_name+' '+c.last_name+' — '+(c.email||'No email')+(c.department?' — '+c.department:'')+(c.location?' — '+c.location:'');
- for(const key of ['first','last'])enrollment.elements[key].oninput=()=>{
-  invalidateEnrollment();clearSuggestions();enrollment.elements.email.value='';enrollment.elements.department.value='';
+ const normalizedName=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
+ function selectSuggestion(index){
+  const c=suggestionRows[index];
+  if(!c||!individualVisible()||pendingEnrollment?.submitted)return;
+  for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email||'',department:c.department||''}))enrollment.elements[key].value=value;
+  autofilled={first:normalizedName(c.first_name),last:normalizedName(c.last_name),email:c.email||'',department:c.department||''};
+  clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();
+ }
+ function highlightSuggestion(index){
+  if(!suggestionField||suggestions.hidden||!suggestionRows.length)return;
+  activeSuggestion=index;
+  for(const [i,option] of [...suggestions.children].entries())option.setAttribute('aria-selected',String(i===index));
+  const option=suggestions.children[index];
+  suggestionField.setAttribute('aria-activedescendant',option.id);
+  option.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function findSuggestions(field,delay=250,direction=0){
+  clearSuggestions();
+  if(!individualVisible()||pendingEnrollment?.submitted||document.activeElement!==field)return;
   const first=enrollment.elements.first.value.trim(),last=enrollment.elements.last.value.trim(),version=suggestionVersion;
   if(!first&&!last)return;
+  suggestionField=field;
   suggestionTimer=setTimeout(async()=>{
    try{
     const result=await request('contacts/suggest?'+new URLSearchParams({first,last}));
-    if(version!==suggestionVersion||directory.hidden)return;
-    get('liveSuggestionStatus').textContent=result.contacts.length?result.contacts.length+' matching contacts. Use Down Arrow to browse.':'No matching contacts. You can enter a new employee.';
-    suggestions.replaceChildren(...result.contacts.map(c=>{
-     const button=document.createElement('button');button.type='button';button.textContent=contactLabel(c);
-     button.onclick=()=>{enrollment.elements.first.value=c.first_name;enrollment.elements.last.value=c.last_name;enrollment.elements.email.value=c.email||'';enrollment.elements.department.value=c.department||'';clearSuggestions();invalidateEnrollment();enrollment.elements.email.focus();};return button;
+    if(version!==suggestionVersion||!individualVisible()||document.activeElement!==field)return;
+    if(!Array.isArray(result.contacts)||result.contacts.length>12||result.contacts.some(c=>!c||typeof c.first_name!=='string'||typeof c.last_name!=='string'))throw Error('Invalid contact suggestions');
+    suggestionRows=result.contacts;
+    get('liveSuggestionStatus').textContent=suggestionRows.length?suggestionRows.length+' matching contacts. Use arrow keys and Enter to choose, or Escape to close.':'No matching contacts. You can enter a new employee.';
+    suggestions.replaceChildren(...suggestionRows.map((c,i)=>{
+     const option=overviewElement('div','',contactLabel(c));option.id='liveSuggestion-'+i;option.setAttribute('role','option');option.setAttribute('aria-selected','false');
+     // Keep focus in the controlling input for pointer and touch selection.
+     option.addEventListener('pointerdown',event=>event.preventDefault());
+     option.onclick=()=>selectSuggestion(i);return option;
     }));
-   }catch(error){if(version===suggestionVersion)failure(error);}
-  },250);
+    if(suggestionRows.length){suggestions.hidden=false;field.setAttribute('aria-expanded','true');if(direction)highlightSuggestion(direction>0?0:suggestionRows.length-1);}
+   }catch(error){if(version===suggestionVersion&&individualVisible()){clearSuggestions();if(error.status===401)failure(error);else get('liveSuggestionStatus').textContent='Contact suggestions unavailable. You can enter a new employee.';}}
+  },delay);
+ }
+ for(const field of nameFields){
+  field.oninput=event=>{
+   if(pendingEnrollment?.submitted)return;
+   invalidateEnrollment();
+   if(autofilled&&(normalizedName(enrollment.elements.first.value)!==autofilled.first||normalizedName(enrollment.elements.last.value)!==autofilled.last)){
+    // Do not transfer another employee's saved data to a changed identity.
+    // Preserve addresses/departments deliberately typed by the employer.
+    for(const key of ['email','department'])if(enrollment.elements[key].value===autofilled[key])enrollment.elements[key].value='';
+    autofilled=null;
+   }
+   if(event.isComposing)clearSuggestions();else findSuggestions(field);
+  };
+  field.addEventListener('compositionend',()=>findSuggestions(field));
+  field.onfocus=()=>findSuggestions(field);
+  field.onblur=()=>{if(suggestionField===field)clearSuggestions();};
+  field.onkeydown=event=>{
+   if(event.isComposing)return;
+   if(event.key==='Escape'){if(suggestionField===field){event.preventDefault();clearSuggestions();}return;}
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+    if(!enrollment.elements.first.value.trim()&&!enrollment.elements.last.value.trim())return;
+    event.preventDefault();const direction=event.key==='ArrowDown'?1:-1;
+    if(suggestions.hidden||suggestionField!==field){findSuggestions(field,0,direction);return;}
+    const next=activeSuggestion<0?(direction>0?0:suggestionRows.length-1):(activeSuggestion+direction+suggestionRows.length)%suggestionRows.length;
+    highlightSuggestion(next);return;
+   }
+   if(event.key==='Enter'&&suggestionField===field&&!suggestions.hidden&&activeSuggestion>=0){event.preventDefault();selectSuggestion(activeSuggestion);}
+  };
+ }
+ for(const key of ['email','department'])enrollment.elements[key].oninput=()=>{if(!pendingEnrollment?.submitted)invalidateEnrollment();};
+ enrollment.elements.course.onchange=()=>{if(!pendingEnrollment?.submitted)invalidateEnrollment();};
+ resolutionSelect.onchange=()=>{if(!pendingEnrollment?.submitted)confirmEnrollment.disabled=!resolutionSelect.value;};
+ closeEnrollment.onclick=()=>{
+  if(!pendingEnrollment||closeEnrollment.disabled)return;
+  if(pendingEnrollment.submitted){
+   if(!confirm('An enrollment request may already exist. Closing this review does not cancel it. Check the training matrix before starting another request. Close this review?'))return;
+   clearIndividualDraft();
+  }else invalidateEnrollment();
+  status('');enrollment.querySelector('button[type=submit]').focus();
  };
- enrollment.elements.email.oninput=invalidateEnrollment;
- enrollment.elements.department.oninput=invalidateEnrollment;
- enrollment.elements.course.onchange=invalidateEnrollment;
- enrollment.onkeydown=e=>{
-  const buttons=[...suggestions.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
-  const nameField=['first','last'].some(key=>enrollment.elements[key]===e.target);
-  if(e.key==='Escape'){if(index>=0)enrollment.elements.first.focus();clearSuggestions();return;}
-  if(!buttons.length||(!nameField&&index<0))return;
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const next=index<0?(e.key==='ArrowDown'?0:buttons.length-1):(index+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons[next].focus();}
- };
- resolutionSelect.onchange=()=>{confirmEnrollment.disabled=!resolutionSelect.value;};
- enrollment.onsubmit=e=>{e.preventDefault();clearSuggestions();
+ enrollment.onsubmit=e=>{e.preventDefault();if(pendingEnrollment?.submitted||!individualVisible())return;clearSuggestions();
   const data=Object.fromEntries(['first','last','email','department','course'].map(k=>[k,enrollment.elements[k].value.trim()]));
   if(!data.first||!data.last||!data.email){status('Enter a first name, last name and email.');return;}
   if(pendingEnrollment&&JSON.stringify(pendingEnrollment.data)===JSON.stringify(data)){get('liveReviewHeading').focus();return;}
   invalidateEnrollment();const version=enrollmentVersion;
   run(async()=>{
    const result=await request('contacts/enrollment-match',{first:data.first,last:data.last,email:data.email});
-   if(version!==enrollmentVersion||directory.hidden)return;
+   if(version!==enrollmentVersion||!individualVisible())return;
    const {exact,matches}=result;
-   pendingEnrollment={data,requestKey:crypto.randomUUID(),matches,exact,resolution:null};
-   get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+')'+(data.department?' — '+data.department:'')+' — DOT / 49 CFR. Payment is required before access.';
+   pendingEnrollment={data,requestKey:crypto.randomUUID(),matches,exact,resolution:null,submitted:false};
+   get('liveEnrollmentSummary').textContent=data.first+' '+data.last+' ('+data.email+')'+(data.department?' — '+data.department:'')+' — '+courseNames[data.course]+'. Payment is required before access.';
    if(exact){
-    get('liveEnrollmentMatch').textContent='Matching contact found: '+contactLabel(exact)+'. This contact will be reused without changing its saved details.';
+    get('liveEnrollmentMatch').textContent='Matching contact found: '+contactLabel(exact)+'. This contact will be reused without changing its saved details.'+(data.department!==(exact.department||'')?' The entered department will not be saved; edit the employee contact to change it.':'');
     confirmEnrollment.disabled=false;
    }else{
     get('liveEnrollmentMatch').textContent=matches.length?'Contacts with the same name exist, but none has this email address. Choose how to proceed.':'No matching contact exists. Choose whether to save this employee.';
@@ -813,7 +880,7 @@ const liveEmployer=(()=>{
   });
  };
  confirmEnrollment.onclick=()=>run(async()=>{
-  if(!pendingEnrollment)return;
+  if(!pendingEnrollment||!individualVisible())return;
   const current=pendingEnrollment;
   if(!current.resolution){
    if(current.exact)current.resolution={action:'reuse',id:current.exact.id,version:current.exact.version};
@@ -824,19 +891,20 @@ const liveEmployer=(()=>{
     current.resolution={action:'update',id:contact.id,version:contact.version};
    }else return;
   }
-  confirmEnrollment.disabled=true;resolutionSelect.disabled=true;
+  current.submitted=true;clearSuggestions();lockIndividual(true);confirmEnrollment.disabled=true;resolutionSelect.disabled=true;closeEnrollment.disabled=true;get('liveEnrollmentStatus').textContent='Preparing enrollment request…';
   try{
    const result=await request('enrollment',{...current.data,requestKey:current.requestKey,resolution:current.resolution});
-   if(result.paymentRequired!==true)throw Error('Unexpected enrollment state');
+   if(result?.paymentRequired!==true||typeof result.id!=='string'||!result.id)throw Error('Unexpected enrollment state');
    if(pendingEnrollment===current){
-    clearSuggestions();invalidateEnrollment();enrollment.reset();
+    clearIndividualDraft();
    }
    status('Enrollment request prepared. No payment, course access or invitation has been issued.');
    try{await list();}catch(error){if(error.status===401)failure(error);else status('Enrollment request prepared, but the directory could not be refreshed. Reopen the workspace to refresh it.');}
   }catch(error){
    if(pendingEnrollment===current){
-    if(error.status===409){invalidateEnrollment();status(error.code==='ENROLLMENT_CONFLICT'?'An enrollment request already exists for this employee and course. No new request was created.':'The matching contact or request changed. Review the enrollment again before submitting.');enrollment.querySelector('button[type=submit]').focus();}
-    else {confirmEnrollment.disabled=false;throw error;}
+    if(error.status===401){failure(error);return;}
+    if(error.status===409||error.status===400){invalidateEnrollment();status(error.code==='ENROLLMENT_CONFLICT'?'An enrollment request already exists for this employee and course. No new request was created.':error.status===409?'The matching contact or request changed. Review the enrollment again before submitting.':'Enrollment details were rejected. Review them before trying again.');if(individualVisible())enrollment.querySelector('button[type=submit]').focus();}
+    else {confirmEnrollment.disabled=false;confirmEnrollment.textContent='Retry enrollment request';closeEnrollment.disabled=false;closeEnrollment.textContent='Close unconfirmed review';get('liveEnrollmentStatus').textContent='Preparation not confirmed. Retry the same request or check the training matrix before closing this review.';}
    }else throw error;
   }
  });
