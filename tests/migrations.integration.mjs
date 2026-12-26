@@ -461,6 +461,60 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual((await client.query('SELECT stopped_reason,octet_length(encrypted_payload) AS size FROM training_notification_outbox WHERE external_record_id=$1',[nextId])).rows[0],{stopped_reason:'not_authorized',size:0});
    await client.query('ROLLBACK');
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // Phase 3C: prepare only the explicitly selected, versioned contacts,
+  // atomically under the same tenant lock. All data and delivery are fictional.
+  const addBulkContact=async(tenant,first,email)=>(await client.query("INSERT INTO employee_contacts(employer_id,first_name,last_name,email) VALUES($1,$2,'Bulk Fixture',$3) RETURNING *",[tenant,first,email])).rows[0];
+  const bulkA=await addBulkContact(a.id,'Alpha','alpha-bulk@example.invalid');
+  const bulkB=await addBulkContact(a.id,'Beta',null);
+  const bulkC=await addBulkContact(a.id,'Charlie',null);
+  const bulkD=await addBulkContact(a.id,'Delta',null);
+  const bulkForeign=await addBulkContact(b.id,'Foreign','foreign-bulk@example.invalid');
+  const bulkAmbiguous=await addBulkContact(a.id,'Ambiguous',null);
+  await addBulkContact(a.id,'Ambiguous','ambiguous-bulk@example.invalid');
+  const target=(row,email=row.email,saveEmail=false)=>({id:row.id,version:String(row.version),requestKey:randomUUID(),first:row.first_name,last:row.last_name,email,saveEmail});
+  const batch=(...targets)=>({course:'ground',targets});
+  const batchService=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
+  const original=batch(target(bulkA),target(bulkB,'beta-bulk@example.invalid',true),target(bulkC,'charlie-bulk@example.invalid'));
+  const before=(await client.query('SELECT count(*)::int AS n FROM enrollment_requests WHERE employer_id=$1',[a.id])).rows[0].n;
+  const grantsBefore=(await client.query('SELECT count(*)::int AS n FROM course_entitlements WHERE employer_id=$1',[a.id])).rows[0].n;
+  const paymentsBefore=(await client.query('SELECT count(*)::int AS n FROM payment_orders WHERE employer_id=$1',[a.id])).rows[0].n;
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   await assert.rejects(batchService.requestBulkEnrollment(randomBytes(32).toString('hex'),original),{code:'UNAUTHENTICATED'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(target(bulkA),target(bulkForeign))),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[1],original),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch({...target(bulkA),version:'2'},target(bulkB,'beta-bulk@example.invalid',true))),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch({...target(bulkA),first:'Forged'})),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(target(bulkA,'changed-bulk@example.invalid'))),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(target(bulkA,bulkA.email,true))),{code:'CONTACT_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(target(bulkAmbiguous,'ambiguous-bulk@example.invalid'))),{code:'CONTACT_CONFLICT'});
+   await beginScope(a.id);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM enrollment_requests')).rows[0].n,before);
+   assert.equal((await client.query('SELECT email FROM employee_contacts WHERE id=$1',[bulkB.id])).rows[0].email,null);
+   await client.query('ROLLBACK');
+   const result=await batchService.requestBulkEnrollment(tokens[0],original);
+   assert.equal(result.paymentRequired,true);assert.equal(result.requests.length,3);
+   assert.deepEqual(result.requests.map(r=>r.requestKey),original.targets.map(t=>t.requestKey));
+   assert.equal(new Set(result.requests.map(r=>r.id)).size,3);
+   assert.deepEqual(await batchService.requestBulkEnrollment(tokens[0],original),result);
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch({...original.targets[0],email:'different@example.invalid'},...original.targets.slice(1))),{code:'REQUEST_CONFLICT'});
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(original.targets[0],target(bulkD,'delta-bulk@example.invalid',true))),{code:'REQUEST_CONFLICT'});
+   // Existing identity with a new request key conflicts. Even a valid other
+   // row and requested email save must roll back without partial success.
+   await assert.rejects(batchService.requestBulkEnrollment(tokens[0],batch(target(bulkD,'delta-bulk@example.invalid',true),target(bulkA))),{code:'ENROLLMENT_CONFLICT'});
+   await beginScope(a.id);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM enrollment_requests')).rows[0].n,before+3);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM course_entitlements')).rows[0].n,grantsBefore);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM payment_orders')).rows[0].n,paymentsBefore);
+   assert.equal((await client.query('SELECT email FROM employee_contacts WHERE id=$1',[bulkC.id])).rows[0].email,null);
+   assert.equal((await client.query('SELECT email FROM employee_contacts WHERE id=$1',[bulkD.id])).rows[0].email,null);
+   const saved=(await client.query('SELECT email,version FROM employee_contacts WHERE id=$1',[bulkB.id])).rows[0];
+   assert.deepEqual(saved,{email:'beta-bulk@example.invalid',version:'2'});
+   await client.query('ROLLBACK');
+   await beginScope(b.id);
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM enrollment_requests WHERE request_key=ANY($1::uuid[])',[original.targets.map(t=>t.requestKey)])).rows[0].n,0);
+   await client.query('ROLLBACK');
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });

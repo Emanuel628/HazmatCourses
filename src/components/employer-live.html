@@ -162,7 +162,7 @@
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
-   <p class="live-muted">Prepare an enrollment for an employee. Payment is required before training access can be issued.</p>
+   <p id="liveSingleEnrollmentIntro" class="live-muted">Prepare an enrollment for an employee. Payment is required before training access can be issued.</p>
    <form id="liveEnrollment" class="live-enrollment">
     <fieldset class="ed-box"><legend>1. Employee information</legend><p>Enter a new employee or choose a matching contact.</p><div class="ed-fields">
      <label>First name<input name="first" required maxlength="80" autocomplete="off"></label>
@@ -183,6 +183,30 @@
     </div>
     <button id="liveEnrollmentConfirm" class="ed-primary" type="button" disabled>Prepare enrollment request</button>
    </section>
+   <section id="liveBulkEnrollment" aria-labelledby="liveBulkHeading" hidden>
+    <div class="live-overview-heading"><h3 id="liveBulkHeading" tabindex="-1">Assign training to selected employees</h3><a class="live-matrix-link" href="#employer-live-people">Back to Employees</a></div>
+    <p id="liveBulkCount" class="live-muted"></p>
+    <form id="liveBulkForm" class="live-enrollment">
+     <fieldset id="liveBulkContacts" class="ed-box"><legend>1. Employee information</legend>
+      <p>Review the selected contacts. Enter a delivery email for any employee without one. Saving a missing email to the directory is optional.</p>
+      <div id="liveBulkRows" class="live-bulk-rows"></div>
+     </fieldset>
+     <fieldset id="liveBulkCourse" class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label></div></fieldset>
+     <button id="liveBulkReviewButton" class="ed-primary" type="submit">Review enrollments</button>
+    </form>
+    <section id="liveBulkReview" class="ed-box" aria-labelledby="liveBulkReviewHeading" hidden>
+     <h4 id="liveBulkReviewHeading" tabindex="-1">3. Review enrollments</h4>
+     <p id="liveBulkSummary"></p>
+     <p>All selected requests will be prepared together. No payment will be taken, course access issued or invitation sent.</p>
+     <div class="ed-line live-bulk-actions"><button id="liveBulkConfirm" class="ed-primary" type="button">Prepare enrollment requests</button><button id="liveBulkEdit" type="button">Edit enrollment details</button></div>
+    </section>
+    <p id="liveBulkStatus" role="status"></p>
+    <div id="liveBulkResult" class="ed-box" hidden>
+     <h4 id="liveBulkResultHeading" tabindex="-1">Enrollment requests prepared</h4>
+     <p id="liveBulkResultText"></p><p>Payment is still required before training access is issued.</p>
+     <div class="ed-line live-bulk-actions"><a class="live-matrix-link" href="#employer-live-training">View training matrix</a><a class="live-matrix-link" href="#employer-live-people">Back to Employees</a></div>
+    </div>
+   </section>
   </section>
   <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button><button type="button" id="liveOpenImport" aria-controls="liveImportDetails" aria-expanded="false">Import employees</button></div>
   <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list to get started.</p>
@@ -196,7 +220,7 @@
    <label>Location (optional)<input name="location" maxlength="80"></label>
    <button id="liveContactSave" class="ed-primary">Add employee</button><button id="liveEmployerCancel" type="button">Cancel</button>
   </form>
-  <div id="liveDirectoryResults" hidden><div class="ed-line live-toolbar"><button id="liveEmployerDeleteSelected" type="button" disabled hidden>Delete selected</button><button id="liveEmployerClearSelection" type="button" hidden>Clear selection</button><span id="liveEmployerSelection" role="status"></span>
+  <div id="liveDirectoryResults" hidden><div class="ed-line live-toolbar"><button id="liveEmployerAssignSelected" type="button" class="ed-primary" disabled hidden>Assign selected</button><button id="liveEmployerDeleteSelected" type="button" disabled hidden>Delete selected</button><button id="liveEmployerClearSelection" type="button" hidden>Clear selection</button><span id="liveEmployerSelection" role="status"></span>
   <button id="liveEmployerExport" type="button">Export displayed contacts (CSV)</button></div><div id="liveEmployerRows" role="region" aria-label="Employee contacts table" tabindex="0"></div>
   <div class="ed-line"><button id="liveEmployerPrevious" type="button">Previous</button><span id="liveEmployerCount" role="status"></span><button id="liveEmployerNext" type="button">Next</button></div></div>
   <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
