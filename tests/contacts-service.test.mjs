@@ -292,3 +292,27 @@ test('employee import review binds exact snapshot and retries only its confirmed
  const inserts=calls.filter(([sql])=>sql.startsWith('INSERT INTO employee_contacts'));
  assert.deepEqual(JSON.parse(inserts.at(-1)[1][1]),[{first:'Åda',last:'Example',email:'ada@example.com',department:null},{first:'Second',last:'Example',email:null,department:null}]);
 });
+
+test('import preview and commit reject uncorrected controls, oversized fields and extra data before database access',async()=>{
+ let connects=0;
+ const service=contactService({connect:async()=>{connects++;throw Error('Unexpected database access');}});
+ const token='a'.repeat(64),reviewId='00000000-0000-4000-8000-000000000001';
+ const base={first:'Anne',last:'Sample',email:'anne@example.invalid',department:'Safety'};
+ const approval={allowSameNames:false,allowNewDepartments:false};
+ for(const invalid of [
+  {...base,first:'Anne\nMarie'},
+  {...base,last:'Sample\tName'},
+  {...base,email:'anne@example.invalid\t'},
+  {...base,department:'\tSafety'},
+  {...base,first:'X'.repeat(81)},
+  {...base,department:'X'.repeat(81)},
+  {...base,location:'PRIVATE-LOCATION'},
+  {...base,employeeId:'PRIVATE-ID'},
+  {...base,originalName:'PRIVATE-NAME'}
+ ]){
+  const code=Object.keys(invalid).some(key=>!Object.hasOwn(base,key))?'INVALID_IMPORT':'INVALID_CONTACT';
+  await assert.rejects(service.previewImport(token,[invalid]),{code});
+  await assert.rejects(service.importContacts(token,[invalid],approval,reviewId),{code});
+ }
+ assert.equal(connects,0);
+});

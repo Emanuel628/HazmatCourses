@@ -431,6 +431,15 @@ with sync_playwright() as w:
         issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 4 closeout: native maxlength must not silently truncate a pasted file.
+        assert paste_input.get_attribute("maxlength") is None
+        paste_input.evaluate("(el)=>{el.value='First name,Last name\\n'+'A'.repeat(1000001);el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        read_button.click()
+        expect(import_status).to_contain_text("Maximum input size is 1 MB.")
+        assert not mapping.is_visible()
+        assert not import_posts
+        p.locator("#liveImportClear").click()
+        assert not paste_input.input_value()
         # Phase 4B: template, exact aliases, explicit ambiguous mapping and full-name review.
         with p.expect_download() as template_event:
             p.locator("#liveImportTemplate").click()
@@ -459,6 +468,50 @@ with sync_playwright() as w:
         mapping.locator("[name=first]").select_option("0")
         assert not p.locator("#liveImportConfirm").is_visible()
         assert not import_posts
+        # Controls in source fields must survive mapping until the employer corrects them.
+        paste_input.fill('First name,Last name,Email,Department,Private\n"Anne\nMarie","Sample\tName","anne@example.invalid\t","\tSafety",PRIVATE-FIXTURE')
+        read_button.click()
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        control_row=preview.locator("fieldset")
+        expect(control_row).to_be_visible()
+        assert control_row.locator("[aria-invalid=true]").count()==4
+        assert control_row.locator("[name=include]").is_disabled()
+        expect(control_row.locator(".live-import-errors")).to_contain_text("unsupported characters")
+        control_posts=[]
+        def control_review(route):
+            control_posts.append(route.request.post_data_json)
+            route.fulfill(json={"rows":[{"kind":"new","newDepartment":False}],"reviewId":"00000000-0000-4000-8000-000000000091"})
+        p.route("**/api/employer/contacts/import-preview",control_review)
+        p.locator("#liveImportCheck").click()
+        expect(import_status).to_contain_text("Select at least one valid")
+        assert not control_posts
+        first_input=control_row.locator("[data-import-field=first]")
+        assert first_input.get_attribute("maxlength") is None
+        first_input.fill("X"*81)
+        expect(control_row.locator(".live-import-errors")).to_contain_text("First name exceeds 80 characters.")
+        assert control_row.locator("[name=include]").is_disabled()
+        first_input.fill("Anne-Marie")
+        control_row.locator("[data-import-field=last]").fill("Sample-Name")
+        control_row.locator("[data-import-field=email]").fill("anne@example.invalid")
+        control_row.locator("[data-import-field=department]").fill("Safety")
+        assert control_row.locator("[name=include]").is_enabled()
+        assert not control_row.locator("[name=include]").is_checked()
+        assert "PRIVATE-FIXTURE" not in preview.inner_text()
+        control_row.locator("[name=include]").check()
+        p.locator("#liveImportCheck").click()
+        expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
+        assert control_posts==[{"items":[{"first":"Anne-Marie","last":"Sample-Name","email":"anne@example.invalid","department":"Safety"}]}]
+        p.unroute("**/api/employer/contacts/import-preview")
+        assert not import_posts
+        # A line break or tab in a full name must not be interpreted as a name separator.
+        paste_input.fill('Full name,Email\n"Zoë\tGarcía",zoe@example.invalid')
+        read_button.click()
+        mapping.locator("[name=nameStyle]").select_option("first-last")
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        assert preview.locator("[name=include]").is_disabled()
+        assert not preview.locator("[data-import-field=first]").input_value()
+        assert not preview.locator("[data-import-field=last]").input_value()
+        assert not p.locator("#liveImportDirectoryReview").is_visible()
         paste_input.fill("Employee Full Name\tE-mail address\tDept\tEmployee ID\tLocation\nZoë García\tzoe@example.invalid\tWarehouse\tPRIVATE-ID-1\tPRIVATE-LOCATION\nAna María de la Cruz\t\tSafety\tPRIVATE-ID-2\tPRIVATE-LOCATION\nGarcía, Luis\t\tSafety\tPRIVATE-ID-3\tPRIVATE-LOCATION")
         read_button.click()
         expect(mapping).to_be_visible()
@@ -628,6 +681,30 @@ with sync_playwright() as w:
         assert p.locator("#liveImportCommit").is_disabled()
         assert not import_posts
         p.unroute("**/api/employer/contacts/import-preview")
+        # An expired review after an unconfirmed attempt must not imply that the earlier save failed.
+        p.route("**/api/employer/contacts/import-preview",lambda route:route.fulfill(json={"rows":[{"kind":"new","newDepartment":False}],"reviewId":"00000000-0000-4000-8000-000000000092"}))
+        p.unroute("**/api/employer/contacts/import")
+        def expired_retry(route):
+            import_posts.append(route.request.post_data_json)
+            route.fulfill(status=503 if len(import_posts)==1 else 409,json={"error":"SERVICE_UNAVAILABLE" if len(import_posts)==1 else "IMPORT_REVIEW_EXPIRED"})
+        p.route("**/api/employer/contacts/import",expired_retry)
+        paste_input.fill("First name,Last name\nRetry,Fixture")
+        read_button.click()
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        preview.locator("[name=include]").check()
+        p.locator("#liveImportCheck").click()
+        expect(p.locator("#liveImportCommit")).to_be_enabled()
+        p.locator("#liveImportCommit").click()
+        expect(p.locator("#liveImportCommitStatus")).to_contain_text("Import not confirmed.")
+        p.locator("#liveImportCommit").click()
+        expect(import_status).to_contain_text("An earlier unconfirmed attempt may have saved contacts.")
+        assert len(import_posts)==2 and import_posts[0]==import_posts[1]
+        assert not p.locator("#liveImportDirectoryReview").is_visible()
+        assert preview.locator("[data-import-field=first]").is_enabled()
+        p.unroute("**/api/employer/contacts/import-preview")
+        p.unroute("**/api/employer/contacts/import")
+        p.route("**/api/employer/contacts/import",unexpected_import)
+        import_posts.clear()
         paste_input.fill('First name,Last name\n"Unclosed,Sample')
         assert not mapping.is_visible()
         read_button.click()
@@ -640,7 +717,7 @@ with sync_playwright() as w:
         expect(import_status).to_contain_text("Choose an XLSX, CSV or TSV file.")
         assert not mapping.is_visible()
 
-        def workbook(formula=False, corrupt=False, wide=False, macro=False):
+        def workbook(formula=False, corrupt=False, wide=False, macro=False, multiple=False, external=False):
             # Real OOXML ZIP with shared and inline strings, no external assets.
             stream=io.BytesIO()
             ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -653,7 +730,10 @@ with sync_playwright() as w:
             with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED) as z:
                 content_type="application/vnd.ms-excel.sheet.macroEnabled.main+xml" if macro else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
                 z.writestr("[Content_Types].xml",f'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/xl/workbook.xml" ContentType="{content_type}"/></Types>')
-                z.writestr("xl/workbook.xml",f'<workbook xmlns="{ns}" xmlns:r="{rns}"><sheets><sheet name="Employees" sheetId="1" r:id="rId1"/></sheets></workbook>')
+                second='<sheet name="Extra" sheetId="2" r:id="rId2"/>' if multiple else ''
+                z.writestr("xl/workbook.xml",f'<workbook xmlns="{ns}" xmlns:r="{rns}"><sheets><sheet name="Employees" sheetId="1" r:id="rId1"/>{second}</sheets></workbook>')
+                if external:
+                    z.writestr("xl/externalLinks/externalLink1.xml",'<externalLink/>')
                 z.writestr("xl/_rels/workbook.xml.rels",f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="{rns}/worksheet" Target="worksheets/employees.xml"/></Relationships>')
                 z.writestr("xl/sharedStrings.xml",f'<sst xmlns="{ns}"><si><t>First name</t></si><si><t>Last name</t></si><si><t>Élise</t></si></sst>')
                 z.writestr("xl/worksheets/employees.xml",f'<worksheet xmlns="{ns}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="s"><v>2</v></c>{cell}</row></sheetData></worksheet>')
@@ -663,7 +743,7 @@ with sync_playwright() as w:
                 index=data.index(b"PK\x01\x02")
                 data[index+16]^=1
             return bytes(data)
-        for options, expected in [({}, "1 employee rows read locally."),({"formula":True},"Formula cells are not supported."),({"corrupt":True},"Unsupported or malformed Excel workbook."),({"wide":True},"Maximum 100 columns."),({"macro":True},"Unsupported or malformed Excel workbook.")]:
+        for options, expected in [({}, "1 employee rows read locally."),({"formula":True},"Formula cells are not supported."),({"corrupt":True},"Unsupported or malformed Excel workbook."),({"wide":True},"Maximum 100 columns."),({"macro":True},"Unsupported or malformed Excel workbook."),({"multiple":True},"exactly one worksheet"),({"external":True},"Unsupported or malformed Excel workbook.")]:
             file_input.set_input_files({"name":"employees.xlsx","mimeType":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","buffer":workbook(**options)})
             read_button.click()
             expect(import_status).to_contain_text(expected)

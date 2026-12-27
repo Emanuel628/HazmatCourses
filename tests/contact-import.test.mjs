@@ -76,3 +76,29 @@ test('local validation matches contact field constraints and normalizes the four
  assert.equal(validate({...base,email:'',department:''}).valid,true);
  for(const [key,value] of [['first',' '],['last','x'.repeat(81)],['email','a..b@example.com'],['email','a@-example.com'],['department','A\nB'],['department','x'.repeat(81)]])assert.ok(validate({...base,[key]:value}).errors[key],key);
 });
+
+test('mapping preserves unsupported controls for explicit field correction',()=>{
+ const rows=parser.parseText('First name,Last name,Email,Department,Private\n"Anne\nMarie","Sample\tName","anne@example.invalid\t","\tSafety",PRIVATE-FIXTURE');
+ const choice={mode:'separate',first:'0',last:'1',email:'2',department:'3'};
+ const [projected]=mapping.project(rows,choice);
+ assert.deepEqual(plain(projected.contact),{first:'Anne\nMarie',last:'Sample\tName',email:'anne@example.invalid\t',department:'\tSafety'});
+ const validation=validate(projected.contact);
+ assert.equal(validation.valid,false);
+ assert.deepEqual(Object.keys(validation.errors),['first','last','email','department']);
+ assert.ok(Object.values(validation.errors).every(e=>e.includes('unsupported characters')));
+ assert.equal(validate({first:'Anne Marie',last:'Sample Name',email:'anne@example.invalid',department:'Safety'}).valid,true);
+ assert.equal(validate({...projected.contact,first:'A',last:'B',email:'',department:'\n'}).valid,false);
+ assert.equal(validate({...projected.contact,first:'A',last:'B',email:'',department:''}).valid,true);
+ assert.equal(JSON.stringify(projected.contact).includes('PRIVATE-FIXTURE'),false);
+});
+
+test('full-name source controls require manual review rather than guessing a split',()=>{
+ const choice={mode:'full',full:'0',email:'',department:''};
+ const source=[['Full name'],['Zoë\tGarcía'],['García,\nZoë'],['Zoë García\u007f']];
+ for(const style of ['first-last','last-comma-first','manual']){
+  const results=mapping.project(source,{...choice,style});
+  assert.ok(results.every(({contact,reviewName,manualName})=>reviewName&&manualName&&!contact.first&&!contact.last&&!validate(contact).valid));
+ }
+ // A corrected compound name still follows normal Unicode-aware validation.
+ assert.equal(validate({first:'Zoë Marie',last:'García-Sample',email:'',department:''}).valid,true);
+});

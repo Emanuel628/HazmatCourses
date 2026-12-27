@@ -164,6 +164,10 @@ const contactImportParser=(()=>{
  return Object.freeze({parseText,parseFile});
 })();
 
+// Preserve unsupported characters through mapping so the row validator sees the
+// original value. Whitespace normalization is only safe after that check.
+function hasImportControlCharacters(value){return /[\u0000-\u001f\u007f]/.test(value);}
+
 // Only explicit, exact header aliases are suggested. No fuzzy or positional guesses.
 const contactImportMapping=(()=>{
  const keys=Object.freeze(['first','last','email','department']);
@@ -177,6 +181,7 @@ const contactImportMapping=(()=>{
  const labels={first:'First name',last:'Last name',email:'Email',department:'Department',full:'Full name'};
  const normalizeHeader=value=>value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
  const cleanName=value=>value.trim().replace(/\s+/gu,' ');
+ const mappedValue=(value,normalize)=>hasImportControlCharacters(value)?value:normalize(value);
  function suggest(headers){
   const normalized=headers.map(normalizeHeader),columns={},ambiguous=[];
   for(const key of [...keys,'full']){
@@ -189,6 +194,7 @@ const contactImportMapping=(()=>{
   return {columns,ambiguous,mode:columns.first!==''&&columns.last!==''?'separate':columns.full!==''?'full':'separate'};
  }
  function splitName(value,style){
+  if(hasImportControlCharacters(value))return {first:'',last:'',manual:true};
   const raw=cleanName(value);
   if(style==='first-last'){
    const parts=raw.split(' ');
@@ -215,8 +221,8 @@ const contactImportMapping=(()=>{
   return rows.slice(1).map(row=>{
    const cell=key=>mapping[key]===''?'':row[Number(mapping[key])];
    const originalName=mode==='full'?cell('full'):'';
-   const name=mode==='full'?splitName(originalName,style):{first:cleanName(cell('first')),last:cleanName(cell('last')),manual:false};
-   return {contact:{first:name.first,last:name.last,email:cell('email').trim(),department:cell('department').trim()},originalName,reviewName:mode==='full',manualName:name.manual};
+   const name=mode==='full'?splitName(originalName,style):{first:mappedValue(cell('first'),cleanName),last:mappedValue(cell('last'),cleanName),manual:false};
+   return {contact:{first:name.first,last:name.last,email:mappedValue(cell('email'),value=>value.trim()),department:mappedValue(cell('department'),value=>value.trim())},originalName,reviewName:mode==='full',manualName:name.manual};
   });
  }
  return Object.freeze({suggest,project});
@@ -228,7 +234,7 @@ function validateImportContact(row){
  for(const key of ['first','last','email','department']){
   const value=row[key],title={first:'First name',last:'Last name',email:'Email',department:'Department'}[key],limit=key==='email'?254:80;
   const clean=value.trim().replace(/\s+/g,' ');
-  if(/[\u0000-\u001f\u007f]/.test(value))errors[key]=title+' contains unsupported characters.';
+  if(hasImportControlCharacters(value))errors[key]=title+' contains unsupported characters. Re-enter the field without control characters.';
   else if((key==='first'||key==='last')&&!clean)errors[key]=title+' is required.';
   else if([...clean].length>limit)errors[key]=title+' exceeds '+limit+' characters.';
   if(key==='email'&&clean&&!errors[key]){
