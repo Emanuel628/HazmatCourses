@@ -1,0 +1,2 @@
+# Phase 9B — Assessment continuity
+Module 1 review, ten-question assessment and summary added; SC01 required and 8/10 minimum. Router validates ten questions and exact critical objective markers for each module. Final form inspected for 40 questions and 13 critical markers. No verified server scoring, persistence, gating, 200-item bank, randomization or full distractor review. Lesson 1.2 replacement PR must merge before release. No tests run. Phase 9B partial; criteria are product policy, not OSHA-mandated scores.
