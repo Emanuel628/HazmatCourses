@@ -42,16 +42,17 @@ export function home(icon,asset,groundRoute){
    </ul>
   </div></div>
  </section>
+ <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Start with a five-question knowledge check without an account.</p><p>The student practice area offers a choice of difficulty and exam length.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
  <section id="courses" class="wrap" tabindex="-1">
   <div class="catalog-title"><h2>Our Training Courses</h2><a href="#course-guide">View All Courses <span aria-hidden="true">→</span></a></div>
   <div class="offers">${featured.map(card).join('')}</div>
  </section>
- <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Start with a five-question knowledge check without an account.</p><p>Student accounts will offer a choice of difficulty and exam length.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
+
  <div class="team-band">
   
   <section><img src="${photo('reports')}" alt=""><div>
    <h2>${icon(group,42)}For Employers</h2>
-   <p>Plan training for your employees and track their learning progress.</p>
+   <p>Organize employee contacts, prepare DOT training requests and manage training records. Progress from the free training preview is saved in each learner’s browser.</p>
    <a class="action" href="#employers">Training for Employers <span aria-hidden="true">→</span></a>
   </div></section>
  </div>`
