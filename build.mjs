@@ -159,6 +159,8 @@ const scriptParts=[
  `
 `,
  read('shared/reading.js'),
+ `\n`,
+ read('src/components/home-layout.js'),
  `
 const curriculum=${JSON.stringify(curriculum)};
 const trainingCatalog=${JSON.stringify(routes.map(([id,name,,availability])=>({id,name,availability})))};
@@ -283,7 +285,8 @@ if(!offline){
  ].map(([path,ids])=>[read(path),ids]));
  const publicStyles=(document,id)=>document.replace(/<style>[\s\S]*?<\/style>/,()=>'<style>\n'+stylesheetParts.filter(part=>!componentStyles.has(part)||componentStyles.get(part).includes(id)).join('')+'</style>');
  const publicScript=[read('src/core/storage.js'),read('shared/reading.js'),read('src/components/public-navigation.js')].join('\n');
- const homepage=shellDocument.replace(/(<main id="app" tabindex="-1">)[\s\S]*?(?=<div class="wrap page" id="image-credits")/,(_,open)=>open+shellDocument.slice(shellDocument.indexOf('<div id="home">'),shellDocument.indexOf('<div class="wrap page" id="image-credits"'))).replace(/<div class="wrap page" id="image-credits"[\s\S]*?<\/main>/,'</main>').replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n</script>').replace('<body>','<body data-isolated-public data-page="public">');
+ const homepageScript=publicScript+'\n'+read('src/components/home-layout.js');
+ const homepage=shellDocument.replace(/(<main id="app" tabindex="-1">)[\s\S]*?(?=<div class="wrap page" id="image-credits")/,(_,open)=>open+shellDocument.slice(shellDocument.indexOf('<div id="home">'),shellDocument.indexOf('<div class="wrap page" id="image-credits"'))).replace(/<div class="wrap page" id="image-credits"[\s\S]*?<\/main>/,'</main>').replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+homepageScript+'\n</script>').replace('<body>','<body data-isolated-public data-page="public">');
  writeFileSync('generated/public/home.html',publicStyles(homepage,'home'));
  const groundScript=[
   scriptParts.slice(0,scriptParts.findIndex(part=>part.includes("function courseAwards"))).join(''),

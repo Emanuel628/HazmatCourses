@@ -70,6 +70,56 @@ def check_header(p):
     assert p.locator("#ground").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
     p.goto(base)
 
+def check_home_layout(p):
+    for path in ('/', '/app#home'):
+        p.goto(base.rstrip('/') + path)
+        p.locator('#home').wait_for(state='visible')
+        assert p.locator('#home .cdl-home').count() == 1
+        assert p.locator('#home .public-faq details[open]').count() == 0
+        assert p.locator('#home .public-faq details').count() == 11
+        assert 'saved in each learner' in p.inner_text('#home .team-band p')
+        assert 'not automatically reported to employers' in p.locator('.public-faq details').filter(has_text='track their progress?').text_content()
+        for width in (320, 390, 768, 1440):
+            p.set_viewport_size({"width":width,"height":850})
+            phone = width <= 704
+            p.wait_for_function("""phone=>{
+                const home=document.querySelector('#home');
+                const courses=home.querySelector('#courses'),practice=home.querySelector('.cdl-home');
+                return phone ? practice.nextElementSibling===courses : courses.nextElementSibling===practice;
+            }""", arg=phone)
+            assert p.evaluate("""phone=>{
+                const rect=s=>document.querySelector(s).getBoundingClientRect();
+                const hero=rect('.public-hero'), courses=rect('#courses'), practice=rect('.cdl-home');
+                const first=phone?practice:courses, second=phone?courses:practice;
+                return first.top-hero.bottom>=30 && second.top-first.bottom>=30 &&
+                  rect('.cdl-home .action').top-rect('.cdl-home > div:first-child > p:last-of-type').bottom>=15 &&
+                  rect('.team-band').top-second.bottom>=30 &&
+                  document.documentElement.scrollWidth<=innerWidth;
+            }""", phone), (path,width)
+            if phone:
+                p.focus('.cdl-home .action')
+                p.keyboard.press('Tab')
+                assert p.locator('.catalog-title a').evaluate('el=>el===document.activeElement')
+            else:
+                p.focus('.offer:last-child a')
+                p.keyboard.press('Tab')
+                assert p.locator('.cdl-home .action').evaluate('el=>el===document.activeElement')
+        # A resize must not strand keyboard focus when the section moves.
+        p.focus('.cdl-home .action')
+        p.set_viewport_size({"width":390,"height":850})
+        p.wait_for_function("document.querySelector('.cdl-home').nextElementSibling.id==='courses'")
+        assert p.locator('.cdl-home .action').evaluate('el=>el===document.activeElement')
+        p.set_viewport_size({"width":1440,"height":850})
+        p.wait_for_function("document.querySelector('#courses').nextElementSibling.matches('.cdl-home')")
+        first = p.locator('.public-faq details').first
+        first.locator('summary').press('Enter')
+        assert first.get_attribute('open') is not None
+        assert first.locator('p').is_visible()
+        assert first.locator('p').bounding_box()['width'] <= 750
+        assert p.locator('.public-faq').bounding_box()['width'] <= 960
+        first.locator('summary').press('Enter')
+        assert first.get_attribute('open') is None
+
 def check_navigation(p):
     employer=p.locator('header a[data-portal="employer"]')
     assert p.locator('#home img').evaluate_all("images=>images.length===6 && images.every(img=>img.src.startsWith(location.origin+'/media/') && img.complete && img.naturalWidth>0)")
@@ -390,7 +440,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_course_routes,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
+        for check in [check_header,check_home_layout,check_course_routes,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]
