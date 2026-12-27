@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {accountService} from '../src/auth/accounts.mjs';
 import {contactService} from '../src/employer/contacts.mjs';
+import {courseCertificateIssuer} from '../src/employer/course-certificates.mjs';
 import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
 import {Client} from 'pg';
 import {readFile} from 'node:fs/promises';
@@ -16,11 +17,12 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),16);
+  assert.equal(await migrate(client),17);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,16);
+  assert.equal(rows.length,17);
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
+  assert.ok(rows.some(r=>r.name.startsWith('017_course_completion_certificates')));
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -438,6 +440,66 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(withdrawnSourceReview.history.length,1);
    await assert.rejects(service.getTrainingRecord(tokens[1],{source:'external',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
    await assert.rejects(service.getTrainingRecord(tokens[0],{source:'platform',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   // Phase 6D: certificates cannot originate from the employer role or an external record.
+   assert.equal((await service.listCourseCertificates(tokens[0],{recordId:groundRequest})).total,0);
+   await assert.rejects(service.listCourseCertificates(tokens[1],{recordId:groundRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.listCourseCertificates(tokens[0],{recordId:seaRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.listCourseCertificates(tokens[0],{recordId:airExternal.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.listCourseCertificates(tokens[0],{recordId:groundRequest,offset:-1}),{code:'INVALID_CERTIFICATE'});
+   await assert.rejects(client.query('DELETE FROM course_completion_certificates'),{code:'42501'});
+   await assert.rejects(client.query('UPDATE course_completion_certificates SET withdrawn_at=now()'),{code:'42501'});
+   await assert.rejects(client.query('INSERT INTO course_completion_certificates DEFAULT VALUES'),{code:'42501'});
+   // A disposable administrator fixture, never an employer or production issuer.
+   await client.query('RESET ROLE');
+   const fixtureScope=async(tenant,work)=>{
+    await client.query('BEGIN');
+    try{
+     await client.query("SELECT set_config('app.employer_id',$1,true)",[tenant]);
+     await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))',[tenant]);
+     const value=await work(client,tenant);await client.query('COMMIT');return value;
+    }catch(error){await client.query('ROLLBACK');throw error;}
+   };
+   const release={course:'ground',revision:platformRecord.record.details.revision,assessmentRevision:'fixture-final-v1',
+    title:'Fixture ground course',provider:'Fixture provider',providerAddress:'Fixture business address',materials:'Fixture release materials'};
+   const issuer=courseCertificateIssuer(fixtureScope,[release]);
+   const certificateInput={recordId:groundRequest,requestId:randomUUID(),evidenceVersion:platformRecord.evidenceVersion,supersedes:null,correctionReason:null};
+   await assert.rejects(courseCertificateIssuer(fixtureScope,[]).issue(a.id,certificateInput),{code:'CERTIFICATE_RELEASE_NOT_APPROVED'});
+   await assert.rejects(issuer.issue(b.id,certificateInput),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(issuer.issue(a.id,{...certificateInput,recordId:airExternal.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(issuer.issue(a.id,{...certificateInput,recordId:seaRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(issuer.issue(a.id,{...certificateInput,evidenceVersion:'0'.repeat(64)}),{code:'CERTIFICATE_CONFLICT'});
+   const issued=await issuer.issue(a.id,certificateInput);
+   assert.equal(issued.withdrawn,false);assert.match(issued.reference,/^[0-9a-f-]{36}$/);
+   assert.deepEqual(await issuer.issue(a.id,certificateInput),issued);
+   await assert.rejects(issuer.issue(a.id,{...certificateInput,requestId:randomUUID()}),{code:'CERTIFICATE_CONFLICT'});
+   await client.query('SET ROLE hazmat_runtime');
+   let certificates=await service.listCourseCertificates(tokens[0],{recordId:groundRequest});
+   assert.equal(certificates.current.reference,issued.reference);
+   assert.equal(certificates.current.matchesEvidence,true);
+   assert.equal(certificates.current.employeeName,'Ground Overview');
+   assert.equal(certificates.current.assessmentRevision,'fixture-final-v1');
+   assert.ok(!JSON.stringify(certificates).includes('ground@example.com'));
+   assert.ok(!JSON.stringify(certificates).includes(groundGrant.id));
+   assert.equal((await client.query('SELECT * FROM course_completion_certificates')).rowCount,0);
+   await client.query('BEGIN');await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.equal((await client.query('SELECT * FROM course_completion_certificates')).rowCount,0);
+   await client.query('ROLLBACK');
+   await client.query('RESET ROLE');
+   const withdrawal={recordId:groundRequest,reference:issued.reference,reason:'Fixture correction'};
+   assert.deepEqual(await issuer.withdraw(a.id,withdrawal),{reference:issued.reference,withdrawn:true});
+   assert.deepEqual(await issuer.withdraw(a.id,withdrawal),{reference:issued.reference,withdrawn:true});
+   assert.deepEqual(await issuer.issue(a.id,certificateInput),{reference:issued.reference,withdrawn:true});
+   await assert.rejects(client.query('UPDATE course_completion_certificates SET withdrawn_at=NULL,withdrawal_reason=NULL WHERE reference=$1',[issued.reference]),{code:'23514'});
+   await assert.rejects(client.query('DELETE FROM course_completion_certificates WHERE reference=$1',[issued.reference]),{code:'23514'});
+   await assert.rejects(issuer.issue(a.id,{...certificateInput,requestId:randomUUID()}),{code:'CERTIFICATE_CONFLICT'});
+   const replacement=await issuer.issue(a.id,{...certificateInput,requestId:randomUUID(),supersedes:issued.reference,correctionReason:'Fixture corrected release'});
+   assert.notEqual(replacement.reference,issued.reference);
+   await client.query('SET ROLE hazmat_runtime');
+   certificates=await service.listCourseCertificates(tokens[0],{recordId:groundRequest});
+   assert.equal(certificates.total,2);assert.equal(certificates.current.reference,replacement.reference);
+   assert.equal(certificates.current.supersedes,issued.reference);
+   assert.ok(certificates.history.find(row=>row.reference===issued.reference).withdrawnAt);
+   assert.equal((await service.listCourseCertificates(tokens[0],{recordId:groundRequest,offset:10})).history.length,0);
    // Phase 6C: employer review is independent, source-bound, immutable and
    // retrievable after directory deletion. Use only restricted runtime calls.
    const reviewInput={source:'platform',recordId:groundRequest,reviewId:randomUUID(),evidenceVersion:platformRecord.evidenceVersion,confirmed:true,
@@ -498,6 +560,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('SET ROLE hazmat_runtime');
    reviewHistory=await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest});
    assert.equal(reviewHistory.current.matchesEvidence,false);assert.equal(reviewHistory.current.sourceEvidence,'fixture-evidence');
+   assert.equal((await service.listCourseCertificates(tokens[0],{recordId:groundRequest})).current.matchesEvidence,false);
    await client.query('RESET ROLE');
    await client.query("UPDATE platform_training_records SET evidence_reference='fixture-evidence' WHERE employer_id=$1 AND entitlement_id=$2",[a.id,groundGrant.id]);
    await client.query('SET ROLE hazmat_runtime');

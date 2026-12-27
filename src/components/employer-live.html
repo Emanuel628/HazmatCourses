@@ -270,6 +270,15 @@
      <a id="liveRecordDownload" class="live-matrix-link" download="training-record.html" hidden>Download record (HTML)</a>
     </div>
     <p class="live-muted">Printed and downloaded records contain employee training information. Keep copies secure.</p>
+    <section id="liveRecordCertificates" class="live-record-review" aria-labelledby="liveRecordCertificatesHeading" hidden>
+     <div class="live-overview-section-head"><h4 id="liveRecordCertificatesHeading">Course completion certificates</h4><button id="liveCertificatesLoad" type="button">Load issued certificates</button></div>
+     <p>Only certificates issued by the training provider appear here. Employer verification and course access do not issue a certificate.</p>
+     <p id="liveCertificatesStatus" role="status"></p>
+     <div id="liveCertificatesContent" hidden>
+      <div id="liveCertificatesCurrent"></div><div id="liveCertificatesHistory"></div>
+      <div id="liveCertificatesPagination" class="ed-line" hidden><button id="liveCertificatesPrevious" type="button">Previous certificates</button><button id="liveCertificatesNext" type="button">Next certificates</button></div>
+     </div>
+    </section>
     <section id="liveRecordReview" class="live-record-review" aria-labelledby="liveRecordReviewHeading" hidden>
      <div class="live-overview-section-head"><h4 id="liveRecordReviewHeading">Employer verification</h4><button id="liveReviewLoad" type="button">Load verification history</button></div>
      <p>Document your review of the original training and assessment evidence. This is an employer-authored record, not an issued certificate or an independent finding of regulatory compliance.</p>

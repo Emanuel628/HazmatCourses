@@ -81,9 +81,7 @@ function renderRenewals(){
 function renderDashboard(){
  renderRenewals()
  const certificates=$id('student-certificates')
- const earned=courseAwards().filter(a=>a.person===learner.id)
- certificates.replaceChildren()
- if(!earned.length){certificates.append(node('p','No certificates earned yet.'),node('p','Complete your training to earn your certificates.'))}else{const list=node('ul','');for(const award of earned)list.append(node('li',award.course));certificates.append(list)}
+ certificates.replaceChildren(node('p','Verified certificate history is not available in this workspace yet. Local course progress is not an issued certificate.'))
  const dash=$id('student-dashboard')
  const {pages,lessons,percent,exams,done,records,status}=stats(learner)
  $id('previewComplete').hidden=status!=='Available training complete'

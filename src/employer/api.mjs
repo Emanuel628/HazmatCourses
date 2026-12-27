@@ -88,6 +88,11 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.exportTrainingRecords(token,{search:params.get('search')??'',course:params.get('course')??'',source:params.get('source')??'',status:params.get('status')??'active'}));
    }
+   if(path==='/api/employer/training-certificates'&&req.method==='GET'){
+    const params=url.searchParams,keys=['recordId','offset'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.listCourseCertificates(token,{recordId:params.get('recordId'),offset:Number(params.get('offset')??0)}));
+   }
    if(path==='/api/employer/training-reviews'&&req.method==='GET'){
     const params=url.searchParams,keys=['source','recordId','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});

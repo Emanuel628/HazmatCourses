@@ -262,3 +262,6 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-review-state{font-weight:650;margin:.75rem 0}
 .live-workspace .live-review-history-row{border-bottom:1px solid var(--line);padding:.65rem 0}
 .live-workspace .live-review-history-row summary{cursor:pointer;min-height:44px;display:list-item;padding:.5rem 0;overflow-wrap:anywhere}
+
+.live-workspace .live-certificate-entry{margin:.85rem 0;padding:1rem;border:1px solid var(--line);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.live-workspace .live-certificate-entry .ed-line{flex-wrap:wrap;gap:.75rem}
