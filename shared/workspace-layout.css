@@ -385,8 +385,8 @@ body>header nav a>svg,#student-dashboard :is(button,a)>svg{display:block;flex:no
 #preparation ul{padding:0;display:flex;flex-wrap:wrap;gap:.55rem;list-style:none}
 #preparation li{background:var(--pale);color:var(--ink);border-left:3px solid var(--accent);padding:.5rem .8rem;border-radius:.35rem;font-weight:600}
 #preparation small{color:var(--muted);font-size:.92rem}
-#ground article .copy{line-height:1.7}
-#ground article .copy h2{line-height:1.28;letter-spacing:-.02em;text-wrap:balance}
+:is(#ground,#forkliftCourse) article .copy{line-height:1.7}
+:is(#ground,#forkliftCourse) article .copy h2{line-height:1.28;letter-spacing:-.02em;text-wrap:balance}
 #ground article.lesson-recap{--tone:#20578b;--wash:#edf5ff}
 #ground article.lesson-recap[data-completed=true]{--tone:#11654e;--wash:#e7f7f0}
 #ground article.lesson-recap h1{font-size:clamp(1.65rem,3.1vw,2.5rem);line-height:1.18;max-width:none;margin:1.2rem 0 0;padding:clamp(1rem,3vw,2rem);background:var(--wash);color:var(--tone);border-radius:1rem 1rem 0 0;border-top:4px solid var(--tone)}
