@@ -20,7 +20,7 @@ export function forkliftPages(template){
  entries.forEach((entry,i)=>{
   const previous=entries[i-1],next=entries[i+1];
   const link=(e,label)=>e?'<a href="'+url(e)+'">'+label+'</a>':'<a href="'+base+'">Course contents</a>';
-  const navigation='<nav aria-label="Lesson pages">'+link(previous,previous?.lesson===entry.lesson?'← Previous Page':'← Previous available lesson')+'<span>Page '+(entries.filter(e=>e.lesson===entry.lesson).indexOf(entry)+1)+' of '+entries.filter(e=>e.lesson===entry.lesson).length+'</span>'+link(next,next?.lesson===entry.lesson?'Next Page →':'Next available lesson →')+'</nav>';
+  const navigation='<nav aria-label="Lesson pages">'+link(previous,previous?.lesson===entry.lesson?'← Previous Page':'← Previous available lesson')+'<span aria-current="page">Page '+(entries.filter(e=>e.lesson===entry.lesson).indexOf(entry)+1)+' of '+entries.filter(e=>e.lesson===entry.lesson).length+'</span>'+link(next,next?.lesson===entry.lesson?'Next Page →':'Next available lesson →')+'</nav>';
   const body=entry.html.replace(/<nav aria-label="Lesson pages">[\s\S]*?<\/nav>/,()=>navigation);
   pages.set(url(entry),wrap('Forklift Lesson '+entry.lesson,body));
  });
@@ -36,14 +36,14 @@ for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
    const selected=form.querySelector('input:checked');if(!selected)return;
    const correct=selected.value===form.dataset.answer;
    const answer=form.querySelector('.answer');
-   if(answer){answer.hidden=false;answer.querySelector('strong').textContent=correct?'Correct!':'Incorrect.';}
+   if(answer){answer.hidden=false;answer.setAttribute('role','status');const strong=answer.querySelector('strong');if(strong)strong.textContent=correct?'Correct!':'Incorrect.';else answer.textContent=(correct?'Correct. ':'Incorrect. ')+(feedback.get(answer)||'');}
    else form.querySelector('[role=status]').textContent=correct?'Correct.':'Incorrect. Correct answer: '+form.dataset.answer+'.';
    form.dispatchEvent(new Event('reviewed',{bubbles:true}));return;
   }
   const fields=[...form.querySelectorAll('fieldset[data-answer]')];
   const choices=fields.map(f=>[...f.querySelectorAll('input:checked')].map(x=>x.value).sort().join(''));
   const status=form.querySelector('[data-score]')||form.querySelector(':scope > [role=status]');
-  if(choices.some(c=>!c)){status.textContent='Please answer every question.';return;}
+  if(choices.some(c=>!c)){status.textContent='Please answer every question.';fields[choices.findIndex(c=>!c)]?.querySelector('input')?.focus();return;}
   let score=0;fields.forEach((f,i)=>{const ok=choices[i]===f.dataset.answer;score+=Number(ok);const p=f.querySelector('.answer,[role=status]');p.hidden=false;p.textContent=(ok?'Correct. ':'Incorrect. Correct answer: '+f.dataset.answer.split('').join(', ')+'. ')+(feedback.get(p)||'');});
   status.textContent=score+' of '+fields.length+' correct';
   if(form.dataset.finalAssessment==='true'){
