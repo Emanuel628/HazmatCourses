@@ -5,6 +5,7 @@ import {externalTrainingService,externalOverviewSql} from './external-training.m
 import {noticeStatusService} from './notice-status.mjs';
 import {noticePreferenceService} from './notice-preferences.mjs';
 import {bulkEnrollmentService} from './bulk-enrollment.mjs';
+import {contactImportService} from './contact-import.mjs';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const fail=(code)=>Object.assign(new Error(code),{code});
 const fields=['first','last','email','department','location'];
@@ -237,6 +238,7 @@ export function contactService(pool){
    if(recent!==true)throw fail('REAUTH_REQUIRED');
    const result=await c.query('DELETE FROM employee_contacts WHERE employer_id=$1',[e]);
    if(result.rowCount!==expectedCount)throw fail('CONTACT_CONFLICT');
+   await c.query('DELETE FROM employee_import_reviews WHERE employer_id=$1 AND committed_at IS NULL',[e]);
    await audit('contacts.deleted_all',result.rowCount);return {deleted:result.rowCount};
   });
  }
@@ -250,51 +252,6 @@ export function contactService(pool){
    }
    const result=await c.query('UPDATE employee_contacts SET department=$3,version=version+1 WHERE employer_id=$1 AND department=$2',[e,old,replacement]);
    await audit('department.changed',result.rowCount);return {updated:result.rowCount};
-  });
- }
- // Read-only, tenant-scoped snapshot of the explicitly selected four-field rows.
- async function previewImport(token,items){
-  if(!Array.isArray(items)||!items.length||items.length>1000)throw fail('INVALID_IMPORT');
-  const values=items.map((item,idx)=>{
-   if(!item||Object.keys(item).some(k=>!['first','last','email','department'].includes(k)))throw fail('INVALID_IMPORT');
-   const [first,last,email,department]=contactInput(item);
-   return {idx,first,last,email,department};
-  });
-  return scoped(token,async(c,e)=>{
-   const result=await c.query(`WITH incoming AS (
-    SELECT * FROM jsonb_to_recordset($2::jsonb) AS i(idx int,first text,last text,email text,department text)
-   ), classified AS (
-    SELECT i.idx,
-     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last) AND coalesce(lower(x.email),'')=coalesce(lower(i.email),'')) AS duplicate,
-     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last) AND coalesce(lower(x.email),'')=coalesce(lower(i.email),'') AND x.department IS DISTINCT FROM i.department) AS possible_update,
-     EXISTS(SELECT 1 FROM incoming j WHERE j.idx<i.idx AND lower(j.first)=lower(i.first) AND lower(j.last)=lower(i.last) AND coalesce(lower(j.email),'')=coalesce(lower(i.email),'')) AS batch_duplicate,
-     EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND lower(x.first_name)=lower(i.first) AND lower(x.last_name)=lower(i.last)) OR
-     EXISTS(SELECT 1 FROM incoming j WHERE j.idx<>i.idx AND lower(j.first)=lower(i.first) AND lower(j.last)=lower(i.last) AND coalesce(lower(j.email),'')<>coalesce(lower(i.email),'')) AS same_name,
-     i.department IS NOT NULL AND NOT EXISTS(SELECT 1 FROM employee_contacts x WHERE x.employer_id=$1 AND x.department=i.department) AS new_department
-    FROM incoming i
-   ) SELECT * FROM classified ORDER BY idx`,[e,JSON.stringify(values)]);
-   return {rows:result.rows.map(r=>({kind:r.possible_update?'possible_update':r.duplicate?'duplicate':r.batch_duplicate?'batch_duplicate':r.same_name?'same_name':'new',newDepartment:!r.duplicate&&!r.batch_duplicate&&r.new_department}))};
-  },false);
- }
- async function importContacts(token,items,{allowNewDepartments=false,allowSameNames=false}={}){
-  if(!Array.isArray(items)||!items.length||items.length>1000||typeof allowNewDepartments!=='boolean'||typeof allowSameNames!=='boolean')throw fail('INVALID_IMPORT');
-  const values=items.map(item=>{
-   if(!item||Object.keys(item).some(k=>!['first','last','email','department'].includes(k)))throw fail('INVALID_IMPORT');
-   return contactInput(item);
-  });
-  return scoped(token,async(c,e,audit)=>{
-   let added=0,duplicates=0;
-   for(const [first,last,email,department] of values){
-    const matches=await c.query("SELECT email FROM employee_contacts WHERE employer_id=$1 AND lower(first_name)=lower($2) AND lower(last_name)=lower($3)",[e,first,last]);
-    if(matches.rows.some(row=>(row.email||'').toLowerCase()===(email||'').toLowerCase())){duplicates++;continue;}
-    if(matches.rowCount&&!allowSameNames)throw fail('SAME_NAME_CONFIRMATION_REQUIRED');
-    if(department&&!allowNewDepartments){
-     const known=await c.query('SELECT 1 FROM employee_contacts WHERE employer_id=$1 AND department=$2 LIMIT 1',[e,department]);
-     if(!known.rowCount)throw fail('DEPARTMENT_CONFIRMATION_REQUIRED');
-    }
-    await c.query('INSERT INTO employee_contacts(employer_id,first_name,last_name,email,department) VALUES ($1,$2,$3,$4,$5)',[e,first,last,email,department]);added++;
-   }
-   await audit('contacts.imported',added);return {added,duplicates};
   });
  }
  async function requestEnrollment(token,input){
@@ -335,7 +292,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,previewImport,importContacts,requestEnrollment,...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
+ return Object.freeze({list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,requestEnrollment,...contactImportService(scoped,contactInput),...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
 }
 
 

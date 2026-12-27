@@ -524,7 +524,7 @@ with sync_playwright() as w:
         preview_posts=[]
         def directory_check(route):
             preview_posts.append(route.request.post_data_json)
-            route.fulfill(json={"rows":[{"kind":"duplicate","newDepartment":False},{"kind":"same_name","newDepartment":True}]})
+            route.fulfill(json={"rows":[{"kind":"duplicate","newDepartment":False},{"kind":"same_name","newDepartment":True}],"reviewId":f"00000000-0000-4000-8000-{len(preview_posts):012d}"})
         p.route("**/api/employer/contacts/import-preview",directory_check)
         assert not preview_posts
         p.locator("#liveImportCheck").click()
@@ -553,20 +553,81 @@ with sync_playwright() as w:
         expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
         p.locator("#liveImportSameNames input").check()
         p.locator("#liveImportNewDepartments input").check()
-        p.unroute("**/api/employer/contacts/import-preview")
-        # No request before explicit confirmation; mock success and assert the precise allowlist.
+        # Phase 4D: a stale server review is rejected; an uncertain response
+        # freezes the exact batch, including the server-issued identifier.
+        assert not import_posts
         p.unroute("**/api/employer/contacts/import")
         def confirmed_import(route):
             import_posts.append(route.request.post_data_json)
-            route.fulfill(json={"added":1,"duplicates":0})
+            if len(import_posts)==1:
+                route.fulfill(status=409,json={"error":"IMPORT_REVIEW_CONFLICT"})
+            elif len(import_posts)==2:
+                route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
+            elif len(import_posts)==3:
+                route.fulfill(json={"reviewId":import_posts[-1]["reviewId"],"added":0,"duplicates":1})
+            else:
+                route.fulfill(json={"reviewId":import_posts[-1]["reviewId"],"added":1,"duplicates":1})
         p.route("**/api/employer/contacts/import",confirmed_import)
         p.get_by_role("button",name="Import selected contacts").click()
-        expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 1 duplicates or existing contacts skipped.")
-        assert import_posts == [{"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":True,"allowNewDepartments":True}}]
+        expect(import_status).to_contain_text("import review expired, changed or was rejected")
+        assert not p.locator("#liveImportDirectoryReview").is_visible()
+        assert comma.locator("[data-import-field=department]").is_enabled()
+        p.locator("#liveImportCheck").click()
+        expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
+        assert p.locator("#liveImportCommit").is_disabled()
+        p.locator("#liveImportSameNames input").check()
+        p.locator("#liveImportNewDepartments input").check()
+        p.get_by_role("button",name="Import selected contacts").click()
+        expect(p.locator("#liveImportCommitStatus")).to_contain_text("Import not confirmed.")
+        assert comma.locator("[data-import-field=department]").is_disabled()
+        assert mapping.locator("[name=nameStyle]").is_disabled()
+        assert paste_input.is_disabled()
+        assert p.locator("#liveImportClear").is_disabled()
+        assert p.locator("#liveImportCheck").is_disabled()
+        assert p.locator("#liveImportSameNames input").is_disabled()
+        assert p.locator("#liveImportCloseReview").is_visible()
+        capture("employer-import-unconfirmed")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveImportDetails')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # A malformed receipt cannot falsely claim success.
+        p.get_by_role("button",name="Retry import").click()
+        expect(p.locator("#liveImportCommitStatus")).to_contain_text("Import not confirmed.")
+        assert len(import_posts)==3
+        assert import_posts[1]==import_posts[2]
+        # Represent the committed contact in the refreshed directory fixture.
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",lambda route:route.fulfill(json={"contacts":[
+            {"id":"00000000-0000-4000-8000-000000000001","version":"1","first_name":"Alex","last_name":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site"},
+            {"id":"00000000-0000-4000-8000-000000000098","version":"1","first_name":"Luis","last_name":"García","email":None,"department":"Safety","location":None}
+        ],"total":2}))
+        p.get_by_role("button",name="Retry import").click()
+        expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 1 duplicate or existing contact skipped.")
+        expect(p.get_by_role("button",name="Edit Luis García")).to_be_visible()
+        assert len(import_posts)==4
+        expected_fields={"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":True,"allowNewDepartments":True}}
+        assert import_posts[0] == {"reviewId":"00000000-0000-4000-8000-000000000002",**expected_fields}
+        assert import_posts[1] == import_posts[2] == import_posts[3] == {"reviewId":"00000000-0000-4000-8000-000000000003",**expected_fields}
         assert not mapping.is_visible()
+        assert paste_input.is_enabled()
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",filtered_contacts)
         import_posts.clear()
         p.unroute("**/api/employer/contacts/import")
         p.route("**/api/employer/contacts/import",unexpected_import)
+        p.unroute("**/api/employer/contacts/import-preview")
+        # A duplicate-only review produces no commit capability.
+        p.route("**/api/employer/contacts/import-preview",lambda route:route.fulfill(json={"rows":[{"kind":"duplicate","newDepartment":False}],"reviewId":None}))
+        paste_input.fill("First name,Last name\nAlex,Sample")
+        read_button.click()
+        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        preview.locator("[name=include]").check()
+        p.locator("#liveImportCheck").click()
+        expect(import_status).to_contain_text("No new contacts to import.")
+        assert p.locator("#liveImportCommit").is_disabled()
+        assert not import_posts
+        p.unroute("**/api/employer/contacts/import-preview")
         paste_input.fill('First name,Last name\n"Unclosed,Sample')
         assert not mapping.is_visible()
         read_button.click()

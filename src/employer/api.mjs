@@ -99,7 +99,7 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts/delete':()=>contacts.deleteSelected(token,input.targets),
     '/api/employer/contacts/delete-all':()=>contacts.deleteAll(token,input.confirmation,input.expectedCount),
     '/api/employer/contacts/import-preview':()=>{if(Object.keys(input).length!==1||!Object.hasOwn(input,'items'))throw Object.assign(Error('Invalid preview'),{code:'INVALID_IMPORT'});return contacts.previewImport(token,input.items);},
-    '/api/employer/contacts/import':()=>contacts.importContacts(token,input.items,input.options),
+    '/api/employer/contacts/import':()=>{if(Object.keys(input).length!==3||Object.keys(input).some(k=>!['reviewId','items','options'].includes(k)))throw Object.assign(Error('Invalid import'),{code:'INVALID_IMPORT'});return contacts.importContacts(token,input.items,input.options,input.reviewId);},
     '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
     '/api/employer/contacts/enrollment-match':()=>contacts.enrollmentMatch(token,input),
     '/api/employer/enrollment':()=>contacts.requestEnrollment(token,input),
@@ -114,7 +114,7 @@ export async function employerApi(pool,origin){
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
-   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});

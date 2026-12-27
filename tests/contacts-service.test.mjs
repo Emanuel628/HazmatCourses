@@ -246,3 +246,49 @@ test('predictive contacts use bounded literal normalized prefixes and authentica
  await assert.rejects(service.suggest('invalid','',''),{code:'UNAUTHENTICATED'});
  await assert.rejects(service.suggest(token,'A'.repeat(81),''),{code:'INVALID_CONTACT'});
 });
+
+test('employee import review binds exact snapshot and retries only its confirmed receipt',async()=>{
+ const calls=[],records=new Map();let matchDigest='empty',insertCount=0,partial=false;
+ const token='a'.repeat(64),otherToken='b'.repeat(64);
+ const client={async query(sql,params){
+  calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:currentToken===token?'tenant':'other',account_id:currentToken===token?'actor':'other-actor'}]};
+  if(sql.startsWith('WITH incoming AS')){
+   const values=JSON.parse(params[1]);return {rows:values.map(({idx})=>({idx,match_digest:matchDigest,duplicate:false,possible_update:false,batch_duplicate:false,same_name:false,new_department:false}))};
+  }
+  if(sql.startsWith('SELECT count(*) AS total FROM employee_import_reviews'))return {rows:[{total:records.size}]};
+  if(sql.startsWith('INSERT INTO employee_import_reviews')){
+   const [tenant,id,actor,payload_digest,snapshot_digest,addition_count,skipped_count,require_same_name,require_new_department]=params;
+   records.set(id,{tenant,actor,payload_digest,snapshot_digest,addition_count,skipped_count,require_same_name,require_new_department,committed_at:null});return {rowCount:1};
+  }
+  if(sql.startsWith('SELECT payload_digest')){
+   const row=records.get(params[2]);return row&&row.tenant===params[0]&&row.actor===params[1]?{rowCount:1,rows:[row]}:{rowCount:0,rows:[]};
+  }
+  if(sql.startsWith('INSERT INTO employee_contacts')){insertCount++;return {rowCount:partial?0:JSON.parse(params[1]).length};}
+  if(sql.startsWith('UPDATE employee_import_reviews')){records.get(params[2]).committed_at=new Date();return {rowCount:1};}
+  return {rows:[],rowCount:0};
+ },release(){}};
+ let currentToken=token;
+ const service=contactService({connect:async()=>client});
+ const items=[{first:' Åda ',last:'Example',email:'ADA@example.com',department:''},{first:'Second',last:'Example'}],approval={allowSameNames:false,allowNewDepartments:false};
+ const preview=await service.previewImport(token,items);
+ assert.deepEqual(preview.rows,[{kind:'new',newDepartment:false},{kind:'new',newDepartment:false}]);assert.equal(insertCount,0);
+ assert.equal(calls.some(([sql])=>sql.includes('INSERT INTO employer_audit_events')),false);
+ assert.ok(!JSON.stringify(records.get(preview.reviewId)).includes('ADA@example.com'));
+ await assert.rejects(service.importContacts(token,items,approval),/INVALID_IMPORT/);
+ await assert.rejects(service.importContacts(token,[...items].reverse(),approval,preview.reviewId),/IMPORT_REVIEW_CONFLICT/);
+ await assert.rejects(service.importContacts(token,items,{...approval,allowSameNames:true},preview.reviewId),/IMPORT_REVIEW_CONFLICT/);
+ currentToken=otherToken;await assert.rejects(service.importContacts(otherToken,items,approval,preview.reviewId),/IMPORT_REVIEW_EXPIRED/);currentToken=token;
+ matchDigest='changed';await assert.rejects(service.importContacts(token,items,approval,preview.reviewId),/IMPORT_REVIEW_CONFLICT/);
+ assert.equal(insertCount,0);
+ matchDigest='empty';partial=true;await assert.rejects(service.importContacts(token,items,approval,preview.reviewId),/IMPORT_REVIEW_CONFLICT/);
+ assert.equal(calls.at(-1)[0],'ROLLBACK');assert.equal(records.get(preview.reviewId).committed_at,null);
+ partial=false;
+ const receipt={reviewId:preview.reviewId,added:2,duplicates:0};
+ assert.deepEqual(await service.importContacts(token,items,approval,preview.reviewId),receipt);
+ matchDigest='changed';assert.deepEqual(await service.importContacts(token,items,approval,preview.reviewId),receipt);
+ assert.equal(insertCount,2);
+ assert.equal(calls.filter(([sql])=>sql.includes('INSERT INTO employer_audit_events')).length,1);
+ const inserts=calls.filter(([sql])=>sql.startsWith('INSERT INTO employee_contacts'));
+ assert.deepEqual(JSON.parse(inserts.at(-1)[1][1]),[{first:'Åda',last:'Example',email:'ada@example.com',department:null},{first:'Second',last:'Example',email:null,department:null}]);
+});
