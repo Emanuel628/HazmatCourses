@@ -80,6 +80,11 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.exportTrainingRecords(token,{search:params.get('search')??'',course:params.get('course')??'',source:params.get('source')??'',status:params.get('status')??'active'}));
    }
+   if(path==='/api/employer/training-reviews'&&req.method==='GET'){
+    const params=url.searchParams,keys=['source','recordId','offset'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.listTrainingReviews(token,{source:params.get('source'),recordId:params.get('recordId'),offset:Number(params.get('offset')??0)}));
+   }
    if(path==='/api/employer/training-record'&&req.method==='GET'){
     const params=url.searchParams,keys=['source','id'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
@@ -107,6 +112,8 @@ export async function employerApi(pool,origin){
    const input=await body(req);
    const actions={
     '/api/employer/renewal-notice-preferences':async()=>({configured:noticesConfigured,...await contacts.saveNoticePreferences(token,input,noticesConfigured)}),
+    '/api/employer/training-reviews':()=>contacts.recordTrainingReview(token,input),
+    '/api/employer/training-reviews/withdraw':()=>contacts.withdrawTrainingReview(token,input),
     '/api/employer/external-records':()=>contacts.createExternal(token,input),
     '/api/employer/external-records/withdraw':()=>contacts.withdrawExternal(token,input),
     '/api/employer/contacts':()=>contacts.create(token,input),
@@ -131,7 +138,7 @@ export async function employerApi(pool,origin){
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
-   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});

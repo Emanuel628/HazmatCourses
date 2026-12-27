@@ -24,6 +24,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
    (r.withdrawn?instant(d.withdrawnAt)&&Date.parse(d.withdrawnAt)<=Date.parse(result.retrievedAt):d.withdrawnAt===null);
  };
  const when=value=>new Date(value).toISOString().replace('T',' ').replace(/\.\d{3}Z$/,' UTC');
+ const verification=employerTrainingReview({get,request,visible,unauthorized,element,when,courseNames});
  const completion=r=>month(r.completedOn)?r.completedOn+' (month precision)':r.completedOn+' (UTC date)';
  const notice=r=>r.source==='platform'?'Supporting platform completion evidence only. This is not an issued certificate, employer certification, or a determination of regulatory compliance.':
   r.withdrawn?'Withdrawn — entered in error. Retained for correction history only; do not rely on this record as active training evidence.':
@@ -91,7 +92,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
  const onFilterEdit=()=>{clearExport();exportAvailability();};
  form.addEventListener('input',onFilterEdit);form.addEventListener('change',onFilterEdit);
  function clearDetail(restore=false){
-  detailVersion++;detailPanel.hidden=true;get('liveRecordDetailFields').replaceChildren();get('liveRecordDetailStatus').textContent='';get('liveRecordNotice').textContent='';
+  detailVersion++;verification.reset();detailPanel.hidden=true;get('liveRecordDetailFields').replaceChildren();get('liveRecordDetailStatus').textContent='';get('liveRecordNotice').textContent='';
   for(const id of ['liveRecordPrint','liveRecordDownload']){get(id).hidden=true;get(id).removeAttribute('href');}
   if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}
   if(restore&&opener?.isConnected)opener.focus();
@@ -111,6 +112,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
    for(const [label,value] of fields){const group=element('div');group.append(element('dt',label),element('dd',value));list.append(group);}
    blobUrl=URL.createObjectURL(new Blob([printable(r,result.retrievedAt,fields)],{type:'text/html;charset=utf-8'}));
    for(const id of ['liveRecordPrint','liveRecordDownload']){get(id).href=blobUrl;get(id).hidden=false;}
+   verification.setRecord(r,result.evidenceVersion);
    get('liveRecordDetailStatus').textContent='Record retrieved.';
   }catch(error){
    if(!stillCurrent())return;
