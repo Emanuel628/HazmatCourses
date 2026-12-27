@@ -219,6 +219,7 @@ const preparationSources=${JSON.stringify(preparationSources)};
  read('src/components/employer-training-review.js'),
  read('src/components/employer-certificates.js'),
  read('src/components/employer-records.js'),
+ read('src/components/employer-purchases.js'),
  read('src/components/employer-live.js'),
  `
 `,

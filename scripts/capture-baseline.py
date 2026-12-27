@@ -1427,6 +1427,111 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveDepartment:visible")
         assert p.locator(".live-nav [data-live-view=settings]").get_attribute("aria-current") == "page"
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 6E: synthetic purchase history fixtures; no live checkout or processor calls.
+        purchases=[]
+        purchase_requests=[]
+        order_requests=[]
+        purchase_base={"course":"ground","currency":"usd","amountMinor":25000,"createdAt":"2026-12-25T10:00:00Z","paidAt":None,"refundRecordedAt":None}
+        pending={**purchase_base,"id":"00000000-0000-4000-8000-000000001101","employeeName":"Pending Fixture","status":"pending"}
+        paid={**purchase_base,"id":"00000000-0000-4000-8000-000000001102","employeeName":"Paid Fixture","status":"paid","paidAt":"2026-12-25T11:00:00Z"}
+        refunded={**purchase_base,"id":"00000000-0000-4000-8000-000000001103","employeeName":"Refund Fixture","course":"air","status":"refunded","paidAt":"2026-12-25T11:00:00Z","refundRecordedAt":"2026-12-26T11:00:00Z"}
+        review={**purchase_base,"id":"00000000-0000-4000-8000-000000001104","employeeName":"Review Fixture","course":"sea","status":"review","paidAt":"2026-12-25T11:00:00Z"}
+        order_overrides={}
+        def purchase_listing(route):
+            params={k:v[0] for k,v in parse_qs(urlsplit(route.request.url).query,keep_blank_values=True).items()}
+            assert set(params)=={"search","course","status","limit","offset"}
+            purchase_requests.append(params)
+            matches=[row for row in purchases if (not params["course"] or params["course"]==row["course"]) and (not params["status"] or params["status"]==row["status"])
+                and (not params["search"] or params["search"].lower() in (row["employeeName"]+" "+row["id"]).lower())]
+            start=int(params["offset"])
+            route.fulfill(json={"total":len(matches),"orders":matches[start:start+int(params["limit"])],"retrievedAt":"2026-12-27T12:00:00Z"})
+        def purchase_detail(route):
+            params={k:v[0] for k,v in parse_qs(urlsplit(route.request.url).query).items()}
+            assert set(params)=={"id"}
+            order_requests.append(params["id"])
+            row=next(r for r in purchases if r["id"]==params["id"])
+            route.fulfill(json={"order":{**order_overrides.get(row["id"],row),"company":"Fixture <img src=/unexpected onerror=alert(1)>"},"retrievedAt":"2026-12-27T12:00:00Z"})
+        p.route("**/api/employer/purchases?*",purchase_listing)
+        p.route("**/api/employer/purchase-order?*",purchase_detail)
+        assert not purchase_requests
+        p.get_by_role("link",name="View purchase history").press("Enter")
+        expect(p.locator("#livePurchaseStatus")).to_have_text("No stored orders yet. Enrollment requests alone are not purchases.")
+        assert p.url.endswith("#employer-live-purchases")
+        assert p.locator("#live-heading-purchases").evaluate("el=>el===document.activeElement")
+        purchases.extend([paid,pending,refunded,review])
+        purchase_filters=p.locator("#livePurchaseFilters")
+        purchase_filters.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("1–4 of 4 orders")
+        expect(p.locator("#livePurchaseRows")).to_contain_text("Payment confirmed")
+        expect(p.locator("#livePurchaseRows")).to_contain_text("Payment pending")
+        expect(p.locator("#livePurchaseRows")).to_contain_text("Full refund recorded")
+        expect(p.locator("#livePurchaseRows")).to_contain_text("Payment review needed")
+        assert not order_requests
+        paid_button=p.locator("#livePurchaseRows .live-purchase-row").filter(has_text="Paid Fixture").get_by_role("button")
+        paid_button.press("Enter")
+        expect(p.locator("#livePurchaseDetailStatus")).to_have_text("Current order retrieved.")
+        expect(p.locator("#livePurchaseFields")).to_contain_text("$250.00 USD")
+        expect(p.locator("#livePurchaseFields")).to_contain_text("Fixture <img src=/unexpected onerror=alert(1)>")
+        assert p.locator("#livePurchaseFields img").count()==0
+        payment_download=p.locator("#livePurchaseDownload")
+        expect(payment_download).to_be_visible()
+        payment_url=payment_download.get_attribute("href")
+        with p.expect_download() as payment_file:
+            payment_download.click()
+        assert payment_file.value.suggested_filename=="payment-record-"+paid["id"]+".html"
+        payment_html=Path(payment_file.value.path()).read_text(encoding="utf-8")
+        assert "Payment record" in payment_html and "$250.00 USD" in payment_html and paid["id"] in payment_html
+        assert "not an invoice, tax document or payment processor-issued receipt" in payment_html
+        assert "&lt;img src=/unexpected" in payment_html and "<img src=/unexpected" not in payment_html and "<script" not in payment_html
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-purchases')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        capture("employer-purchase-history")
+        p.locator("#livePurchaseClose").press("Enter")
+        assert paid_button.evaluate("el=>el===document.activeElement")
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",payment_url)
+        for name in ("Pending Fixture","Review Fixture"):
+            p.locator("#livePurchaseRows .live-purchase-row").filter(has_text=name).get_by_role("button").click()
+            expect(p.locator("#livePurchaseDetailStatus")).to_have_text("Current order retrieved.")
+            expect(payment_download).to_be_hidden()
+            p.locator("#livePurchaseClose").click()
+        p.locator("#livePurchaseRows .live-purchase-row").filter(has_text="Refund Fixture").get_by_role("button").click()
+        expect(payment_download).to_be_visible()
+        refund_html=payment_download.evaluate("async a=>await (await fetch(a.href)).text()")
+        assert "Full refund recorded" in refund_html and "not proof of an active paid enrollment" in refund_html
+        refund_url=payment_download.get_attribute("href")
+        purchase_filters.locator("[name=status]").select_option("paid")
+        expect(p.locator("#livePurchaseDetail")).to_be_hidden()
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",refund_url)
+        purchase_filters.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("1–1 of 1 order")
+        assert purchase_requests[-1]["status"]=="paid"
+        order_overrides[paid["id"]]={**paid,"status":"review"}
+        p.locator("#livePurchaseRows button").click()
+        expect(p.locator("#livePurchaseDetailStatus")).to_contain_text("Order status changed")
+        expect(payment_download).to_be_hidden()
+        p.locator("#livePurchaseClose").click()
+        order_overrides.clear()
+        p.locator("#livePurchaseClear").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("1–4 of 4 orders")
+        purchases.extend([{**pending,"id":f"00000000-0000-4000-8000-{1200+i:012d}","employeeName":f"Page Fixture {i}"} for i in range(22)])
+        purchase_filters.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("1–25 of 26 orders")
+        p.locator("#livePurchaseNext").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("26–26 of 26 orders")
+        expect(p.locator("#livePurchaseNext")).to_be_disabled()
+        assert purchase_requests[-1]["offset"]=="25"
+        p.locator("#livePurchasePrevious").click()
+        expect(p.locator("#livePurchaseStatus")).to_contain_text("1–25 of 26 orders")
+        p.get_by_role("link",name="Back to settings").click()
+        expect(p.locator("#livePurchaseDetail")).to_be_hidden()
+        expect(p.locator("#live-panel-purchases")).to_be_hidden()
+        assert p.locator("#livePurchaseRows").count()==1
+        assert p.locator("#livePurchaseRows button:visible").count()==0
+        expect(p.locator("#liveDepartment")).to_be_visible()
+        p.unroute("**/api/employer/purchases?*")
+        p.unroute("**/api/employer/purchase-order?*")
         # Empty directory must offer setup actions, not irrelevant table controls.
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))

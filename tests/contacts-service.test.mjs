@@ -553,3 +553,62 @@ test('trusted certificate contract requires approved releases and never accepts 
  assert.deepEqual(await issuer.issue('trusted-fixture',input),result);assert.equal(writes,1);
  await assert.rejects(issuer.issue('trusted-fixture',{...input,evidenceVersion:'0'.repeat(64)}),{code:'CERTIFICATE_CONFLICT'});
 });
+test('purchase history uses tenant-owned order/event evidence, bounded filters and no private processor identifiers',async()=>{
+ const id='00000000-0000-4000-8000-000000001001',token='a'.repeat(64),at='2026-12-27T12:00:00Z';
+ const order={id,employeeName:'Fixture Learner',course:'ground',amountMinor:25000,currency:'usd',status:'paid',createdAt:'2026-12-26T10:00:00Z',paidAt:'2026-12-26T11:00:00Z',refundRecordedAt:null};
+ let found=true,queries=[],auth=true,rows=[order];
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return auth?{rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]}:{rowCount:0,rows:[]};
+  if(sql.startsWith('WITH event_proof')){
+   queries.push([sql,params]);assert.match(sql,/FROM payment_events WHERE employer_id=\$1/);assert.match(sql,/WHERE p\.employer_id=\$1/);assert.match(sql,/r\.employer_id=p\.employer_id/);
+   assert.match(sql,/checkout\.session\.completed/);assert.match(sql,/charge\.refunded/);assert.match(sql,/ELSE 'review'/);assert.doesNotMatch(sql,/'stripe_session_id'|'stripe_payment_intent_id'|'learner_email'|'request_id'/);
+   if(sql.includes('matched AS'))return {rows:[{total:rows.length,orders:rows.slice(params[5],params[5]+params[4]),retrievedAt:at}]};
+   return found?{rowCount:1,rows:[{order:{...order,company:'Employer'},retrievedAt:at}]}:{rowCount:0,rows:[]};
+  }
+  assert.doesNotMatch(sql,/pg_advisory_xact_lock|INSERT INTO|UPDATE |DELETE FROM/);
+  return {rows:[],rowCount:0};
+ },release(){}};
+ const service=contactService({connect:async()=>client});
+ assert.deepEqual(await service.listPurchases(token,{search:' Fixture ',course:'ground',status:'paid',limit:10,offset:0}),{total:1,orders:[order],retrievedAt:at});
+ assert.deepEqual(queries[0][1],['tenant','Fixture','ground','paid',10,0]);
+ assert.deepEqual((await service.getPurchaseOrder(token,{id})).order,{...order,company:'Employer'});
+ assert.deepEqual(queries[1][1],['tenant',id]);
+ assert.deepEqual(await service.listPurchases(token,{offset:99}),{total:1,orders:[],retrievedAt:at});
+ const before=queries.length;
+ for(const input of [{status:'complete'},{course:'unknown'},{search:'a\nb'},{offset:-1},{limit:101},{employerId:'other'}])await assert.rejects(service.listPurchases(token,input),{code:'INVALID_PURCHASE_FILTER'});
+ for(const input of [{id:'invalid'},{id,employerId:'other'}])await assert.rejects(service.getPurchaseOrder(token,input),{code:'INVALID_PURCHASE_FILTER'});
+ assert.equal(queries.length,before);
+ found=false;await assert.rejects(service.getPurchaseOrder(token,{id}),{code:'PURCHASE_ORDER_NOT_FOUND'});
+ auth=false;await assert.rejects(service.listPurchases(token),{code:'UNAUTHENTICATED'});
+});
+
+test('purchase history HTTP endpoints are authenticated, read-only, no-store and reject unrecognized filters',async()=>{
+ const token='a'.repeat(64),cookie='__Host-hazmat_session='+token,origin='https://example.invalid',id='00000000-0000-4000-8000-000000001002';
+ let count=0;
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH event_proof')){
+   count++;if(sql.includes('matched AS')){assert.deepEqual(params,['tenant','','','',25,0]);return {rows:[{total:0,orders:[],retrievedAt:'2026-12-27T12:00:00Z'}]};}
+   assert.deepEqual(params,['tenant',id]);return {rowCount:0,rows:[]};
+  }
+  return {rowCount:0,rows:[]};
+ },release(){}};
+ const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
+ const handle=await employerApi(pool,origin);
+ async function call(method,path,headers={cookie},input={}){
+  let status,json,responseHeaders;
+  await handle({method,url:'/api/employer/'+path,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},
+   {writeHead(code,h){status=code;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
+  return {status,json,responseHeaders};
+ }
+ assert.equal((await call('GET','purchases',{})).status,401);
+ assert.equal((await call('GET','purchase-order?id='+id,{})).status,401);
+ for(const q of ['?tenant=other','?status=paid&status=review','?offset=-1','?limit=0','?course=invalid'])assert.equal((await call('GET','purchases'+q)).status,400);
+ assert.equal((await call('GET','purchase-order?id='+id+'&id='+id)).status,400);
+ assert.equal(count,0);
+ const result=await call('GET','purchases');assert.equal(result.status,200);assert.equal(result.responseHeaders['Cache-Control'],'no-store');assert.equal(result.json.total,0);
+ assert.equal((await call('GET','purchase-order?id='+id)).status,404);
+ assert.equal((await call('POST','purchases',{cookie,origin,'content-type':'application/json'})).status,404);
+ assert.equal((await call('POST','purchase-order',{cookie,origin,'content-type':'application/json'},{id})).status,404);
+ assert.equal(count,2);
+});

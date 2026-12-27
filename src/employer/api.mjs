@@ -78,6 +78,16 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.trainingMatrix(token,{search:params.get('search')||'',department:params.get('department')||'',location:params.get('location')||'',course:params.get('course')||'',access:params.get('access')||'',learning:params.get('learning')||'',renewal:params.get('renewal')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
    }
+   if(path==='/api/employer/purchases'&&req.method==='GET'){
+    const params=url.searchParams,keys=['search','course','status','limit','offset'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.listPurchases(token,{search:params.get('search')??'',course:params.get('course')??'',status:params.get('status')??'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
+   }
+   if(path==='/api/employer/purchase-order'&&req.method==='GET'){
+    const params=url.searchParams;
+    if([...params.keys()].some(key=>key!=='id'||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.getPurchaseOrder(token,{id:params.get('id')}));
+   }
    if(path==='/api/employer/training-records'&&req.method==='GET'){
     const params=url.searchParams,keys=['search','course','source','status','limit','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
@@ -147,7 +157,7 @@ export async function employerApi(pool,origin){
    const code=error.code;
    if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
    if(code==='TRAINING_EXPORT_LIMIT')return send(res,422,{error:code});
-   if(code==='TRAINING_RECORD_NOT_FOUND'||code==='FORKLIFT_SCOPE_NOT_FOUND')return send(res,404,{error:code});
+   if(code==='TRAINING_RECORD_NOT_FOUND'||code==='FORKLIFT_SCOPE_NOT_FOUND'||code==='PURCHASE_ORDER_NOT_FOUND')return send(res,404,{error:code});
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
