@@ -449,7 +449,39 @@ const liveEmployer=(()=>{
  noticeFilters.onsubmit=event=>{event.preventDefault();noticeStatus=noticeFilters.elements.status.value;noticeOffset=0;loadNotices();};
  get('liveNoticePrevious').onclick=()=>{noticeOffset=Math.max(0,noticeOffset-25);loadNotices();};
  get('liveNoticeNext').onclick=()=>{noticeOffset+=25;loadNotices();};
- function hide(){setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ let forkliftVersion=0,forkliftOffset=0;
+ function resetForklift(){forkliftVersion++;forkliftOffset=0;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
+ async function loadForklift(offset=0){
+  const version=++forkliftVersion;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
+  try{
+   const result=await request('forklift-scopes?limit=25&offset='+offset);
+   if(version!==forkliftVersion)return;
+   forkliftOffset=offset;
+   for(const row of result.records){
+    const item=document.createElement('article');item.className='ed-box';
+    for(const value of [row.operatorName,'Equipment: '+row.equipmentScope,'Workplace: '+row.workplaceScope]){const p=document.createElement('p');p.textContent=value;item.append(p);}
+    const b=document.createElement('button');b.type='button';b.textContent='View evidence history';b.onclick=()=>loadForkliftHistory(row.id,0);item.append(b);get('liveForkliftRows').append(item);
+   }
+   get('liveForkliftStatus').textContent=result.records.length?'Recorded scopes — authorization not verified.':'No forklift scopes recorded.';
+   get('liveForkliftPager').hidden=false;get('liveForkliftPrevious').disabled=offset===0;get('liveForkliftNext').disabled=!result.hasMore;
+  }catch(error){if(version===forkliftVersion)get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}
+ }
+ let forkliftHistoryVersion=0;
+ async function loadForkliftHistory(id,offset){
+  const version=forkliftVersion,hv=++forkliftHistoryVersion,root=get('liveForkliftHistory');root.textContent='Loading evidence history…';
+  try{
+   const result=await request('forklift-history?id='+encodeURIComponent(id)+'&limit=25&offset='+offset);
+   if(version!==forkliftVersion||hv!==forkliftHistoryVersion)return;
+   root.replaceChildren();const heading=document.createElement('h4');heading.textContent='Evidence history (not current authorization)';root.append(heading);
+   for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ');root.append(p);}
+   if(!result.records.length)root.append(document.createTextNode('No evidence events recorded.'));
+   for(const [label,next,disabled] of [['Previous',offset-25,offset===0],['Next',offset+25,!result.hasMore]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=()=>loadForkliftHistory(id,next);root.append(b);}
+  }catch(error){if(version===forkliftVersion&&hv===forkliftHistoryVersion)root.textContent='Evidence history unavailable.';}
+ }
+ get('liveForkliftLoad').onclick=()=>loadForklift();
+ get('liveForkliftPrevious').onclick=()=>loadForklift(forkliftOffset-25);
+ get('liveForkliftNext').onclick=()=>loadForklift(forkliftOffset+25);
+ function hide(){resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();emergency.reset();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
