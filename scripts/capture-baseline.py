@@ -370,6 +370,25 @@ with sync_playwright() as w:
             selected=details.get(params.get("id"))
             assert selected and params["source"]==selected["source"]
             route.fulfill(json={"record":selected,"retrievedAt":"2026-12-27T12:00:00Z","evidenceVersion":"a"*64})
+        # Phase 6D fixtures are synthetic issued snapshots, not real credentials.
+        certificate_requests=[]
+        certificate_entries=[]
+        old_certificate={"reference":"00000000-0000-4000-8000-000000000671","course":"ground","employeeName":"Alex Sample",
+            "title":"Fixture ground course","provider":"Fixture provider","providerAddress":"Fixture business address",
+            "materials":"Materials <img src=/unexpected onerror=alert(1)>","revision":"fixture-revision","assessmentRevision":"fixture-final-v1",
+            "evidence":"Verified evidence fixture","completedAt":"2026-12-25T12:00:00Z","correct":8,"total":10,"issuedAt":"2026-12-26T12:01:00Z",
+            "supersedes":None,"correctionReason":None,"withdrawnAt":"2026-12-26T12:10:00Z","withdrawalReason":"Fixture correction","matchesEvidence":True}
+        issued_certificate={**old_certificate,"reference":"00000000-0000-4000-8000-000000000672","issuedAt":"2026-12-26T12:15:00Z",
+            "supersedes":old_certificate["reference"],"correctionReason":"Fixture replacement","withdrawnAt":None,"withdrawalReason":None}
+        def certificate_listing(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            assert params["recordId"]==platform_summary["id"] and set(params)=={"recordId","offset"}
+            certificate_requests.append(params)
+            start=int(params["offset"])
+            route.fulfill(json={"recordId":platform_summary["id"],"course":"ground","evidenceVersion":"a"*64,"total":len(certificate_entries),
+                "current":next((c for c in certificate_entries if c["withdrawnAt"] is None),None),"history":certificate_entries[start:start+10],
+                "retrievedAt":"2026-12-27T12:30:00Z"})
+        p.route("**/api/employer/training-certificates?*",certificate_listing)
         # Phase 6C: employer-authored review history, with a lost first receipt.
         reviews_by_record={}
         review_requests=[]
@@ -529,6 +548,35 @@ with sync_playwright() as w:
         html=Path(downloaded_record.value.path()).read_text(encoding="utf-8")
         assert "8 of 10 correct" in html and "fixture-revision" in html
         assert "alex@example.invalid" not in html and "<script" not in html
+        assert not certificate_requests
+        certificate_panel=p.locator("#liveRecordCertificates")
+        p.locator("#liveCertificatesLoad").press("Enter")
+        expect(p.locator("#liveCertificatesCurrent")).to_contain_text("No issued certificate for this completion")
+        assert certificate_panel.locator("a[download]").count()==0
+        certificate_entries.extend([issued_certificate,old_certificate])
+        p.locator("#liveCertificatesLoad").click()
+        expect(p.locator("#liveCertificatesStatus")).to_have_text("2 certificate records retrieved.")
+        expect(p.locator("#liveCertificatesCurrent")).to_contain_text("Issued course completion certificate")
+        expect(p.locator("#liveCertificatesHistory")).to_contain_text("Withdrawn — not valid")
+        cert_link=p.locator("#liveCertificatesCurrent a[download]")
+        cert_url=cert_link.get_attribute("href")
+        cert_html=cert_link.evaluate("async a=>await (await fetch(a.href)).text()")
+        assert "Certificate of course completion" in cert_html and "Alex Sample" in cert_html and issued_certificate["reference"] in cert_html
+        assert "fixture-final-v1" in cert_html and "Fixture provider" in cert_html
+        assert "&lt;img src=/unexpected" in cert_html and "<img src=/unexpected" not in cert_html
+        assert "<script" not in cert_html and "alex@example.invalid" not in cert_html
+        assert "not employer certification" in cert_html
+        prior_html=p.locator("#liveCertificatesHistory a[download]").evaluate("async a=>await (await fetch(a.href)).text()")
+        assert "Withdrawn — not valid" in prior_html
+        issues=p.evaluate("async()=> (await axe.run('#liveRecordCertificates')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-issued-certificates")
+        certificate_entries[0]={**issued_certificate,"matchesEvidence":False}
+        p.locator("#liveCertificatesLoad").click()
+        expect(p.locator("#liveCertificatesCurrent")).to_contain_text("Prior evidence version — do not rely")
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",cert_url)
+        cert_url=p.locator("#liveCertificatesCurrent a[download]").get_attribute("href")
+        certificate_entries[0]=issued_certificate
         review_panel=p.locator("#liveRecordReview")
         review_form=p.locator("#liveReviewForm")
         review_status=p.locator("#liveReviewStatus")
@@ -576,6 +624,9 @@ with sync_playwright() as w:
         assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",review_url)
         p.locator("#liveRecordClose").press("Enter")
         expect(review_panel).to_be_hidden()
+        expect(certificate_panel).to_be_hidden()
+        assert certificate_panel.locator("a").count()==0
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",cert_url)
         assert p.locator("#liveReviewHistory a").count()==0
         assert platform_button.evaluate("el=>el===document.activeElement")
         assert p.locator("#liveRecordDownload").get_attribute("href") is None
@@ -587,6 +638,7 @@ with sync_playwright() as w:
         expect(p.locator("#liveRecordsStatus")).to_have_text("1–1 of 1 records")
         p.locator("#liveRecordsRows button").press("Enter")
         expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
+        expect(p.locator("#liveRecordCertificates")).to_be_hidden()
         expect(p.locator("#liveRecordDetailFields")).to_contain_text("2024-02 (month precision)")
         expect(p.locator("#liveRecordDetailFields")).to_contain_text("<img src=/unexpected onerror=alert(1)>")
         assert p.locator("#liveRecordDetailFields img").count()==0

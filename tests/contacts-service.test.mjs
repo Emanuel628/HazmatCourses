@@ -489,3 +489,67 @@ test('employer training review HTTP endpoint denies anonymous, cross-origin and 
  assert.deepEqual((await call('POST','',headers,body)).json,{id:reviewId,withdrawn:false});
  assert.equal(writes,1);
 });
+
+test('course certificate read endpoint is authenticated, source-bound and has no employer issuance route',async()=>{
+ const {trainingEvidenceVersion}=await import('../src/employer/training-records.mjs');
+ const token='a'.repeat(64),cookie='__Host-hazmat_session='+token,origin='https://example.invalid';
+ const recordId='00000000-0000-4000-8000-000000000801',evidenceId='00000000-0000-4000-8000-000000000802';
+ const record={id:recordId,source:'platform',first:'Fixture',last:'Learner',email:'private@example.invalid',course:'ground',completedOn:'2026-12-25',withdrawn:false,
+  details:{revision:'verified-revision',evidence:'fixture-evidence',startedAt:'2026-12-25T11:00:00Z',completedAt:'2026-12-25T12:00:00Z',recordedAt:'2026-12-25T12:01:00Z',correct:8,total:10,access:'revoked'}};
+ const version=trainingEvidenceVersion(record);let queries=0,found=true;
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH selected')){assert.deepEqual(params,['tenant',recordId]);assert.match(sql,/t\.completed_at IS NOT NULL/);return found?{rowCount:1,rows:[{record,evidenceId}]}:{rowCount:0,rows:[]};}
+  if(sql.startsWith('WITH history')){queries++;assert.deepEqual(params,['tenant',evidenceId,version,0]);assert.match(sql,/WHERE employer_id=\$1 AND entitlement_id=\$2/);return {rows:[{total:0,current:null,history:[],retrievedAt:'2026-12-27T12:00:00Z'}]};}
+  assert.doesNotMatch(sql,/pg_advisory_xact_lock|INSERT INTO course_completion_certificates|UPDATE course_completion_certificates|DELETE FROM course_completion_certificates/);
+  return {rows:[],rowCount:0};
+ },release(){}};
+ const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
+ const handle=await employerApi(pool,origin);
+ async function call(method,path,headers,input={}){
+  let status,json,responseHeaders;await handle({url:'/api/employer/training-certificates'+path,method,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},{writeHead(code,h){status=code;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
+  return {status,json,responseHeaders};
+ }
+ const q='?recordId='+recordId;
+ assert.equal((await call('GET',q,{})).status,401);
+ for(const query of ['',q+'&tenant=other',q+'&source=external',q+'&offset=-1',q+'&recordId='+recordId])assert.equal((await call('GET',query,{cookie})).status,400);
+ assert.equal(queries,0);
+ const ok=await call('GET',q,{cookie});
+ assert.equal(ok.status,200);assert.equal(ok.responseHeaders['Cache-Control'],'no-store');assert.equal(ok.json.evidenceVersion,version);assert.equal(ok.json.total,0);
+ assert.ok(!JSON.stringify(ok.json).includes('private@example.invalid'));assert.ok(!JSON.stringify(ok.json).includes(evidenceId));
+ found=false;assert.equal((await call('GET',q,{cookie})).status,404);
+ for(const path of ['', '/issue','/withdraw'])assert.equal((await call('POST',path,{cookie,origin,'content-type':'application/json'},{recordId})).status,404);
+ assert.equal(queries,1);
+});
+
+test('trusted certificate contract requires approved releases and never accepts a caller-supplied learner or score',async()=>{
+ const {courseCertificateIssuer}=await import('../src/employer/course-certificates.mjs');
+ const {trainingEvidenceVersion}=await import('../src/employer/training-records.mjs');
+ const recordId='00000000-0000-4000-8000-000000000811',evidenceId='00000000-0000-4000-8000-000000000812',requestId='00000000-0000-4000-8000-000000000813';
+ const record={id:recordId,source:'platform',first:'Fixture',last:'Learner',email:null,course:'ground',completedOn:'2026-12-25',withdrawn:false,
+  details:{revision:'approved-revision',evidence:'fixture-evidence',startedAt:'2026-12-25T11:00:00Z',completedAt:'2026-12-25T12:00:00Z',recordedAt:'2026-12-25T12:01:00Z',correct:8,total:10,access:'revoked'}};
+ const input={recordId,requestId,evidenceVersion:trainingEvidenceVersion(record),supersedes:null,correctionReason:null};
+ let existing=null,writes=0;
+ const client={async query(sql,params){
+  if(sql.startsWith('WITH selected'))return {rowCount:1,rows:[{record,evidenceId}]};
+  if(sql.startsWith('SELECT reference,entitlement_id'))return {rows:existing?[existing]:[]};
+  if(sql.startsWith('SELECT reference,withdrawn_at FROM'))return {rows:[]};
+  if(sql.startsWith('INSERT INTO course_completion_certificates')){
+   writes++;assert.equal(params[0],'tenant');assert.equal(params[1],evidenceId);
+   assert.equal(params[4],input.evidenceVersion);assert.equal(params[6],'Fixture Learner');assert.equal(params[10],'Approved materials');
+   assert.equal(params[11],'approved-revision');assert.equal(params[12],'approved-final');assert.deepEqual(params.slice(15,17),[8,10]);
+   existing={reference:params[2],entitlement_id:evidenceId,version:params[4],supersedes:null,reason:null,withdrawnAt:null};
+   return {rows:[{reference:existing.reference,withdrawnAt:null}]};
+  }
+  throw Error('Unexpected query '+sql);
+ }};
+ const scope=async(authority,work)=>{assert.equal(authority,'trusted-fixture');return work(client,'tenant');};
+ await assert.rejects(courseCertificateIssuer(scope,[]).issue('trusted-fixture',input),{code:'CERTIFICATE_RELEASE_NOT_APPROVED'});
+ const issuer=courseCertificateIssuer(scope,[{course:'ground',revision:'approved-revision',assessmentRevision:'approved-final',title:'Fixture course',provider:'Provider',providerAddress:'Address',materials:'Approved materials'}]);
+ await assert.rejects(issuer.issue('trusted-fixture',{...input,employeeName:'Imposter'}),{code:'INVALID_CERTIFICATE'});
+ await assert.rejects(issuer.issue('trusted-fixture',{...input,correct:10}),{code:'INVALID_CERTIFICATE'});
+ await assert.rejects(issuer.issue('trusted-fixture',{...input,evidenceVersion:'0'.repeat(64)}),{code:'CERTIFICATE_CONFLICT'});
+ const result=await issuer.issue('trusted-fixture',input);assert.equal(result.withdrawn,false);assert.equal(writes,1);
+ assert.deepEqual(await issuer.issue('trusted-fixture',input),result);assert.equal(writes,1);
+ await assert.rejects(issuer.issue('trusted-fixture',{...input,evidenceVersion:'0'.repeat(64)}),{code:'CERTIFICATE_CONFLICT'});
+});
