@@ -318,7 +318,33 @@
     </section>
 
    </section>
-  </section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
+  </section>
+  <section data-live-panel="purchases" id="live-panel-purchases" aria-labelledby="live-heading-purchases" class="ed-box" hidden>
+   <div class="live-overview-section-head"><h2 id="live-heading-purchases" tabindex="-1">Purchase history</h2><a class="live-matrix-link" href="#employer-live-settings">Back to settings</a></div>
+   <p>Review stored training orders, confirmed payments and recorded refunds. Pending orders and enrollment requests do not establish payment.</p>
+   <div class="ed-box">
+    <form id="livePurchaseFilters" class="ed-fields live-matrix-filters">
+     <label>Search orders<input name="search" type="search" maxlength="160" placeholder="Employee name or order reference"></label>
+     <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option><option value="forklift">Forklift operator theory</option><option value="other">Other courses</option></select></label>
+     <label>Payment status<select name="status"><option value="">All statuses</option><option value="paid">Payment confirmed</option><option value="pending">Payment pending</option><option value="refunded">Full refund recorded</option><option value="review">Payment review needed</option></select></label>
+     <div class="ed-line live-matrix-filter-actions"><button class="ed-primary">Apply filters</button><button id="livePurchaseClear" type="button">Clear filters</button></div>
+    </form>
+    <p id="livePurchaseStatus" role="status"></p>
+    <div id="livePurchaseRows"></div>
+    <div id="livePurchasePagination" class="ed-line" hidden><button id="livePurchasePrevious" type="button" disabled>Previous</button><button id="livePurchaseNext" type="button" disabled>Next</button></div>
+   </div>
+   <section id="livePurchaseDetail" class="ed-box" aria-labelledby="livePurchaseDetailHeading" hidden>
+    <div class="live-overview-section-head"><h3 id="livePurchaseDetailHeading" tabindex="-1">Order details</h3><button id="livePurchaseClose" type="button">Close order</button></div>
+    <p id="livePurchaseDetailStatus" role="status"></p>
+    <p id="livePurchaseNotice" class="live-evidence-notice"></p>
+    <dl id="livePurchaseFields" class="live-external-details"></dl>
+    <div class="ed-line">
+     <a id="livePurchasePrint" class="live-matrix-link" target="_blank" rel="noopener noreferrer" hidden>Open print / save PDF view</a>
+     <a id="livePurchaseDownload" class="live-matrix-link" download="payment-record.html" hidden>Download payment record (HTML)</a>
+    </div>
+    <p class="live-muted">Payment records are local ledger snapshots, not invoices or payment processor-issued receipts. Keep downloaded records secure.</p>
+   </section>
+  </section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2><section class="ed-box live-settings-section" aria-labelledby="liveBillingHeading"><h3 id="liveBillingHeading">Purchase history</h3><p>Review training orders, payment records and refunds.</p><a class="live-matrix-link" href="#employer-live-purchases">View purchase history</a></section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
   <details class="ed-box live-danger-section"><summary>Delete all employee contacts</summary>
    <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
    <form id="liveEmployerDeleteAll" class="ed-fields">

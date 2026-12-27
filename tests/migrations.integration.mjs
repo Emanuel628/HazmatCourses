@@ -840,6 +840,62 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await client.query('SELECT count(*)::int AS n FROM enrollment_requests WHERE request_key=ANY($1::uuid[])',[original.targets.map(t=>t.requestKey)])).rows[0].n,0);
    await client.query('ROLLBACK');
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // Phase 6E: synthetic payment ledger history. No processor calls or real money.
+  const createBillingTenant=async(label)=>{
+   const {rows:[tenant]}=await client.query('INSERT INTO employers(name) VALUES($1) RETURNING id',['Billing '+label]);
+   const {rows:[actor]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES($1,'fixture',now()) RETURNING id",[label+'-billing@example.invalid']);
+   await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[tenant.id,actor.id]);
+   const token=randomBytes(32).toString('hex');
+   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[createHash('sha256').update(token).digest(),actor.id]);
+   return {id:tenant.id,token};
+  };
+  const billA=await createBillingTenant('alpha'),billB=await createBillingTenant('beta');
+  const billRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Billing',$4,$5) RETURNING id",[tenant.id,randomUUID(),name,name.toLowerCase()+'-private@example.invalid',course])).rows[0].id;
+  const billOrder=async(tenant,name,course,status,hasPaidEvent,hasRefundEvent)=>{
+   const requestId=await billRequest(tenant,name,course),paid=status!=='pending',key=randomUUID();
+   const {rows:[order]}=await client.query(`INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,status,created_at,paid_at,stripe_session_id,stripe_payment_intent_id)
+    VALUES($1,$2,25000,'usd',$3,now()-interval '3 hours',CASE WHEN $4::boolean THEN now()-interval '2 hours' END,$5,$6) RETURNING id,paid_at`,
+    [tenant.id,requestId,status,paid,'cs_test_'+key,paid?'pi_'+key:null]);
+   if(hasPaidEvent)await client.query("INSERT INTO payment_events(employer_id,event_id,order_id,event_type,processed_at) VALUES($1,$2,$3,'checkout.session.completed',$4::timestamptz-interval '1 minute')",[tenant.id,'evt_'+randomUUID(),order.id,order.paid_at]);
+   if(hasRefundEvent)await client.query("INSERT INTO payment_events(employer_id,event_id,order_id,event_type,processed_at) VALUES($1,$2,$3,'charge.refunded',now()-interval '1 hour')",[tenant.id,'evt_'+randomUUID(),order.id]);
+   return order.id;
+  };
+  const pendingOrder=await billOrder(billA,'Pending','ground','pending',false,false);
+  const paidOrder=await billOrder(billA,'Confirmed','ground','paid',true,false);
+  const refundOrder=await billOrder(billA,'Refunded','air','refunded',true,true);
+  const reviewOrder=await billOrder(billA,'Partial','sea','review',true,true);
+  const unconfirmedOrder=await billOrder(billA,'Unverified','forklift','paid',false,false);
+  const requestOnly=await billRequest(billA,'RequestOnly','ground');
+  const otherOrder=await billOrder(billB,'Other','ground','paid',true,false);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const billing=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
+   const all=await billing.listPurchases(billA.token);
+   assert.equal(all.total,5);
+   assert.deepEqual(Object.fromEntries(all.orders.map(o=>[o.id,o.status])),{[pendingOrder]:'pending',[paidOrder]:'paid',[refundOrder]:'refunded',[reviewOrder]:'review',[unconfirmedOrder]:'review'});
+   assert.ok(!JSON.stringify(all).includes('private@example.invalid'));assert.ok(!JSON.stringify(all).includes('cs_test_'));assert.ok(!JSON.stringify(all).includes('pi_'));assert.ok(!JSON.stringify(all).includes('evt_'));
+   assert.equal(all.orders.find(o=>o.id===unconfirmedOrder).paidAt,null);
+   assert.equal(all.orders.find(o=>o.id===reviewOrder).refundRecordedAt,null);
+   assert.equal(all.orders.find(o=>o.id===pendingOrder).paidAt,null);
+   assert.equal((await billing.listPurchases(billA.token,{status:'review'})).total,2);
+   assert.equal((await billing.listPurchases(billA.token,{course:'air',status:'refunded'})).orders[0].id,refundOrder);
+   assert.equal((await billing.listPurchases(billA.token,{search:' Confirmed '})).orders[0].id,paidOrder);
+   assert.equal((await billing.listPurchases(billA.token,{search:pendingOrder})).orders[0].id,pendingOrder);
+   assert.equal((await billing.listPurchases(billA.token,{search:'RequestOnly'})).total,0);
+   assert.equal((await billing.listPurchases(billA.token,{limit:1,offset:10})).orders.length,0);
+   assert.equal((await billing.listPurchases(billB.token)).orders[0].id,otherOrder);
+   const receipt=(await billing.getPurchaseOrder(billA.token,{id:paidOrder})).order;
+   assert.equal(receipt.company,'Billing alpha');assert.equal(receipt.amountMinor,25000);assert.ok(receipt.paidAt);
+   assert.ok((await billing.getPurchaseOrder(billA.token,{id:refundOrder})).order.refundRecordedAt);
+   await assert.rejects(billing.getPurchaseOrder(billA.token,{id:otherOrder}),{code:'PURCHASE_ORDER_NOT_FOUND'});
+   await assert.rejects(billing.getPurchaseOrder(billA.token,{id:requestOnly}),{code:'PURCHASE_ORDER_NOT_FOUND'});
+   await assert.rejects(billing.listPurchases(billA.token,{tenant:billB.id}),{code:'INVALID_PURCHASE_FILTER'});
+   assert.equal((await client.query('SELECT * FROM payment_orders')).rowCount,0);
+   await client.query('BEGIN');await client.query("SELECT set_config('app.employer_id',$1,true)",[billB.id]);
+   assert.equal((await client.query('SELECT * FROM payment_orders WHERE id=$1',[paidOrder])).rowCount,0);
+   assert.equal((await client.query('SELECT * FROM payment_events WHERE order_id=$1',[paidOrder])).rowCount,0);
+   await client.query('ROLLBACK');
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });
