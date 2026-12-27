@@ -436,11 +436,48 @@ def check_cards(p,selector,targets):
         p.go_back()
         links.first.wait_for(state='visible')
 
+def check_forklift_layout(p):
+    course = base.rstrip('/')+'/courses/forklift/learn'
+    sidebar = p.locator('#courseSidebar')
+    toggle = p.get_by_role('button', name='Toggle course navigation')
+    p.set_viewport_size({'width':1360,'height':850})
+    p.goto(course+'/1.1-01')
+    assert sidebar.locator('.course-module').count() == 7
+    assert sidebar.locator('.course-lesson').count() == 40
+    assert sidebar.locator('a[aria-current="page"]').get_attribute('href').endswith('/1.1-01')
+    assert sidebar.bounding_box()['x'] < p.locator('#forkliftCourse article').bounding_box()['x']
+    assert p.locator('.lesson-objectives').get_by_role('heading', name='What you will learn').is_visible()
+    p.get_by_role('link', name='Next Page').click()
+    p.wait_for_url('**/1.1-02')
+    p.go_back()
+    assert sidebar.locator('a[aria-current="page"]').get_attribute('href').endswith('/1.1-01')
+
+    p.set_viewport_size({'width':320,'height':850})
+    sidebar.wait_for(state='hidden')
+    toggle.press('Enter')
+    sidebar.wait_for(state='visible')
+    sidebar.locator('a[aria-current="page"]').press('Escape')
+    sidebar.wait_for(state='hidden')
+    assert toggle.evaluate('el=>el===document.activeElement')
+    toggle.click()
+    sidebar.get_by_text('Module 7', exact=True).click()
+    sidebar.get_by_text('7.2 — Final Knowledge Assessment', exact=True).click()
+    sidebar.locator('a[href$="/7.2-01"]').click()
+    p.wait_for_url('**/7.2-01')
+    assert p.locator('form[data-final-assessment] fieldset').count() == 40
+    for width in (320,1360):
+        p.set_viewport_size({'width':width,'height':850})
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    p.goto(course+'/2.1-02')
+    p.set_viewport_size({'width':320,'height':850})
+    assert p.locator('.scroll-table[tabindex="0"] table').count() > 0
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
 def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
+        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]
