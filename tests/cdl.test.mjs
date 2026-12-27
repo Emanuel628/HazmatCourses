@@ -42,10 +42,23 @@ for(const size of [5,15,35])test('CDL '+size+' question selection and passing bo
   }
 })
 
- test('CDL and archived banks preserve unique IDs and prompts',()=>{
- const banks=['courses/cdl/easy.json','courses/cdl/medium.json','courses/cdl/difficult.json','courses/cdl/easy-reserve.json','courses/warehouse/cdl-reuse.json'].map(p=>JSON.parse(read(p)))
- const all=banks.flat(); assert.equal(new Set(all.map(q=>q.id)).size,all.length); assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length); assert.equal(banks[1].length,150); assert.equal(banks[2].length,50)
- })
+test('CDL active banks cover every topic and archived banks preserve unique IDs and prompts',()=>{
+  const active = ['easy','medium','difficult'].map(name=>JSON.parse(read('courses/cdl/'+name+'.json')))
+  assert.deepEqual(active.map(bank=>bank.length),[150,150,50])
+  for(const bank of active){
+    assert.deepEqual(new Set(bank.map(q=>q.topic)),new Set(Object.keys(engine.topics)))
+    for(const q of bank){
+      assert.match(q.ref,/^\d{3}\.\d+[a-z]?(?:\([a-z0-9]+\))*$/i)
+      assert.ok(q.q.endsWith('?') && q.why.trim() && q.concept.trim(),q.id)
+      assert.equal(q.alternatives.length,2,q.id)
+      assert.equal(new Set([q.correct,...q.alternatives].map(a=>a.trim().toLowerCase())).size,3,q.id)
+    }
+  }
+  const archived = ['courses/cdl/easy-reserve.json','courses/warehouse/cdl-reuse.json'].map(path=>JSON.parse(read(path)))
+  const all = [...active,...archived].flat()
+  assert.equal(new Set(all.map(q=>q.id)).size,all.length)
+  assert.equal(new Set(all.map(q=>q.q.toLowerCase().replace(/[^a-z0-9]/g,''))).size,all.length)
+})
 
 test('registration CTA limits glow to 4.95 seconds and honors reduced motion',()=>{
   const css=read('Course.html').match(/<style>([\s\S]*?)<\/style>/)[1]
