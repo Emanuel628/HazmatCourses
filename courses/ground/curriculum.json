@@ -1,12 +1,1 @@
-{
-  "title": "Module 1 — Introduction to Hazardous Materials",
-  "groups": [],
-  "headings": {},
-  "modules": [
-    {"id": 1, "title": "Module 1 — Introduction to Hazardous Materials"},
-    {"id": 2, "title": "Module 2 — Understanding the Hazardous Materials Regulations"},
-    {"id": 3, "title": "Module 3 — Hazard Classification"},
-    {"id": 4, "title": "Module 4 — The Hazardous Materials Table"},
-    {"id": 5, "title": "Module 5 — Hazardous Materials Packaging"}
-  ]
-}
+{"title": "Module 1 \u2014 Introduction to Hazardous Materials", "groups": [], "headings": {}, "modules": [{"id": 1, "title": "Module 1 \u2014 Introduction to Hazardous Materials"}, {"id": 2, "title": "Module 2 \u2014 Understanding the Hazardous Materials Regulations"}, {"id": 3, "title": "Module 3 \u2014 Hazard Classification"}, {"id": 4, "title": "Module 4 \u2014 The Hazardous Materials Table"}, {"id": 5, "title": "Module 5 \u2014 Hazardous Materials Packaging"}]}
