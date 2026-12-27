@@ -243,3 +243,9 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
  .live-workspace .live-evidence-row{grid-template-columns:minmax(0,1fr)}
  .live-workspace #liveRecordDetailFields{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Filtered evidence export stays subordinate to the filter and record actions. */
+.live-workspace .live-record-export{border-block:1px solid var(--line);padding:.8rem 0;margin:.8rem 0}
+.live-workspace .live-record-export>div{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.live-workspace .live-record-export p{margin:.5rem 0 0;overflow-wrap:anywhere}
+.live-workspace .live-record-export p:empty{margin:0}

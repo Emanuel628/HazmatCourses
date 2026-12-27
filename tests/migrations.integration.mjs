@@ -406,6 +406,18 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await service.listTrainingRecords(tokens[0],{status:'withdrawn'})).records[0].id,seaExternal.id);
    assert.equal((await service.listTrainingRecords(tokens[0],{search:'different@example.com',status:'all'})).records[0].id,seaExternal.id);
    assert.equal((await service.listTrainingRecords(tokens[0],{search:'ground@example.com',source:'platform'})).total,1);
+   // Phase 6B: export the full matching evidence set in one read-only snapshot.
+   const activeCsv=await service.exportTrainingRecords(tokens[0]);
+   assert.equal(activeCsv.count,3);assert.ok(activeCsv.csv.includes('fixture-evidence'));
+   assert.ok(activeCsv.csv.includes('"2024-02","Month"'));assert.ok(!activeCsv.csv.includes('Withdrawn — entered in error'));
+   assert.ok(!activeCsv.csv.includes('ground@example.com'));assert.ok(!activeCsv.csv.includes('fixture-grant'));
+   const allCsv=await service.exportTrainingRecords(tokens[0],{status:'all'});
+   assert.equal(allCsv.count,4);assert.ok(allCsv.csv.includes('Withdrawn — entered in error'));
+   const filteredCsv=await service.exportTrainingRecords(tokens[0],{course:'sea',source:'external',status:'withdrawn',search:'different@example.com'});
+   assert.equal(filteredCsv.count,1);assert.ok(filteredCsv.csv.includes('correction history only'));assert.ok(!filteredCsv.csv.includes('different@example.com'));
+   assert.equal((await service.exportTrainingRecords(tokens[1],{status:'all'})).count,0);
+   assert.equal((await service.exportTrainingRecords(tokens[0],{course:'air',source:'platform'})).count,0);
+   await assert.rejects(service.exportTrainingRecords('a'.repeat(64)),{code:'UNAUTHENTICATED'});
    const monthRecord=await service.getTrainingRecord(tokens[0],{source:'external',id:airExternal.id});
    assert.equal(monthRecord.record.completedOn,'2024-02');
    assert.equal(monthRecord.record.email,null);
@@ -424,6 +436,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(externalPreserved.email,'ground@example.com');
    assert.equal((await service.getTrainingRecord(tokens[0],{source:'external',id:external.id})).record.email,'ground@example.com');
    assert.equal((await service.getTrainingRecord(tokens[0],{source:'platform',id:groundRequest})).record.email,'ground@example.com');
+   assert.equal((await service.exportTrainingRecords(tokens[0],{search:'ground@example.com'})).count,2);
    assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
    await assert.rejects(service.createExternal(tokens[0],{...external,id:randomUUID()}),{code:'CONTACT_CONFLICT'});
 
