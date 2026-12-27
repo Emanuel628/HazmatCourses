@@ -1526,7 +1526,9 @@ with sync_playwright() as w:
         expect(p.locator("#livePurchaseStatus")).to_contain_text("1–25 of 26 orders")
         p.get_by_role("link",name="Back to settings").click()
         expect(p.locator("#livePurchaseDetail")).to_be_hidden()
-        assert p.locator("#livePurchaseRows").count()==1 and p.locator("#livePurchaseRows button").count()==0
+        expect(p.locator("#live-panel-purchases")).to_be_hidden()
+        assert p.locator("#livePurchaseRows").count()==1
+        assert p.locator("#livePurchaseRows button:visible").count()==0
         expect(p.locator("#liveDepartment")).to_be_visible()
         p.unroute("**/api/employer/purchases?*")
         p.unroute("**/api/employer/purchase-order?*")
