@@ -72,6 +72,14 @@ export async function employerApi(pool,origin){
     const limit=Number(p.get('limit')??25),offset=Number(p.get('offset')??0);
     return send(res,200,history?await contacts.forkliftHistory(token,p.get('id'),limit,offset):await contacts.forkliftScopes(token,limit,offset));
    }
+   if(path==='/api/employer/profile'&&req.method==='GET'){
+    if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.getCompanyProfile(token));
+   }
+   if(path==='/api/employer/contact-deletion-preview'&&req.method==='GET'){
+    if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.contactDeletionPreview(token));
+   }
    if(path==='/api/employer/overview'&&req.method==='GET')return send(res,200,await contacts.overview(token));
    if(path==='/api/employer/training-matrix'&&req.method==='GET'){
     const params=url.searchParams,keys=['search','department','location','course','access','learning','renewal','through','limit','offset'];
@@ -142,7 +150,8 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts':()=>contacts.create(token,input),
     '/api/employer/contacts/update':()=>contacts.update(token,input.id,input.version,input.contact),
     '/api/employer/contacts/delete':()=>contacts.deleteSelected(token,input.targets),
-    '/api/employer/contacts/delete-all':()=>contacts.deleteAll(token,input.confirmation,input.expectedCount),
+    '/api/employer/profile':()=>{if(url.searchParams.size)throw Object.assign(Error('Invalid profile'),{code:'INVALID_PROFILE'});return contacts.updateCompanyProfile(token,input);},
+    '/api/employer/contacts/delete-all':()=>{if(url.searchParams.size||Object.keys(input).length!==2||!Object.hasOwn(input,'confirmation')||!Object.hasOwn(input,'expectedCount'))throw Object.assign(Error('Invalid confirmation'),{code:'INVALID_CONFIRMATION'});return contacts.deleteAll(token,input.confirmation,input.expectedCount);},
     '/api/employer/contacts/import-preview':()=>{if(Object.keys(input).length!==1||!Object.hasOwn(input,'items'))throw Object.assign(Error('Invalid preview'),{code:'INVALID_IMPORT'});return contacts.previewImport(token,input.items);},
     '/api/employer/contacts/import':()=>{if(Object.keys(input).length!==3||Object.keys(input).some(k=>!['reviewId','items','options'].includes(k)))throw Object.assign(Error('Invalid import'),{code:'INVALID_IMPORT'});return contacts.importContacts(token,input.items,input.options,input.reviewId);},
     '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
@@ -161,7 +170,7 @@ export async function employerApi(pool,origin){
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
-   if(code==='23505'||['NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['PROFILE_CONFLICT','NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});

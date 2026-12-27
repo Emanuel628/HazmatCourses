@@ -17,12 +17,13 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),17);
+  assert.equal(await migrate(client),18);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,17);
+  assert.equal(rows.length,18);
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('017_course_completion_certificates')));
+  assert.ok(rows.some(r=>r.name.startsWith('018_employer_company_profile')));
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -896,6 +897,63 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await client.query('SELECT * FROM payment_events WHERE order_id=$1',[paidOrder])).rowCount,0);
    await client.query('ROLLBACK');
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // Phase 6F/G closeout — versioned company display name and scoped permanent contact deletion.
+  const settingsTenant=async(label)=>{
+   const {rows:[e]}=await client.query('INSERT INTO employers(name) VALUES($1) RETURNING id',['Settings '+label]);
+   const {rows:[actor]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES($1,'fixture',now()) RETURNING id",['settings-'+label.toLowerCase()+'@example.invalid']);
+   await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[e.id,actor.id]);
+   const token=randomBytes(32).toString('hex');
+   const digest=createHash('sha256').update(token).digest();
+   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[digest,actor.id]);
+   return {id:e.id,actor:actor.id,token,digest};
+  };
+  const settingsA=await settingsTenant('Alpha'),settingsB=await settingsTenant('Beta');
+  await client.query("INSERT INTO employee_contacts(employer_id,first_name,last_name) VALUES($1,'One','Fixture'),($1,'Two','Fixture'),($2,'Other','Fixture')",[settingsA.id,settingsB.id]);
+  const {rows:[settingsRequest]}=await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,'One','Fixture','learner@example.invalid','ground') RETURNING id",[settingsA.id,randomUUID()]);
+  await client.query("INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency) VALUES($1,$2,25000,'usd')",[settingsA.id,settingsRequest.id]);
+  await client.query("INSERT INTO training_enrollments(employer_id,learner_name,course_key) VALUES($1,'One Fixture','ground')",[settingsA.id]);
+  const {rows:[settingsContact]}=await client.query("SELECT id FROM employee_contacts WHERE employer_id=$1 AND first_name='One'",[settingsA.id]);
+  const externalId=randomUUID();
+  await client.query(`INSERT INTO external_training_records(employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,recorded_by)
+   VALUES($1,$2,$3,1,'One','Fixture','ground','Fixture course','Fixture scope','Provider','Address','Materials','Evidence','2026-01-01','day',$4)`,[settingsA.id,externalId,settingsContact.id,settingsA.actor]);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const settings=contactService({connect:async()=>({query:client.query.bind(client),release(){}})});
+   assert.deepEqual(await settings.getCompanyProfile(settingsA.token),{company:'Settings Alpha',version:'1',email:'settings-alpha@example.invalid'});
+   // emails were derived from the stored account, not a caller-supplied profile.
+   assert.equal((await settings.getCompanyProfile(settingsB.token)).company,'Settings Beta');
+   assert.equal((await settings.contactDeletionPreview(settingsA.token)).count,2);
+   assert.equal((await settings.contactDeletionPreview(settingsB.token)).count,1);
+   await assert.rejects(client.query("UPDATE employers SET name='Forbidden' WHERE id=$1",[settingsB.id]),{code:'42501'});
+   await assert.rejects(settings.deleteAll(settingsA.token,'DELETE',2),{code:'REAUTH_REQUIRED'});
+   await assert.rejects(settings.updateCompanyProfile(settingsA.token,{company:'Renamed',version:'1'}),{code:'REAUTH_REQUIRED'});
+   const noSession=await client.query('SELECT outcome FROM public.update_employer_company_profile($1,1,$2)',[randomBytes(32),'Forbidden']);
+   assert.equal(noSession.rows[0].outcome,'UNAUTHENTICATED');
+   const noRecent=await client.query('SELECT outcome FROM public.update_employer_company_profile($1,1,$2)',[settingsB.digest,'Forbidden']);
+   assert.equal(noRecent.rows[0].outcome,'REAUTH_REQUIRED');
+   await client.query('UPDATE sessions SET reauthenticated_at=now() WHERE token_hash=$1',[settingsA.digest]);
+   assert.deepEqual(await settings.updateCompanyProfile(settingsA.token,{company:'Settings Alpha',version:'1'}),{company:'Settings Alpha',version:'1'});
+   assert.deepEqual(await settings.updateCompanyProfile(settingsA.token,{company:'  Renamed   Alpha  ',version:'1'}),{company:'Renamed Alpha',version:'2'});
+   await assert.rejects(settings.updateCompanyProfile(settingsA.token,{company:'Never overwritten',version:'1'}),{code:'PROFILE_CONFLICT'});
+   assert.equal((await settings.getCompanyProfile(settingsB.token)).company,'Settings Beta');
+   assert.deepEqual(await settings.getCompanyProfile(settingsA.token),{company:'Renamed Alpha',version:'2',email:'settings-alpha@example.invalid'});
+   await assert.rejects(settings.deleteAll(settingsA.token,'DELETE',1),{code:'CONTACT_CONFLICT'});
+   assert.equal((await settings.contactDeletionPreview(settingsA.token)).count,2);
+   assert.deepEqual(await settings.deleteAll(settingsA.token,'DELETE',2),{deleted:2});
+   assert.equal((await settings.contactDeletionPreview(settingsA.token)).count,0);
+   assert.equal((await settings.contactDeletionPreview(settingsB.token)).count,1);
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[settingsA.id]);
+   assert.equal((await client.query('SELECT * FROM enrollment_requests WHERE id=$1',[settingsRequest.id])).rowCount,1);
+   assert.equal((await client.query('SELECT * FROM payment_orders WHERE request_id=$1',[settingsRequest.id])).rowCount,1);
+   assert.equal((await client.query('SELECT * FROM training_enrollments WHERE employer_id=$1',[settingsA.id])).rowCount,1);
+   assert.equal((await client.query('SELECT * FROM external_training_records WHERE id=$1',[externalId])).rowCount,1);
+   await client.query('ROLLBACK');
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  const settingsAudit=(await client.query("SELECT event_type,affected_count,actor_id FROM employer_audit_events WHERE employer_id=$1 ORDER BY occurred_at,id",[settingsA.id])).rows;
+  assert.deepEqual(settingsAudit.sort((x,y)=>x.event_type.localeCompare(y.event_type)),[
+   {event_type:'company.profile_changed',affected_count:1,actor_id:settingsA.actor},
+   {event_type:'contacts.deleted_all',affected_count:2,actor_id:settingsA.actor}]);
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
  }finally{await client.end();}
 });

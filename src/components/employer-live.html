@@ -344,15 +344,34 @@
     </div>
     <p class="live-muted">Payment records are local ledger snapshots, not invoices or payment processor-issued receipts. Keep downloaded records secure.</p>
    </section>
-  </section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2><section class="ed-box live-settings-section" aria-labelledby="liveBillingHeading"><h3 id="liveBillingHeading">Purchase history</h3><p>Review training orders, payment records and refunds.</p><a class="live-matrix-link" href="#employer-live-purchases">View purchase history</a></section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
-  <details class="ed-box live-danger-section"><summary>Delete all employee contacts</summary>
-   <p>Delete all reusable contacts. Training records remain. This action cannot be undone.</p>
-   <form id="liveEmployerDeleteAll" class="ed-fields">
-    <label>Type DELETE<input name="confirmation" required autocomplete="off"></label>
-    <label>Current password<input name="password" type="password" required autocomplete="current-password"></label>
-    <button type="submit">Delete all contacts</button>
+  </section><section data-live-panel="settings" id="live-panel-settings" aria-labelledby="live-heading-settings" class="ed-box" hidden><h2 id="live-heading-settings" tabindex="-1">Account settings</h2>
+  <section class="ed-box live-settings-section" aria-labelledby="liveBillingHeading"><h3 id="liveBillingHeading">Purchase history</h3><p>Review training orders, payment records and refunds.</p><a class="live-matrix-link" href="#employer-live-purchases">View purchase history</a></section>
+  <section class="ed-box live-settings-section" aria-labelledby="liveCompanyHeading">
+   <div class="live-overview-section-head"><h3 id="liveCompanyHeading">Company profile</h3><button id="liveCompanyRefresh" type="button">Refresh profile</button></div>
+   <p>Update the company display name used in the employer workspace. This does not change billing identity or existing training records.</p>
+   <p id="liveCompanyProfileStatus" role="status"></p>
+   <form id="liveCompanyProfile" class="ed-fields" hidden>
+    <label>Company name<input name="company" maxlength="120" autocomplete="organization" required></label>
+    <div><strong>Sign-in email</strong><p id="liveCompanyEmail" class="live-muted"></p></div>
+    <p class="live-muted">Changing the sign-in email requires a verified account-change process. Password recovery uses the existing sign-in flow when email delivery is configured.</p>
+    <label>Current password<input name="password" type="password" autocomplete="current-password" required></label>
+    <div class="ed-line"><button id="liveCompanySave" class="ed-primary" type="submit" disabled>Save company profile</button></div>
    </form>
-  </details>
+  </section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
+  <section class="ed-box live-settings-section" aria-labelledby="liveDataManagementHeading">
+   <h3 id="liveDataManagementHeading">Data management</h3>
+   <details id="liveDataManagement" class="ed-box live-danger-section"><summary>Delete all employee contacts</summary>
+    <p>Delete all reusable contacts from this company’s employee directory. Training, enrollment, certificate and purchase records remain. This action cannot be undone.</p>
+    <p id="liveDeleteCount"></p>
+    <p id="liveDeleteStatus" role="status"></p>
+    <button id="liveDeleteRefresh" type="button">Refresh contact count</button>
+    <form id="liveEmployerDeleteAll" class="ed-fields" hidden>
+     <label>Type DELETE<input name="confirmation" required autocomplete="off"></label>
+     <label>Current password<input name="password" type="password" required autocomplete="current-password"></label>
+     <button id="liveDeleteConfirm" type="submit" disabled>Delete all contacts</button>
+    </form>
+   </details>
+  </section>
  </section></section>
 </div>
 

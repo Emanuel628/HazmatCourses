@@ -612,3 +612,63 @@ test('purchase history HTTP endpoints are authenticated, read-only, no-store and
  assert.equal((await call('POST','purchase-order',{cookie,origin,'content-type':'application/json'},{id})).status,404);
  assert.equal(count,2);
 });
+
+test('company profile reads exact authenticated owner, validates input and uses a recently reauthenticated versioned mutation',async()=>{
+ const {companyProfileInput}=await import('../src/employer/company-profile.mjs');
+ const token='a'.repeat(64),calls=[];let recent=false,auth=true,outcome='ok';
+ const client={async query(sql,params){
+  calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return auth?{rowCount:1,rows:[{employer_id:'tenant',account_id:'actor',recent_auth:recent}]}:{rowCount:0,rows:[]};
+  if(sql.startsWith('SELECT e.name AS company')){assert.deepEqual(params,['tenant','actor']);return {rowCount:1,rows:[{company:'Fixture Company',version:'1',email:'owner@example.invalid'}]};}
+  if(sql.startsWith('SELECT outcome,company,version')){assert.equal(params[0].length,32);assert.equal(params[1],'1');assert.equal(params[2],'Updated Company');return {rowCount:1,rows:[{outcome,company:'Updated Company',version:'2'}]};}
+  if(sql.startsWith('SELECT count(*) AS count')){assert.deepEqual(params,['tenant']);return {rows:[{count:'3'}]};}
+  return {rows:[],rowCount:0};
+ },release(){}};
+ const service=contactService({connect:async()=>client});
+ assert.deepEqual(companyProfileInput({company:'  Updated  Company ',version:'1'}),{company:'Updated Company',version:'1'});
+ for(const input of [{company:'',version:'1'},{company:'a\nb',version:'1'},{company:'a'.repeat(121),version:'1'},{company:'A',version:'0'},{company:'A',version:1},{company:'A',version:'1',email:'other@example.invalid'},{company:'A',version:'1',employerId:'other'}])assert.throws(()=>companyProfileInput(input),/INVALID_PROFILE/);
+ assert.deepEqual(await service.getCompanyProfile(token),{company:'Fixture Company',version:'1',email:'owner@example.invalid'});
+ assert.deepEqual(await service.contactDeletionPreview(token),{count:3});
+ assert.ok(!calls.some(([sql])=>sql.includes('pg_advisory_xact_lock')));
+ const input={company:'Updated Company',version:'1'};
+ await assert.rejects(service.updateCompanyProfile(token,input),{code:'REAUTH_REQUIRED'});
+ assert.ok(!calls.some(([sql])=>sql.startsWith('SELECT outcome')));
+ recent=true;assert.deepEqual(await service.updateCompanyProfile(token,input),{company:'Updated Company',version:'2'});
+ outcome='PROFILE_CONFLICT';await assert.rejects(service.updateCompanyProfile(token,input),{code:'PROFILE_CONFLICT'});
+ const count=calls.length;await assert.rejects(service.updateCompanyProfile(token,{...input,tenant:'other'}),{code:'INVALID_PROFILE'});assert.equal(calls.length,count);
+ assert.ok(!calls.some(([sql])=>sql.startsWith('UPDATE employers')||sql.startsWith('UPDATE accounts')));
+ auth=false;await assert.rejects(service.getCompanyProfile(token),{code:'UNAUTHENTICATED'});
+});
+
+test('settings HTTP contracts deny anonymous and foreign-origin requests, reject extra fields and remain no-store',async()=>{
+ const token='a'.repeat(64),cookie='__Host-hazmat_session='+token,origin='https://example.invalid';let profileReads=0,profileWrites=0,previewReads=0,deleted=0;
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor',recent_auth:true}]};
+  if(sql.startsWith('SELECT e.name AS company')){profileReads++;return {rowCount:1,rows:[{company:'Fixture',version:'1',email:'owner@example.invalid'}]};}
+  if(sql.startsWith('SELECT outcome,company,version')){profileWrites++;return {rowCount:1,rows:[{outcome:'ok',company:params[2],version:'2'}]};}
+  if(sql.startsWith('SELECT count(*) AS count')){previewReads++;return {rows:[{count:'2'}]};}
+  if(sql.startsWith('DELETE FROM employee_contacts')){deleted++;return {rowCount:2};}
+  return {rowCount:0,rows:[]};
+ },release(){}};
+ const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture'}]}};
+ const handle=await employerApi(pool,origin),headers={cookie,origin,'content-type':'application/json'};
+ async function call(method,path,h=headers,input={}){
+  let status,json,responseHeaders;
+  await handle({method,url:'/api/employer/'+path,headers:h,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},
+   {writeHead(code,v){status=code;responseHeaders=v;return this;},end(body){json=JSON.parse(body);}});
+  return {status,json,responseHeaders};
+ }
+ assert.equal((await call('GET','profile',{})).status,401);
+ assert.equal((await call('GET','contact-deletion-preview',{})).status,401);
+ assert.equal((await call('GET','profile?employerId=other')).status,400);
+ assert.equal((await call('GET','contact-deletion-preview?tenant=other')).status,400);
+ assert.equal((await call('POST','profile',{...headers,origin:'https://different.invalid'},{company:'Changed',version:'1'})).status,403);
+ assert.equal((await call('POST','profile',headers,{company:'Changed',version:'1',email:'attacker@example.invalid'})).status,400);
+ assert.equal((await call('POST','contacts/delete-all',headers,{confirmation:'DELETE',expectedCount:2,tenant:'other'})).status,400);
+ assert.equal(profileReads+profileWrites+previewReads+deleted,0);
+ const profile=await call('GET','profile');assert.equal(profile.status,200);assert.equal(profile.responseHeaders['Cache-Control'],'no-store');assert.deepEqual(profile.json,{company:'Fixture',version:'1',email:'owner@example.invalid'});
+ assert.deepEqual((await call('POST','profile',headers,{company:'Changed',version:'1'})).json,{company:'Changed',version:'2'});
+ assert.deepEqual((await call('GET','contact-deletion-preview')).json,{count:2});
+ assert.deepEqual((await call('POST','contacts/delete-all',headers,{confirmation:'DELETE',expectedCount:2})).json,{deleted:2});
+ assert.deepEqual([profileReads,profileWrites,previewReads,deleted],[1,1,1,1]);
+});
