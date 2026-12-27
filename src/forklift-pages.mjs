@@ -2,7 +2,7 @@ import {readdirSync,readFileSync} from 'node:fs';
 
 const base='/courses/forklift/learn';
 const root=new URL('../courses/forklift/',import.meta.url);
-const titles={'1.1':'Why Forklift Training Matters','1.2':'OSHA Training and Certification Requirements','1.3':'Refresher Training and Periodic Evaluations','2.1':'Types and Classifications of Powered Industrial Trucks','2.2':'Differences Between Forklifts and Automobiles','2.3':'Forklift Components, Controls and Data Plates','2.4':'Forklift Stability and Load Capacity','2.5':'Engine and Motor Operation','2.6':'Forklift Attachments and Operating Limitations','2.7':'Manufacturer Instructions, Warnings and Precautions','2.8':'Module 2 Review and Assessment','3.1':'Inspection Requirements','3.2':'Motor-Off Inspections','3.3':'Operational Inspections','3.4':'Defects and Maintenance','3.5':'Module 3 Review and Assessment'};
+const titles={'1.1':'Why Forklift Training Matters','1.2':'OSHA Training and Certification Requirements','1.3':'Refresher Training and Periodic Evaluations','2.1':'Types and Classifications of Powered Industrial Trucks','2.2':'Differences Between Forklifts and Automobiles','2.3':'Forklift Components, Controls and Data Plates','2.4':'Forklift Stability and Load Capacity','2.5':'Engine and Motor Operation','2.6':'Forklift Attachments and Operating Limitations','2.7':'Manufacturer Instructions, Warnings and Precautions','2.8':'Module 2 Review and Assessment','3.1':'Inspection Requirements','3.2':'Motor-Off Inspections','3.3':'Operational Inspections','3.4':'Defects and Maintenance','3.5':'Module 3 Review and Assessment','4.1':'Safe Travel and Maneuvering','4.2':'Safe Load Handling','4.3':'Stacking, Unstacking and Elevated Load Placement','4.4':'Grades, Parking and Leaving the Truck','4.5':'Equipment-Specific Emergency Response','4.6':'Module 4 Review and Assessment'};
 export function forkliftPages(template){
  const entries=[];
  for(const module of readdirSync(root,{withFileTypes:true}).filter(e=>e.isDirectory()&&/^module-\d+$/.test(e.name)).sort((a,b)=>a.name.localeCompare(b.name))){
@@ -46,9 +46,9 @@ for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
   if(choices.some(c=>!c)){status.textContent='Please answer every question.';return;}
   let score=0;fields.forEach((f,i)=>{const ok=choices[i]===f.dataset.answer;score+=Number(ok);const p=f.querySelector('.answer,[role=status]');p.hidden=false;p.textContent=(ok?'Correct. ':'Incorrect. Correct answer: '+f.dataset.answer.split('').join(', ')+'. ')+(feedback.get(p)||'');});
   status.textContent=score+' of '+fields.length+' correct';
-  if(['2','3'].includes(form.dataset.moduleAssessment)){
+  if(['2','3','4'].includes(form.dataset.moduleAssessment)){
    const critical=fields.every((f,i)=>!f.hasAttribute('data-critical')||choices[i]===f.dataset.answer);
-   status.textContent+=' — '+(score>=8&&critical?'Passed this module knowledge assessment.':'Review and retry. At least 8 of 10 and the '+(form.dataset.moduleAssessment==='3'?'unsafe equipment':'capacity')+' safety question must be correct.');
+   status.textContent+=' — '+(score>=8&&critical?'Passed this module knowledge assessment.':'Review and retry. At least 8 of 10 and '+(form.dataset.moduleAssessment==='4'?'all three safety-critical questions (3, 6 and 9) must be correct.':'the '+(form.dataset.moduleAssessment==='3'?'unsafe equipment':'capacity')+' safety question must be correct.'));
   }
  });
  form.addEventListener('reset',()=>{for(const p of form.querySelectorAll('.answer,[role=status]')){if(feedback.has(p)){p.hidden=true;p.textContent=feedback.get(p);}else if(!p.contains(form.querySelector('.answer')))p.textContent='';}});
