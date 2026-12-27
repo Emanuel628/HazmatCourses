@@ -17,14 +17,15 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),19);
+  assert.equal(await migrate(client),20);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,19);
+  assert.equal(rows.length,20);
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('017_course_completion_certificates')));
   assert.ok(rows.some(r=>r.name.startsWith('018_employer_company_profile')));
   assert.ok(rows.some(r=>r.name.startsWith('019_forklift_assessment_attempts')));
+  assert.ok(rows.some(r=>r.name.startsWith('020_forklift_theory_completion')));
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
