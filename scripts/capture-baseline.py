@@ -1414,6 +1414,29 @@ with sync_playwright() as w:
         p.locator("#liveEnrollmentConfirm").click()
         p.get_by_text("An enrollment request already exists for this employee and course. No new request was created.", exact=True).wait_for(state="visible")
         assert not p.locator("#liveEnrollmentReview").is_visible()
+        # Phase 6F: fixture-only company profile; no real account details or passwords.
+        company_profile={"company":"Example Training Company","version":"1","email":"fixture-owner@example.invalid"}
+        company_posts=[]
+        settings_auth=[]
+        def profile_response(route):
+            if route.request.method=="GET":
+                route.fulfill(json=company_profile)
+                return
+            payload=route.request.post_data_json
+            assert set(payload)=={"company","version"}
+            company_posts.append(payload)
+            if payload["version"]!=company_profile["version"]:
+                route.fulfill(status=409,json={"error":"PROFILE_CONFLICT"})
+                return
+            company_profile.update(company=payload["company"],version=str(int(company_profile["version"])+1))
+            route.fulfill(json={"company":company_profile["company"],"version":company_profile["version"]})
+        def settings_reauth(route):
+            payload=route.request.post_data_json
+            assert set(payload)=={"password"}
+            settings_auth.append(payload["password"]=="fixture-current-password")
+            route.fulfill(json={"authenticated":settings_auth[-1]})
+        p.route("**/api/employer/profile",profile_response)
+        p.route("**/api/employer/reauthenticate",settings_reauth)
         p.click(".live-nav [data-live-view=settings]")
         p.wait_for_selector("#liveDepartment:visible")
         assert p.locator(".live-nav [data-live-view=settings]").get_attribute("aria-current") == "page"
@@ -1532,6 +1555,117 @@ with sync_playwright() as w:
         expect(p.locator("#liveDepartment")).to_be_visible()
         p.unroute("**/api/employer/purchases?*")
         p.unroute("**/api/employer/purchase-order?*")
+        # Profile update, stale revision and password clearing.
+        profile_form=p.locator("#liveCompanyProfile")
+        profile_status=p.locator("#liveCompanyProfileStatus")
+        profile_name=profile_form.locator("[name=company]")
+        profile_password=profile_form.locator("[name=password]")
+        profile_save=p.locator("#liveCompanySave")
+        expect(profile_form).to_be_visible()
+        expect(profile_name).to_have_value("Example Training Company")
+        expect(p.locator("#liveCompanyEmail")).to_have_text("fixture-owner@example.invalid")
+        expect(profile_save).to_be_disabled()
+        profile_name.fill("Updated <Fixture Company>")
+        expect(profile_save).to_be_disabled()
+        profile_password.fill("wrong-fixture-password")
+        profile_save.click()
+        expect(profile_status).to_contain_text("Password verification failed")
+        assert not company_posts
+        expect(profile_password).to_have_value("")
+        profile_password.fill("fixture-current-password")
+        profile_save.click()
+        expect(profile_status).to_have_text("Company profile saved.")
+        expect(p.locator("#liveEmployerCompany")).to_have_text("Updated <Fixture Company>")
+        assert company_posts==[{"company":"Updated <Fixture Company>","version":"1"}]
+        expect(profile_password).to_have_value("")
+        expect(profile_save).to_be_disabled()
+        company_profile.update(company="Changed in another session",version="3")
+        profile_name.fill("Stale edit")
+        profile_password.fill("fixture-current-password")
+        profile_save.click()
+        expect(profile_status).to_contain_text("Company profile changed")
+        expect(profile_name).to_have_value("Changed in another session")
+        expect(profile_password).to_have_value("")
+        expect(p.locator("#liveEmployerCompany")).to_have_text("Changed in another session")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-settings')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-company-profile")
+        # Phase 6G: count-first emergency deletion; cancel, wrong password, stale count, success.
+        deletion_count=[2]
+        deletion_posts=[]
+        def deletion_preview(route):
+            route.fulfill(json={"count":deletion_count[0]})
+        def deletion_commit(route):
+            payload=route.request.post_data_json
+            assert set(payload)=={"confirmation","expectedCount"} and payload["confirmation"]=="DELETE"
+            deletion_posts.append(payload)
+            if payload["expectedCount"]!=deletion_count[0]:
+                route.fulfill(status=409,json={"error":"CONTACT_CONFLICT"})
+                return
+            deleted=deletion_count[0]
+            deletion_count[0]=0
+            route.fulfill(json={"deleted":deleted})
+        p.route("**/api/employer/contact-deletion-preview",deletion_preview)
+        p.route("**/api/employer/contacts/delete-all",deletion_commit)
+        deletion_form=p.locator("#liveEmployerDeleteAll")
+        deletion_status=p.locator("#liveDeleteStatus")
+        deletion_confirm=p.locator("#liveDeleteConfirm")
+        p.locator("#liveDataManagement summary").click()
+        expect(p.locator("#liveDeleteCount")).to_have_text("2 reusable employee contacts will be deleted.")
+        expect(deletion_form).to_be_visible()
+        expect(deletion_confirm).to_be_disabled()
+        deletion_form.locator("[name=confirmation]").fill("delete")
+        deletion_form.locator("[name=password]").fill("fixture-current-password")
+        expect(deletion_confirm).to_be_disabled()
+        deletion_form.locator("[name=confirmation]").fill("DELETE")
+        p.once("dialog",lambda dialog:dialog.dismiss())
+        deletion_confirm.click()
+        assert not deletion_posts
+        expect(deletion_form.locator("[name=password]")).to_have_value("")
+        deletion_form.locator("[name=confirmation]").fill("DELETE")
+        deletion_form.locator("[name=password]").fill("wrong-fixture-password")
+        p.once("dialog",lambda dialog:dialog.accept())
+        deletion_confirm.click()
+        expect(deletion_status).to_contain_text("Password verification failed")
+        assert not deletion_posts
+        expect(p.locator("#liveDeleteCount")).to_have_text("2 reusable employee contacts will be deleted.")
+        capture("employer-data-management")
+        issues=p.evaluate("async()=> (await axe.run('#liveDataManagement')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        deletion_count[0]=3
+        deletion_form.locator("[name=confirmation]").fill("DELETE")
+        deletion_form.locator("[name=password]").fill("fixture-current-password")
+        p.once("dialog",lambda dialog:dialog.accept())
+        deletion_confirm.click()
+        expect(deletion_status).to_contain_text("contact count changed")
+        expect(p.locator("#liveDeleteCount")).to_have_text("3 reusable employee contacts will be deleted.")
+        assert deletion_posts==[{"confirmation":"DELETE","expectedCount":2}]
+        expect(deletion_form.locator("[name=password]")).to_have_value("")
+        expect(deletion_confirm).to_be_disabled()
+        # The fixture directory reflects deletion only after an accepted receipt.
+        p.route("**/api/employer/contacts?*",lambda route:route.fulfill(json={"contacts":[],"total":0}))
+        deletion_form.locator("[name=confirmation]").fill("DELETE")
+        deletion_form.locator("[name=password]").fill("fixture-current-password")
+        p.once("dialog",lambda dialog:dialog.accept())
+        deletion_confirm.click()
+        expect(deletion_status).to_contain_text("3 reusable employee contacts deleted.")
+        expect(p.locator("#liveDeleteCount")).to_have_text("No reusable employee contacts to delete.")
+        expect(deletion_form).to_be_hidden()
+        assert deletion_posts[-1]=={"confirmation":"DELETE","expectedCount":3}
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        p.locator("#liveDataManagement summary").click()
+        expect(p.locator("#liveDeleteCount")).to_have_text("")
+        profile_name.fill("Unsaved name")
+        profile_password.fill("fixture-current-password")
+        p.locator(".live-nav [data-live-view=people]").click()
+        expect(profile_password).to_have_value("")
+        p.locator(".live-nav [data-live-view=settings]").click()
+        expect(profile_name).to_have_value("Changed in another session")
+        assert p.locator("#liveDataManagement").get_attribute("open") is None
+        p.unroute("**/api/employer/contact-deletion-preview")
+        p.unroute("**/api/employer/contacts/delete-all")
+        p.unroute("**/api/employer/reauthenticate")
         # Empty directory must offer setup actions, not irrelevant table controls.
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*", lambda request: request.fulfill(json={"contacts": [], "total": 0}))

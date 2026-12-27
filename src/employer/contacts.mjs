@@ -8,6 +8,7 @@ import {noticePreferenceService} from './notice-preferences.mjs';
 import {bulkEnrollmentService} from './bulk-enrollment.mjs';
 import {contactImportService} from './contact-import.mjs';
 import {trainingRecordService} from './training-records.mjs';
+import {companyProfileService} from './company-profile.mjs';
 import {certificateReader} from './course-certificates.mjs';
 import {purchaseHistoryService} from './purchase-history.mjs';
 import {trainingVerificationService} from './training-verification.mjs';
@@ -297,7 +298,7 @@ export function contactService(pool){
    return {id:result.rows[0].id,paymentRequired:true};
   });
  }
- return Object.freeze({...forkliftTrainingRecordService(scoped),list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,requestEnrollment,...contactImportService(scoped,contactInput),...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...trainingRecordService(scoped),...trainingVerificationService(scoped),...certificateReader(scoped),...purchaseHistoryService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
+ return Object.freeze({...forkliftTrainingRecordService(scoped),list,departments,overview,trainingMatrix,suggest,enrollmentMatch,create,update,deleteSelected,deleteAll,changeDepartment,requestEnrollment,...companyProfileService(scoped),...contactImportService(scoped,contactInput),...bulkEnrollmentService(scoped,contactInput),...externalTrainingService(scoped),...trainingRecordService(scoped),...trainingVerificationService(scoped),...certificateReader(scoped),...purchaseHistoryService(scoped),...noticeStatusService(scoped),...noticePreferenceService(scoped)});
 }
 
 
