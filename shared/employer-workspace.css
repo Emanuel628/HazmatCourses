@@ -223,3 +223,23 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-import-classification{font-weight:600;overflow-wrap:anywhere}
 .live-workspace #liveImportDirectoryReview{margin:1rem 0;padding:1rem;border:1px solid #dce5ef;border-radius:8px}
 .live-workspace #liveImportDirectoryReview label{display:block;margin:.75rem 0}
+
+/* Training evidence retrieval: shared workspace typography, controls and status. */
+.live-workspace .live-evidence-list{list-style:none;padding:0;margin:.75rem 0}
+.live-workspace .live-evidence-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.8fr) auto;align-items:center;gap:.75rem 1rem;padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.live-workspace .live-evidence-row>div{min-width:0}
+.live-workspace .live-evidence-row p{margin:.2rem 0}
+.live-workspace .live-evidence-row button{justify-self:start}
+.live-workspace .live-evidence-notice:not(:empty){border:1px solid var(--line);padding:.75rem;margin:.75rem 0;border-radius:var(--ui-radius,.5rem)}
+.live-workspace #liveRecordDetailFields{overflow-wrap:anywhere}
+.live-workspace #liveRecordDetail .ed-line{margin-top:1rem}
+@media(max-width:48rem){
+ .live-workspace .live-nav{flex-wrap:wrap;overflow-x:visible}
+ .live-workspace .live-nav a{white-space:normal}
+ .live-workspace .live-evidence-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:30rem){
+ .live-workspace .live-nav a{flex:1 1 calc(50% - .5rem)}
+ .live-workspace .live-evidence-row{grid-template-columns:minmax(0,1fr)}
+ .live-workspace #liveRecordDetailFields{grid-template-columns:minmax(0,1fr)}
+}

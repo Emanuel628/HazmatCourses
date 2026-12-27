@@ -284,6 +284,23 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('UPDATE platform_training_records SET assessment_correct=10'),{code:'42501'});
    await assert.rejects(client.query('DELETE FROM platform_training_records'),{code:'42501'});
    await assert.rejects(insertEvidence(a.id,groundGrant.id,newAccount.id,8,10,true),{code:'42501'});
+   // Phase 6A: a verified passing completion is retrievable; requests,
+   // access without evidence, starts and another tenant's evidence are not.
+   const recordList=await service.listTrainingRecords(tokens[0]);
+   assert.equal(recordList.total,1);
+   assert.equal(recordList.records[0].id,groundRequest);
+   assert.equal(recordList.records[0].source,'platform');
+   assert.deepEqual(await service.listTrainingRecords(tokens[1]),{total:0,records:[]});
+   const platformRecord=await service.getTrainingRecord(tokens[0],{source:'platform',id:groundRequest});
+   assert.equal(platformRecord.record.first,'Ground');
+   assert.equal(platformRecord.record.details.correct,8);
+   assert.equal(platformRecord.record.details.total,10);
+   assert.equal(platformRecord.record.details.revision,'fixture-revision');
+   assert.equal(platformRecord.record.details.evidence,'fixture-evidence');
+   assert.ok(!JSON.stringify(platformRecord).includes('fixture-grant'));
+   await assert.rejects(service.getTrainingRecord(tokens[0],{source:'platform',id:seaRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.getTrainingRecord(tokens[1],{source:'platform',id:groundRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.listTrainingRecords('a'.repeat(64)),{code:'UNAUTHENTICATED'});
    const overviewA=await service.overview(tokens[0]),overviewB=await service.overview(tokens[1]);
    assert.deepEqual(overviewA.training,{started:1,completed:1,unknown:1});
    assert.deepEqual(overviewB.training,{started:0,completed:0,unknown:1});
@@ -381,11 +398,32 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual(await service.withdrawExternal(tokens[0],{id:seaExternal.id,confirm:true}),{id:seaExternal.id,withdrawn:true});
    assert.equal((await service.listExternal(tokens[0],{state:'withdrawn'})).records[0].id,seaExternal.id);
    assert.equal((await service.overview(tokens[0])).external.total,2);
+   const recordPage=await service.listTrainingRecords(tokens[0],{limit:1,offset:1});
+   assert.equal(recordPage.total,3);
+   assert.equal(recordPage.records.length,1);
+   assert.deepEqual(await service.listTrainingRecords(tokens[0],{limit:1,offset:99}),{total:3,records:[]});
+   assert.equal((await service.listTrainingRecords(tokens[0],{source:'external',status:'all'})).total,3);
+   assert.equal((await service.listTrainingRecords(tokens[0],{status:'withdrawn'})).records[0].id,seaExternal.id);
+   assert.equal((await service.listTrainingRecords(tokens[0],{search:'different@example.com',status:'all'})).records[0].id,seaExternal.id);
+   assert.equal((await service.listTrainingRecords(tokens[0],{search:'ground@example.com',source:'platform'})).total,1);
+   const monthRecord=await service.getTrainingRecord(tokens[0],{source:'external',id:airExternal.id});
+   assert.equal(monthRecord.record.completedOn,'2024-02');
+   assert.equal(monthRecord.record.email,null);
+   assert.equal(monthRecord.record.details.provider,'Fixture trainer');
+   assert.equal(monthRecord.record.details.reviewOn,null);
+   assert.equal(monthRecord.record.details.reviewBasis,null);
+   const withdrawnRecord=await service.getTrainingRecord(tokens[0],{source:'external',id:seaExternal.id});
+   assert.equal(withdrawnRecord.record.withdrawn,true);
+   assert.ok(withdrawnRecord.record.details.withdrawnAt);
+   await assert.rejects(service.getTrainingRecord(tokens[1],{source:'external',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.getTrainingRecord(tokens[0],{source:'platform',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
    await assert.rejects(client.query('DELETE FROM external_training_withdrawals'),{code:'42501'});
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:matchedContact.id,version:matchedContact.version}]),{deleted:1});
    const externalPreserved=(await service.listExternal(tokens[0],{contact:matchedContact.id})).records[0];
    assert.equal(externalPreserved.inDirectory,false);
    assert.equal(externalPreserved.email,'ground@example.com');
+   assert.equal((await service.getTrainingRecord(tokens[0],{source:'external',id:external.id})).record.email,'ground@example.com');
+   assert.equal((await service.getTrainingRecord(tokens[0],{source:'platform',id:groundRequest})).record.email,'ground@example.com');
    assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
    await assert.rejects(service.createExternal(tokens[0],{...external,id:randomUUID()}),{code:'CONTACT_CONFLICT'});
 
@@ -399,6 +437,9 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('RESET ROLE');
    await client.query("UPDATE platform_training_records SET completed_at=started_at,assessment_correct=9,assessment_total=10 WHERE employer_id=$1 AND entitlement_id=$2",[a.id,seaGrant.id]);
    await client.query('SET ROLE hazmat_runtime');
+   const revokedRecord=await service.getTrainingRecord(tokens[0],{source:'platform',id:seaRequest});
+   assert.equal(revokedRecord.record.details.access,'revoked');
+   assert.equal(revokedRecord.record.details.correct,9);
    const seaReview=await service.trainingMatrix(tokens[0],{course:'sea',renewal:'review',access:'revoked'});
    assert.equal(seaReview.total,1);
    assert.deepEqual(seaReview.employees[0].courses.sea.renewal,{asOf:seaReview.employees[0].courses.sea.renewal.asOf,state:'review',dueOn:null,daysRemaining:null});

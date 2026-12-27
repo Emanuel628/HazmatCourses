@@ -330,6 +330,120 @@ with sync_playwright() as w:
         p.wait_for_url("**/#employer-live")
         p.wait_for_selector("#live-panel-overview:visible")
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
+        # Phase 6A: certificate/record retrieval reads only authoritative evidence.
+        platform_summary={"id":"00000000-0000-4000-8000-000000000501","source":"platform","first":"Alex","last":"Sample","email":"alex@example.invalid","course":"ground","completedOn":"2026-12-25","withdrawn":False}
+        air_summary={"id":"00000000-0000-4000-8000-000000000502","source":"external","first":"Alex","last":"Sample","email":None,"course":"air","completedOn":"2024-02","withdrawn":False}
+        withdrawn_summary={"id":"00000000-0000-4000-8000-000000000503","source":"external","first":"Jordan","last":"Fixture","email":None,"course":"ground","completedOn":"2024-02-29","withdrawn":True}
+        summaries=[platform_summary,withdrawn_summary,air_summary]
+        details={
+            platform_summary["id"]:{**platform_summary,"details":{"revision":"fixture-revision","evidence":"Verified evidence fixture","startedAt":"2026-12-25T11:00:00Z","completedAt":"2026-12-25T12:00:00Z","recordedAt":"2026-12-25T12:01:00Z","correct":8,"total":10,"access":"revoked"}},
+            air_summary["id"]:{**air_summary,"details":{"title":"Air training fixture","scope":"Employer-reviewed function evidence","provider":"Fixture provider","providerAddress":"Fixture provider address","materials":"Revision fixture","evidence":"<img src=/unexpected onerror=alert(1)>","reviewOn":None,"reviewBasis":None,"recordedAt":"2026-12-26T12:00:00Z","withdrawnAt":None}},
+            withdrawn_summary["id"]:{**withdrawn_summary,"details":{"title":"Withdrawn fixture","scope":"Employer-reviewed evidence","provider":"Fixture provider","providerAddress":"Fixture address","materials":"Materials reference","evidence":"Withdrawn evidence","reviewOn":None,"reviewBasis":None,"recordedAt":"2026-12-26T12:00:00Z","withdrawnAt":"2026-12-26T12:30:00Z"}}
+        }
+        record_requests=[]
+        def record_listing(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            record_requests.append(params)
+            filtered=[r for r in summaries if (not params.get("course") or r["course"]==params["course"])
+                and (not params.get("source") or r["source"]==params["source"])
+                and (params.get("status")=="all" or (params.get("status")=="withdrawn" and r["withdrawn"]) or (params.get("status","active")=="active" and not r["withdrawn"]))
+                and (not params.get("search") or params["search"].lower() in (r["first"]+" "+r["last"]+" "+(r["email"] or "")).lower())]
+            start=int(params.get("offset",0))
+            route.fulfill(json={"total":len(filtered),"records":filtered[start:start+int(params.get("limit",25))]})
+        def record_detail(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            selected=details.get(params.get("id"))
+            assert selected and params["source"]==selected["source"]
+            route.fulfill(json={"record":selected,"retrievedAt":"2026-12-27T12:00:00Z"})
+        p.route("**/api/employer/training-records?*",record_listing)
+        p.route("**/api/employer/training-record?*",record_detail)
+        p.locator(".live-nav [data-live-view=certs]").press("Enter")
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
+        assert p.locator(".live-nav [data-live-view=certs]").get_attribute("aria-current")=="page"
+        assert p.locator("#live-heading-certs").evaluate("el=>el===document.activeElement")
+        assert p.locator("#liveRecordsRows .live-evidence-row").count()==2
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-certs')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-training-records")
+        platform_button=p.locator("#liveRecordsRows .live-evidence-row").filter(has_text="Verified platform completion").get_by_role("button",name="View record for Alex Sample, DOT / 49 CFR, 2026-12-25, Verified platform completion",exact=True)
+        platform_button.press("Enter")
+        expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
+        assert p.locator("#liveRecordDetailHeading").evaluate("el=>el===document.activeElement")
+        expect(p.locator("#liveRecordDetailFields")).to_contain_text("8 of 10 correct")
+        expect(p.locator("#liveRecordDetailFields")).to_contain_text("Revoked — completion evidence retained")
+        expect(p.locator("#liveRecordNotice")).to_contain_text("not an issued certificate")
+        assert p.locator("#liveRecordPrint").get_attribute("target")=="_blank"
+        assert p.locator("#liveRecordPrint").get_attribute("href")==p.locator("#liveRecordDownload").get_attribute("href")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-certs')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-training-record-detail")
+        blob_url=p.locator("#liveRecordDownload").get_attribute("href")
+        with p.expect_download() as downloaded_record:
+            p.locator("#liveRecordDownload").click()
+        assert downloaded_record.value.suggested_filename=="training-record.html"
+        html=Path(downloaded_record.value.path()).read_text(encoding="utf-8")
+        assert "8 of 10 correct" in html and "fixture-revision" in html
+        assert "alex@example.invalid" not in html and "<script" not in html
+        p.locator("#liveRecordClose").press("Enter")
+        assert platform_button.evaluate("el=>el===document.activeElement")
+        assert p.locator("#liveRecordDownload").get_attribute("href") is None
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",blob_url)
+        rf=p.locator("#liveRecordsFilters")
+        rf.locator("[name=source]").select_option("external")
+        rf.locator("[name=course]").select_option("air")
+        rf.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–1 of 1 records")
+        p.locator("#liveRecordsRows button").press("Enter")
+        expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
+        expect(p.locator("#liveRecordDetailFields")).to_contain_text("2024-02 (month precision)")
+        expect(p.locator("#liveRecordDetailFields")).to_contain_text("<img src=/unexpected onerror=alert(1)>")
+        assert p.locator("#liveRecordDetailFields img").count()==0
+        external_html=p.locator("#liveRecordDownload").evaluate("async a=>await (await fetch(a.href)).text()")
+        assert "&lt;img src=/unexpected" in external_html and "<img src=/unexpected" not in external_html
+        assert "2024-02-01" not in external_html
+        # Withdrawal history is explicit, and filter changes clear details.
+        rf.locator("[name=course]").select_option("")
+        rf.locator("[name=status]").select_option("withdrawn")
+        rf.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–1 of 1 records")
+        assert not p.locator("#liveRecordDetail").is_visible()
+        expect(p.locator("#liveRecordsRows")).to_contain_text("Withdrawn — entered in error")
+        p.locator("#liveRecordsRows button").click()
+        expect(p.locator("#liveRecordNotice")).to_contain_text("do not rely on this record")
+        p.locator("#liveRecordClose").click()
+        rf.locator("[name=search]").fill("No matches")
+        rf.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("No matching records.")
+        p.locator("#liveRecordsClear").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
+        p.unroute("**/api/employer/training-record?*")
+        p.route("**/api/employer/training-record?*",lambda route:route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"}))
+        p.locator("#liveRecordsRows button").first.click()
+        expect(p.locator("#liveRecordDetailStatus")).to_contain_text("Record unavailable.")
+        assert not p.locator("#liveRecordDownload").is_visible()
+        p.unroute("**/api/employer/training-records?*")
+        p.route("**/api/employer/training-records?*",lambda route:route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"}))
+        rf.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#liveRecordsStatus")).to_contain_text("Training records unavailable.")
+        assert not p.locator("#liveRecordDetail").is_visible()
+        assert p.locator("#liveRecordsRows li").count()==0
+        p.unroute("**/api/employer/training-records?*")
+        p.route("**/api/employer/training-records?*",record_listing)
+        p.unroute("**/api/employer/training-record?*")
+        p.route("**/api/employer/training-record?*",record_detail)
+        # Direct refresh and route exit preserve navigation and discard private detail.
+        p.reload()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
+        p.locator("#liveRecordsRows button").first.click()
+        expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
+        p.locator(".live-nav [data-live-view=overview]").press("Enter")
+        p.wait_for_selector("#live-panel-overview:visible")
+        assert p.locator("#liveRecordDetailFields dd").count()==0
+        assert p.locator("#liveRecordDownload").get_attribute("href") is None
+        assert p.locator("#liveRecordsRows li").count()==0
+        p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
         p.locator("#liveOverviewReady").press("Enter")
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         capture("employer-employees")
