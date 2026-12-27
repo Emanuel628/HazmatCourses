@@ -1,0 +1,44 @@
+# Phase 7B — Final Knowledge Assessment
+40 fixed questions; 32 correct minimum plus all 13 critical objectives. This stricter critical-pass interpretation is a course design decision; exact master blueprint unavailable. Targeted feedback and full retry, not a separate remediation engine. Distribution: M1: 5, M2: 9, M3: 6, M4: 8, M5: 8, M6: 4. Critical/general distribution follows established plan. Client-side scoring only; no persistence, gating, randomization or 200-item bank yet. Current main router lacked Module 6 scoring changes at branch creation; merge prior review PR and reconcile router changes before merging. Independent regulatory and assessment quality review pending; predictable distractors need refinement. No tests requested.
+
+## Traceability
+- Q1: Module 1 / SC01 — An employee passes online theory but has not completed practical training or workplace evaluation. What is permitted?
+- Q2: Module 1 — When must operator performance be evaluated periodically?
+- Q3: Module 1 — A previously trained operator changes truck types. How should prior training be handled?
+- Q4: Module 1 — Who must conduct training and evaluation?
+- Q5: Module 1 — Which information belongs in employer certification?
+- Q6: Module 2 / SC02 — A plate rates a truck at 4,000 lb at a 24-inch load center. A 3,500 lb load has a 30-inch center. What is appropriate?
+- Q7: Module 2 — What distinguishes industry truck classes from fire-safety designations?
+- Q8: Module 2 — During a forward left turn on a conventional rear-steered forklift, what happens to the rear?
+- Q9: Module 2 — Why does raising a load affect stability?
+- Q10: Module 2 — A clamp replaces standard forks. What information is needed?
+- Q11: Module 2 — An unfamiliar control has no legible label. What is appropriate?
+- Q12: Module 2 — What is a load center?
+- Q13: Module 2 — Why can an electric truck still be unsuitable for a restricted area?
+- Q14: Module 2 — A proposed modification affects safe operation. What is required before making it?
+- Q15: Module 3 / SC03 — During a functional check, the carriage moves unexpectedly. What should happen?
+- Q16: Module 3 — A truck operates around the clock. When must it be examined?
+- Q17: Module 3 — What is appropriate when inspecting a suspected hydraulic leak?
+- Q18: Module 3 — A parking brake does not hold during the approved check. What should happen?
+- Q19: Module 3 — Who may repair a defective industrial truck?
+- Q20: Module 3 — Why perform motor-off checks before functional checks?
+- Q21: Module 4 / SC04 — A pallet has broken support boards and cartons shifting sideways. What is appropriate?
+- Q22: Module 4 / SC05 — A coworker wants to retrieve an item beneath raised unloaded forks. What should happen?
+- Q23: Module 4 / SC06 — An operator transfers from a seated counterbalanced truck to a stand-up truck. What emergency preparation is needed?
+- Q24: Module 4 — A load obstructs forward view on a level approved route. What is appropriate?
+- Q25: Module 4 — An operator leaves the truck 15 feet away but out of sight. Is it unattended?
+- Q26: Module 4 — What is the normal minimum following distance behind another truck?
+- Q27: Module 4 — When approaching an obstructed cross aisle, what should the operator do?
+- Q28: Module 4 — What should be established before elevated rack placement?
+- Q29: Module 5 / SC07 — A pedestrian is between the counterweight and a column before a turn. What is appropriate?
+- Q30: Module 5 / SC08 — A dockboard is rated and secured but trailer immobilization is unconfirmed. What should happen?
+- Q31: Module 5 / SC09 — A replacement truck is assigned to a classified area without verified designation. What should happen?
+- Q32: Module 5 / SC10 — A loaded truck approaches a 12 percent grade with uncertain traction. What should happen?
+- Q33: Module 5 / SC11 — A CO alarm sounds and a coworker is confused. What should happen?
+- Q34: Module 5 — A doorway clears the unloaded truck but the loaded mast envelope is unknown. What should happen?
+- Q35: Module 5 — A temporary layout change could affect safe operation. What is required?
+- Q36: Module 5 — A shifted stack has uncertain support. What is appropriate?
+- Q37: Module 6 / SC12 — A fuel system leak is found after refueling. What should happen?
+- Q38: Module 6 / SC13 — An installed traction battery cannot be secured by its retention mechanism. What should happen?
+- Q39: Module 6 — A replacement LPG cylinder has an incompatible connection. What is appropriate?
+- Q40: Module 6 — A charger connector fits but battery chemistry and charging specifications are unknown. What should happen?
