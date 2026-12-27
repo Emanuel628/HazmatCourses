@@ -404,3 +404,88 @@ test('training evidence export HTTP contract requires authentication, exact filt
  records=Array(1001).fill({});const tooLarge=await get(q);assert.deepEqual(tooLarge.json,{error:'TRAINING_EXPORT_LIMIT'});assert.equal(tooLarge.status,422);
  authenticated=false;assert.equal((await get(q)).status,401);assert.equal(queries,2);
 });
+
+test('employer verification binds source version, identity, tenant and immutable correction history',async()=>{
+ const {trainingReviewInput,trainingVerificationService}=await import('../src/employer/training-verification.mjs');
+ const {trainingEvidenceVersion}=await import('../src/employer/training-records.mjs');
+ const recordId='00000000-0000-4000-8000-000000000601',evidenceId='00000000-0000-4000-8000-000000000602',reviewId='00000000-0000-4000-8000-000000000603';
+ const record={id:recordId,source:'platform',first:'Fixture',last:'Employee',email:'fixture@example.invalid',course:'ground',completedOn:'2026-12-26',withdrawn:false,
+  details:{revision:'rev',evidence:'source reference',recordedAt:'2026-12-26T12:01:00Z',startedAt:'2026-12-26T11:00:00Z',completedAt:'2026-12-26T12:00:00Z',correct:8,total:10,access:'revoked'}};
+ const evidenceVersion=trainingEvidenceVersion(record),input={source:'platform',recordId,reviewId,evidenceVersion,confirmed:true,reviewerName:'  Fixture Reviewer  ',
+  scope:'Job functions\n reviewed',provider:'Fixture trainer',providerAddress:'Fixture address',materials:'Materials reference',assessment:'Testing reference',modeBasis:'Function-specific evidence'};
+ const normalized=trainingReviewInput(input);
+ assert.equal(normalized.reviewerName,'Fixture Reviewer');assert.equal(normalized.scope,'Job functions reviewed');
+ assert.equal(trainingEvidenceVersion({...record,details:{...record.details,access:'granted'}}),evidenceVersion);
+ assert.notEqual(trainingEvidenceVersion({...record,details:{...record.details,evidence:'different'}}),evidenceVersion);
+ for(const invalid of [{confirmed:false},{provider:''},{scope:'x'.repeat(601)},{assessment:'bad\u0000ref'},{source:['platform']},{tenant:'other'},{evidenceVersion:'wrong'},{reviewId:'bad'}])
+  assert.throws(()=>trainingReviewInput({...input,...invalid}),{code:'INVALID_TRAINING_REVIEW'});
+ let saved=null,sourceWithdrawn=false,authenticated=true,found=true;
+ const queries=[],audits=[],scopes=[];
+ const client={async query(sql,params){queries.push([sql,params]);
+  if(sql.startsWith('WITH selected'))return found?{rowCount:1,rows:[{record:{...record,withdrawn:sourceWithdrawn},evidenceId}]}:{rowCount:0,rows:[]};
+  if(sql.startsWith('WITH review_rows'))return {rows:[{total:saved?1:0,current:saved?.withdrawnAt===null?saved:null,history:saved?[saved]:[],retrievedAt:'2026-12-27T00:00:00Z'}]};
+  if(sql.startsWith('SELECT id,platform_entitlement_id'))return saved?{rowCount:1,rows:[saved]}:{rowCount:0,rows:[]};
+  if(sql.startsWith('SELECT 1 FROM training_record_reviews'))return {rowCount:saved?.withdrawnAt===null?1:0,rows:[]};
+  if(sql.startsWith('INSERT INTO training_record_reviews')){
+   assert.deepEqual(params,['tenant',reviewId,evidenceId,evidenceVersion,'ground','Fixture Employee','2026-12-26','source reference',normalized.reviewerName,normalized.scope,input.provider,input.providerAddress,input.materials,input.assessment,input.modeBasis,'actor']);
+   saved={...normalized,id:reviewId,platformId:evidenceId,externalId:null,recordedBy:'actor',withdrawnBy:null,withdrawnAt:null,withdrawalReason:null};return {rowCount:1,rows:[saved]};
+  }
+  if(sql.startsWith('UPDATE training_record_reviews')){saved.withdrawnAt='2026-12-27T00:00:00Z';saved.withdrawalReason=params[4];saved.withdrawnBy=params[3];return {rowCount:1,rows:[saved]};}
+  throw Error(sql);
+ }};
+ const service=trainingVerificationService(async(token,work,mutation=true)=>{scopes.push(mutation);if(!authenticated)throw Object.assign(Error('UNAUTHENTICATED'),{code:'UNAUTHENTICATED'});return work(client,'tenant',async(...args)=>audits.push(args),false,'actor');});
+ assert.equal((await service.listTrainingReviews('token',{source:'platform',recordId})).total,0);assert.equal(scopes[0],false);
+ await assert.rejects(service.recordTrainingReview('token',{...input,evidenceVersion:'0'.repeat(64)}),{code:'TRAINING_REVIEW_CONFLICT'});
+ sourceWithdrawn=true;await assert.rejects(service.recordTrainingReview('token',input),{code:'TRAINING_REVIEW_CONFLICT'});sourceWithdrawn=false;
+ assert.deepEqual(await service.recordTrainingReview('token',input),{id:reviewId,withdrawn:false});
+ assert.deepEqual(await service.recordTrainingReview('token',input),{id:reviewId,withdrawn:false});
+ await assert.rejects(service.recordTrainingReview('token',{...input,provider:'different'}),{code:'TRAINING_REVIEW_CONFLICT'});
+ const withdraw={source:'platform',recordId,reviewId,reason:'Correcting documentation',confirmed:true};
+ assert.deepEqual(await service.withdrawTrainingReview('token',withdraw),{id:reviewId,withdrawn:true});
+ assert.deepEqual(await service.withdrawTrainingReview('token',withdraw),{id:reviewId,withdrawn:true});
+ await assert.rejects(service.withdrawTrainingReview('token',{...withdraw,reason:'Changed'}),{code:'TRAINING_REVIEW_CONFLICT'});
+ assert.deepEqual(await service.recordTrainingReview('token',input),{id:reviewId,withdrawn:true});
+ assert.deepEqual(audits,[['training.review_recorded',1],['training.review_withdrawn',1]]);
+ assert.equal(queries.filter(([sql])=>sql.startsWith('INSERT INTO training_record_reviews')).length,1);
+ assert.equal(queries.filter(([sql])=>sql.startsWith('UPDATE training_record_reviews')).length,1);
+ assert.ok(queries.filter(([sql])=>sql.includes('training_record_reviews')).every(([sql])=>sql.includes('employer_id')));
+ assert.ok(!queries.some(([sql])=>/UPDATE platform_training_records|UPDATE external_training_records|DELETE FROM/.test(sql)));
+ found=false;await assert.rejects(service.recordTrainingReview('token',input),{code:'TRAINING_RECORD_NOT_FOUND'});
+ authenticated=false;await assert.rejects(service.listTrainingReviews('token',{source:'platform',recordId}),{code:'UNAUTHENTICATED'});
+});
+
+test('employer training review HTTP endpoint denies anonymous, cross-origin and unexpected fields',async()=>{
+ const {trainingEvidenceVersion}=await import('../src/employer/training-records.mjs');
+ const token='a'.repeat(64),cookie='__Host-hazmat_session='+token,origin='https://example.invalid';
+ const id='00000000-0000-4000-8000-000000000701',reviewId='00000000-0000-4000-8000-000000000702',evidenceId='00000000-0000-4000-8000-000000000703';
+ const record={id,source:'external',first:'Fixture',last:'Employee',email:null,course:'air',completedOn:'2024-02',withdrawn:false,
+  details:{title:'Air fixture',scope:'Functions',provider:'Trainer',providerAddress:'Address',materials:'Materials',evidence:'Evidence',reviewOn:null,reviewBasis:null,recordedAt:'2026-12-26T12:00:00Z',withdrawnAt:null}};
+ const evidenceVersion=trainingEvidenceVersion(record);let accesses=0,writes=0;
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH selected')){accesses++;return {rowCount:1,rows:[{record,evidenceId}]};}
+  if(sql.startsWith('WITH review_rows'))return {rows:[{total:0,current:null,history:[],retrievedAt:'2026-12-27T12:00:00Z'}]};
+  if(sql.startsWith('SELECT id,platform_entitlement_id')||sql.startsWith('SELECT 1 FROM training_record_reviews'))return {rowCount:0,rows:[]};
+  if(sql.startsWith('INSERT INTO training_record_reviews')){writes++;assert.equal(params[0],'tenant');assert.equal(params[2],evidenceId);assert.equal(params.at(-1),'actor');return {rowCount:1,rows:[{id:reviewId,withdrawnAt:null}]};}
+  return {rowCount:0,rows:[]};
+ },release(){}};
+ const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
+ const handle=await employerApi(pool,origin);
+ async function call(method,path,headers,input){
+  let code,json,responseHeaders;await handle({url:'/api/employer/training-reviews'+path,method,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},{writeHead(status,h){code=status;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
+  return {code,json,responseHeaders};
+ }
+ const query='?source=external&recordId='+id;
+ assert.equal((await call('GET',query,{})).code,401);
+ assert.equal((await call('GET',query+'&tenant=other',{cookie})).code,400);
+ assert.equal((await call('GET',query+'&source=platform',{cookie})).code,400);
+ assert.equal(accesses,0);
+ const result=await call('GET',query,{cookie});assert.equal(result.code,200);assert.equal(result.json.evidenceVersion,evidenceVersion);assert.equal(result.responseHeaders['Cache-Control'],'no-store');
+ const body={source:'external',recordId:id,reviewId,evidenceVersion,confirmed:true,reviewerName:'Reviewer',scope:'Function',provider:'Trainer',providerAddress:'Address',materials:'Materials',assessment:'Evidence',modeBasis:'Competency record'};
+ const headers={cookie,origin,'content-type':'application/json'};
+ assert.equal((await call('POST','',{...headers,origin:'https://other.invalid'},body)).code,403);
+ assert.equal((await call('POST','',headers,{...body,employerId:'other'})).code,400);
+ assert.equal(writes,0);
+ assert.deepEqual((await call('POST','',headers,body)).json,{id:reviewId,withdrawn:false});
+ assert.equal(writes,1);
+});

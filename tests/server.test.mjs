@@ -192,7 +192,7 @@ test('standalone CSS excludes unrelated component bundles and retains required s
   const response=await fetch(base+path);assert.equal(response.status,200,path);
   const html=await response.text(),styles=css(html);
   for(const [file,ids] of bundles)assert.equal(styles.includes(normalize(readFileSync(file,'utf8'))),ids.includes(id),path+' '+file);
-  assert.doesNotMatch(html,/const employerRecordWorkspace=|id="liveRecordsFilters"/,path+' must not include employer record retrieval');
+  assert.doesNotMatch(html,/const employerRecordWorkspace=|const employerTrainingReview=|id="liveRecordsFilters"|id="liveRecordReview"/,path+' must not include employer record retrieval');
   assert.ok(styles.length<full.length,path+' CSS not reduced');
   console.log('Delivery '+path+': '+Buffer.byteLength(html)+' HTML bytes; '+Buffer.byteLength(styles)+' CSS bytes');
  }

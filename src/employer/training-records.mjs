@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 // Read-only retrieval of existing evidence, independent of reusable contacts.
 // Never issue credentials, infer certification, or use browser-local awards.
 const fail=code=>Object.assign(Error(code),{code});
@@ -25,11 +26,11 @@ const externalColumns=`r.id,'external'::text AS source,r.learner_first AS first,
  CASE WHEN r.completion_precision='month' THEN to_char(r.completed_on,'YYYY-MM') ELSE to_char(r.completed_on,'YYYY-MM-DD') END AS "completedOn",
  w.record_id IS NOT NULL AS withdrawn`;
 const platformDetail=`jsonb_build_object('revision',t.curriculum_revision,'evidence',t.evidence_reference,
- 'startedAt',t.started_at,'completedAt',t.completed_at,'recordedAt',t.recorded_at,
+ 'startedAt',to_char(t.started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'completedAt',to_char(t.completed_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'recordedAt',to_char(t.recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
  'correct',t.assessment_correct,'total',t.assessment_total,'access',CASE WHEN a.revoked_at IS NULL THEN 'granted' ELSE 'revoked' END)`;
 const externalDetail=`jsonb_build_object('title',r.course_title,'scope',r.scope_description,'provider',r.provider_name,
  'providerAddress',r.provider_address,'materials',r.materials_reference,'evidence',r.evidence_reference,
- 'reviewOn',to_char(r.review_on,'YYYY-MM-DD'),'reviewBasis',r.review_basis,'recordedAt',r.recorded_at,'withdrawnAt',w.withdrawn_at)`;
+ 'reviewOn',to_char(r.review_on,'YYYY-MM-DD'),'reviewBasis',r.review_basis,'recordedAt',to_char(r.recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),'withdrawnAt',to_char(w.withdrawn_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))`;
 const summary=`'id',id,'source',source,'first',first,'last',last,'email',email,'course',course,'completedOn',"completedOn",'withdrawn',withdrawn`;
 
 // One filter definition for both the paginated list and the complete export.
@@ -62,6 +63,27 @@ function exportRow(r,retrievedAt){
   platform?'':d.title,platform?'Not recorded':d.scope,platform?'Not recorded':d.provider,platform?'Not recorded':d.providerAddress,platform?'Separate reference not recorded':d.materials,
   platform?d.revision:'',platform?d.correct:'',platform?d.total:'',d.evidence,platform?timestamp(d.startedAt):'',platform?timestamp(d.completedAt):'',platform?(d.access==='revoked'?'Revoked — evidence retained':'Granted'):'',
   platform?'':d.reviewOn,platform?'':d.reviewBasis,timestamp(d.recordedAt),r.withdrawn?timestamp(d.withdrawnAt):'',retrievedAt,limitations];
+}
+
+// Bind employer review to the exact immutable evidence fields, excluding
+// access revocation and external withdrawal flags (these are separate states).
+export function trainingEvidenceVersion(r){
+ const d=r.details,fields=r.source==='platform'?[d.revision,d.evidence,d.startedAt,d.completedAt,d.recordedAt,d.correct,d.total]:
+  [d.title,d.scope,d.provider,d.providerAddress,d.materials,d.evidence,d.reviewOn,d.reviewBasis,d.recordedAt];
+ return createHash('sha256').update(JSON.stringify([r.source,r.id,r.first,r.last,r.email,r.course,r.completedOn,...fields])).digest('hex');
+}
+export async function readTrainingEvidence(c,e,{source,id}){
+ if(!sources.includes(source)||!uuid(id))throw fail('INVALID_FILTER');
+ const columns=source==='platform'?platformColumns:externalColumns,
+  detail=source==='platform'?platformDetail:externalDetail,
+  from=source==='platform'?platformFrom:externalFrom,
+  linkage=source==='platform'?'a.id':'r.id';
+ const result=await c.query(`WITH selected AS (
+  SELECT ${columns},${detail} AS details,${linkage} AS "evidenceId" ${from} AND r.id=$2::uuid
+ )
+ SELECT jsonb_build_object(${summary},'details',details) AS record,statement_timestamp() AS "retrievedAt","evidenceId" FROM selected`,[e,id.toLowerCase()]);
+ if(result.rowCount!==1)throw fail('TRAINING_RECORD_NOT_FOUND');
+ return result.rows[0];
 }
 
 export function trainingRecordService(scoped){
@@ -113,15 +135,8 @@ export function trainingRecordService(scoped){
  async function getTrainingRecord(token,{source,id}={}){
   if(!sources.includes(source)||!uuid(id))throw fail('INVALID_FILTER');
   return scoped(token,async(c,e)=>{
-   const columns=source==='platform'?platformColumns:externalColumns,
-    detail=source==='platform'?platformDetail:externalDetail,
-    from=source==='platform'?platformFrom:externalFrom;
-   const result=await c.query(`WITH selected AS (
-    SELECT ${columns},${detail} AS details ${from} AND r.id=$2::uuid
-   )
-   SELECT jsonb_build_object(${summary},'details',details) AS record,statement_timestamp() AS "retrievedAt" FROM selected`,[e,id.toLowerCase()]);
-   if(result.rowCount!==1)throw fail('TRAINING_RECORD_NOT_FOUND');
-   return result.rows[0];
+   const {record,retrievedAt}=await readTrainingEvidence(c,e,{source,id});
+   return {record,retrievedAt,evidenceVersion:trainingEvidenceVersion(record)};
   },false);
  }
  return {listTrainingRecords,getTrainingRecord,exportTrainingRecords};

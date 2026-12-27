@@ -249,3 +249,16 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-record-export>div{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .live-workspace .live-record-export p{margin:.5rem 0 0;overflow-wrap:anywhere}
 .live-workspace .live-record-export p:empty{margin:0}
+
+/* Employer evidence verification and correction history. */
+.live-workspace .live-record-review{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1rem;overflow-wrap:anywhere}
+.live-workspace .live-record-review h4,.live-workspace .live-record-review h5{margin:.5rem 0;font-weight:700}
+.live-workspace .live-record-review fieldset{min-width:0;margin:.6rem 0;padding:.75rem;border:1px solid var(--line);border-radius:8px}
+.live-workspace .live-record-review legend{font-weight:600;padding:0 .3rem}
+.live-workspace .live-record-review textarea{width:100%;min-width:0;resize:vertical;padding:.6rem;border:1px solid #b8c7d6;border-radius:6px;font:inherit;box-sizing:border-box}
+.live-workspace .live-record-review .live-review-confirm{display:flex;gap:.5rem;align-items:flex-start;grid-column:1/-1}
+.live-workspace .live-record-review .live-review-confirm input{width:auto;flex:none;margin:.35rem 0 0}
+.live-workspace .live-record-review form{margin:1rem 0;padding:.85rem;border:1px solid var(--line);border-radius:8px}
+.live-workspace .live-review-state{font-weight:650;margin:.75rem 0}
+.live-workspace .live-review-history-row{border-bottom:1px solid var(--line);padding:.65rem 0}
+.live-workspace .live-review-history-row summary{cursor:pointer;min-height:44px;display:list-item;padding:.5rem 0;overflow-wrap:anywhere}

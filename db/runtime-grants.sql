@@ -21,6 +21,10 @@ REVOKE ALL ON external_training_records,external_training_withdrawals FROM hazma
 GRANT SELECT ON external_training_records,external_training_withdrawals TO hazmat_runtime;
 GRANT INSERT (employer_id,id,source_contact_id,source_contact_version,learner_first,learner_last,learner_email,course_key,course_title,scope_description,provider_name,provider_address,materials_reference,evidence_reference,completed_on,completion_precision,review_on,review_basis,recorded_by) ON external_training_records TO hazmat_runtime;
 GRANT INSERT (employer_id,record_id,withdrawn_by) ON external_training_withdrawals TO hazmat_runtime;
+REVOKE ALL ON training_record_reviews FROM hazmat_runtime;
+GRANT SELECT ON training_record_reviews TO hazmat_runtime;
+GRANT INSERT (employer_id,id,platform_entitlement_id,external_record_id,evidence_hash,course_key,employee_name,completion_label,source_evidence_reference,reviewer_name,scope_description,provider_name,provider_address,materials_reference,assessment_reference,mode_basis,recorded_by) ON training_record_reviews TO hazmat_runtime;
+GRANT UPDATE (withdrawn_by,withdrawn_at,withdrawal_reason) ON training_record_reviews TO hazmat_runtime;
 REVOKE ALL ON training_notification_outbox FROM hazmat_runtime;
 GRANT SELECT ON training_notification_outbox TO hazmat_runtime;
 GRANT INSERT (employer_id,entitlement_id,external_record_id,planning_date,encrypted_payload,recipient_contact_id) ON training_notification_outbox TO hazmat_runtime;

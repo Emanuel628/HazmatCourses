@@ -16,10 +16,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),14);
+  assert.equal(await migrate(client),15);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,14);
+  assert.equal(rows.length,15);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -394,6 +394,11 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('ROLLBACK');
    await assert.rejects(client.query('UPDATE external_training_records SET course_title=course_title'),{code:'42501'});
    await assert.rejects(client.query('DELETE FROM external_training_records'),{code:'42501'});
+   const preWithdrawalSea=await service.getTrainingRecord(tokens[0],{source:'external',id:seaExternal.id});
+   const seaVerification={source:'external',recordId:seaExternal.id,reviewId:randomUUID(),evidenceVersion:preWithdrawalSea.evidenceVersion,confirmed:true,
+    reviewerName:'Fixture reviewer',scope:'Shore-side responsibilities',provider:'Fixture provider',providerAddress:'Fixture address',
+    materials:'Materials reference',assessment:'Assessment evidence',modeBasis:'Employer refresher policy evidence'};
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],seaVerification),{id:seaVerification.reviewId,withdrawn:false});
    await service.withdrawExternal(tokens[0],{id:seaExternal.id,confirm:true});
    assert.deepEqual(await service.withdrawExternal(tokens[0],{id:seaExternal.id,confirm:true}),{id:seaExternal.id,withdrawn:true});
    assert.equal((await service.listExternal(tokens[0],{state:'withdrawn'})).records[0].id,seaExternal.id);
@@ -427,8 +432,78 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const withdrawnRecord=await service.getTrainingRecord(tokens[0],{source:'external',id:seaExternal.id});
    assert.equal(withdrawnRecord.record.withdrawn,true);
    assert.ok(withdrawnRecord.record.details.withdrawnAt);
+   const withdrawnSourceReview=await service.listTrainingReviews(tokens[0],{source:'external',recordId:seaExternal.id});
+   assert.equal(withdrawnSourceReview.sourceWithdrawn,true);assert.equal(withdrawnSourceReview.current.id,seaVerification.reviewId);
+   assert.equal(withdrawnSourceReview.history.length,1);
    await assert.rejects(service.getTrainingRecord(tokens[1],{source:'external',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
    await assert.rejects(service.getTrainingRecord(tokens[0],{source:'platform',id:external.id}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   // Phase 6C: employer review is independent, source-bound, immutable and
+   // retrievable after directory deletion. Use only restricted runtime calls.
+   const reviewInput={source:'platform',recordId:groundRequest,reviewId:randomUUID(),evidenceVersion:platformRecord.evidenceVersion,confirmed:true,
+    reviewerName:'Fixture reviewer',scope:'Function-specific training records reviewed',provider:'Fixture provider',providerAddress:'Business address',
+    materials:'Materials revision',assessment:'Testing evidence reference',modeBasis:'Applicable training and testing documentation'};
+   assert.equal((await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest})).total,0);
+   await client.query("SET TIME ZONE 'America/New_York'");
+   assert.equal((await service.getTrainingRecord(tokens[0],{source:'platform',id:groundRequest})).evidenceVersion,platformRecord.evidenceVersion);
+   await client.query('RESET timezone');
+   await assert.rejects(service.recordTrainingReview(tokens[1],reviewInput),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.recordTrainingReview(tokens[0],{...reviewInput,recordId:seaRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   await assert.rejects(service.recordTrainingReview(tokens[0],{...reviewInput,evidenceVersion:'0'.repeat(64)}),{code:'TRAINING_REVIEW_CONFLICT'});
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],reviewInput),{id:reviewInput.reviewId,withdrawn:false});
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],reviewInput),{id:reviewInput.reviewId,withdrawn:false});
+   await assert.rejects(service.recordTrainingReview(tokens[0],{...reviewInput,provider:'Changed'}),{code:'TRAINING_REVIEW_CONFLICT'});
+   await assert.rejects(service.recordTrainingReview(tokens[0],{...reviewInput,reviewId:randomUUID()}),{code:'TRAINING_REVIEW_CONFLICT'});
+   let reviewHistory=await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest});
+   assert.equal(reviewHistory.total,1);assert.equal(reviewHistory.current.employeeName,'Ground Overview');assert.equal(reviewHistory.current.matchesEvidence,true);
+   assert.equal(reviewHistory.current.sourceEvidence,'fixture-evidence');
+   assert.ok(!JSON.stringify(reviewHistory).includes('ground@example.com'));assert.ok(!JSON.stringify(reviewHistory).includes(groundGrant.id));
+   assert.equal((await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest,offset:10})).history.length,0);
+   await assert.rejects(service.listTrainingReviews(tokens[1],{source:'platform',recordId:groundRequest}),{code:'TRAINING_RECORD_NOT_FOUND'});
+   assert.equal((await client.query('SELECT * FROM training_record_reviews')).rowCount,0);
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.equal((await client.query('SELECT * FROM training_record_reviews')).rowCount,0);
+   assert.equal((await client.query("UPDATE training_record_reviews SET withdrawn_at=now(),withdrawal_reason='Forbidden',withdrawn_by=$2 WHERE employer_id=$1",[a.id,newAccount.id])).rowCount,0);
+   await assert.rejects(client.query(`INSERT INTO training_record_reviews(employer_id,id,platform_entitlement_id,evidence_hash,course_key,employee_name,completion_label,source_evidence_reference,reviewer_name,scope_description,provider_name,provider_address,materials_reference,assessment_reference,mode_basis,recorded_by)
+    VALUES($1,$2,$3,decode($4,'hex'),'ground','Fixture employee','2026-12-26','Evidence','Reviewer','Scope','Provider','Address','Materials','Assessment','Basis',$5)`,[a.id,randomUUID(),groundGrant.id,reviewInput.evidenceVersion,newAccount.id]),{code:'42501'});
+   await client.query('ROLLBACK');
+   // Active uniqueness is enforced below the service layer too.
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   await assert.rejects(client.query(`INSERT INTO training_record_reviews(employer_id,id,platform_entitlement_id,evidence_hash,course_key,employee_name,completion_label,source_evidence_reference,reviewer_name,scope_description,provider_name,provider_address,materials_reference,assessment_reference,mode_basis,recorded_by)
+    SELECT employer_id,$2,platform_entitlement_id,evidence_hash,course_key,employee_name,completion_label,source_evidence_reference,reviewer_name,scope_description,provider_name,provider_address,materials_reference,assessment_reference,mode_basis,recorded_by FROM training_record_reviews WHERE employer_id=$1 AND id=$3`,[a.id,randomUUID(),reviewInput.reviewId]),{code:'23505'});
+   await client.query('ROLLBACK');
+   await assert.rejects(client.query('UPDATE training_record_reviews SET provider_name=provider_name'),{code:'42501'});
+   await assert.rejects(client.query('DELETE FROM training_record_reviews'),{code:'42501'});
+   const withdrawInput={source:'platform',recordId:groundRequest,reviewId:reviewInput.reviewId,reason:'Correction fixture',confirmed:true};
+   await assert.rejects(service.withdrawTrainingReview(tokens[1],withdrawInput),{code:'TRAINING_RECORD_NOT_FOUND'});
+   assert.deepEqual(await service.withdrawTrainingReview(tokens[0],withdrawInput),{id:reviewInput.reviewId,withdrawn:true});
+   assert.deepEqual(await service.withdrawTrainingReview(tokens[0],withdrawInput),{id:reviewInput.reviewId,withdrawn:true});
+   await assert.rejects(service.withdrawTrainingReview(tokens[0],{...withdrawInput,reason:'Changed reason'}),{code:'TRAINING_REVIEW_CONFLICT'});
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],reviewInput),{id:reviewInput.reviewId,withdrawn:true});
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   await assert.rejects(client.query('UPDATE training_record_reviews SET withdrawn_at=NULL,withdrawn_by=NULL,withdrawal_reason=NULL WHERE id=$1',[reviewInput.reviewId]),{code:'23514'});
+   await client.query('ROLLBACK');
+   const replacementReview={...reviewInput,reviewId:randomUUID(),provider:'Corrected provider'};
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],replacementReview),{id:replacementReview.reviewId,withdrawn:false});
+   const externalReview={...reviewInput,source:'external',recordId:airExternal.id,reviewId:randomUUID(),evidenceVersion:monthRecord.evidenceVersion,modeBasis:'Competency assessment evidence for assigned functions'};
+   assert.deepEqual(await service.recordTrainingReview(tokens[0],externalReview),{id:externalReview.reviewId,withdrawn:false});
+   assert.equal((await service.listTrainingReviews(tokens[0],{source:'external',recordId:airExternal.id})).current.completedOn,'2024-02');
+   await assert.rejects(service.recordTrainingReview(tokens[0],{...externalReview,recordId:seaExternal.id,reviewId:randomUUID(),evidenceVersion:withdrawnRecord.evidenceVersion}),{code:'TRAINING_REVIEW_CONFLICT'});
+   // A later trusted correction invalidates the current version, not the historical snapshot.
+   await client.query('RESET ROLE');
+   await client.query("UPDATE platform_training_records SET evidence_reference='corrected-fixture-evidence' WHERE employer_id=$1 AND entitlement_id=$2",[a.id,groundGrant.id]);
+   await client.query('SET ROLE hazmat_runtime');
+   reviewHistory=await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest});
+   assert.equal(reviewHistory.current.matchesEvidence,false);assert.equal(reviewHistory.current.sourceEvidence,'fixture-evidence');
+   await client.query('RESET ROLE');
+   await client.query("UPDATE platform_training_records SET evidence_reference='fixture-evidence' WHERE employer_id=$1 AND entitlement_id=$2",[a.id,groundGrant.id]);
+   await client.query('SET ROLE hazmat_runtime');
+   await client.query('RESET ROLE');
+   assert.equal((await client.query("SELECT count(*)::int AS count FROM employer_audit_events WHERE employer_id=$1 AND event_type='training.review_recorded'",[a.id])).rows[0].count,4);
+   assert.equal((await client.query("SELECT count(*)::int AS count FROM employer_audit_events WHERE employer_id=$1 AND event_type='training.review_withdrawn'",[a.id])).rows[0].count,1);
+   await client.query('SET ROLE hazmat_runtime');
    await assert.rejects(client.query('DELETE FROM external_training_withdrawals'),{code:'42501'});
    assert.deepEqual(await service.deleteSelected(tokens[0],[{id:matchedContact.id,version:matchedContact.version}]),{deleted:1});
    const externalPreserved=(await service.listExternal(tokens[0],{contact:matchedContact.id})).records[0];
@@ -437,6 +512,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal((await service.getTrainingRecord(tokens[0],{source:'external',id:external.id})).record.email,'ground@example.com');
    assert.equal((await service.getTrainingRecord(tokens[0],{source:'platform',id:groundRequest})).record.email,'ground@example.com');
    assert.equal((await service.exportTrainingRecords(tokens[0],{search:'ground@example.com'})).count,2);
+   assert.equal((await service.listTrainingReviews(tokens[0],{source:'platform',recordId:groundRequest})).current.id,replacementReview.reviewId);
    assert.deepEqual(await service.createExternal(tokens[0],external),{id:external.id});
    await assert.rejects(service.createExternal(tokens[0],{...external,id:randomUUID()}),{code:'CONTACT_CONFLICT'});
 

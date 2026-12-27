@@ -369,7 +369,49 @@ with sync_playwright() as w:
             params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
             selected=details.get(params.get("id"))
             assert selected and params["source"]==selected["source"]
-            route.fulfill(json={"record":selected,"retrievedAt":"2026-12-27T12:00:00Z"})
+            route.fulfill(json={"record":selected,"retrievedAt":"2026-12-27T12:00:00Z","evidenceVersion":"a"*64})
+        # Phase 6C: employer-authored review history, with a lost first receipt.
+        reviews_by_record={}
+        review_requests=[]
+        def review_listing(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            selected=details[params["recordId"]]
+            assert params["source"]==selected["source"]
+            entries=reviews_by_record.get(params["recordId"],[])
+            current=next((r for r in entries if r["withdrawnAt"] is None),None)
+            offset=int(params.get("offset",0))
+            route.fulfill(json={"source":selected["source"],"recordId":selected["id"],"course":selected["course"],"sourceWithdrawn":selected["withdrawn"],"evidenceVersion":"a"*64,
+                "total":len(entries),"current":current,"history":entries[offset:offset+10],"retrievedAt":"2026-12-27T12:30:00Z"})
+        def record_review(route):
+            body=route.request.post_data_json
+            assert set(body)=={"source","recordId","reviewId","evidenceVersion","confirmed","reviewerName","scope","provider","providerAddress","materials","assessment","modeBasis"}
+            assert body["confirmed"] and body["evidenceVersion"]=="a"*64
+            selected=details[body["recordId"]]
+            assert body["source"]==selected["source"] and not selected["withdrawn"]
+            review_requests.append(body)
+            entries=reviews_by_record.setdefault(body["recordId"],[])
+            existing=next((r for r in entries if r["id"]==body["reviewId"]),None)
+            if existing:
+                assert body==review_requests[-2]
+            else:
+                entry={k:body[k] for k in ("reviewerName","scope","provider","providerAddress","materials","assessment","modeBasis")}
+                entry.update(id=body["reviewId"],course=selected["course"],employeeName=selected["first"]+" "+selected["last"],completedOn=selected["completedOn"],
+                    sourceEvidence=selected["details"]["evidence"],statementVersion="employer-evidence-review-v1",matchesEvidence=True,
+                    recordedAt="2026-12-27T12:10:00Z",withdrawnAt=None,withdrawalReason=None)
+                entries.insert(0,entry)
+                if len(review_requests)==1:
+                    route.abort()
+                    return
+            route.fulfill(json={"id":body["reviewId"],"withdrawn":False})
+        def withdraw_review(route):
+            body=route.request.post_data_json
+            assert set(body)=={"source","recordId","reviewId","reason","confirmed"} and body["confirmed"]
+            review=next(r for r in reviews_by_record[body["recordId"]] if r["id"]==body["reviewId"])
+            review.update(withdrawnAt="2026-12-27T12:15:00Z",withdrawalReason=body["reason"])
+            route.fulfill(json={"id":body["reviewId"],"withdrawn":True})
+        p.route("**/api/employer/training-reviews?*",review_listing)
+        p.route("**/api/employer/training-reviews",record_review)
+        p.route("**/api/employer/training-reviews/withdraw",withdraw_review)
         p.route("**/api/employer/training-records?*",record_listing)
         p.route("**/api/employer/training-record?*",record_detail)
         p.route("**/api/employer/training-records/export?*",record_export)
@@ -487,7 +529,54 @@ with sync_playwright() as w:
         html=Path(downloaded_record.value.path()).read_text(encoding="utf-8")
         assert "8 of 10 correct" in html and "fixture-revision" in html
         assert "alex@example.invalid" not in html and "<script" not in html
+        review_panel=p.locator("#liveRecordReview")
+        review_form=p.locator("#liveReviewForm")
+        review_status=p.locator("#liveReviewStatus")
+        p.locator("#liveReviewLoad").press("Enter")
+        expect(review_status).to_have_text("Verification history retrieved.")
+        expect(review_form).to_be_visible()
+        expect(p.locator("#liveReviewMissing")).to_contain_text("Missing or invalid documentation")
+        expect(p.locator("#liveReviewSave")).to_be_disabled()
+        expect(p.locator("#liveReviewModeLabel")).to_contain_text("job-specific training and testing")
+        review_fixture={"reviewerName":"EHS Fixture","scope":"Applicable job function training","provider":"Fixture trainer","providerAddress":"Fixture address",
+                        "materials":"Materials <img src=/unexpected onerror=alert(1)>","assessment":"Testing evidence","modeBasis":"Additional training evidence"}
+        for name,value in review_fixture.items():
+            review_form.locator(f'[name="{name}"]').fill(value)
+        expect(p.locator("#liveReviewSave")).to_be_disabled()
+        review_form.locator('[name="confirmed"]').check()
+        expect(p.locator("#liveReviewSave")).to_be_enabled()
+        p.locator("#liveReviewSave").click()
+        expect(review_status).to_contain_text("outcome is unconfirmed")
+        expect(review_form.locator('[name="scope"]')).to_be_disabled()
+        p.locator("#liveReviewSave").click()
+        expect(p.locator("#liveReviewCurrent")).to_contain_text("Employer verification recorded")
+        expect(review_form).to_be_hidden()
+        assert len(review_requests)==2 and review_requests[0]==review_requests[1]
+        assert p.locator("#liveReviewHistory details").count()==1
+        assert p.locator("#liveReviewCurrent img").count()==0
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        issues=p.evaluate("async()=> (await axe.run('#liveRecordReview')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-training-verification")
+        review_download=p.locator("#liveReviewCurrent").get_by_role("link",name="Download review (HTML)")
+        review_url=review_download.get_attribute("href")
+        with p.expect_download() as review_file:
+            review_download.click()
+        assert review_file.value.suggested_filename=="employer-training-verification.html"
+        review_html=Path(review_file.value.path()).read_text(encoding="utf-8")
+        assert "EHS Fixture" in review_html and "&lt;img src=/unexpected" in review_html and "<img src=/unexpected" not in review_html
+        assert "alex@example.invalid" not in review_html and "<script" not in review_html
+        withdraw_form=p.locator("#liveReviewWithdraw")
+        withdraw_form.locator('[name="reason"]').fill("Correction fixture")
+        withdraw_form.locator('[name="confirmed"]').check()
+        p.locator("#liveReviewWithdrawSave").click()
+        expect(p.locator("#liveReviewCurrent")).to_contain_text("No active employer verification")
+        expect(p.locator("#liveReviewHistory")).to_contain_text("Withdrawn verification")
+        expect(review_form).to_be_visible()
+        assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",review_url)
         p.locator("#liveRecordClose").press("Enter")
+        expect(review_panel).to_be_hidden()
+        assert p.locator("#liveReviewHistory a").count()==0
         assert platform_button.evaluate("el=>el===document.activeElement")
         assert p.locator("#liveRecordDownload").get_attribute("href") is None
         assert not p.evaluate("async url=>{try{await fetch(url);return true}catch{return false}}",blob_url)
@@ -504,6 +593,11 @@ with sync_playwright() as w:
         external_html=p.locator("#liveRecordDownload").evaluate("async a=>await (await fetch(a.href)).text()")
         assert "&lt;img src=/unexpected" in external_html and "<img src=/unexpected" not in external_html
         assert "2024-02-01" not in external_html
+        p.locator("#liveReviewLoad").click()
+        expect(p.locator("#liveReviewForm")).to_be_visible()
+        expect(p.locator("#liveReviewModeLabel")).to_contain_text("Competency assessment evidence")
+        expect(review_form.locator('[name="provider"]')).to_have_value("Fixture provider")
+        expect(p.locator("#liveReviewSave")).to_be_disabled()
         # Withdrawal history is explicit, and filter changes clear details.
         rf.locator("[name=course]").select_option("")
         rf.locator("[name=status]").select_option("withdrawn")
@@ -513,6 +607,9 @@ with sync_playwright() as w:
         expect(p.locator("#liveRecordsRows")).to_contain_text("Withdrawn — entered in error")
         p.locator("#liveRecordsRows button").click()
         expect(p.locator("#liveRecordNotice")).to_contain_text("do not rely on this record")
+        p.locator("#liveReviewLoad").click()
+        expect(p.locator("#liveReviewCurrent")).to_contain_text("Underlying training record withdrawn")
+        expect(review_form).to_be_hidden()
         p.locator("#liveRecordClose").click()
         rf.locator("[name=search]").fill("No matches")
         rf.get_by_role("button",name="Apply filters").click()
