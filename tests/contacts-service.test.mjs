@@ -316,3 +316,36 @@ test('import preview and commit reject uncorrected controls, oversized fields an
  }
  assert.equal(connects,0);
 });
+
+test('training record retrieval uses only scoped completed or employer-reviewed evidence and validates filters',async()=>{
+ const calls=[],recordId='00000000-0000-4000-8000-000000000501',token='a'.repeat(64);
+ const summary={id:recordId,first:'Alex',last:'Fixture',email:'alex@example.invalid',source:'platform',course:'ground',completedOn:'2026-12-26',withdrawn:false};
+ const client={async query(sql,params){
+  calls.push([sql,params]);
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH record_rows'))return {rows:[{total:'1',records:[summary]}]};
+  if(sql.startsWith('WITH selected'))return params[1]===recordId?{rowCount:1,rows:[{record:{...summary,details:{revision:'fixture',evidence:'ref'}},retrievedAt:new Date('2026-12-27T00:00:00Z')}]}:{rowCount:0,rows:[]};
+  return {rows:[],rowCount:0};
+ },release(){}};
+ const service=contactService({connect:async()=>client});
+ assert.deepEqual(await service.listTrainingRecords(token,{search:' Alex ',course:'ground',source:'platform',status:'active'}),{total:1,records:[summary]});
+ const [sql,params]=calls.find(([q])=>q.startsWith('WITH record_rows'));
+ assert.deepEqual(params,['tenant','Alex','ground','platform','active',25,0]);
+ assert.match(sql,/t\.completed_at IS NOT NULL/);
+ assert.match(sql,/external_training_withdrawals/);
+ assert.match(sql,/WHERE t\.employer_id=\$1/);
+ assert.match(sql,/WHERE r\.employer_id=\$1/);
+ assert.doesNotMatch(sql,/payment_reference|learner_account_id|employee_contacts/);
+ assert.equal((await service.getTrainingRecord(token,{source:'platform',id:recordId})).record.id,recordId);
+ const [detail,detailParams]=calls.find(([q])=>q.startsWith('WITH selected'));
+ assert.deepEqual(detailParams,['tenant',recordId]);
+ assert.match(detail,/t\.completed_at IS NOT NULL/);
+ assert.match(detail,/r\.id=\$2::uuid/);
+ await assert.rejects(service.getTrainingRecord(token,{source:'platform',id:'00000000-0000-4000-8000-000000000502'}),{code:'TRAINING_RECORD_NOT_FOUND'});
+ const before=calls.length;
+ for(const filter of [{search:'A\nB'},{course:'other'},{source:'certificate'},{status:'invalid'},{limit:51},{offset:-1}])await assert.rejects(service.listTrainingRecords(token,filter),{code:'INVALID_FILTER'});
+ await assert.rejects(service.getTrainingRecord(token,{source:'certificate',id:recordId}),{code:'INVALID_FILTER'});
+ await assert.rejects(service.getTrainingRecord(token,{source:'external',id:'invalid'}),{code:'INVALID_FILTER'});
+ assert.equal(calls.length,before);
+ assert.ok(!calls.some(([q])=>/pg_advisory_xact_lock|INSERT INTO|UPDATE |DELETE FROM/.test(q)));
+});
