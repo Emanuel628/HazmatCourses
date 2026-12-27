@@ -6,7 +6,7 @@ const items = [
 items.push(
  ['cdl-prep','CDL Hazmat crash course','Driver education','Coming soon','Study the knowledge needed for the hazardous materials endorsement, including driver responsibilities, shipping papers, placards and emergency awareness.','M3 5h18v14H3zM7 9h10M7 13h7'],
  ['cdl-practice','CDL Hazmat practice exams','Exam preparation','Free practice available','Practice original knowledge questions with explanations and review of weak subject areas.','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'],
- ['forklift','Forklift operator theory','Workplace safety','Coming soon','Learn about inspections, stability, load capacity, pedestrians and safe operating principles. Practical training and workplace evaluation are also required.','M3 17V5h9v12M12 13h5V3m0 14h5M5 19h1m8 0h1']
+ ['forklift','Forklift operator theory','Workplace safety','Lessons available','Learn about inspections, stability, load capacity, pedestrians and safe operating principles. Practical training and workplace evaluation are also required.','M3 17V5h9v12M12 13h5V3m0 14h5M5 19h1m8 0h1']
 );
 
 const details = {
@@ -70,6 +70,7 @@ function previewOutline(curriculum,summary){
 export function courseDetails(c,asset,curriculum,summary){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?previewOutline(curriculum,summary):''}
+ ${c.id==='forklift'?'<a class="action" href="/courses/forklift/learn">Start training</a><p>Available lessons are being released in stages. Online theory alone does not authorize independent operation.</p>':''}
  ${c.id==='cdl-practice'?'<a class="action" href="#cdl-exams">Take a practice exam</a>':''}
  <div class="course-detail"><div>${c.outline}</div>
  <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>`

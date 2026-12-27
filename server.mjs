@@ -4,6 +4,7 @@ import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { questionReports } from './src/question-reports.mjs';
 import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument } from './src/public-routes.mjs';
+import { forkliftPages } from './src/forklift-pages.mjs';
 import { invitations } from './src/invitations.mjs';
 
 const load = (file, type, compress = false) => {
@@ -36,6 +37,7 @@ for(const entry of publicRoutes){
   :publicDocument(id==='ground'?readFileSync(new URL('./generated/public/ground.html',import.meta.url),'utf8'):shell,entry,origin,prerendered[id]);
  publicPages.set(entry[0],documentResource(id==='ground'?html.replace('<body data-public-route="ground">','<body data-public-route="ground" data-page="lesson">'):html));
 }
+for(const [path,html] of forkliftPages(publicPages.get('/courses/forklift').variants.identity.toString()))publicPages.set(path,documentResource(html));
 if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
  publicPages.set('/sitemap.xml',documentResource('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>','application/xml; charset=utf-8'));
