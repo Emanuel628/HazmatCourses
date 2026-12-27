@@ -16,10 +16,10 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),13);
+  assert.equal(await migrate(client),14);
   assert.equal(await migrate(client),0);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,13);
+  assert.equal(rows.length,14);
   assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.checksum)));
   await client.query("UPDATE public.hazmat_schema_migrations SET checksum='invalid' WHERE name=$1",[rows[0].name]);
   await assert.rejects(migrate(client),/Migration history mismatch/);
@@ -132,6 +132,113 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(service.previewImport(tokens[0],[{...reviewItems[0],location:'Forbidden'}]),{code:'INVALID_IMPORT'});
    assert.equal((await service.list(tokens[0])).total,1);
    assert.equal((await service.list(tokens[1])).total,0);
+
+   // Phase 4D: a server-issued review binds the exact normalized additions,
+   // tenant, actor, matching identities/versions and required approvals.
+   assert.match(preview.reviewId,/^[a-f0-9-]{36}$/);
+   const additions=[reviewItems[2],reviewItems[3]],approval={allowSameNames:true,allowNewDepartments:true};
+   assert.equal((await service.previewImport(tokens[0],[reviewItems[0]])).reviewId,null);
+   await assert.rejects(service.importContacts(tokens[0],additions,approval),{code:'INVALID_IMPORT'});
+   await assert.rejects(service.importContacts(tokens[1],additions,approval,preview.reviewId),{code:'IMPORT_REVIEW_EXPIRED'});
+   await assert.rejects(service.importContacts(tokens[0],additions,{...approval,allowSameNames:false},preview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   await assert.rejects(service.importContacts(tokens[0],[...additions].reverse(),approval,preview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   await assert.rejects(service.importContacts(tokens[0],additions.map(x=>({...x,department:'Changed'})),approval,preview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   await assert.rejects(service.importContacts(tokens[0],[{...additions[0],location:'Forbidden'}],approval,preview.reviewId),{code:'INVALID_IMPORT'});
+   // The classification remains same-name, but a newly matching identity
+   // invalidates the review. The unrelated proposed addition must not commit.
+   const anchor=await service.create(tokens[0],{first:'Test',last:'Learner',email:'new-anchor@example.com'});
+   await assert.rejects(service.importContacts(tokens[0],additions,approval,preview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   assert.equal((await service.list(tokens[0],{search:'New Person'})).total,0);
+   await service.deleteSelected(tokens[0],[{id:anchor.id,version:String(anchor.version)}]);
+   const freshImport=await service.previewImport(tokens[0],reviewItems);
+   const expectedReceipt={reviewId:freshImport.reviewId,added:2,duplicates:3};
+   // Two independent restricted-role connections race the same review. Only
+   // one transaction inserts contacts/audit; the other observes its receipt.
+   const concurrentClient=new Client({connectionString});
+   await concurrentClient.connect();
+   try{
+    await concurrentClient.query('SET ROLE hazmat_runtime');
+    const concurrentService=contactService({connect:async()=>({query:concurrentClient.query.bind(concurrentClient),release(){}})});
+    assert.deepEqual(await Promise.all([service.importContacts(tokens[0],additions,approval,freshImport.reviewId),concurrentService.importContacts(tokens[0],additions,approval,freshImport.reviewId)]),[expectedReceipt,expectedReceipt]);
+   }finally{await concurrentClient.end();}
+   assert.equal((await service.list(tokens[0])).total,3);
+   assert.ok((await service.departments(tokens[0])).departments.includes('New Dept'));
+   assert.equal((await service.list(tokens[1])).total,0);
+   const importedContacts=(await service.list(tokens[0])).contacts.filter(x=>['other@example.com','new@example.com'].includes(x.email));
+   assert.equal(importedContacts.length,2);
+   await assert.rejects(service.importContacts(tokens[0],additions,{...approval,allowNewDepartments:false},freshImport.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   // Receipt metadata is isolated, immutable after success, and contains no
+   // raw contact fields. A runtime cannot delete an unexpired receipt.
+   assert.equal((await client.query('SELECT * FROM employee_import_reviews')).rowCount,0);
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.equal((await client.query('SELECT * FROM employee_import_reviews WHERE review_id=$1',[freshImport.reviewId])).rowCount,0);
+   assert.equal((await client.query('DELETE FROM employee_import_reviews WHERE review_id=$1',[freshImport.reviewId])).rowCount,0);
+   await client.query('COMMIT');
+   await client.query('BEGIN');
+   await client.query("SELECT set_config('app.employer_id',$1,true)",[a.id]);
+   const {rows:[storedReceipt]}=await client.query('SELECT * FROM employee_import_reviews WHERE review_id=$1',[freshImport.reviewId]);
+   assert.ok(storedReceipt.committed_at);
+   assert.equal(storedReceipt.snapshot_digest,null);
+   assert.equal(storedReceipt.payload_digest.length,32);
+   assert.equal(storedReceipt.addition_count,2);
+   assert.equal(storedReceipt.skipped_count,3);
+   assert.ok(!JSON.stringify(storedReceipt).includes('example.com'));
+   assert.equal((await client.query('DELETE FROM employee_import_reviews WHERE review_id=$1',[freshImport.reviewId])).rowCount,0);
+   await client.query('COMMIT');
+   await assert.rejects(client.query('UPDATE employee_import_reviews SET payload_digest=$1',[randomBytes(32)]),{code:'42501'});
+   // Replaying after deletion returns the original receipt, not fresh inserts.
+   await service.deleteSelected(tokens[0],importedContacts.map(x=>({id:x.id,version:String(x.version)})));
+   assert.deepEqual(await service.importContacts(tokens[0],additions,approval,freshImport.reviewId),expectedReceipt);
+   assert.equal((await service.list(tokens[0])).total,1);
+   const expiredItems=[{first:'Expired',last:'Proposal'}],emptyApproval={allowSameNames:false,allowNewDepartments:false};
+   const expired=await service.previewImport(tokens[0],expiredItems);
+   await client.query('RESET ROLE');
+   assert.equal((await client.query("SELECT count(*)::int AS count FROM employer_audit_events WHERE employer_id=$1 AND event_type='contacts.imported'",[a.id])).rows[0].count,1);
+   await client.query("UPDATE employee_import_reviews SET created_at=now()-interval '16 minutes',expires_at=now()-interval '1 minute' WHERE employer_id=$1 AND review_id=$2",[a.id,expired.reviewId]);
+   await client.query('SET ROLE hazmat_runtime');
+   await assert.rejects(service.importContacts(tokens[0],expiredItems,emptyApproval,expired.reviewId),{code:'IMPORT_REVIEW_EXPIRED'});
+   // A department that disappears between preview and save requires review.
+   const deptAnchor=await service.create(tokens[0],{first:'Import',last:'Department Anchor',department:'Temporary Import Department'});
+   const knownDept=[{first:'Import',last:'Department Candidate',department:'Temporary Import Department'}];
+   const deptReview=await service.previewImport(tokens[0],knownDept);
+   await service.deleteSelected(tokens[0],[{id:deptAnchor.id,version:String(deptAnchor.version)}]);
+   await assert.rejects(service.importContacts(tokens[0],knownDept,emptyApproval,deptReview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+   assert.equal((await service.list(tokens[0])).total,1);
+   // Force one insert in a reviewed two-row batch to be suppressed by a
+   // disposable fixture trigger. The entire write, not merely the failed row,
+   // must roll back, and the same uncommitted review can be retried.
+   const rollbackItems=[{first:'Import',last:'Atomic One'},{first:'Import',last:'Atomic Two'}];
+   const rollbackReview=await service.previewImport(tokens[0],rollbackItems);
+   await client.query('RESET ROLE');
+   await client.query(`CREATE FUNCTION public.fixture_skip_import_row() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.first_name='Import' AND NEW.last_name='Atomic Two' THEN RETURN NULL; END IF; RETURN NEW; END; $$`);
+   await client.query('CREATE TRIGGER fixture_skip_import_row BEFORE INSERT ON employee_contacts FOR EACH ROW EXECUTE FUNCTION public.fixture_skip_import_row()');
+   await client.query('SET ROLE hazmat_runtime');
+   try{
+    await assert.rejects(service.importContacts(tokens[0],rollbackItems,emptyApproval,rollbackReview.reviewId),{code:'IMPORT_REVIEW_CONFLICT'});
+    assert.equal((await service.list(tokens[0],{search:'Import Atomic'})).total,0);
+   }finally{
+    await client.query('RESET ROLE');
+    await client.query('DROP TRIGGER fixture_skip_import_row ON employee_contacts');
+    await client.query('DROP FUNCTION public.fixture_skip_import_row()');
+    await client.query('SET ROLE hazmat_runtime');
+   }
+   assert.deepEqual(await service.importContacts(tokens[0],rollbackItems,emptyApproval,rollbackReview.reviewId),{reviewId:rollbackReview.reviewId,added:2,duplicates:0});
+   const atomicContacts=(await service.list(tokens[0],{search:'Import Atomic'})).contacts;
+   assert.equal(atomicContacts.length,2);
+   await service.deleteSelected(tokens[0],atomicContacts.map(x=>({id:x.id,version:String(x.version)})));
+   // Emergency contact deletion also invalidates outstanding proposals.
+   await service.create(tokens[1],{first:'Temporary',last:'Contact'});
+   const emergencyItems=[{first:'Never',last:'Restore'}],emergencyReview=await service.previewImport(tokens[1],emergencyItems);
+   await client.query('RESET ROLE');
+   await client.query('UPDATE sessions SET reauthenticated_at=now() WHERE token_hash=$1',[createHash('sha256').update(tokens[1]).digest()]);
+   await client.query('SET ROLE hazmat_runtime');
+   assert.deepEqual(await service.deleteAll(tokens[1],'DELETE',1),{deleted:1});
+   await assert.rejects(service.importContacts(tokens[1],emergencyItems,emptyApproval,emergencyReview.reviewId),{code:'IMPORT_REVIEW_EXPIRED'});
+   assert.equal((await service.list(tokens[1])).total,0);
+   await client.query('RESET ROLE');
+   await client.query('UPDATE sessions SET reauthenticated_at=NULL WHERE token_hash=$1',[createHash('sha256').update(tokens[1]).digest()]);
+   await client.query('SET ROLE hazmat_runtime');
 
    const emptyOverview=await service.overview(tokens[0]);
    assert.equal(emptyOverview.contacts,1);
