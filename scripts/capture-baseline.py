@@ -1,5 +1,6 @@
 """Capture reproducible visual references without changing application source."""
 import os
+import csv
 import io
 import zipfile
 from urllib.parse import urlsplit, parse_qs
@@ -341,15 +342,29 @@ with sync_playwright() as w:
             withdrawn_summary["id"]:{**withdrawn_summary,"details":{"title":"Withdrawn fixture","scope":"Employer-reviewed evidence","provider":"Fixture provider","providerAddress":"Fixture address","materials":"Materials reference","evidence":"Withdrawn evidence","reviewOn":None,"reviewBasis":None,"recordedAt":"2026-12-26T12:00:00Z","withdrawnAt":"2026-12-26T12:30:00Z"}}
         }
         record_requests=[]
-        def record_listing(route):
-            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
-            record_requests.append(params)
-            filtered=[r for r in summaries if (not params.get("course") or r["course"]==params["course"])
+        export_requests=[]
+        def matching_records(params):
+            return [r for r in summaries if (not params.get("course") or r["course"]==params["course"])
                 and (not params.get("source") or r["source"]==params["source"])
                 and (params.get("status")=="all" or (params.get("status")=="withdrawn" and r["withdrawn"]) or (params.get("status","active")=="active" and not r["withdrawn"]))
                 and (not params.get("search") or params["search"].lower() in (r["first"]+" "+r["last"]+" "+(r["email"] or "")).lower())]
+        def record_listing(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
+            record_requests.append(params)
+            filtered=matching_records(params)
             start=int(params.get("offset",0))
             route.fulfill(json={"total":len(filtered),"records":filtered[start:start+int(params.get("limit",25))]})
+        def record_export(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query,keep_blank_values=True).items()}
+            export_requests.append(params)
+            assert set(params)=={"search","course","source","status"}
+            filtered=matching_records(params)
+            output=io.StringIO(newline="")
+            writer=csv.writer(output,quoting=csv.QUOTE_ALL)
+            writer.writerow(["Employee first name","Employee last name","Completion date","Record status"])
+            for r in filtered:
+                writer.writerow([r["first"],r["last"],r["completedOn"],"Withdrawn — entered in error" if r["withdrawn"] else "Evidence only"])
+            route.fulfill(json={"count":len(filtered),"retrievedAt":"2026-12-27T12:00:00Z","csv":"\ufeff"+output.getvalue()})
         def record_detail(route):
             params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query).items()}
             selected=details.get(params.get("id"))
@@ -357,6 +372,7 @@ with sync_playwright() as w:
             route.fulfill(json={"record":selected,"retrievedAt":"2026-12-27T12:00:00Z"})
         p.route("**/api/employer/training-records?*",record_listing)
         p.route("**/api/employer/training-record?*",record_detail)
+        p.route("**/api/employer/training-records/export?*",record_export)
         p.locator(".live-nav [data-live-view=certs]").press("Enter")
         expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
         assert p.locator(".live-nav [data-live-view=certs]").get_attribute("aria-current")=="page"
@@ -367,6 +383,91 @@ with sync_playwright() as w:
         issues=p.evaluate("async()=> (await axe.run('#live-panel-certs')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
         capture("employer-training-records")
+        # Phase 6B: explicit export of the applied filters, not the displayed page.
+        export_button=p.locator("#liveRecordsExport")
+        download_link=p.locator("#liveRecordsExportDownload")
+        export_status=p.locator("#liveRecordsExportStatus")
+        rf=p.locator("#liveRecordsFilters")
+        assert not export_requests and not download_link.is_visible()
+        export_button.press("Enter")
+        expect(export_status).to_contain_text("2 matching records ready to download")
+        expect(download_link).to_be_visible()
+        assert export_requests[-1]=={"search":"","course":"","source":"","status":"active"}
+        with p.expect_download() as csv_download:
+            download_link.click()
+        assert csv_download.value.suggested_filename=="training-evidence.csv"
+        with open(csv_download.value.path(),encoding="utf-8-sig",newline="") as downloaded:
+            exported=list(csv.DictReader(downloaded))
+        assert len(exported)==2 and {row["Completion date"] for row in exported}=={"2026-12-25","2024-02"}
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-certs')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        capture("employer-training-export")
+        rf.locator('select[name="status"]').select_option("withdrawn")
+        expect(export_button).to_be_disabled()
+        assert download_link.get_attribute("href") is None
+        expect(export_status).to_contain_text("Apply the changed filters")
+        rf.get_by_role("button",name="Apply filters").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–1 of 1 records")
+        export_button.click()
+        expect(export_status).to_contain_text("1 matching record ready to download")
+        assert export_requests[-1]["status"]=="withdrawn"
+        assert "Withdrawn — entered in error" in download_link.evaluate("async a=>await (await fetch(a.href)).text()")
+        p.unroute("**/api/employer/training-records/export?*")
+        p.route("**/api/employer/training-records/export?*",lambda route:route.fulfill(status=422,json={"error":"TRAINING_EXPORT_LIMIT"}))
+        export_button.click()
+        expect(export_status).to_contain_text("Narrow the filters")
+        assert download_link.get_attribute("href") is None
+        p.unroute("**/api/employer/training-records/export?*")
+        p.route("**/api/employer/training-records/export?*",lambda route:route.fulfill(json={"count":1,"retrievedAt":"2026-12-27T12:00:00Z","csv":"malformed"}))
+        export_button.click()
+        expect(export_status).to_contain_text("No CSV was prepared")
+        assert not download_link.is_visible()
+        p.unroute("**/api/employer/training-records/export?*")
+        # A late response after a filter edit must not reveal a download link.
+        held_export=[]
+        p.route("**/api/employer/training-records/export?*",lambda route:held_export.append(route))
+        with p.expect_request(lambda req:urlsplit(req.url).path.endswith("/training-records/export")):
+            export_button.click()
+        expect(export_status).to_contain_text("Preparing training evidence CSV")
+        rf.locator('input[name="search"]').fill("Changed")
+        expect(export_button).to_be_disabled()
+        assert len(held_export)==1
+        with p.expect_response(lambda response:urlsplit(response.url).path.endswith("/training-records/export")):
+            record_export(held_export[0])
+        expect(export_status).to_contain_text("Apply the changed filters")
+        assert download_link.get_attribute("href") is None
+        p.unroute("**/api/employer/training-records/export?*")
+        p.route("**/api/employer/training-records/export?*",record_export)
+        # Verify export availability for a paginated result without passing offset/limit.
+        p.unroute("**/api/employer/training-records?*")
+        def paginated_export_listing(route):
+            fixture=[{**platform_summary,"id":f"00000000-0000-4000-8000-{900+i:012d}"} for i in range(25)]
+            route.fulfill(json={"total":26,"records":fixture})
+        p.route("**/api/employer/training-records?*",paginated_export_listing)
+        p.locator("#liveRecordsClear").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–25 of 26 records")
+        expect(export_button).to_be_enabled()
+        p.unroute("**/api/employer/training-records/export?*")
+        def all_pages_export(route):
+            params={key:values[0] for key,values in parse_qs(urlsplit(route.request.url).query,keep_blank_values=True).items()}
+            assert set(params)=={"search","course","source","status"}
+            route.fulfill(json={"count":26,"retrievedAt":"2026-12-27T12:00:00Z","csv":"\ufeff\"Employee first name\",\"Employee last name\"\r\n"+"\"Alex\",\"Sample\"\r\n"*26})
+        p.route("**/api/employer/training-records/export?*",all_pages_export)
+        export_button.click()
+        expect(export_status).to_contain_text("26 matching records ready to download")
+        assert download_link.is_visible()
+        p.unroute("**/api/employer/training-records/export?*")
+        p.route("**/api/employer/training-records/export?*",record_export)
+        p.unroute("**/api/employer/training-records?*")
+        p.route("**/api/employer/training-records?*",lambda route:route.fulfill(json={"total":1001,"records":[{**platform_summary,"id":f"00000000-0000-4000-8000-{900+i:012d}"} for i in range(25)]}))
+        p.locator("#liveRecordsClear").click()
+        expect(export_status).to_contain_text("More than 1,000 records match")
+        expect(export_button).to_be_disabled()
+        p.unroute("**/api/employer/training-records?*")
+        p.route("**/api/employer/training-records?*",record_listing)
+        p.locator("#liveRecordsClear").click()
+        expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
         platform_button=p.locator("#liveRecordsRows .live-evidence-row").filter(has_text="Verified platform completion").get_by_role("button",name="View record for Alex Sample, DOT / 49 CFR, 2026-12-25, Verified platform completion",exact=True)
         platform_button.press("Enter")
         expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
@@ -443,6 +544,8 @@ with sync_playwright() as w:
         assert p.locator("#liveRecordDetailFields dd").count()==0
         assert p.locator("#liveRecordDownload").get_attribute("href") is None
         assert p.locator("#liveRecordsRows li").count()==0
+        assert download_link.get_attribute("href") is None
+        expect(export_button).to_be_disabled()
         p.wait_for_function("document.querySelector('#liveOverviewRequests').textContent === '7'")
         p.locator("#liveOverviewReady").press("Enter")
         p.wait_for_selector("#liveEmployerRows table", state="visible")

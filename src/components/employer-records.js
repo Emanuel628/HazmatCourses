@@ -52,6 +52,44 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
   return '<!doctype html>\n'+doc.documentElement.outerHTML;
  }
  let version=0,detailVersion=0,offset=0,total=0,applied=readFilters(),blobUrl=null,opener=null;
+ let exportVersion=0,exportUrl=null,exportBusy=false,listReady=false;
+ const exportButton=get('liveRecordsExport'),exportLink=get('liveRecordsExportDownload'),exportStatus=get('liveRecordsExportStatus'),exportLimit=1000;
+ const filtersApplied=()=>keys.every(key=>readFilters()[key]===applied[key]);
+ function syncExport(){
+  exportButton.disabled=!listReady||!filtersApplied()||total===0||total>exportLimit||exportBusy;
+ }
+ function clearExport(){
+  exportVersion++;exportBusy=false;exportLink.hidden=true;exportLink.removeAttribute('href');
+  if(exportUrl){URL.revokeObjectURL(exportUrl);exportUrl=null;}
+  exportStatus.textContent='';syncExport();
+ }
+ function exportAvailability(){
+  syncExport();
+  if(!listReady)return;
+  if(!filtersApplied())exportStatus.textContent='Apply the changed filters before preparing an export.';
+  else if(total>exportLimit)exportStatus.textContent='More than 1,000 records match. Narrow the filters before exporting.';
+ }
+ async function prepareExport(){
+  if(exportButton.disabled||!visible()||!filtersApplied())return;
+  clearExport();const current=exportVersion;exportBusy=true;syncExport();exportStatus.textContent='Preparing training evidence CSV…';
+  const stillCurrent=()=>visible()&&current===exportVersion&&filtersApplied();
+  try{
+   const result=await request('training-records/export?'+new URLSearchParams(applied));
+   if(!stillCurrent())return;
+   if(!result||!Number.isSafeInteger(result.count)||result.count<0||result.count>exportLimit||!instant(result.retrievedAt)||typeof result.csv!=='string'||!result.csv.startsWith('\ufeff"Employee first name",')||!result.csv.endsWith('\r\n')||new Blob([result.csv]).size>8*1024*1024)throw Error('Invalid export');
+   if(result.count===0){exportStatus.textContent='No records currently match. Apply filters to refresh.';return;}
+   exportUrl=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));
+   exportLink.href=exportUrl;exportLink.hidden=false;
+   exportStatus.textContent=new Intl.NumberFormat().format(result.count)+' matching '+(result.count===1?'record':'records')+' ready to download (retrieved '+when(result.retrievedAt)+').';
+  }catch(error){
+   if(!stillCurrent())return;
+   if(error.status===401){unauthorized(error);return;}
+   exportStatus.textContent=error.code==='TRAINING_EXPORT_LIMIT'?'More than the allowed export size matches. Narrow the filters and try again.':'Export unavailable. No CSV was prepared. Try again.';
+  }finally{if(stillCurrent()){exportBusy=false;syncExport();}}
+ }
+ exportButton.onclick=prepareExport;
+ const onFilterEdit=()=>{clearExport();exportAvailability();};
+ form.addEventListener('input',onFilterEdit);form.addEventListener('change',onFilterEdit);
  function clearDetail(restore=false){
   detailVersion++;detailPanel.hidden=true;get('liveRecordDetailFields').replaceChildren();get('liveRecordDetailStatus').textContent='';get('liveRecordNotice').textContent='';
   for(const id of ['liveRecordPrint','liveRecordDownload']){get(id).hidden=true;get(id).removeAttribute('href');}
@@ -59,7 +97,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
   if(restore&&opener?.isConnected)opener.focus();
   opener=null;
  }
- function clearResults(){rows.replaceChildren();get('liveRecordsPagination').hidden=true;get('liveRecordsPrevious').disabled=true;get('liveRecordsNext').disabled=true;total=0;}
+ function clearResults(){listReady=false;clearExport();rows.replaceChildren();get('liveRecordsPagination').hidden=true;get('liveRecordsPrevious').disabled=true;get('liveRecordsNext').disabled=true;total=0;}
  function reset(){version++;clearDetail();clearResults();form.reset();applied=readFilters();offset=0;get('liveRecordsStatus').textContent='';}
  async function showRecord(summary,button){
   clearDetail();opener=button;const current=detailVersion;detailPanel.hidden=false;get('liveRecordDetailHeading').focus();get('liveRecordDetailStatus').textContent='Loading record…';
@@ -105,6 +143,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
    rows.replaceChildren(result.records.length?list:element('p','No matching training records.','live-muted'));
    get('liveRecordsStatus').textContent=total?new Intl.NumberFormat().format(offset+1)+'–'+new Intl.NumberFormat().format(offset+result.records.length)+' of '+new Intl.NumberFormat().format(total)+' records':'No matching records.';
    get('liveRecordsPagination').hidden=total<=limit;get('liveRecordsPrevious').disabled=offset===0;get('liveRecordsNext').disabled=offset+limit>=total;
+   listReady=true;exportAvailability();
   }catch(error){if(!stillCurrent())return;if(error.status===401){unauthorized(error);return;}clearResults();get('liveRecordsStatus').textContent='Training records unavailable. Apply filters to retry.';}
  }
  form.onsubmit=event=>{event.preventDefault();applied=readFilters();offset=0;load();};

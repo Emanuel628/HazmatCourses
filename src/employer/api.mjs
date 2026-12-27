@@ -75,6 +75,11 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.listTrainingRecords(token,{search:params.get('search')||'',course:params.get('course')||'',source:params.get('source')||'',status:params.get('status')??'active',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
    }
+   if(path==='/api/employer/training-records/export'&&req.method==='GET'){
+    const params=url.searchParams,keys=['search','course','source','status'];
+    if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await contacts.exportTrainingRecords(token,{search:params.get('search')??'',course:params.get('course')??'',source:params.get('source')??'',status:params.get('status')??'active'}));
+   }
    if(path==='/api/employer/training-record'&&req.method==='GET'){
     const params=url.searchParams,keys=['source','id'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
@@ -121,6 +126,7 @@ export async function employerApi(pool,origin){
   }catch(error){
    const code=error.code;
    if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
+   if(code==='TRAINING_EXPORT_LIMIT')return send(res,422,{error:code});
    if(code==='TRAINING_RECORD_NOT_FOUND')return send(res,404,{error:code});
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});

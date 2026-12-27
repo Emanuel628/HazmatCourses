@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {contactInput,contactService} from '../src/employer/contacts.mjs';
 import {externalTrainingInput} from '../src/employer/external-training.mjs';
+import {employerApi} from '../src/employer/api.mjs';
 import {isCalendarDate} from '../src/employer/renewal-planning.mjs';
 test('contact allowlist and normalization',()=>{
  assert.deepEqual(contactInput({first:' María ',last:'de la Cruz',email:'TEST@example.com'}),['María','de la Cruz','test@example.com',null,null]);
@@ -348,4 +349,58 @@ test('training record retrieval uses only scoped completed or employer-reviewed 
  await assert.rejects(service.getTrainingRecord(token,{source:'external',id:'invalid'}),{code:'INVALID_FILTER'});
  assert.equal(calls.length,before);
  assert.ok(!calls.some(([q])=>/pg_advisory_xact_lock|INSERT INTO|UPDATE |DELETE FROM/.test(q)));
+});
+
+test('filtered evidence CSV uses one bounded scoped snapshot, excludes private routing data and neutralizes formulas',async()=>{
+ const token='a'.repeat(64),at='2026-12-27T12:00:00Z',calls=[];
+ const platform={first:'=1+1',last:'Doe, "Jr"',source:'platform',course:'ground',completedOn:'2026-12-26',withdrawn:false,details:{revision:'fixture-revision',evidence:'  \t@SUM(1,2)',startedAt:'2026-12-26T01:00:00Z',completedAt:'2026-12-26T02:00:00Z',recordedAt:'2026-12-26T03:00:00Z',correct:8,total:10,access:'revoked'}};
+ const external={first:'Alex',last:'Sample',source:'external',course:'air',completedOn:'2024-02',withdrawn:true,details:{title:'Air training',scope:'Scope',provider:'＋1',providerAddress:'Example address',materials:'Materials reference',evidence:'ref, "quoted"',reviewOn:null,reviewBasis:null,recordedAt:'2026-12-26T01:00:00Z',withdrawnAt:'2026-12-26T03:00:00Z'}};
+ let records=[platform,external],authorized=true;
+ const client={async query(sql,params){calls.push([sql,params]);if(sql.includes('FROM sessions'))return authorized?{rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]}:{rowCount:0,rows:[]};if(sql.startsWith('WITH record_rows'))return {rows:[{records,retrievedAt:at}]};return {rows:[],rowCount:0};},release(){}};
+ const service=contactService({connect:async()=>client});
+ const result=await service.exportTrainingRecords(token,{search:' Alex ',course:'air',source:'external',status:'all'});
+ assert.equal(result.count,2);assert.equal(result.retrievedAt,'2026-12-27T12:00:00.000Z');
+ const [sql,params]=calls.find(([q])=>q.startsWith('WITH record_rows'));
+ assert.deepEqual(params,['tenant','Alex','air','external','all',1001]);
+ assert.match(sql,/t\.completed_at IS NOT NULL/);assert.match(sql,/WHERE t\.employer_id=\$1/);assert.match(sql,/WHERE r\.employer_id=\$1/);
+ assert.match(sql,/ORDER BY sort_date DESC,source,id LIMIT \$6/);assert.match(sql,/external_training_withdrawals/);
+ assert.doesNotMatch(sql,/payment_reference|learner_account_id|employee_contacts|'email',email|'id',id/);
+ assert.ok(result.csv.startsWith('\ufeff"Employee first name","Employee last name",'));
+ assert.ok(result.csv.includes('"\'=1+1","Doe, ""Jr"""'));
+ assert.ok(result.csv.includes('"\'  \t@SUM(1,2)"'));assert.ok(result.csv.includes('"\'＋1"'));
+ assert.ok(result.csv.includes('"ref, ""quoted"""'));assert.ok(result.csv.includes('"2024-02","Month"'));
+ assert.ok(result.csv.includes('"Revoked — evidence retained"'));assert.ok(result.csv.includes('"Withdrawn — entered in error"'));
+ assert.ok(result.csv.includes('correction history only'));assert.ok(result.csv.includes('employer certification and function-specific competency are not established'));
+ assert.ok(result.csv.endsWith('\r\n'));assert.equal(result.csv.split('\r\n').length,4);
+ assert.ok(!calls.some(([q])=>/pg_advisory_xact_lock|INSERT INTO|UPDATE |DELETE FROM/.test(q)));
+ records=[];const empty=await service.exportTrainingRecords(token);assert.equal(empty.count,0);assert.equal(empty.csv.split('\r\n').length,2);
+ records=Array(1000).fill(platform);assert.equal((await service.exportTrainingRecords(token)).count,1000);
+ records=Array(1001).fill(platform);await assert.rejects(service.exportTrainingRecords(token),{code:'TRAINING_EXPORT_LIMIT'});assert.equal(calls.at(-1)[0],'ROLLBACK');
+ const before=calls.length;
+ for(const filter of [{offset:1},{limit:1},{tenant:'other'},{search:'A\nB'},{status:'other'},{source:'certificate'},{course:'other'}])await assert.rejects(service.exportTrainingRecords(token,filter),{code:'INVALID_FILTER'});
+ assert.equal(calls.length,before);authorized=false;await assert.rejects(service.exportTrainingRecords(token),{code:'UNAUTHENTICATED'});
+});
+
+
+test('training evidence export HTTP contract requires authentication, exact filters and no-store',async()=>{
+ const token='a'.repeat(64),cookie='__Host-hazmat_session='+token;let records=[],queries=0,authenticated=true;
+ const client={async query(sql,params){
+  if(sql.includes('FROM sessions'))return {rowCount:1,rows:[{employer_id:'tenant',account_id:'actor'}]};
+  if(sql.startsWith('WITH record_rows')){queries++;assert.deepEqual(params,['tenant','Alex','ground','platform','active',1001]);return {rows:[{records,retrievedAt:'2026-12-27T12:00:00Z'}]};}
+  return {rows:[],rowCount:0};
+ },release(){}};
+ const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:authenticated?1:0,rows:authenticated?[{account_id:'actor'}]:[]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
+ const handle=await employerApi(pool,'https://example.invalid');
+ async function get(query,headers={cookie}){
+  let status,json,responseHeaders;
+  await handle({url:'/api/employer/training-records/export'+query,method:'GET',headers},{writeHead(code,h){status=code;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
+  return {status,json,headers:responseHeaders};
+ }
+ assert.equal((await get('',{})).status,401);
+ for(const q of ['?limit=25','?offset=1','?search=x&search=y','?employer_id=other','?status=','?course=invalid'])assert.equal((await get(q)).status,400);
+ assert.equal(queries,0);
+ const q='?search=Alex&course=ground&source=platform&status=active',ok=await get(q);
+ assert.equal(ok.status,200);assert.equal(ok.json.count,0);assert.equal(ok.headers['Cache-Control'],'no-store');assert.match(ok.headers['Content-Type'],/^application\/json/);
+ records=Array(1001).fill({});const tooLarge=await get(q);assert.deepEqual(tooLarge.json,{error:'TRAINING_EXPORT_LIMIT'});assert.equal(tooLarge.status,422);
+ authenticated=false;assert.equal((await get(q)).status,401);assert.equal(queries,2);
 });

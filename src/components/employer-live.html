@@ -248,6 +248,11 @@
      <label>Record status<select name="status"><option value="active">Exclude withdrawn records</option><option value="all">Include withdrawn records</option><option value="withdrawn">Withdrawn only</option></select></label>
      <div class="ed-line live-matrix-filter-actions"><button class="ed-primary">Apply filters</button><button id="liveRecordsClear" type="button">Clear filters</button></div>
     </form>
+    <div class="live-record-export">
+     <div><button id="liveRecordsExport" type="button" disabled>Prepare filtered CSV</button><a id="liveRecordsExportDownload" class="live-matrix-link" download="training-evidence.csv" hidden>Download CSV</a></div>
+     <p class="live-muted">Exports all matching records, not just this page (up to 1,000). Includes employee names and evidence; omits the recorded email column. Store securely; this is not certification or an inspection-complete record.</p>
+     <p id="liveRecordsExportStatus" role="status"></p>
+    </div>
     <p id="liveRecordsStatus" role="status"></p>
     <div id="liveRecordsRows"></div>
     <div id="liveRecordsPagination" class="ed-line" hidden><button id="liveRecordsPrevious" type="button" disabled>Previous</button><button id="liveRecordsNext" type="button" disabled>Next</button></div>
