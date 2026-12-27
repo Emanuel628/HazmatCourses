@@ -1,5 +1,15 @@
 # Active CDL bank audit
 
+## 2026-12-27 — three-bank audit corrections
+
+The current banks contain 150 Easy, 150 Medium, and 50 Difficult questions. The follow-up review identified 58 groups that repeated the same fact or driver decision. One item from each group was retained and the other 74 slots were rewritten with specific concept tags. The two Medium items about carrier document retention and vessel forwarding were also replaced with driver-facing questions. All IDs and bank sizes were preserved.
+
+- Clarified the conditions or federal references for E077, M119, M146, M147, and D037. The prior D006, D008, D017, D021, D035, D038, and D039 prompts were reviewed individually. D006, D008, D017, D035, D038, and D039 were replaced in the repeat review. D021 now states the weight basis. E219 has more plausible choices.
+- The updated banks cover all eleven blueprint topics at each difficulty. Difficult now includes security, loading and segregation, hazard identification, packaging and bulk, and driver responsibilities. New scenarios also cover emergency reporting, crossing exceptions, radioactive routing, inspections, and shipping papers. Related items that test different conditions remain separate, such as general radioactive route selection versus the preferred-route bypass requirement.
+- Checked the rewritten items against the federal provisions named in their individual records. The governing endorsement scope is [49 CFR 383.121](https://www.ecfr.gov/current/title-49/section-383.121). The [GovInfo Title 49 edition](https://www.govinfo.gov/app/collection/cfr/2025/title49) supplied the underlying section text, with current [eCFR Title 49](https://www.ecfr.gov/current/title-49) checks of the applicable provisions. [California CDL Handbook Section 9](https://www.dmv.ca.gov/portal/file/california-commercial-driver-handbook-pdf/#page=143) supplied driver-facing context. This was an editorial and regulatory source review by Codex. Independent review and state-specific alignment beyond that handbook remain unverified.
+
+Earlier entries below are historical snapshots.
+
 2026-12-22 — Batch 1, first 15 active Easy items: E001, E002, E003, E004, E006, E007, E008, E009, E010, E011, E012, E013, E014, E015, E016. Reviewed actual prompts, options and explanations. E010 corrected to distinguish permitted mass or volume from a requirement to use volume. Sources retrieved: https://www.law.cornell.edu/cfr/text/49/172.202, https://www.law.cornell.edu/cfr/text/49/172.101, https://www.law.cornell.edu/cfr/text/49/177.817, https://www.law.cornell.edu/cfr/text/49/172.602, https://www.law.cornell.edu/cfr/text/49/173.2. Class recognition checked against the class table. E004 placard provision, E015 packing group definition and exact classification definition subsections still need direct checks; state handbook alignment pending. No final approval. Remaining 235 items not yet reviewed in this audit.
 
 ## Batch 2 retrospective status

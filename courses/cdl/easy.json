@@ -822,11 +822,11 @@
     "id": "E077",
     "topic": "D",
     "ref": "397.5(d)(1)",
-    "q": "Which position on board counts as attending a truck?",
-    "correct": "Awake in the driver’s seat",
+    "q": "Which condition qualifies as attendance when the person in charge is on the vehicle?",
+    "correct": "The person is awake and outside the sleeper berth",
     "alternatives": [
-      "Awake in the sleeper berth",
-      "Asleep in the driver’s seat"
+      "The person is awake inside the sleeper berth",
+      "The person is asleep in the driver’s seat"
     ],
     "why": "The person on board must be awake and out of the sleeper berth.",
     "concept": "attendance-definition"
@@ -1852,8 +1852,8 @@
     "q": "Who normally prepares the required written route plan for a vehicle carrying Division 1.1, 1.2 or 1.3 explosives and gives the driver a copy?",
     "correct": "The carrier or its agent",
     "alternatives": [
-      "The driver licensing office",
-      "The destination’s parking attendant"
+      "The shipper, even when it is not acting as the carrier’s agent",
+      "The consignee, once the shipment reaches its first stop"
     ],
     "why": "The carrier must arrange the plan before allowing the covered trip.",
     "concept": "397.67(d)"
