@@ -635,7 +635,12 @@ const liveEmployer=(()=>{
     for(const input of fields.querySelectorAll('input')){if(validation.errors[input.dataset.importField]){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',error.id);}else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');}}
    }
    for(const [k,title] of [['first','First name'],['last','Last name'],['email','Email (optional)'],['department','Department (optional)']]){
-    const l=document.createElement('label'),input=document.createElement('input');l.textContent=title;input.value=row[k];input.maxLength=k==='email'?254:80;input.dataset.importField=k;
+    const l=document.createElement('label'),input=document.createElement('input');l.textContent=title;
+    // Native single-line inputs drop newlines. Present an editable space for
+    // each control character but retain the original invalid value in row
+    // until the employer explicitly corrects it. Bounds are checked on the
+    // whole edited value, not silently truncated by a maxlength attribute.
+    input.value=row[k].replace(/[\u0000-\u001f\u007f]/g,' ');input.dataset.importField=k;
     input.oninput=()=>{row[k]=input.value;check.checked=false;invalidateImportReview();updateEligibility();importValidationSummary();};
     l.append(input);fields.append(l);
    }
@@ -689,7 +694,7 @@ const liveEmployer=(()=>{
    if(!importReview||importCommitButton.disabled){importStatus('Check the selected contacts and complete the required confirmations first.');return;}
    const {reviewId,items,additions,duplicates}=importReview;
    const payload=Object.freeze({reviewId,items:Object.freeze(items.map(item=>Object.freeze({...item}))),options:Object.freeze({allowSameNames:confirmForm.elements.allowSameNames.checked,allowNewDepartments:confirmForm.elements.allowNewDepartments.checked})});
-   importCommit={payload,additions,duplicates,saving:false};freezeImportControls();
+   importCommit={payload,additions,duplicates,saving:false,uncertain:false};freezeImportControls();
   }
   const current=importCommit,epoch=routeEpoch;
   current.saving=true;importCloseButton.disabled=true;importCommitButton.disabled=true;importReceiptStatus('Saving the reviewed contacts…');
@@ -705,9 +710,10 @@ const liveEmployer=(()=>{
    if(epoch!==routeEpoch||!active||importCommit!==current)return;
    if(error.status===401){failure(error);return;}
    if([400,403,409,413].includes(error.status)){
-    invalidateImportReview();importStatus('The import review expired, changed or was rejected. No new contacts were committed by this attempt. Check the directory and review again.');get('liveImportCheck').focus();return;
+    const prior=current.uncertain;
+    invalidateImportReview();importStatus('The import review expired, changed or was rejected. No new contacts were committed by this attempt. '+(prior?'An earlier unconfirmed attempt may have saved contacts. Check Employees before reviewing or importing again.':'Check the directory and review again.'));get('liveImportCheck').focus();return;
    }
-   importReceiptStatus('Import not confirmed. Retry the same reviewed batch; it cannot be saved twice. If you close this review or leave Employees, check the directory before starting another import.');
+   current.uncertain=true;importReceiptStatus('Import not confirmed. Retry the same reviewed batch; it cannot be saved twice. If you close this review or leave Employees, check the directory before starting another import.');
    importCommitButton.textContent='Retry import';importCommitButton.disabled=false;importCloseButton.hidden=false;importCloseButton.disabled=false;
   }finally{if(importCommit===current)current.saving=false;}
  });};

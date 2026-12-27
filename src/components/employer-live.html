@@ -227,7 +227,7 @@
   <details class="ed-box" id="liveImportDetails"><summary>Import contacts</summary>
    <p>Choose an XLSX (one worksheet), CSV or TSV file, or paste a table with headers. Maximum 1 MB, 1,000 employee rows and 100 columns. Data is read on this device; only selected, mapped contact fields are sent when you explicitly check the directory or confirm import.</p>
    <button type="button" id="liveImportTemplate">Download CSV template</button>
-   <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste" maxlength="1000000"></textarea></label><div class="ed-line"><button id="liveImportRead" class="ed-primary">Map columns</button><button id="liveImportClear" type="button">Clear import</button></div></form><p id="liveImportStatus" role="status"></p>
+   <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste"></textarea></label><div class="ed-line"><button id="liveImportRead" class="ed-primary">Map columns</button><button id="liveImportClear" type="button">Clear import</button></div></form><p id="liveImportStatus" role="status"></p>
    <form id="liveImportMap" hidden class="live-import-mapping">
     <h3>Map columns</h3>
     <label>How names are stored<select name="nameMode"><option value="separate">Separate first and last name columns</option><option value="full">One full-name column</option></select></label>
