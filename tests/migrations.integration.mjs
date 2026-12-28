@@ -1231,17 +1231,47 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    {event_type:'company.profile_changed',affected_count:1,actor_id:settingsA.actor},
    {event_type:'contacts.deleted_all',affected_count:2,actor_id:settingsA.actor}]);
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
-  // Phase 7F: exact build metadata and role grants verified on disposable PostgreSQL.
+  // Phase 8D: authenticate as each actual restricted login. SET ROLE on
+  // an administrator's session is not acceptable production evidence.
   const preflightPool={connect:async()=>({query:client.query.bind(client),release(){}})};
+  await client.query('SET ROLE hazmat_runtime');
+  try{await assert.rejects(verifyReleaseDatabase(preflightPool,'hazmat_runtime',learningRevision,{requireTls:false}),/preflight failed/);}
+  finally{await client.query('RESET ROLE');}
   for(const role of ['hazmat_runtime','hazmat_payments']){
-   await client.query('SET ROLE '+role);
+   const password=randomBytes(32).toString('hex');
+   // Role and password are fixed allowlisted names and generated hex values
+   // in this disposable database only.
+   await client.query("ALTER ROLE "+role+" LOGIN PASSWORD '"+password+"'");
+   const url=new URL(connectionString);url.username=role;url.password=password;
+   const restricted=new Client({connectionString:url.href,ssl:false});
+   await restricted.connect();
    try{
-    assert.equal(await verifyReleaseDatabase(preflightPool,role,learningRevision,{requireTls:false}),true);
-    if(role==='hazmat_payments'){
-     await assert.rejects(verifyReleaseDatabase(preflightPool,role,wrongRevision,{requireTls:false}),/preflight failed/);
-     await assert.rejects(client.query("SELECT public.purge_expired_operational_data()"),{code:'42501'});
+    const restrictedPool={connect:async()=>({query:restricted.query.bind(restricted),release(){}})};
+    const verify=()=>verifyReleaseDatabase(restrictedPool,role,learningRevision,{requireTls:false});
+    assert.equal(await verify(),true);
+    await assert.rejects(verifyReleaseDatabase(restrictedPool,role,learningRevision),/preflight failed/); // CI DB has no TLS
+    async function rejectDrift(change,undo){
+     await client.query(change);
+     try{await assert.rejects(verify(),/preflight failed/,change);}
+     finally{await client.query(undo);}
+     assert.equal(await verify(),true);
     }
-   }finally{await client.query('RESET ROLE');}
+    if(role==='hazmat_runtime'){
+     await rejectDrift('GRANT UPDATE ON public.platform_training_records TO hazmat_runtime','REVOKE UPDATE ON public.platform_training_records FROM hazmat_runtime');
+     await rejectDrift('GRANT SELECT ON public.student_final_attempts TO hazmat_runtime','REVOKE SELECT ON public.student_final_attempts FROM hazmat_runtime');
+     await rejectDrift('GRANT TRUNCATE ON public.employee_contacts TO hazmat_runtime','REVOKE TRUNCATE ON public.employee_contacts FROM hazmat_runtime');
+     await rejectDrift('ALTER TABLE public.forklift_training_scopes NO FORCE ROW LEVEL SECURITY','ALTER TABLE public.forklift_training_scopes FORCE ROW LEVEL SECURITY');
+     await rejectDrift('CREATE POLICY accidental_allow_all ON public.forklift_training_scopes USING (true)','DROP POLICY accidental_allow_all ON public.forklift_training_scopes');
+     await rejectDrift('ALTER POLICY contact_tenant ON public.employee_contacts USING (true)',"ALTER POLICY contact_tenant ON public.employee_contacts USING (employer_id=nullif(current_setting('app.employer_id',true),'')::uuid)");
+     await rejectDrift('GRANT EXECUTE ON FUNCTION public.student_certificate_snapshot(uuid,uuid) TO hazmat_runtime','REVOKE EXECUTE ON FUNCTION public.student_certificate_snapshot(uuid,uuid) FROM hazmat_runtime');
+     await rejectDrift('GRANT EXECUTE ON FUNCTION public.lookup_checkout_attempt(uuid) TO PUBLIC','REVOKE EXECUTE ON FUNCTION public.lookup_checkout_attempt(uuid) FROM PUBLIC');
+    }else{
+     await assert.rejects(verifyReleaseDatabase(restrictedPool,role,wrongRevision,{requireTls:false}),/preflight failed/);
+     await assert.rejects(restricted.query("SELECT public.purge_expired_operational_data()"),{code:'42501'});
+     await rejectDrift('GRANT DELETE ON public.payment_orders TO hazmat_payments','REVOKE DELETE ON public.payment_orders FROM hazmat_payments');
+     await rejectDrift('GRANT SELECT ON public.account_email_outbox TO hazmat_payments','REVOKE SELECT ON public.account_email_outbox FROM hazmat_payments');
+    }
+   }finally{await restricted.end();}
   }
   const expiredEmployer=randomBytes(32),activeEmployer=randomBytes(32),expiredStudent=randomBytes(32),activeStudent=randomBytes(32),expiredAction=randomBytes(32),activeAction=randomBytes(32);
   await client.query("INSERT INTO sessions(token_hash,account_id,created_at,last_seen_at,expires_at) VALUES($1,$3,now()-interval '20 minutes',now()-interval '16 minutes',now()+interval '1 hour'),($2,$3,now(),now(),now()+interval '1 hour')",[expiredEmployer,activeEmployer,settingsA.actor]);
