@@ -12,9 +12,13 @@ import { accountEmailDeliveryConfigured } from './src/auth/account-email-config.
 import {studentAccountPage} from './src/student/account-page.mjs';
 import {studentApi,studentAccess,readStudentCookie} from './src/student/api.mjs';
 import {studentLearning,validAssignment} from './src/student/learning.mjs';
+import {stripeConfig,stripeClient} from './src/employer/stripe-client.mjs';
+import {paymentService} from './src/employer/payment-service.mjs';
+const paymentConfig=stripeConfig();
 const studentEnabled=process.env.STUDENT_BACKEND_ENABLED==='true';
 if(studentEnabled&&process.env.EMPLOYER_BACKEND_ENABLED!=='true')throw Error('Student backend requires configured employer database infrastructure');
-const liveStudentLinks=html=>studentEnabled?html.replaceAll('href="#student-login"','href="/student-account"').replaceAll('href="#student-register"','href="/student-account?view=register"').replaceAll('href="/#student-login"','href="/student-account"').replaceAll('href="/#student-register"','href="/student-account?view=register"').replace(/const curriculum=(.+);/g,(line,json)=>{const curriculum=JSON.parse(json);delete curriculum.finalExam;return 'const curriculum='+JSON.stringify(curriculum)+';';}).replace('<head>','<head><script>window.__HAZMAT_STUDENT_LIVE__=true;</script>'):html;
+if(paymentConfig&&(!studentEnabled||!accountEmailDeliveryConfigured()))throw Error('Payments require student access and transactional email delivery');
+const liveStudentLinks=html=>studentEnabled?html.replaceAll('href="#student-login"','href="/student-account"').replaceAll('href="#student-register"','href="/student-account?view=register"').replaceAll('href="/#student-login"','href="/student-account"').replaceAll('href="/#student-register"','href="/student-account?view=register"').replace(/const curriculum=(.+);/g,(line,json)=>{const curriculum=JSON.parse(json);delete curriculum.finalExam;return 'const curriculum='+JSON.stringify(curriculum)+';';}).replace('<head>','<head><script>window.__HAZMAT_STUDENT_LIVE__=true;'+(paymentConfig?'window.__HAZMAT_PAYMENTS_LIVE__=true;':'')+'</script>'):html;
 const load = (file, type, compress = false) => {
   const body = readFileSync(new URL(file, import.meta.url));
   const variants = { identity: body };
@@ -81,7 +85,7 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-let employerPool, employerHandler, studentHandler, learnerAccess, learnerLearning, emailTimer, noticeTimer, authCleanupTimer;
+let employerPool, paymentPool, payments, employerHandler, studentHandler, learnerAccess, learnerLearning, emailTimer, invitationTimer, noticeTimer, authCleanupTimer;
 if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
   if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
@@ -89,7 +93,7 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   const {createRuntimePool}=await import('./db/runtime-pool.mjs');
   const {employerApi}=await import('./src/employer/api.mjs');
   employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
-  try{employerHandler=await employerApi(employerPool,origin);
+  try{
     if(studentEnabled){learnerLearning=studentLearning(employerPool,{revision,routes:curriculum.groups.flatMap(g=>g.pages)});studentHandler=await studentApi(employerPool,origin,process.env,learnerLearning);learnerAccess=studentAccess(employerPool);}
     authCleanupTimer=setInterval(()=>employerPool.query('SELECT public.purge_auth_attempt_windows()').catch(()=>console.error('Authentication budget cleanup failed')),300000);authCleanupTimer.unref();
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
@@ -99,6 +103,11 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
         const response=await fetch('https://api.resend.com/emails',{method:'POST',signal,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from,to:[message.to],subject:message.subject,text:message.text})});
         if(!response.ok)throw Error('Email delivery failed');
       };
+      if(paymentConfig){
+        paymentPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.PAYMENTS_DATABASE_URL},'hazmat_payments');
+        payments=paymentService({pool:paymentPool,stripe:stripeClient(paymentConfig),config:paymentConfig,origin,revision,sendEmail});
+        invitationTimer=setInterval(()=>payments.deliverOnce().catch(()=>console.error('Training invitation worker failed')),5000);invitationTimer.unref();
+      }
       const worker=accountEmailWorker({pool:employerPool,key:Buffer.from(key,'hex'),origin,send:sendEmail});
       emailTimer=setInterval(()=>worker.runOnce().catch(()=>console.error('Account email worker failed')),5000);emailTimer.unref();
       // Both deployment availability and explicit tenant authorization are required.
@@ -110,8 +119,9 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
         noticeTimer=setInterval(run,60000);noticeTimer.unref();
       }
     }
+    employerHandler=await employerApi(employerPool,origin,payments);
   }
-  catch(error){await employerPool.end();throw error;}
+  catch(error){clearInterval(invitationTimer);await Promise.allSettled([employerPool.end(),paymentPool?.end()]);throw error;}
 }
 const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0];
@@ -119,6 +129,10 @@ const server=createServer(async(req,res)=>{
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(path==='/api/payments/stripe-webhook'){
+    if(!payments)return res.writeHead(503,{'Cache-Control':'no-store'}).end();
+    return payments.webhook(req,res);
+  }
   if(path==='/api/student'||path.startsWith('/api/student/')){
     if(!studentHandler)return res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'SERVICE_UNAVAILABLE'}));
     return studentHandler(req,res);
@@ -177,12 +191,12 @@ if(employerPool){
   const stop=()=>{
     if(stopping)return;
     stopping=true;
-    clearInterval(emailTimer);
+    clearInterval(emailTimer);clearInterval(invitationTimer);
     clearInterval(noticeTimer);
     clearInterval(authCleanupTimer);
     const timeout=setTimeout(()=>process.exit(1),30000);
     timeout.unref();
-    server.close(async()=>{try{await employerPool.end();clearTimeout(timeout);}catch{process.exitCode=1;}});
+    server.close(async()=>{try{await Promise.all([employerPool.end(),paymentPool?.end()]);clearTimeout(timeout);}catch{process.exitCode=1;}});
   };
   process.once('SIGTERM',stop);
   process.once('SIGINT',stop);
