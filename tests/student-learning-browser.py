@@ -1,0 +1,68 @@
+"""Standalone live-student UI smoke with deterministic synthetic API responses.
+Database authorization/grading is separately tested on disposable PostgreSQL.
+"""
+from pathlib import Path
+from subprocess import check_output
+from playwright.sync_api import sync_playwright
+
+html=check_output(["node","--input-type=module","-e","import {studentAccountPage} from './src/student/account-page.mjs'; process.stdout.write(studentAccountPage)"],text=True)
+assignment="00000000-0000-4000-8000-000000000001"
+cert={"reference":"fixture-reference","employeeName":"Synthetic Student","title":"Synthetic course","provider":"Synthetic provider","providerAddress":"Fixture address","materials":"Fixture materials","revision":"fixture","assessmentRevision":"fixture","evidence":"fixture","completedAt":"2026-01-01T00:00:00Z","correct":4,"total":5,"issuedAt":"2026-01-01T00:00:00Z","withdrawnAt":None}
+questions=[{"id":i,"prompt":f"Fixture question {i+1}","choices":["A","B"]} for i in range(5)]
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for viewport in [{"width":390,"height":844},{"width":1440,"height":900}]:
+        page=browser.new_page(viewport=viewport)
+        errors=[]
+        page.on("pageerror",lambda error: errors.append(str(error)))
+        attempts=[]
+        def route_handler(route):
+            url=route.request.url
+            if "/api/student/" not in url:
+                route.fulfill(status=200,content_type="text/html",body=html)
+                return
+            action=url.split("/")[-1]
+            if action=="learning":
+                route.fulfill(status=200,json={"assignments":[{"assignment":assignment,"course":"ground","company":"Fixture employer","active":True,"visited":2,"lastRoute":"ground-2","certificates":[]}]})
+            elif action=="final-state":
+                assert route.request.post_data_json=={"assignment":assignment}
+                route.fulfill(status=200,json={"state":"ready","attempts":0,"correct":0,"total":5,"questions":questions,"review":[],"certificates":[]})
+            elif action=="final-submit":
+                data=route.request.post_data_json
+                assert set(data)=={"assignment","requestId","answers"}
+                assert data["assignment"]==assignment
+                attempts.append(data)
+                if len(attempts)==1:
+                    assert data["answers"]=={"0":0,"1":0,"2":0,"3":1,"4":1}
+                    review=[dict(q,selected=data["answers"][str(q["id"])],correct=0,explanation="Fixture explanation") for q in questions]
+                    route.fulfill(status=200,json={"state":"retry","attempts":1,"correct":3,"total":5,"questions":questions[3:],"review":review,"certificates":[]})
+                else:
+                    assert data["answers"]=={"3":0,"4":1}
+                    assert data["requestId"]!=attempts[0]["requestId"]
+                    route.fulfill(status=200,json={"state":"passed","attempts":2,"correct":4,"total":5,"questions":[],"review":[],"certificates":[cert]})
+            else:
+                route.fulfill(status=404,json={"error":"NOT_FOUND"})
+        page.route("https://student.test/**",route_handler)
+        page.goto("https://student.test/student-account")
+        page.get_by_role("link",name="Resume course").wait_for()
+        assert page.get_by_role("link",name="Resume course").get_attribute("href")=="/courses/ground?assignment="+assignment+"#ground-2"
+        page.get_by_role("button",name="Final assessment",exact=True).click()
+        page.get_by_role("button",name="Submit final assessment").wait_for()
+        for i in range(5):
+            page.locator(f'input[name=q{i}][value="{0 if i<3 else 1}"]').check()
+        page.get_by_role("button",name="Submit final assessment").click()
+        page.get_by_role("button",name="Submit missed questions").wait_for()
+        assert page.locator(".exam-options fieldset").count()==2
+        page.locator('input[name=q3][value="0"]').check()
+        page.locator('input[name=q4][value="1"]').check()
+        page.get_by_role("button",name="Submit missed questions").click()
+        page.get_by_role("button",name="View course completion certificate").click()
+        page.get_by_role("heading",name="Course completion certificate").wait_for()
+        assert page.get_by_text("Synthetic Student",exact=True).is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("button",name="Back to My learning").click()
+        assert page.get_by_role("heading",name="My learning").is_visible()
+        assert not errors,errors
+        page.close()
+    browser.close()
+print("Student learning browser smoke passed (mobile and desktop, synthetic API).")

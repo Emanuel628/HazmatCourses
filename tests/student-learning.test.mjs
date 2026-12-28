@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,randomBytes,createHash} from 'node:crypto';
+import {studentLearning,validFinalAnswers} from '../src/student/learning.mjs';
+import {prepareGroundRelease} from '../src/student/release.mjs';
+import {studentAccountPage} from '../src/student/account-page.mjs';
+import {studentApi} from '../src/student/api.mjs';
+const revision='1234567890abcdef',id=randomUUID(),token=randomBytes(32).toString('hex');
+test('learning service binds all requests to build revision, valid lesson route, token digest and assignment',async()=>{
+ const calls=[];
+ const api=studentLearning({async query(sql,args){calls.push({sql,args});return {rows:[{ok:true,result:{state:'ready'}}]};}},{revision,routes:['ground','ground-2']});
+ assert.equal(await api.visit(token,id,'fabricated'),false);
+ assert.equal(await api.visit(token,'invalid','ground'),false);
+ assert.equal(calls.length,0);
+ assert.equal(await api.visit(token,id,'ground'),true);
+ assert.deepEqual(calls[0].args,[createHash('sha256').update(token).digest(),id,revision,'ground',true]);
+ assert.equal(await api.visit(token,id,'ground',{record:false}),true);
+ assert.equal(calls.at(-1).args[4],false);
+ assert.equal(await api.state(null,id),null);
+ assert.deepEqual(await api.submit(token,id,randomUUID(),{'0':0,score:100}),{error:'INVALID_ANSWERS'});
+ assert.deepEqual(await api.submit(token,id,randomUUID(),{'0':0}),{state:'ready'});
+ assert.equal(calls.at(-1).args[2],revision);
+ assert.equal(calls.at(-1).args[4],'{"0":0}');
+ assert.equal(validFinalAnswers({'0':-1}),false);
+ assert.equal(validFinalAnswers({'01':1}),false);
+});
+test('release compiler refuses incomplete courses and requires exact approved final exam metadata',()=>{
+ assert.throws(()=>prepareGroundRelease({modules:[{id:1}],groups:[]},revision,{}),/Complete approved/);
+ const modules=Array.from({length:16},(_,i)=>({id:i+1}));
+ const groups=modules.map(m=>({completion:'complete-'+m.id,required:['lesson-'+m.id]}));
+ const headings=Object.fromEntries(groups.flatMap(g=>[[g.completion,'recap'],[g.required[0],'lesson']]));
+ const curriculum={modules,groups,headings,finalExam:{modules:groups.map(g=>[g.completion]),questions:[{prompt:'Synthetic fixture',explanation:'Fixture explanation',module:0,choices:['A','B'],correct:'A'}]}};
+ assert.throws(()=>prepareGroundRelease(curriculum,revision,{}),/Real approved provider/);
+ const approval={title:'Synthetic course',provider:'Synthetic provider',providerAddress:'Synthetic address',materials:'Synthetic materials',approvalReference:'Fixture release'};
+ const release=prepareGroundRelease(curriculum,revision,approval);
+ assert.equal(release.routes.length,32);assert.equal(release.questions[0].correct,0);assert.match(release.assessmentRevision,/^[a-f0-9]{64}$/);
+ curriculum.finalExam.modules.pop();assert.throws(()=>prepareGroundRelease(curriculum,revision,approval),/Approved final/);
+});
+test('student final and certificate UI script parses and never uses browser-local grades',()=>{
+ const script=studentAccountPage.match(/<script>([\s\S]*?)<\/script>/)[1];
+ assert.doesNotThrow(()=>new Function(script));
+ assert.match(script,/request\('final-submit',submission\)/);
+ assert.match(studentAccountPage,/not employer certification/);
+ assert.doesNotMatch(script,/localStorage|sessionStorage/);
+});
+test('student grading API rejects caller-selected score/revision and missing session',async()=>{
+ let submits=0;
+ const pool={async query(sql){if(sql.includes('claim_auth_attempt'))return {rows:[{retry_after:0}]};return {rows:[]};}};
+ const handler=await studentApi(pool,'https://example.com',{AUTH_RATE_LIMIT_KEY:'a'.repeat(64)},{async submit(){submits++;return {state:'passed'};}});
+ const request=(input,cookie)=>new Promise((resolve,reject)=>{
+  const req={url:'/api/student/final-submit',method:'POST',socket:{remoteAddress:'192.0.2.1'},headers:{origin:'https://example.com','content-type':'application/json',cookie},async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}};
+  let status;const res={setHeader(){},writeHead(s){status=s;return this;},end(raw){resolve({status,body:JSON.parse(raw)});}};
+  handler(req,res).catch(reject);
+ });
+ const payload={assignment:id,requestId:randomUUID(),answers:{'0':0}};
+ assert.equal((await request(payload)).status,401);
+ const cookie='__Host-hazmat_student='+token;
+ assert.equal((await request({...payload,score:100},cookie)).status,400);
+ assert.equal((await request({...payload,revision},cookie)).status,400);
+ assert.equal(submits,0);
+ assert.equal((await request(payload,cookie)).status,200);
+ assert.equal(submits,1);
+});

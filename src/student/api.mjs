@@ -6,6 +6,7 @@ import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
 import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimiter} from '../auth/shared-attempt-limiter.mjs';
 import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
+import {validAssignment,validFinalAnswers} from './learning.mjs';
 
 export const STUDENT_COOKIE='__Host-hazmat_student';
 const valid=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token);
@@ -46,7 +47,7 @@ async function body(req){
  return input;
 }
 const exact=(input,keys)=>Object.keys(input).length===keys.length&&keys.every(key=>Object.hasOwn(input,key));
-export async function studentApi(pool,origin,env=process.env){
+export async function studentApi(pool,origin,env=process.env,learning=null){
  const accounts=await accountService(pool),access=studentAccess(pool);
  const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(env.ACCOUNT_EMAIL_KEY,'hex')):null;
  const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
@@ -60,6 +61,11 @@ export async function studentApi(pool,origin,env=process.env){
   try{
    const url=new URL(req.url,origin),path=url.pathname.slice('/api/student/'.length),token=readStudentCookie(req.headers.cookie);
    if(url.search||req.headers['sec-fetch-site']==='cross-site')return send(res,403,{error:'FORBIDDEN'});
+   if(req.method==='GET'&&path==='learning'){
+    if(!learning)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const assignments=await learning.overview(token);
+    return assignments===null?send(res,401,{error:'UNAUTHENTICATED'}):send(res,200,{assignments});
+   }
    if(req.method==='GET'&&path==='courses'){
     const courses=await access.courses(token,{touch:true});
     return courses===null?send(res,401,{error:'UNAUTHENTICATED'}):send(res,200,{authenticated:true,courses});
@@ -109,6 +115,18 @@ export async function studentApi(pool,origin,env=process.env){
     if(!exact(input,[]))return send(res,400,{error:'INVALID_REQUEST'});
     await access.revoke(token);res.setHeader('Set-Cookie',studentCookie(''));
     return send(res,200,{authenticated:false});
+   }
+   if(path==='final-state'||path==='final-submit'){
+    if(!learning)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(!valid(token))return send(res,401,{error:'UNAUTHENTICATED'});
+    if(path==='final-state'){
+     if(!exact(input,['assignment'])||!validAssignment(input.assignment))return send(res,400,{error:'INVALID_REQUEST'});
+     const state=await learning.state(token,input.assignment);
+     return state===null?send(res,403,{error:'UNAVAILABLE'}):send(res,200,state);
+    }
+    if(!exact(input,['assignment','requestId','answers'])||!validAssignment(input.assignment)||!validAssignment(input.requestId)||!validFinalAnswers(input.answers))return send(res,400,{error:'INVALID_REQUEST'});
+    const result=await learning.submit(token,input.assignment,input.requestId,input.answers);
+    return result.error?send(res,result.error==='UNAVAILABLE'?403:result.error==='INVALID_ANSWERS'?400:409,result):send(res,200,result);
    }
    if(path==='claim'){
     if(!valid(token)||await access.courses(token)===null)return send(res,401,{error:'UNAUTHENTICATED'});

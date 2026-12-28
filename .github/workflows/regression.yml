@@ -33,3 +33,4 @@ jobs:
           python tests/browser.py
           python tests/workspace.py
           python tests/notices.py
+          python tests/student-learning-browser.py

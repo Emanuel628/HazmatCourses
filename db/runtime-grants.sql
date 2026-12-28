@@ -62,6 +62,9 @@ REVOKE UPDATE ON course_access_tokens FROM hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.register_student(text,text,text,text),public.redeem_role_account_action(bytea,text,text,text),
  public.issue_student_session(uuid,text,bytea),public.revoke_student_session(bytea),
  public.claim_student_entitlement(bytea,bytea),public.student_course_access(bytea,boolean) TO hazmat_runtime;
+REVOKE ALL ON approved_learning_releases,student_lesson_visits,student_final_attempts FROM hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.record_student_lesson(bytea,uuid,text,text,boolean),public.student_learning_overview(bytea,text),
+ public.student_final_state(bytea,uuid,text),public.submit_student_final(bytea,uuid,text,uuid,jsonb) TO hazmat_runtime;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;
