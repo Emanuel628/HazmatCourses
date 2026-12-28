@@ -24,23 +24,39 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
  // Mirrors the server.mjs condition for starting the renewal notice worker.
  const noticesConfigured=renewalDeliveryConfigured(env);
  const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
+ // Report configuration and database failures without exposing credentials or identifiers.
+ const loggedAuthFailures=new Set();
+ function authDiagnostic(reason,code=''){
+  const safeCode=typeof code==='string'&&/^[0-9A-Z]{5}$/.test(code)?code:'';
+  const key=reason+':'+safeCode;
+  if(loggedAuthFailures.has(key))return;
+  loggedAuthFailures.add(key);
+  console.error('[employer-auth] '+reason+(safeCode?' (SQLSTATE '+safeCode+')':''));
+ }
+ if(!shared)authDiagnostic('Missing or invalid AUTH_RATE_LIMIT_KEY (requires 64 hexadecimal characters)');
  const localNetwork=attemptLimiter({limit:180,windowMs:60000}),workspace=attemptLimiter({limit:120,windowMs:60000});
  const authPaths=new Set(['/api/employer/register','/api/employer/resend-verification','/api/employer/verify-email','/api/employer/login','/api/employer/request-password-reset','/api/employer/reset-password']);
  const rateError=retryAfter=>Object.assign(Error('Rate limit'),{code:'RATE_LIMIT',retryAfter});
  const protectionError=()=>Object.assign(Error('Authentication protection unavailable'),{code:'AUTH_PROTECTION_UNAVAILABLE'});
  async function claim(bucket,identity){
   if(!shared||!identity)throw protectionError();
-  const result=await shared.claim(bucket,identity);
+  let result;
+  try{result=await shared.claim(bucket,identity);}catch(error){
+   authDiagnostic('Shared authentication limiter failed; check migration 021 and runtime grants',error.code);
+   throw protectionError();
+  }
   if(!result.allowed)throw rateError(result.retryAfter);
  }
  return async(req,res)=>{
+  let signIn=false;
   try{
    const url=new URL(req.url,origin),path=url.pathname,token=readSessionCookie(req.headers.cookie);
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
    if(req.method==='POST'&&authPaths.has(path)){
     if(!queue&&['/api/employer/register','/api/employer/resend-verification','/api/employer/request-password-reset'].includes(path))return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const network=requestNetwork(req,proxies);
-    if(!network||!shared)throw protectionError();
+    if(!network){authDiagnostic('Unable to determine request network; check EMPLOYER_TRUSTED_PROXY_IPS configuration');throw protectionError();}
+    if(!shared)throw protectionError();
     const local=localNetwork.consume(network);if(!local.allowed)throw rateError(local.retryAfter);
     await claim('network',network);
    }
@@ -84,6 +100,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     return send(res,200,{reset:true});
    }
    if(path==='/api/employer/login'&&req.method==='POST'){
+    signIn=true;
     const input=await body(req);
     const email=normalizeEmail(input.email);
     if(email)await claim('login',email);
@@ -226,6 +243,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    if(code==='23505'||['PROFILE_CONFLICT','NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
+   if(signIn)authDiagnostic('Sign-in database or session service failed; check deployed migrations and runtime grants',code);
    return send(res,503,{error:'SERVICE_UNAVAILABLE'});
   }
  };

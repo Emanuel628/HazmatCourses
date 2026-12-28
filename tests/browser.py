@@ -157,6 +157,7 @@ def check_navigation(p):
     p.click('#employers a[href="/#employer-register"]')
     p.wait_for_selector('#employer-register:visible')
     employer.click()
+    assert p.locator('#employer-login [data-employer-resend]').count()==0
     p.click('#employer-login button[type=submit]')
     p.click('#edNav [data-view=assign]')
     p.wait_for_selector('#assignment:visible')
