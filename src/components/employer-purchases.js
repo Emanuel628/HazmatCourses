@@ -80,8 +80,8 @@ const employerPurchaseWorkspace=({get,request,visible,unauthorized})=>{
   finally{if(marker===checkoutGeneration)checkoutRows.setAttribute('aria-busy','false');}
  }
  checkoutRefresh.onclick=()=>loadCheckout(0);
- checkoutPrevious.onclick=()=>loadCheckout(Math.max(0,checkoutOffset-checkoutLimit));
- checkoutNext.onclick=()=>loadCheckout(checkoutOffset+checkoutLimit);
+ checkoutPrevious.onclick=()=>{loadCheckout(Math.max(0,checkoutOffset-checkoutLimit));checkoutStatus.focus();};
+ checkoutNext.onclick=()=>{loadCheckout(checkoutOffset+checkoutLimit);checkoutStatus.focus();};
  const filterNames=['search','course','status'],read=()=>Object.fromEntries(filterNames.map(k=>[k,form.elements[k].value.trim()])),limit=25;
  let generation=0,detailGeneration=0,offset=0,total=0,applied=read(),url=null,opener=null;
  const filtersMatch=()=>filterNames.every(k=>read()[k]===applied[k]);
@@ -173,6 +173,6 @@ const employerPurchaseWorkspace=({get,request,visible,unauthorized})=>{
  const changed=()=>{clearResults();status.textContent='Apply filters to retrieve matching orders.';};
  form.addEventListener('input',changed);form.addEventListener('change',changed);
  get('livePurchaseClear').onclick=()=>{form.reset();applied=read();load(0);};
- get('livePurchaseClose').onclick=()=>closeDetail(true);previous.onclick=()=>load(Math.max(0,offset-limit));next.onclick=()=>load(offset+limit);
+ get('livePurchaseClose').onclick=()=>closeDetail(true);previous.onclick=()=>{load(Math.max(0,offset-limit));status.focus();};next.onclick=()=>{load(offset+limit);status.focus();};
  return {load:()=>{applied=read();if(checkoutEnabled())loadCheckout(0);return load(0);},reset};
 };

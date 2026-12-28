@@ -81,6 +81,29 @@ with sync_playwright() as w:
         issues=p.evaluate("async()=> (await axe.run('#live-panel-overview')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues, (width, issues)
         capture("employer-overview")
+        # Phase 8B: forklift evidence controls use employee/scope names and keep focus on status.
+        forklift_scope={"id":"00000000-0000-4000-8000-000000009001","operatorName":"Fixture Operator","equipmentScope":"Counterbalanced","workplaceScope":"Warehouse"}
+        p.route("**/api/employer/forklift-scopes?*",lambda request: request.fulfill(json={"records":[forklift_scope],"hasMore":False}))
+        def forklift_history(route):
+            params=parse_qs(urlsplit(route.request.url).query)
+            assert params["id"]==[forklift_scope["id"]]
+            start=int(params["offset"][0])
+            route.fulfill(json={"records":[{"occurredOn":"2026-12-25","kind":"practical_evaluation"}],"hasMore":start==0})
+        p.route("**/api/employer/forklift-history?*",forklift_history)
+        p.locator("#liveForkliftLoad").press("Enter")
+        history_button=p.get_by_role("button",name="View evidence history for Fixture Operator — Counterbalanced — Warehouse")
+        history_button.press("Enter")
+        expect(p.locator("#liveForkliftHistoryStatus")).to_have_text("Evidence history retrieved: 1 event on this page.")
+        expect(p.locator("#liveForkliftHistoryStatus")).to_be_focused()
+        p.locator("#liveForkliftHistory").get_by_role("button",name="Next").press("Enter")
+        expect(p.locator("#liveForkliftHistory").get_by_role("button",name="Next")).to_be_disabled()
+        expect(p.locator("#liveForkliftHistoryStatus")).to_be_focused()
+        p.unroute("**/api/employer/forklift-scopes?*")
+        p.route("**/api/employer/forklift-scopes?*",lambda request: request.fulfill(json={"records":[],"hasMore":False}))
+        p.locator("#liveForkliftLoad").press("Enter")
+        expect(p.locator("#liveForkliftStatus")).to_have_text("No forklift scopes recorded.")
+        p.unroute("**/api/employer/forklift-history?*")
+        p.unroute("**/api/employer/forklift-scopes?*")
         # The overview never presents unavailable data as zero or retains old numbers after a failed refresh.
         p.unroute("**/api/employer/overview")
         p.route("**/api/employer/overview", lambda request: request.fulfill(status=503, json={"error":"SERVICE_UNAVAILABLE"}))
@@ -213,6 +236,7 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '26–27 of 27 entries'")
         assert matrix_calls[-1]["offset"] == "25"
         assert p.locator("#liveTrainingNext").is_disabled()
+        expect(p.locator("#liveTrainingStatus")).to_be_focused()
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=search]").fill("No matching employee")
@@ -552,6 +576,7 @@ with sync_playwright() as w:
         certificate_panel=p.locator("#liveRecordCertificates")
         p.locator("#liveCertificatesLoad").press("Enter")
         expect(p.locator("#liveCertificatesCurrent")).to_contain_text("No issued certificate for this completion")
+        expect(p.locator("#liveCertificatesStatus")).to_be_focused()
         assert certificate_panel.locator("a[download]").count()==0
         certificate_entries.extend([issued_certificate,old_certificate])
         p.locator("#liveCertificatesLoad").click()
@@ -713,7 +738,12 @@ with sync_playwright() as w:
             edits.append(route.request.post_data_json)
             route.fulfill(json={"ok": True})
         p.route("**/api/employer/contacts/update", update_contact)
-        p.get_by_role("button", name="Edit Alex Sample").click()
+        edit_button=p.get_by_role("button", name="Edit Alex Sample",exact=True)
+        edit_button.press("Enter")
+        expect(p.locator("#liveEmployerContact input[name=first]")).to_be_focused()
+        p.locator("#liveEmployerCancel").press("Enter")
+        expect(edit_button).to_be_focused()
+        edit_button.press("Enter")
         assert p.locator("#liveAddContact").get_attribute("aria-expanded") == "true"
         assert p.locator("#liveContactHeading").inner_text() == "Edit employee"
         assert p.locator("#liveContactSave").inner_text() == "Save changes"
@@ -730,6 +760,7 @@ with sync_playwright() as w:
         assert edits[-1]["version"] == "1"
         assert edits[-1]["contact"]["department"] == "Safety"
         p.wait_for_selector("#liveEmployerRows table", state="visible")
+        expect(edit_button).to_be_focused()
         p.locator("#liveEmployerSelectAll").check()
         assert p.locator("#liveEmployerDeleteSelected").is_enabled()
         assert p.locator("#liveEmployerClearSelection").is_visible()
@@ -771,6 +802,38 @@ with sync_playwright() as w:
         p.get_by_role("button", name="Edit Alex Sample").wait_for(state="visible")
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # Phase 8B: same-name contacts must have distinguishable actions and paging must retain focus.
+        fixture_contact={"id":"00000000-0000-4000-8000-000000000001","version":"1","first_name":"Alex","last_name":"Sample","email":"alex@example.invalid","department":"Warehouse","location":"Training site"}
+        directory_fixture=[fixture_contact,{**fixture_contact,"id":"00000000-0000-4000-8000-000000008001","email":"other-alex@example.invalid"}]
+        directory_fixture.extend([{**fixture_contact,"id":f"00000000-0000-4000-8000-{8100+i:012d}","first_name":"Page","last_name":f"Fixture {i}"} for i in range(49)])
+        def a11y_directory(route):
+            params=parse_qs(urlsplit(route.request.url).query)
+            start=int(params.get("offset",["0"])[0])
+            limit=int(params.get("limit",["50"])[0])
+            route.fulfill(json={"contacts":directory_fixture[start:start+limit],"total":len(directory_fixture)})
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",a11y_directory)
+        p.locator("#liveEmployerClearFilters").press("Enter")
+        expect(p.locator("#liveEmployerCount")).to_have_text("51 contacts")
+        for role,action in (("checkbox","Select"),("button","Edit"),("button","Delete"),("button","External records for")):
+            for mail in ("alex@example.invalid","other-alex@example.invalid"):
+                name=f"{action} Alex Sample ({mail} — Warehouse — Training site; contact "
+                matches=p.get_by_role(role,name=name)
+                expect(matches).to_have_count(1)
+        p.locator("#liveEmployerNext").press("Enter")
+        expect(p.locator("#liveEmployerRows tbody tr")).to_have_count(1)
+        expect(p.locator("#liveEmployerRows")).to_be_focused()
+        expect(p.locator("#liveEmployerNext")).to_be_disabled()
+        p.locator("#liveEmployerPrevious").press("Enter")
+        expect(p.locator("#liveEmployerRows tbody tr")).to_have_count(50)
+        expect(p.locator("#liveEmployerRows")).to_be_focused()
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",filtered_contacts)
+        p.locator("#liveEmployerClearFilters").press("Enter")
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#live-panel-people')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
         # Phase 4A: local parsing, file integrity and draft lifecycle (fictional data only).
         import_posts = []
         def unexpected_import(route):
@@ -788,6 +851,7 @@ with sync_playwright() as w:
         read_button.click()
         expect(import_status).to_contain_text("1 employee rows read locally.")
         assert mapping.is_visible()
+        expect(p.locator("#liveImportMapHeading")).to_be_focused()
         assert mapping.locator("[name=first]").input_value() == "0"
         assert mapping.locator("[name=last]").input_value() == "1"
         assert not paste_input.input_value()
@@ -840,6 +904,7 @@ with sync_playwright() as w:
         mapping.get_by_role("button",name="Preview mapped contacts").click()
         control_row=preview.locator("fieldset")
         expect(control_row).to_be_visible()
+        expect(p.locator("#liveImportConfirmHeading")).to_be_focused()
         assert control_row.locator("[aria-invalid=true]").count()==4
         assert control_row.locator("[name=include]").is_disabled()
         expect(control_row.locator(".live-import-errors")).to_contain_text("unsupported characters")
@@ -866,6 +931,7 @@ with sync_playwright() as w:
         control_row.locator("[name=include]").check()
         p.locator("#liveImportCheck").click()
         expect(p.locator("#liveImportDirectoryReview")).to_be_visible()
+        expect(p.locator("#liveImportDirectoryHeading")).to_be_focused()
         assert control_posts==[{"items":[{"first":"Anne-Marie","last":"Sample-Name","email":"anne@example.invalid","department":"Safety"}]}]
         p.unroute("**/api/employer/contacts/import-preview")
         assert not import_posts
@@ -1544,6 +1610,7 @@ with sync_playwright() as w:
         p.locator("#livePurchaseNext").click()
         expect(p.locator("#livePurchaseStatus")).to_contain_text("26–26 of 26 orders")
         expect(p.locator("#livePurchaseNext")).to_be_disabled()
+        expect(p.locator("#livePurchaseStatus")).to_be_focused()
         assert purchase_requests[-1]["offset"]=="25"
         p.locator("#livePurchasePrevious").click()
         expect(p.locator("#livePurchaseStatus")).to_contain_text("1–25 of 26 orders")
@@ -1620,6 +1687,7 @@ with sync_playwright() as w:
         p.locator("#liveCheckoutNext").click()
         expect(checkout_status).to_have_text("26–26 of 26 requests awaiting payment.")
         expect(p.locator("#liveCheckoutNext")).to_be_disabled()
+        expect(checkout_status).to_be_focused()
         p.locator("#liveCheckoutPrevious").click()
         expect(checkout_status).to_have_text("1–25 of 26 requests awaiting payment.")
         checkout_data[:]=[checkout_ready,checkout_ready]

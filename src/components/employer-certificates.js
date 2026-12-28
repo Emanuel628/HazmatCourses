@@ -88,6 +88,6 @@ const employerCourseCertificates=({get,request,visible,unauthorized,element,when
    status.textContent='Certificate history unavailable or source changed. Close and refresh the record before relying on a certificate.';
   }finally{if(live())loadButton.disabled=false;}
  }
- loadButton.onclick=()=>load(0);prev.onclick=()=>load(Math.max(0,offset-limit));next.onclick=()=>load(offset+limit);
+ loadButton.onclick=()=>{load(0);status.focus();};prev.onclick=()=>{load(Math.max(0,offset-limit));status.focus();};next.onclick=()=>{load(offset+limit);status.focus();};
  return {reset,setRecord};
 };
