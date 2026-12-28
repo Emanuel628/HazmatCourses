@@ -1,6 +1,6 @@
 const liveEmployer=(()=>{
  const get=id=>document.getElementById(id), directory=get('liveEmployerDirectory'), form=get('liveEmployerContact'), search=get('liveEmployerSearch');
- let routeEpoch=0,active=false,poll=null,generation=0,offset=0,editing=null,contactOpener=null,busy=false,selected=new Map(),displayed=[];
+ let routeEpoch=0,active=false,poll=null,generation=0,offset=0,editing=null,contactOpener=null,busy=false,selected=new Map(),displayed=[],choicesRequest=null;
  function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerAssignSelected').disabled=!selected.size;get('liveEmployerAssignSelected').hidden=!selected.size;get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerDeleteSelected').hidden=!selected.size;get('liveEmployerClearSelection').hidden=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
  function resetSelection(){selected.clear();for(const check of get('liveEmployerRows').querySelectorAll('tbody input[type=checkbox]'))check.checked=false;selection();}
  get('liveEmployerClearSelection').onclick=()=>{resetSelection();get('liveEmployerSelectAll')?.focus();};
@@ -17,7 +17,7 @@ const liveEmployer=(()=>{
  const renewalNames={past:'Planning date passed',today:'Planning date today',future:'Future planning date',review:'Employer review needed'};
  const coursePaths={ground:'/courses/ground',air:'/courses/air',sea:'/courses/sea'};
  const accessNames={granted:'Access granted',unissued:'Access not issued',revoked:'Access revoked'};
- function focusView(name){if(name!=='people'){const unresolved=Boolean(importCommit);resetImport();get('liveImportDetails').open=false;if(unresolved)status('Import result was not confirmed before leaving Employees. Check the directory before starting another import.');}if(name==='assign'&&bulkTarget){const targets=bulkTarget;bulkTarget=null;startBulk(targets);}else if(name!=='assign'){resetBulk();resetSelection();clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else overviewVersion++;if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='external'){if(externalTarget){externalContact=externalTarget;externalTarget=null;externalApplied=readExternalFilters();externalOffset=0;}loadExternal();}else resetExternal();if(name==='notices')loadNotices();else resetNotices();if(name==='certs')recordWorkspace.load();else recordWorkspace.reset();if(name==='purchases')purchaseWorkspace.load();else purchaseWorkspace.reset();if(name==='settings'){settingsWorkspace.load();loadDepartments();}else settingsWorkspace.reset();if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){if(name!=='people'){const unresolved=Boolean(importCommit);resetImport();get('liveImportDetails').open=false;if(unresolved)status('Import result was not confirmed before leaving Employees. Check the directory before starting another import.');}if(name==='assign'&&bulkTarget){const targets=bulkTarget;bulkTarget=null;startBulk(targets);}else if(name!=='assign'){resetBulk();resetSelection();clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else{overviewVersion++;resetForklift();}if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='external'){if(externalTarget){externalContact=externalTarget;externalTarget=null;externalApplied=readExternalFilters();externalOffset=0;}loadExternal();}else resetExternal();if(name==='notices')loadNotices();else resetNotices();if(name==='certs')recordWorkspace.load();else recordWorkspace.reset();if(name==='purchases')purchaseWorkspace.load();else purchaseWorkspace.reset();if(name==='settings'){settingsWorkspace.load();loadDepartments();}else{departmentVersion++;settingsWorkspace.reset();}if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
@@ -220,7 +220,7 @@ const liveEmployer=(()=>{
   clearTrainingResults();get('liveTrainingStatus').textContent='Loading training matrix…';
   try{
    if(refreshChoices||!trainingChoicesReady){
-    const choices=await request('contacts/departments');if(!stillCurrent())return;
+    const choices=await directoryChoices();if(!stillCurrent())return;
     for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
      trainingForm.elements[key].replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
      if(trainingApplied[key]&&!values.includes(trainingApplied[key])){trainingApplied[key]='';trainingOffset=0;}
@@ -455,6 +455,7 @@ const liveEmployer=(()=>{
  let forkliftVersion=0,forkliftOffset=0;
  function resetForklift(){forkliftVersion++;forkliftOffset=0;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
  async function loadForklift(offset=0){
+  if(!active||directory.hidden||get('live-panel-overview').hidden)return;
   const version=++forkliftVersion;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
   try{
    const result=await request('forklift-scopes?limit=25&offset='+offset);
@@ -467,10 +468,11 @@ const liveEmployer=(()=>{
    }
    get('liveForkliftStatus').textContent=result.records.length?'Recorded scopes — authorization not verified.':'No forklift scopes recorded.';
    get('liveForkliftPager').hidden=false;get('liveForkliftPrevious').disabled=offset===0;get('liveForkliftNext').disabled=!result.hasMore;
-  }catch(error){if(version===forkliftVersion)get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}
+  }catch(error){if(version===forkliftVersion){if(error.status===401)failure(error);else get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}}
  }
  let forkliftHistoryVersion=0;
  async function loadForkliftHistory(id,offset){
+  if(!active||directory.hidden||get('live-panel-overview').hidden)return;
   const version=forkliftVersion,hv=++forkliftHistoryVersion,root=get('liveForkliftHistory'),historyStatus=get('liveForkliftHistoryStatus');root.replaceChildren();historyStatus.textContent='Loading evidence history…';historyStatus.focus();
   try{
    const result=await request('forklift-history?id='+encodeURIComponent(id)+'&limit=25&offset='+offset);
@@ -479,22 +481,22 @@ const liveEmployer=(()=>{
    for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ');root.append(p);}
    historyStatus.textContent=result.records.length?'Evidence history retrieved: '+result.records.length+(result.records.length===1?' event':' events')+' on this page.':'No evidence events recorded.';
    for(const [label,next,disabled] of [['Previous',offset-25,offset===0],['Next',offset+25,!result.hasMore]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=()=>loadForkliftHistory(id,next);root.append(b);}
-  }catch(error){if(version===forkliftVersion&&hv===forkliftHistoryVersion)historyStatus.textContent='Evidence history unavailable.';}
+  }catch(error){if(version===forkliftVersion&&hv===forkliftHistoryVersion){if(error.status===401)failure(error);else historyStatus.textContent='Evidence history unavailable.';}}
  }
  get('liveForkliftLoad').onclick=()=>loadForklift();
  get('liveForkliftPrevious').onclick=()=>{loadForklift(forkliftOffset-25);get('liveForkliftStatus').focus();};
  get('liveForkliftNext').onclick=()=>{loadForklift(forkliftOffset+25);get('liveForkliftStatus').focus();};
- function hide(){settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ function hide(){settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
-  const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
+  const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{signal:AbortSignal.timeout(30000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
   if(!response.ok){
    const error=await response.json().catch(()=>null);
    if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');
    throw Object.assign(Error('Request failed'),{status:response.status,code:error?.error});
   }
-  const result=await response.json();if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');return result;
+  const result=await response.json();if(epoch!==routeEpoch||!active)throw Error('Inactive workspace');if(data!==undefined)choicesRequest=null;return result;
  }
  function failure(error){
   if(!active)return;
@@ -503,48 +505,92 @@ const liveEmployer=(()=>{
   else if(error.status===429)status('Too many requests. Try again shortly.');
   else status('Employer service unavailable or request rejected. No success has been confirmed.');
  }
+ function directoryChoices(){
+  // Coalesce concurrent reads only; never cache tenant choices across sessions.
+  if(choicesRequest)return choicesRequest;
+  const pending=request('contacts/departments').then(result=>{
+   if(!result||!['departments','locations'].every(key=>Array.isArray(result[key])&&result[key].every(value=>typeof value==='string')))throw Error('Invalid contact choices');
+   return result;
+  }).finally(()=>{if(choicesRequest===pending)choicesRequest=null;});
+  choicesRequest=pending;return pending;
+ }
+ function directoryFeedback(message,retry=false){
+  get('liveDirectoryFeedback').hidden=!message;get('liveDirectoryStatus').textContent=message;get('liveDirectoryRetry').hidden=!retry;
+ }
+ function validDirectoryPage(result,limit){
+  return result&&Number.isSafeInteger(result.total)&&result.total>=0&&Array.isArray(result.contacts)&&result.contacts.length<=limit&&result.contacts.length<=result.total&&
+   result.contacts.every(c=>c&&typeof c.id==='string'&&typeof c.version==='string'&&typeof c.first_name==='string'&&typeof c.last_name==='string'&&['email','department','location'].every(key=>c[key]==null||typeof c[key]==='string'));
+ }
  async function list(){
   if(!active||directory.hidden)return;
-  displayed=[];resetSelection();get('liveEmployerRows').replaceChildren();
+  displayed=[];resetSelection();get('liveEmployerRows').replaceChildren();get('liveEmployerCount').textContent='';
+  get('liveEmployerPrevious').disabled=get('liveEmployerNext').disabled=get('liveEmployerExport').disabled=true;
+  directoryFeedback('Loading employee contacts…');
   const current=++generation;
-  const choices=await request('contacts/departments');
-  if(current!==generation||directory.hidden)return;
-  get('liveEnrollmentDepartments').replaceChildren(...choices.departments.map(value=>new Option(value,value)));
-  for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
-   const select=search.elements[key],previous=select.value;
-   select.replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
-   if(values.includes(previous))select.value=previous;else if(previous)offset=0;
+  try{
+   const choices=await directoryChoices();
+   if(current!==generation||directory.hidden)return;
+   get('liveEnrollmentDepartments').replaceChildren(...choices.departments.map(value=>new Option(value,value)));
+   for(const [key,label,values] of [['department','All departments',choices.departments],['location','All locations',choices.locations]]){
+    const select=search.elements[key],previous=select.value;
+    select.replaceChildren(new Option(label,''),...values.map(value=>new Option(value,value)));
+    if(values.includes(previous))select.value=previous;else if(previous)offset=0;
+   }
+   const params=new URLSearchParams({search:search.elements.search.value,department:search.elements.department.value,location:search.elements.location.value,limit:'50',offset:String(offset)});
+   const filtered=Boolean(params.get('search')||params.get('department')||params.get('location'));
+   // Fetch the independent count and page concurrently, and render only when both succeed.
+   const [result,summary]=await Promise.all([request('contacts?'+params),filtered?request('contacts?limit=1'):Promise.resolve(null)]);
+   if(current!==generation||directory.hidden)return;
+   if(!validDirectoryPage(result,50)||(filtered&&(!summary||!Number.isSafeInteger(summary.total)||summary.total<0)))throw Error('Invalid directory page');
+   if(offset>0&&offset>=result.total){offset=Math.max(0,Math.floor((result.total-1)/50)*50);return list();}
+   displayed=result.contacts;
+   const table=document.createElement('table'),head=table.createTHead().insertRow();
+   for(const name of ['Select','First name','Last name','Email','Department','Location','Actions']){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
+   const body=table.createTBody();
+   for(const c of result.contacts){
+    const row=body.insertRow(),check=document.createElement('input'),name=c.first_name+' '+c.last_name;
+    const sameName=result.contacts.filter(other=>other.first_name===c.first_name&&other.last_name===c.last_name),identity=name+(sameName.length>1?' ('+(c.email||'No email')+(c.department?' — '+c.department:'')+(c.location?' — '+c.location:'')+'; contact '+(sameName.indexOf(c)+1)+' of '+sameName.length+')':'');
+    check.type='checkbox';check.setAttribute('aria-label','Select '+identity);check.onchange=()=>{if(check.checked)selected.set(c.id,c.version);else selected.delete(c.id);selection();};row.insertCell().append(check);
+    for(const field of ['first_name','last_name','email','department','location'])row.insertCell().textContent=c[field]||'—';
+    const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button');
+    edit.textContent='Edit';remove.textContent='Delete';edit.setAttribute('aria-label','Edit '+identity);remove.setAttribute('aria-label','Delete '+identity);edit.dataset.editContact=c.id;edit.type=remove.type='button';
+    edit.onclick=()=>{contactOpener=edit;form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Edit employee';get('liveContactSave').textContent='Save changes';for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
+    remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});const restore=document.activeElement===remove||document.activeElement===document.body;clear();offset=0;await list();status('Contact deleted.');if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();});};
+    const history=overviewElement('button','','External records');history.type='button';history.setAttribute('aria-label','External records for '+identity+(sameName.length===1&&c.email?' ('+c.email+')':''));history.onclick=()=>openExternalHistory(c.id,c.first_name+' '+c.last_name);actions.append(edit,remove,history);
+   }
+   const all=document.createElement('input');all.type='checkbox';all.id='liveEmployerSelectAll';all.setAttribute('aria-label','Select all displayed contacts');all.disabled=!displayed.length;
+   all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};
+   head.cells[0].replaceChildren(all);
+   if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
+   get('liveEmployerRows').replaceChildren(table);
+   get('liveEmployerCount').textContent=result.total+' contacts';overview(filtered?summary.total:result.total);
+   get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;get('liveEmployerExport').disabled=!result.contacts.length;
+   directoryFeedback('');
+  }catch(error){
+   if(current!==generation||!active||directory.hidden)return;
+   directoryFeedback('Employee contacts unavailable. Retry to refresh the directory.',true);throw error;
   }
-  const params=new URLSearchParams({search:search.elements.search.value,department:search.elements.department.value,location:search.elements.location.value,limit:'50',offset:String(offset)});
-  const result=await request('contacts?'+params);
-  if(current===generation&&!directory.hidden&&offset>0&&offset>=result.total){offset=Math.max(0,Math.floor((result.total-1)/50)*50);return list();}
-  if(current!==generation||directory.hidden)return;
-  displayed=result.contacts;
-  const table=document.createElement('table'),head=table.createTHead().insertRow();
-  for(const name of ['Select','First name','Last name','Email','Department','Location','Actions']){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
-  const body=table.createTBody();
-  for(const c of result.contacts){
-   const row=body.insertRow(),check=document.createElement('input'),name=c.first_name+' '+c.last_name;
-   const sameName=result.contacts.filter(other=>other.first_name===c.first_name&&other.last_name===c.last_name),identity=name+(sameName.length>1?' ('+(c.email||'No email')+(c.department?' — '+c.department:'')+(c.location?' — '+c.location:'')+'; contact '+(sameName.indexOf(c)+1)+' of '+sameName.length+')':'');
-   check.type='checkbox';check.setAttribute('aria-label','Select '+identity);check.onchange=()=>{if(check.checked)selected.set(c.id,c.version);else selected.delete(c.id);selection();};row.insertCell().append(check);
-   for(const field of ['first_name','last_name','email','department','location'])row.insertCell().textContent=c[field]||'—';
-   const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button');
-   edit.textContent='Edit';remove.textContent='Delete';edit.setAttribute('aria-label','Edit '+identity);remove.setAttribute('aria-label','Delete '+identity);edit.dataset.editContact=c.id;edit.type=remove.type='button';
-   edit.onclick=()=>{contactOpener=edit;form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Edit employee';get('liveContactSave').textContent='Save changes';for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
-   remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});const restore=document.activeElement===remove||document.activeElement===document.body;clear();offset=0;await list();status('Contact deleted.');if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();});};
-   const history=overviewElement('button','','External records');history.type='button';history.setAttribute('aria-label','External records for '+identity+(sameName.length===1&&c.email?' ('+c.email+')':''));history.onclick=()=>openExternalHistory(c.id,c.first_name+' '+c.last_name);actions.append(edit,remove,history);
-  }
-  const all=document.createElement('input');all.type='checkbox';all.id='liveEmployerSelectAll';all.setAttribute('aria-label','Select all displayed contacts');all.disabled=!displayed.length;
-  all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};
-  head.cells[0].replaceChildren(all);
-  get('liveEmployerRows').replaceChildren(table);
-  get('liveEmployerCount').textContent=result.total+' contacts';if(!search.elements.search.value&&!search.elements.department.value&&!search.elements.location.value)overview(result.total);else{const summary=await request('contacts?limit=1');if(current===generation&&!directory.hidden)overview(summary.total);}if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
-  get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;
  }
  const peopleVisible=()=>active&&!directory.hidden&&!get('live-panel-people').hidden;
  function restoreContactFocus(id=null){if(!peopleVisible())return;const edit=id&&[...get('liveEmployerRows').querySelectorAll('[data-edit-contact]')].find(button=>button.dataset.editContact===id);(edit||get('liveAddContact')).focus();}
  async function run(work){if(busy||!active)return;const epoch=routeEpoch;busy=true;try{await work();}catch(error){if(epoch===routeEpoch)failure(error);}finally{busy=false;}}
- async function open(name='overview'){if(active&&!directory.hidden){header(true);view(name);focusView(name);return;}hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;try{const session=await request('session');if(current!==generation)return;get('liveEmployerCompany').textContent=session.company;header(true);directory.hidden=false;view(name);focusView(name);await list();if(epoch!==routeEpoch)return;status('');poll=setInterval(async()=>{if(busy||!active||directory.hidden)return;try{await request('session');}catch(error){if(epoch===routeEpoch){if(error.status===401){hide();location.replace('#employer-login');}else status('Session check unavailable. Please try again shortly.');}}},30000);}catch(error){if(epoch===routeEpoch)failure(error);}}
+ async function open(name='overview'){
+  if(active&&!directory.hidden){header(true);view(name);focusView(name);return;}
+  hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;
+  try{
+   const session=await request('session');if(current!==generation)return;
+   get('liveEmployerCompany').textContent=session.company;header(true);directory.hidden=false;status('');
+   // Session expiry monitoring is independent of workspace data loading.
+   let checking=false;
+   poll=setInterval(async()=>{
+    if(checking||busy||!active||directory.hidden)return;
+    checking=true;
+    try{await request('session');}catch(error){if(epoch===routeEpoch){if(error.status===401){hide();location.replace('#employer-login');}else status('Session check unavailable. Please try again shortly.');}}finally{checking=false;}
+   },30000);
+   view(name);focusView(name);
+   try{await list();}catch(error){if(epoch===routeEpoch&&error.status===401)failure(error);}
+  }catch(error){if(epoch===routeEpoch)failure(error);}
+ }
  form.addEventListener('input',event=>{if(event.target.matches('input'))event.target.setCustomValidity('');});
  form.onsubmit=e=>{e.preventDefault();for(const key of ['first','last']){const input=form.elements[key];input.setCustomValidity(input.value.trim()?'':'Enter a '+(key==='first'?'first':'last')+' name.');}if(!form.reportValidity())return;run(async()=>{const contact=Object.fromEntries(['first','last','email','department','location'].map(k=>[k,form.elements[k].value]));const editedId=editing?.id;await request(editing?'contacts/update':'contacts',editing?{id:editing.id,version:editing.version,contact}:contact);const restore=form.contains(document.activeElement)||document.activeElement===document.body;clear();offset=0;await list();status('Contact saved.');if(restore&&(document.activeElement===document.body||form.contains(document.activeElement)||document.activeElement===get('liveAddContact')))restoreContactFocus(editedId);});};
  for(const input of search.querySelectorAll('input,select'))input.addEventListener('input',resetSelection);
@@ -556,6 +602,7 @@ const liveEmployer=(()=>{
   bulkTarget=targets;resetSelection();location.hash=viewRoutes.assign;
  };
  search.onsubmit=e=>{e.preventDefault();run(async()=>{offset=0;await list();});};
+ get('liveDirectoryRetry').onclick=()=>run(async()=>{get('live-heading-people').focus();await list();status('');});
  get('liveEmployerDeleteSelected').onclick=()=>run(async()=>{
   const targets=[...selected].map(([id,version])=>({id,version}));
   if(!targets.length||!confirm('Delete '+targets.length+' selected contacts? Training records remain.'))return;
@@ -750,7 +797,7 @@ const liveEmployer=(()=>{
   }finally{if(importCommit===current)current.saving=false;}
  });};
  let departmentVersion=0;
- async function loadDepartments(){const version=++departmentVersion,epoch=routeEpoch;departmentForm.hidden=true;get('liveDepartmentStatus').textContent='Loading departments…';try{const result=await request('contacts/departments');if(version!==departmentVersion||epoch!==routeEpoch)return;const select=departmentForm.elements.previous;select.replaceChildren(new Option('Select a department',''),...result.departments.map(name=>new Option(name,name)));departmentForm.hidden=!result.departments.length;get('liveDepartmentStatus').textContent=result.departments.length?'':'No departments yet. Add a department to an employee contact first.';}catch(error){if(version===departmentVersion&&epoch===routeEpoch){get('liveDepartmentStatus').textContent='Unable to load departments. Reopen Settings to retry.';failure(error);}}}
+ async function loadDepartments(){const version=++departmentVersion,epoch=routeEpoch;departmentForm.hidden=true;get('liveDepartmentStatus').textContent='Loading departments…';try{const result=await directoryChoices();if(version!==departmentVersion||epoch!==routeEpoch)return;const select=departmentForm.elements.previous;select.replaceChildren(new Option('Select a department',''),...result.departments.map(name=>new Option(name,name)));departmentForm.hidden=!result.departments.length;get('liveDepartmentStatus').textContent=result.departments.length?'':'No departments yet. Add a department to an employee contact first.';}catch(error){if(version===departmentVersion&&epoch===routeEpoch){get('liveDepartmentStatus').textContent='Unable to load departments. Reopen Settings to retry.';failure(error);}}}
  departmentForm.onsubmit=e=>{e.preventDefault();run(async()=>{
   const previous=departmentForm.elements.previous.value.trim(),next=departmentForm.elements.next.value.trim();
   if(!confirm('Change department '+previous+' for all matching contacts?'))return;

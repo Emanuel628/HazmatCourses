@@ -104,6 +104,22 @@ with sync_playwright() as w:
         expect(p.locator("#liveForkliftStatus")).to_have_text("No forklift scopes recorded.")
         p.unroute("**/api/employer/forklift-history?*")
         p.unroute("**/api/employer/forklift-scopes?*")
+        # Phase 8C: a late response after leaving Overview must not recreate private rows.
+        delayed_forklift=[]
+        p.route("**/api/employer/forklift-scopes?*",lambda route:delayed_forklift.append(route))
+        p.locator("#liveForkliftLoad").press("Enter")
+        for _ in range(200):
+            if delayed_forklift: break
+            p.wait_for_timeout(25)
+        assert len(delayed_forklift)==1
+        p.locator(".live-nav [data-live-view=people]").click()
+        expect(p.locator("#live-panel-people")).to_be_visible()
+        delayed_forklift[0].fulfill(json={"records":[forklift_scope],"hasMore":False})
+        p.locator(".live-nav [data-live-view=overview]").click()
+        expect(p.locator("#liveOverviewRequests")).to_have_text("7")
+        expect(p.locator("#liveForkliftRows article")).to_have_count(0)
+        expect(p.locator("#liveForkliftStatus")).to_have_text("")
+        p.unroute("**/api/employer/forklift-scopes?*")
         # The overview never presents unavailable data as zero or retains old numbers after a failed refresh.
         p.unroute("**/api/employer/overview")
         p.route("**/api/employer/overview", lambda request: request.fulfill(status=503, json={"error":"SERVICE_UNAVAILABLE"}))
@@ -834,6 +850,44 @@ with sync_playwright() as w:
         p.add_script_tag(path="node_modules/axe-core/axe.min.js")
         issues=p.evaluate("async()=> (await axe.run('#live-panel-people')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
+        # Phase 8C: the filtered page and independent total must be requested
+        # together and committed to the UI only after both reads succeed.
+        pending_directory_reads={}
+        def parallel_directory(route):
+            params=parse_qs(urlsplit(route.request.url).query)
+            pending_directory_reads[params["limit"][0]]=route
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",parallel_directory)
+        p.locator("#liveEmployerSelectAll").check()
+        p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
+        p.locator("#liveEmployerSearch button").first.click()
+        expect(p.locator("#liveDirectoryStatus")).to_have_text("Loading employee contacts…")
+        # The first request is deliberately held: sequential reads cannot pass.
+        for _ in range(200):
+            if set(pending_directory_reads)=={"1","50"}: break
+            p.wait_for_timeout(25)
+        assert set(pending_directory_reads)=={"1","50"},pending_directory_reads.keys()
+        expect(p.locator("#liveEmployerCount")).to_have_text("")
+        expect(p.locator("#liveEmployerExport")).to_be_disabled()
+        expect(p.locator("#liveEmployerPrevious")).to_be_disabled()
+        expect(p.locator("#liveEmployerNext")).to_be_disabled()
+        expect(p.locator("#liveEmployerRows table")).to_have_count(0)
+        pending_directory_reads["50"].fulfill(json={"contacts":[fixture_contact],"total":1})
+        pending_directory_reads["1"].fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
+        expect(p.locator("#liveDirectoryRetry")).to_be_visible()
+        expect(p.locator("#liveDirectoryStatus")).to_have_text("Employee contacts unavailable. Retry to refresh the directory.")
+        expect(p.locator("#liveEmployerRows table")).to_have_count(0)
+        expect(p.locator("#liveEmployerExport")).to_be_disabled()
+        expect(p.locator("#liveEmployerNext")).to_be_disabled()
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",filtered_contacts)
+        p.locator("#liveDirectoryRetry").press("Enter")
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
+        expect(p.locator("#liveEmployerExport")).to_be_enabled()
+        expect(p.locator("#liveDirectoryRetry")).to_be_hidden()
+        expect(p.locator("#live-heading-people")).to_be_focused()
+        p.locator("#liveEmployerClearFilters").click()
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
         # Phase 4A: local parsing, file integrity and draft lifecycle (fictional data only).
         import_posts = []
         def unexpected_import(route):
@@ -1843,6 +1897,34 @@ with sync_playwright() as w:
         assert not p.locator("#liveDirectoryResults").is_visible()
         assert p.locator("#liveDirectoryEmpty").is_visible()
         capture("employer-empty-directory")
+        # An initial directory outage must not disable the authenticated
+        # workspace or its independent session-expiry polling.
+        p.unroute("**/api/employer/contacts?*")
+        p.route("**/api/employer/contacts?*",lambda route:route.fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"}))
+        # Shorten only the existing polling interval in this isolated page.
+        p.add_init_script("""const nativeSetInterval = window.setInterval; window.setInterval=(callback,ms,...args)=>nativeSetInterval(callback,ms===30000?150:ms,...args);""")
+        session_calls=[]
+        expire_session=[False]
+        def polling_session(route):
+            session_calls.append(route.request.url)
+            if expire_session[0]:
+                route.fulfill(status=401,json={"error":"UNAUTHENTICATED"})
+            else:
+                route.fulfill(json={"company":"Example Training Company"})
+        p.unroute("**/api/employer/session")
+        p.route("**/api/employer/session",polling_session)
+        p.goto(base+"#employer-live-people")
+        p.reload()
+        # The retry action exists even when the initial directory load failed.
+        expect(p.locator("#liveDirectoryRetry")).to_be_visible()
+        expect(p.locator("#liveEmployerRows table")).to_have_count(0)
+        expect(p.locator("#liveDirectoryEmpty")).to_be_hidden()
+        expire_session[0]=True
+        expect(p.locator("#liveEmployerDirectory")).to_be_hidden()
+        expect(p.locator("#liveEmployerCompany")).to_have_text("Employer Dashboard")
+        assert len(session_calls)>=2
+        p.unroute("**/api/employer/session")
+        p.unroute("**/api/employer/contacts?*")
         route("student-login")
         p.click("#student-login button[type=submit]")
         p.wait_for_selector("#readingProgress:visible")
