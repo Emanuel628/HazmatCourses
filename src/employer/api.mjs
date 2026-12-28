@@ -17,7 +17,7 @@ async function body(req){
  if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Invalid body');
  return value;
 }
-export async function employerApi(pool,origin){
+export async function employerApi(pool,origin,payments=null){
  const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
  const key=process.env.ACCOUNT_EMAIL_KEY;
  const queue=accountEmailDeliveryConfigured()?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
@@ -127,6 +127,11 @@ export async function employerApi(pool,origin){
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     return send(res,200,await contacts.trainingMatrix(token,{search:params.get('search')||'',department:params.get('department')||'',location:params.get('location')||'',course:params.get('course')||'',access:params.get('access')||'',learning:params.get('learning')||'',renewal:params.get('renewal')||'',through:params.get('through')||'',limit:Number(params.get('limit')??25),offset:Number(params.get('offset')??0)}));
    }
+   if(path==='/api/employer/checkout-requests'&&req.method==='GET'){
+    const params=url.searchParams;
+    if([...params.keys()].some(k=>k!=='offset'||params.getAll(k).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,payments?await payments.list(token,{offset:Number(params.get('offset')??0)}):{configured:false,available:false,requests:[],total:0});
+   }
    if(path==='/api/employer/purchases'&&req.method==='GET'){
     const params=url.searchParams,keys=['search','course','status','limit','offset'];
     if([...params.keys()].some(key=>!keys.includes(key)||params.getAll(key).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
@@ -197,6 +202,7 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts/import':()=>{if(Object.keys(input).length!==3||Object.keys(input).some(k=>!['reviewId','items','options'].includes(k)))throw Object.assign(Error('Invalid import'),{code:'INVALID_IMPORT'});return contacts.importContacts(token,input.items,input.options,input.reviewId);},
     '/api/employer/contacts/department':()=>contacts.changeDepartment(token,input.previous,input.next),
     '/api/employer/contacts/enrollment-match':()=>contacts.enrollmentMatch(token,input),
+    '/api/employer/checkout':()=>{if(!payments||url.searchParams.size)throw Object.assign(Error('Checkout unavailable'),{code:'CHECKOUT_UNAVAILABLE'});return payments.start(token,input);},
     '/api/employer/enrollment':()=>contacts.requestEnrollment(token,input),
     '/api/employer/enrollment/bulk':()=>contacts.requestBulkEnrollment(token,input),
     '/api/employer/reauthenticate':async()=>{await claim('reauth',session.account_id);return {authenticated:await accounts.reauthenticate(token,input.password)};}
@@ -206,6 +212,9 @@ export async function employerApi(pool,origin){
   }catch(error){
    const code=error.code;
    if(code==='UNAUTHENTICATED'||code==='INVALID_CREDENTIALS')return send(res,401,{error:code});
+   if(code==='CHECKOUT_NOT_FOUND')return send(res,404,{error:code});
+   if(code==='CHECKOUT_UNAVAILABLE')return send(res,503,{error:code});
+   if(code==='CHECKOUT_CONFLICT'||code==='CHECKOUT_RECONCILE')return send(res,409,{error:code});
    if(code==='TRAINING_EXPORT_LIMIT')return send(res,422,{error:code});
    if(code==='TRAINING_RECORD_NOT_FOUND'||code==='FORKLIFT_SCOPE_NOT_FOUND'||code==='PURCHASE_ORDER_NOT_FOUND')return send(res,404,{error:code});
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});

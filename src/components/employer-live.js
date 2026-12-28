@@ -814,7 +814,7 @@ const liveEmployer=(()=>{
    const receipt=result?.requests,keys=new Set(payload.targets.map(t=>t.requestKey));
    if(result.paymentRequired!==true||!Array.isArray(receipt)||receipt.length!==keys.size||receipt.some(r=>typeof r?.id!=='string'||!r.id||!keys.delete(r.requestKey))||new Set(receipt.map(r=>r.id)).size!==receipt.length)throw Error('Unconfirmed bulk receipt');
    bulkPayload=null;bulkDraft=null;bulkForm.hidden=true;bulkReview.hidden=true;get('liveBulkRows').replaceChildren();
-   get('liveBulkResultText').textContent=receipt.length+' enrollment '+(receipt.length===1?'request was':'requests were')+' prepared. No payment or invitation was issued.';
+   get('liveBulkResultText').textContent=receipt.length+' enrollment '+(receipt.length===1?'request was':'requests were')+(window.__HAZMAT_PAYMENTS_LIVE__?' prepared. Open Purchase history to pay.':' prepared. No payment or invitation was issued.');
    message.textContent='';get('liveBulkResult').hidden=false;get('liveBulkResultHeading').focus();
    try{await list();}catch(error){if(error.status===401)failure(error);else if(epoch===bulkEpoch)message.textContent='Requests prepared, but the directory could not be refreshed. Reopen the workspace to refresh it.';}
   }catch(error){
@@ -970,7 +970,7 @@ const liveEmployer=(()=>{
    if(pendingEnrollment===current){
     clearIndividualDraft();
    }
-   status('Enrollment request prepared. No payment, course access or invitation has been issued.');
+   status(window.__HAZMAT_PAYMENTS_LIVE__?'Enrollment prepared. Open Purchase history to pay when checkout is available.':'Enrollment request prepared. No payment, course access or invitation has been issued.');
    try{await list();}catch(error){if(error.status===401)failure(error);else status('Enrollment request prepared, but the directory could not be refreshed. Reopen the workspace to refresh it.');}
   }catch(error){
    if(pendingEnrollment===current){

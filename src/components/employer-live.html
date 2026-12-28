@@ -322,6 +322,12 @@
   <section data-live-panel="purchases" id="live-panel-purchases" aria-labelledby="live-heading-purchases" class="ed-box" hidden>
    <div class="live-overview-section-head"><h2 id="live-heading-purchases" tabindex="-1">Purchase history</h2><a class="live-matrix-link" href="#employer-live-settings">Back to settings</a></div>
    <p>Review stored training orders, confirmed payments and recorded refunds. Pending orders and enrollment requests do not establish payment.</p>
+   <section id="liveCheckout" class="ed-box" aria-labelledby="liveCheckoutHeading" hidden>
+    <div class="live-overview-section-head"><h3 id="liveCheckoutHeading">Training awaiting payment</h3><button id="liveCheckoutRefresh" type="button">Refresh</button></div>
+    <p id="liveCheckoutStatus" role="status"></p>
+    <div id="liveCheckoutRows"></div>
+    <div id="liveCheckoutPages" class="ed-line" hidden><button id="liveCheckoutPrevious" type="button">Previous</button><button id="liveCheckoutNext" type="button">Next</button></div>
+   </section>
    <div class="ed-box">
     <form id="livePurchaseFilters" class="ed-fields live-matrix-filters">
      <label>Search orders<input name="search" type="search" maxlength="160" placeholder="Employee name or order reference"></label>

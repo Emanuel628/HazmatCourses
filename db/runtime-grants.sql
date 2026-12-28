@@ -65,6 +65,10 @@ GRANT EXECUTE ON FUNCTION public.register_student(text,text,text,text),public.re
 REVOKE ALL ON approved_learning_releases,student_lesson_visits,student_final_attempts FROM hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.record_student_lesson(bytea,uuid,text,text,boolean),public.student_learning_overview(bytea,text),
  public.student_final_state(bytea,uuid,text),public.submit_student_final(bytea,uuid,text,uuid,jsonb) TO hazmat_runtime;
+-- Only the dedicated processor role can write payment/entitlement/delivery evidence.
+REVOKE INSERT,UPDATE ON payment_orders,payment_events,course_entitlements,course_access_tokens,delivery_outbox FROM hazmat_runtime;
+REVOKE INSERT (employer_id,request_id,payment_reference,revoked_at),UPDATE (revoked_at) ON course_entitlements FROM hazmat_runtime;
+REVOKE ALL ON payment_checkout_attempts,course_access_tokens,delivery_outbox FROM hazmat_runtime;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;

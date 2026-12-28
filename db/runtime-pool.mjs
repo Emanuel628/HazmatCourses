@@ -1,5 +1,6 @@
 // Accept a PostgreSQL Pool constructor from the application composition root.
-export async function createRuntimePool(Pool, env = process.env) {
+export async function createRuntimePool(Pool, env = process.env, expectedRole='hazmat_runtime') {
+  if(!['hazmat_runtime','hazmat_payments'].includes(expectedRole))throw Error('Invalid runtime role');
   const connectionString = env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is required');
   const url = new URL(connectionString);
@@ -14,7 +15,7 @@ export async function createRuntimePool(Pool, env = process.env) {
       EXISTS (SELECT 1 FROM pg_auth_members WHERE member = pg_roles.oid) AS inherited,
       EXISTS (SELECT 1 FROM pg_class WHERE relowner = pg_roles.oid) AS owns_relations
       FROM pg_roles WHERE rolname = current_user`);
-    if (!role || role.name !== 'hazmat_runtime' || role.rolsuper || role.rolbypassrls || role.rolcreaterole || role.rolcreatedb || role.rolreplication || role.inherited || role.owns_relations) {
+    if (!role || role.name !== expectedRole || role.rolsuper || role.rolbypassrls || role.rolcreaterole || role.rolcreatedb || role.rolreplication || role.inherited || role.owns_relations) {
       throw new Error('Unsafe database runtime role');
     }
     return pool;

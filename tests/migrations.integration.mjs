@@ -15,6 +15,7 @@ import {pathToFileURL} from 'node:url';
 import {queueRenewalNotices,leaseRenewalNotice,validateRenewalLease,renewalMessage,finishRenewalNotice} from '../src/employer/notifications.mjs';
 import {renewalNoticeWorker} from '../src/employer/notification-worker.mjs';
 import {migrate} from '../db/migrate.mjs';
+import {paymentService} from '../src/employer/payment-service.mjs';
 test('migration ledger, replay, and checksum drift on disposable PostgreSQL',async()=>{
  const connectionString=process.env.TEST_DATABASE_URL;
  assert.ok(connectionString);
@@ -37,7 +38,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),4);
+  assert.equal(await migrate(client),5);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -45,7 +46,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,23);
+  assert.equal(rows.length,24);
+  assert.ok(rows.some(r=>r.name.startsWith('024_stripe_checkout_delivery')));
   assert.ok(rows.some(r=>r.name.startsWith('023_student_learning_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('022_student_identity_access')));
   assert.ok(rows.some(r=>r.name.startsWith('021_employer_auth_protection')));
@@ -82,6 +84,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   ]);
   await client.query('CREATE ROLE hazmat_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
   await client.query(await readFile(new URL('../db/runtime-grants.sql',import.meta.url),'utf8'));
+  await client.query('CREATE ROLE hazmat_payments NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
+  await client.query(await readFile(new URL('../db/payment-grants.sql',import.meta.url),'utf8'));
   const {rows:[a,b]}=await client.query("INSERT INTO employers(name) VALUES('Tenant A'),('Tenant B') RETURNING id");
   const tokens=[randomBytes(32).toString('hex'),randomBytes(32).toString('hex')];
   for(const [i,tenant] of [a,b].entries()){
@@ -465,8 +469,6 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const groundRequest=await insertRequest(a.id,'Ground','ground');
    await insertRequest(a.id,'Air','air');
    const seaRequest=await insertRequest(a.id,'Sea','sea');
-   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference) VALUES($1,$2,'fixture-grant')",[a.id,groundRequest]);
-   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference,revoked_at) VALUES($1,$2,'fixture-revoked',now())",[a.id,seaRequest]);
    await client.query('COMMIT');
    await client.query('BEGIN');
    await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
@@ -475,6 +477,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    // A trusted, privileged fixture writer supplies evidence. Runtime can never
    // manufacture starts or graded completion records, even for its own tenant.
    await client.query('RESET ROLE');
+   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference) VALUES($1,$2,'fixture-grant')",[a.id,groundRequest]);
+   await client.query("INSERT INTO course_entitlements(employer_id,request_id,payment_reference,revoked_at) VALUES($1,$2,'fixture-revoked',now())",[a.id,seaRequest]);
    const {rows:[groundGrant]}=await client.query("UPDATE course_entitlements SET claimed_account_id=$3 WHERE employer_id=$1 AND request_id=$2 RETURNING id",[a.id,groundRequest,newAccount.id]);
    const {rows:[seaGrant]}=await client.query("UPDATE course_entitlements SET claimed_account_id=$3 WHERE employer_id=$1 AND request_id=$2 RETURNING id",[a.id,seaRequest,unverified.id]);
    const insertEvidence=(tenant,grant,learner,correct,total,completed)=>client.query(
@@ -1063,6 +1067,53 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   };
   const billA=await createBillingTenant('alpha'),billB=await createBillingTenant('beta');
   const billRequest=async(tenant,name,course)=>(await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,$3,'Billing',$4,$5) RETURNING id",[tenant.id,randomUUID(),name,name.toLowerCase()+'-private@example.invalid',course])).rows[0].id;
+  // Phase 7E: actual restricted PostgreSQL transactions, simulated processor and email only.
+  const checkoutTenant=await createBillingTenant('checkout'),checkoutOther=await createBillingTenant('checkout-other');
+  const checkoutRequest=await billRequest(checkoutTenant,'Checkout','ground'),checkoutForeign=await billRequest(checkoutOther,'Foreign','ground');
+  await billRequest(checkoutTenant,'Unreleased','air');
+  const processorId=randomUUID().replaceAll('-',''),sessionId='cs_test_'+processorId,intentId='pi_'+processorId,chargeId='ch_'+processorId;
+  let simulatedSession,createCount=0,emails=[];
+  const charge={id:chargeId,livemode:false,payment_intent:intentId,currency:'usd',amount:25000,amount_captured:25000,paid:true,captured:true,status:'succeeded',amount_refunded:0,refunded:false,disputed:false};
+  const stripe={checkout:{sessions:{
+   create:async(body,options)=>{createCount++;assert.equal(body.line_items[0].price_data.unit_amount,25000);assert.equal(options.idempotencyKey,'hazmat-checkout-'+body.metadata.attempt_id);
+    return simulatedSession={id:sessionId,livemode:false,mode:'payment',status:'open',payment_status:'unpaid',client_reference_id:body.client_reference_id,metadata:body.metadata,amount_total:25000,currency:'usd',payment_intent:null,url:'https://checkout.stripe.com/c/pay/'+processorId};},
+   retrieve:async(id)=>{assert.equal(id,sessionId);return simulatedSession;}
+  }},paymentIntents:{retrieve:async(id)=>{assert.equal(id,intentId);return {id:intentId,livemode:false,status:'succeeded',amount:25000,amount_received:25000,currency:'usd',latest_charge:chargeId,metadata:simulatedSession.metadata};}},
+   charges:{retrieve:async(id)=>{assert.equal(id,chargeId);return charge;}}};
+  const paymentOptions={pool:{connect:async()=>({query:client.query.bind(client),release(){}}),query:client.query.bind(client)},stripe,config:{amount:25000,live:false,invitationKey:randomBytes(32)},origin:'https://example.invalid',revision:learningRevision,sendEmail:async(message,options)=>emails.push({message,options})};
+  const processor=paymentService(paymentOptions),checkoutEvent={id:'evt_'+processorId,type:'checkout.session.completed',livemode:false,data:{object:{id:sessionId}}};
+  const refundEvent={id:'evt_refund_'+processorId,type:'charge.refunded',livemode:false,data:{object:{id:chargeId}}};
+  await client.query('SET ROLE hazmat_payments');
+  try{
+   await assert.rejects(client.query('SELECT questions FROM approved_learning_releases'),{code:'42501'});
+   await assert.rejects(client.query('SELECT * FROM platform_training_records'),{code:'42501'});
+   await assert.rejects(processor.list('invalid'),{code:'UNAUTHENTICATED'});
+   assert.deepEqual((await processor.list(checkoutTenant.token)).requests.map(r=>r.id),[checkoutRequest]);
+   assert.equal((await paymentService({...paymentOptions,revision:wrongRevision}).list(checkoutTenant.token)).available,false);
+   await assert.rejects(processor.start(checkoutTenant.token,{requestId:checkoutForeign,expectedAmount:25000}),{code:'CHECKOUT_NOT_FOUND'});
+   await assert.rejects(processor.start(checkoutTenant.token,{requestId:checkoutRequest,expectedAmount:1}),{code:'INVALID_CHECKOUT'});
+   await assert.rejects(processor.start(checkoutTenant.token,{requestId:checkoutRequest,expectedAmount:24999}),{code:'CHECKOUT_CONFLICT'});
+   const started=await processor.start(checkoutTenant.token,{requestId:checkoutRequest,expectedAmount:25000});
+   assert.equal(started.amountMinor,25000);
+   assert.deepEqual(await processor.start(checkoutTenant.token,{requestId:checkoutRequest,expectedAmount:25000}),started);
+   assert.equal(createCount,1);
+   assert.deepEqual(await processor.processEvent(checkoutEvent),{ignored:true});
+   simulatedSession={...simulatedSession,status:'complete',payment_status:'paid',payment_intent:intentId};
+   assert.deepEqual(await processor.processEvent(checkoutEvent),{fulfilled:true});
+   assert.deepEqual(await processor.processEvent(checkoutEvent),{fulfilled:false});
+   assert.equal((await processor.list(checkoutTenant.token)).total,0);
+   assert.equal(await processor.deliverOnce(),'sent');
+   assert.equal(emails.length,1);assert.equal(emails[0].message.to,'checkout-private@example.invalid');
+   assert.match(emails[0].message.text,/https:\/\/example\.invalid\/claim#[A-Za-z0-9_-]+/);
+   assert.match(emails[0].options.idempotencyKey,/^training-invitation-/);
+   assert.equal(await processor.deliverOnce(),'empty');
+   charge.amount_refunded=25000;charge.refunded=true;
+   assert.deepEqual(await processor.processEvent(refundEvent),{changed:true,status:'refunded'});
+   assert.deepEqual(await processor.processEvent(refundEvent),{changed:false});
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  const checkoutEvidence=(await client.query("SELECT p.status,e.revoked_at,d.sent_at,octet_length(d.encrypted_payload) AS payload_bytes FROM payment_orders p JOIN course_entitlements e USING(employer_id,request_id) JOIN delivery_outbox d ON d.employer_id=e.employer_id AND d.entitlement_id=e.id WHERE p.request_id=$1",[checkoutRequest])).rows;
+  assert.equal(checkoutEvidence.length,1);assert.equal(checkoutEvidence[0].status,'refunded');assert.ok(checkoutEvidence[0].revoked_at);assert.ok(checkoutEvidence[0].sent_at);assert.equal(checkoutEvidence[0].payload_bytes,0);
+  assert.equal((await client.query('SELECT count(*)::int AS n FROM payment_events WHERE employer_id=$1',[checkoutTenant.id])).rows[0].n,2);
   const billOrder=async(tenant,name,course,status,hasPaidEvent,hasRefundEvent)=>{
    const requestId=await billRequest(tenant,name,course),paid=status!=='pending',key=randomUUID();
    const {rows:[order]}=await client.query(`INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,status,created_at,paid_at,stripe_session_id,stripe_payment_intent_id)
