@@ -110,6 +110,7 @@ with sync_playwright() as w:
             p.locator("#liveImportForm [name=paste]").fill(f"First name,Last name,Email,Department\nImport,Audit {idx},import{idx}@example.invalid,Safety")
             loc("liveImportRead").click()
             loc("liveImportMap").get_by_role("button",name="Preview mapped contacts").click()
+            loc("liveImportPreview").get_by_role("checkbox",name="Include contact").check()
             loc("liveImportCheck").click()
             expect(loc("liveImportCommit")).to_be_enabled()
             measure("import-review","live-panel-people")
@@ -133,7 +134,7 @@ with sync_playwright() as w:
         def bulk():
             go("people")
             # A distinct contact, not already assigned in the single flow.
-            p.get_by_role("checkbox",name=f"Select Import Audit {idx}",exact=True).check()
+            p.get_by_role("checkbox",name=f"Select Worker 4 Tenant {idx}",exact=True).check()
             loc("liveEmployerAssignSelected").click()
             expect(loc("liveBulkEnrollment")).to_be_visible()
             loc("liveBulkReviewButton").click()
@@ -167,7 +168,7 @@ with sync_playwright() as w:
         step("record-external-training",external)
         def records():
             go("certs")
-            expect(loc("liveRecordsRows")).to_contain_text("External")
+            expect(loc("liveRecordsRows")).to_contain_text("external evidence")
             measure("training-records","live-panel-certs")
             loc("liveRecordsRows").get_by_role("button",name="View record",exact=False).first.click()
             expect(loc("liveRecordDetailStatus")).to_have_text("Record retrieved.")
@@ -205,6 +206,77 @@ with sync_playwright() as w:
             p.once("dialog",lambda d:d.dismiss());loc("liveDeleteConfirm").click()
             expect(loc("liveDeleteCount")).to_contain_text("57 reusable employee contacts")
         step("settings-confirmations",settings)
+        if width==1440:
+            def directory_export():
+                import csv, io
+                go("people")
+                with p.expect_download() as dl:loc("liveEmployerExport").click()
+                data=list(csv.reader(io.StringIO(Path(dl.value.path()).read_text(encoding="utf-8-sig"))))
+                assert len(data)==51, f"Expected 50 displayed contacts + header, got {len(data)-1}"
+                assert "Location" in data[0], f"Directory CSV omits displayed Location field; exported headers={data[0]}"
+            step("probe-directory-export-location",directory_export)
+            def filter_dirty():
+                go("people")
+                expect(loc("liveEmployerCount")).to_have_text("57 contacts")
+                p.locator("#liveEmployerSearch [name=department]").select_option("Safety")
+                assert loc("liveEmployerExport").is_disabled() or "57 contacts" not in loc("liveEmployerCount").inner_text(), "Filter control says Safety but 57 unfiltered contacts and CSV export still available until Search"
+            step("probe-unapplied-filter-export",filter_dirty)
+            # Reset the unapplied filter for the next steps.
+            loc("liveEmployerClearFilters").click()
+            expect(loc("liveEmployerCount")).to_have_text("57 contacts")
+            def save_then_failed_refresh():
+                go("people")
+                loc("liveAddContact").click()
+                form=loc("liveEmployerContact")
+                form.locator("[name=first]").fill("Refresh")
+                form.locator("[name=last]").fill("Audit")
+                form.locator("[name=email]").fill("refresh-probe@example.invalid")
+                def fail_list(route):
+                    if route.request.method=="GET":route.fulfill(status=503,content_type="application/json",body='{"error":"audit-injected temporary outage"}')
+                    else:route.continue_()
+                p.route("**/api/employer/contacts?**",fail_list)
+                try:
+                    with p.expect_response(lambda r:r.url.endswith("/api/employer/contacts") and r.request.method=="POST" and r.status==200):loc("liveContactSave").click()
+                    expect(loc("liveEmployerStatus")).to_contain_text("No success has been confirmed")
+                    captured=loc("liveEmployerStatus").inner_text()
+                finally:p.unroute("**/api/employer/contacts?**",fail_list)
+                loc("liveDirectoryRetry").click()
+                expect(loc("liveEmployerRows")).to_contain_text("refresh-probe@example.invalid")
+                p.once("dialog",lambda d:d.accept())
+                p.get_by_role("button",name="Delete Refresh Audit",exact=True).click()
+                expect(loc("liveEmployerCount")).to_have_text("57 contacts")
+                raise AssertionError("POST returned HTTP 200 and contact existed after refresh, but UI said: "+captured)
+            step("probe-save-receipt-on-refresh-failure",save_then_failed_refresh)
+            def logout_while_busy():
+                go("people")
+                loc("liveAddContact").click()
+                form=loc("liveEmployerContact")
+                form.locator("[name=first]").fill("Busy")
+                form.locator("[name=last]").fill("Audit")
+                held=[]
+                def hold(route):
+                    if route.request.method=="POST":held.append(route)
+                    else:route.continue_()
+                p.route("**/api/employer/contacts",hold)
+                try:
+                    loc("liveContactSave").click()
+                    for _ in range(20):
+                        if held:break
+                        p.wait_for_timeout(50)
+                    assert held,"Harness did not intercept save"
+                    loc("liveEmployerLogout").click()
+                    p.wait_for_timeout(500)
+                    stayed=loc("liveEmployerDirectory").is_visible()
+                finally:
+                    for route in held:route.continue_()
+                    p.unroute("**/api/employer/contacts",hold)
+                if stayed:
+                    expect(loc("liveEmployerCount")).to_have_text("58 contacts")
+                    p.once("dialog",lambda d:d.accept())
+                    p.get_by_role("button",name="Delete Busy Audit",exact=True).click()
+                    expect(loc("liveEmployerCount")).to_have_text("57 contacts")
+                    raise AssertionError("Sign out silently ignored while a contact save was pending; dashboard remained visible and session active")
+            step("probe-logout-while-saving",logout_while_busy)
         def delete_and_logout():
             go("people")
             p.once("dialog",lambda d:d.accept())
