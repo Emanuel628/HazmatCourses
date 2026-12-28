@@ -36,7 +36,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),2);
+  assert.equal(await migrate(client),3);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -44,7 +44,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,21);
+  assert.equal(rows.length,22);
+  assert.ok(rows.some(r=>r.name.startsWith('022_student_identity_access')));
   assert.ok(rows.some(r=>r.name.startsWith('021_employer_auth_protection')));
   assert.ok(rows.some(r=>r.name.startsWith('020_employer_email_ownership')));
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
@@ -86,6 +87,79 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[tenant.id,account.id]);
    await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[createHash('sha256').update(tokens[i]).digest(),account.id]);
   }
+  // Phase 7C: verify a distinct student identity and paid invitation boundary.
+  const studentHash='scrypt-v1'+String.fromCharCode(36)+'c'.repeat(32)+String.fromCharCode(36)+'d'.repeat(64);
+  const studentReplacement='scrypt-v1'+String.fromCharCode(36)+'e'.repeat(32)+String.fromCharCode(36)+'f'.repeat(64);
+  const sutEmail='student-boundary@example.invalid',otherEmail='other-student-boundary@example.invalid';
+  const dbCall=async(sql,args)=>(await client.query(sql,args)).rows[0].ok;
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[sutEmail,studentHash,'Student','Fixture']),true);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[otherEmail,studentHash,'Other','Fixture']),true);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',['fixture0@example.com',studentHash,'Forbidden','Fixture']),false);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[sutEmail,studentHash,'Duplicate','Fixture']),false);
+   await assert.rejects(client.query('SELECT * FROM student_sessions'),{code:'42501'});
+   await assert.rejects(client.query('SELECT first_name FROM student_accounts'),{code:'42501'});
+  }finally{await client.query('RESET ROLE');}
+  const studentId=(await client.query('SELECT id FROM accounts WHERE email=$1',[sutEmail])).rows[0].id;
+  const otherStudentId=(await client.query('SELECT id FROM accounts WHERE email=$1',[otherEmail])).rows[0].id;
+  const studentSession=randomBytes(32),otherStudentSession=randomBytes(32),verifyLink=randomBytes(32),otherVerify=randomBytes(32);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[studentId,studentHash,studentSession]),false);
+   for(const [id,link,session] of [[studentId,verifyLink,studentSession],[otherStudentId,otherVerify,otherStudentSession]]){
+    assert.equal(await dbCall("SELECT public.issue_account_action($1,'verify_email',$2) AS ok",[id,link]),true);
+    assert.equal(await dbCall("SELECT public.redeem_account_action($1,'verify_email',NULL) AS ok",[link]),false);
+    assert.equal(await dbCall("SELECT public.redeem_role_account_action($1,'verify_email',$2,'employer') AS ok",[link,studentReplacement]),false);
+    assert.equal(await dbCall("SELECT public.redeem_role_account_action($1,'verify_email',$2,'student') AS ok",[link,studentReplacement]),true);
+    assert.equal(await dbCall("SELECT public.redeem_role_account_action($1,'verify_email',$2,'student') AS ok",[link,studentReplacement]),false);
+    assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[id,studentHash,session]),false);
+    assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[id,studentReplacement,session]),true);
+   }
+   const owner=(await client.query("SELECT id FROM accounts WHERE email='fixture0@example.com'")).rows[0].id;
+   assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[owner,'fixture',randomBytes(32)]),false);
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[createHash('sha256').update(tokens[0]).digest()])).rows,[{authenticated:false,course_key:null}]);
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
+  }finally{await client.query('RESET ROLE');}
+  const makeStudentInvite=async(tenant,email,course,{expired=false,paid=true,confirmed=true}={})=>{
+   const {rows:[req]}=await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,'Student','Boundary',$3,$4) RETURNING id",[tenant,randomUUID(),email,course]);
+   const intent='pi_'+randomUUID();
+   const {rows:[order]}=await client.query("INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,status,paid_at,stripe_payment_intent_id) VALUES($1,$2,25000,'usd',$3,CASE WHEN $3='paid' THEN now() ELSE NULL END,$4) RETURNING id",[tenant,req.id,paid?'paid':'pending',intent]);
+   if(confirmed)await client.query("INSERT INTO payment_events(employer_id,event_id,order_id,event_type) VALUES($1,$2,$3,'checkout.session.completed')",[tenant,'evt_'+randomUUID(),order.id]);
+   const {rows:[grant]}=await client.query('INSERT INTO course_entitlements(employer_id,request_id,payment_reference) VALUES($1,$2,$3) RETURNING id',[tenant,req.id,intent]);
+   const token=randomBytes(32);
+   await client.query("INSERT INTO course_access_tokens(employer_id,entitlement_id,token_hash,expires_at) VALUES($1,$2,$3,now()+CASE WHEN $4::boolean THEN interval '-1 minute' ELSE interval '1 hour' END)",[tenant,grant.id,token,expired]);
+   return {token,grant:grant.id,order:order.id};
+  };
+  const {rows:[studentTenant,otherStudentTenant]}=await client.query("INSERT INTO employers(name) VALUES('Student boundary A'),('Student boundary B') RETURNING id");
+  const validInvite=await makeStudentInvite(studentTenant.id,sutEmail,'ground');
+  const expiredInvite=await makeStudentInvite(studentTenant.id,sutEmail,'air',{expired:true});
+  const unpaidInvite=await makeStudentInvite(studentTenant.id,sutEmail,'sea',{paid:false});
+  const unconfirmedInvite=await makeStudentInvite(studentTenant.id,sutEmail,'forklift',{confirmed:false});
+  const foreignInvite=await makeStudentInvite(otherStudentTenant.id,otherEmail,'ground');
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const claimStudent=(session,token)=>dbCall('SELECT public.claim_student_entitlement($1,$2) AS ok',[session,token]);
+   for(const invite of [expiredInvite,unpaidInvite,unconfirmedInvite,foreignInvite])assert.equal(await claimStudent(studentSession,invite.token),false);
+   assert.equal(await claimStudent(otherStudentSession,validInvite.token),false);
+   assert.equal(await claimStudent(randomBytes(32),validInvite.token),false);
+   await client.query('BEGIN');await client.query("SELECT set_config('app.employer_id',$1,true)",[b.id]);
+   assert.equal(await claimStudent(studentSession,validInvite.token),true); // independent of caller tenant
+   await client.query('COMMIT');
+   assert.equal(await claimStudent(studentSession,validInvite.token),false);
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null},{authenticated:true,course_key:'ground'}]);
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[otherStudentSession])).rows,[{authenticated:true,course_key:null}]);
+   await assert.rejects(client.query('UPDATE course_entitlements SET claimed_account_id=$1',[otherStudentId]),{code:'42501'});
+  }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  await client.query("UPDATE payment_orders SET status='refunded' WHERE id=$1",[validInvite.order]);
+  assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
+  await client.query("UPDATE student_sessions SET last_seen_at=now()-interval '16 minutes' WHERE token_hash=$1",[otherStudentSession]);
+  assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,true)',[otherStudentSession])).rows,[{authenticated:false,course_key:null}]);
+  const studentReset=randomBytes(32);
+  assert.equal(await dbCall("SELECT public.issue_account_action($1,'reset_password',$2) AS ok",[studentId,studentReset]),true);
+  assert.equal(await dbCall("SELECT public.redeem_employer_password_reset($1,$2) AS ok",[studentReset,studentHash]),false);
+  assert.equal(await dbCall("SELECT public.redeem_role_account_action($1,'reset_password',$2,'student') AS ok",[studentReset,studentHash]),true);
+  assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:false,course_key:null}]);
   const {rows:[unverified]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('verify-fixture@example.com','fixture') RETURNING id");
   const digest=randomBytes(32),replacement=randomBytes(32),reset=randomBytes(32);
   const issue=async(id,purpose,hash)=>(await client.query('SELECT public.issue_account_action($1,$2,$3) AS ok',[id,purpose,hash])).rows[0].ok;

@@ -22,7 +22,7 @@ async function showRoute(){
   for(const old of ground.querySelectorAll('article'))old.remove();
   let notice=document.getElementById('loadError');
   if(!notice){notice=document.createElement('p');notice.id='loadError';notice.setAttribute('role','alert');ground.append(notice)}
-  notice.textContent='Unable to load this lesson. ';
+  notice.textContent=error.accessRequired?'Sign in with an active training assignment to continue. ':'Unable to load this lesson. ';if(error.accessRequired){const link=document.createElement('a');link.href='/student-account';link.textContent='My learning';notice.append(link,' ');}
   const retry=document.createElement('button');retry.textContent='Retry lesson';retry.onclick=showRoute;notice.append(retry);
   const refresh=document.createElement('button');refresh.textContent='Refresh course';refresh.onclick=()=>location.reload();notice.append(' ',refresh);retry.focus();return;
  }

@@ -1,6 +1,7 @@
 // Standalone employer activation page: no external assets or navigation with the token.
-function credentialPage(reset){
+function credentialPage(reset,role='employer'){
  const content=reset?{title:'Reset password',heading:'Reset your password',intro:'Choose a new password for your employer account. Existing sessions will be signed out.',button:'Reset password',missing:'This password reset link is missing or invalid. Request a new link from employer sign in.',pending:'Resetting your password…',endpoint:'reset-password',result:'reset',success:'Your password has been reset. Sign in with your new password.',failure:'Password reset could not be confirmed. Try signing in with the password you chose, or request a new reset link.',link:'Employer sign in or request a new reset link',href:'/#employer-forgot-password'}:{title:'Verify email',heading:'Verify your email',intro:'Choose the password you will use to sign in. You may use the one you entered during registration. This replaces any previous employer account password.',button:'Verify email and set password',missing:'This verification link is missing or invalid. Request a new link from employer sign in.',pending:'Verifying your email…',endpoint:'verify-email',result:'verified',success:'Your email is verified and your password has been set. You can now sign in.',failure:'Verification could not be confirmed. Try signing in with the password you chose, or request a new link.',link:'Employer sign in or request a new verification link',href:'/#employer-login'};
+ if(role==='student'){for(const key of Object.keys(content))if(typeof content[key]==='string')content[key]=content[key].replaceAll('employer','student').replaceAll('Employer','Student').replaceAll('/#student-forgot-password','/student-account?view=reset').replaceAll('/#student-login','/student-account');}
  return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><title>${content.title} | Hazmat Courses</title>
@@ -10,7 +11,7 @@ function credentialPage(reset){
 <p id="password-hint">Use 15–128 characters.</p>
 <label for="activation-confirm">Confirm password</label><input id="activation-confirm" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
 <button id="verify" type="submit">${content.button}</button></form>
-<p id="status" role="status" aria-live="polite"></p><p><a href="/#employer-login">Employer sign in</a> · <a href="${content.href}">${reset?"Request a new reset link":"Request a new verification link"}</a></p></main>
+<p id="status" role="status" aria-live="polite"></p><p><a href="${role==='student'?'/student-account':'/#employer-login'}">${role==='student'?'Student':'Employer'} sign in</a> · <a href="${content.href}">${reset?"Request a new reset link":"Request a new verification link"}</a></p></main>
 <script>
 (()=>{const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);
  const form=document.getElementById('activation'),button=document.getElementById('verify'),status=document.getElementById('status'),password=document.getElementById('activation-password'),confirm=document.getElementById('activation-confirm');
@@ -18,8 +19,8 @@ function credentialPage(reset){
  form.addEventListener('submit',async event=>{event.preventDefault();if(button.disabled)return;
  if(password.value!==confirm.value){status.textContent='Passwords do not match.';confirm.focus();return;}
  button.disabled=true;status.textContent=${JSON.stringify(content.pending)};
- try{const response=await fetch('/api/employer/${content.endpoint}',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,password:password.value})});
- if(response.status===400){form.reset();status.textContent='This link is invalid or expired. Request a new link from employer sign in.';return;}
+ try{const response=await fetch('/api/${role}/${content.endpoint}',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,password:password.value})});
+ if(response.status===400){form.reset();status.textContent='This link is invalid or expired. Request a new link from ${role} sign in.';return;}
  if(response.status===429){status.textContent='Too many attempts. Try again shortly.';button.disabled=false;return;}
  if(!response.ok||!(await response.json())[${JSON.stringify(content.result)}])throw Error();
  form.reset();status.textContent=${JSON.stringify(content.success)};
@@ -31,3 +32,6 @@ function credentialPage(reset){
 }
 export const employerVerificationPage=credentialPage(false);
 export const employerPasswordResetPage=credentialPage(true);
+
+export const studentVerificationPage=credentialPage(false,'student');
+export const studentPasswordResetPage=credentialPage(true,'student');

@@ -1,0 +1,128 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {accountService,normalizeEmail} from '../auth/accounts.mjs';
+import {validNewPassword} from '../auth/passwords.mjs';
+import {accountTokenDigest} from '../auth/account-tokens.mjs';
+import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
+import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimiter} from '../auth/shared-attempt-limiter.mjs';
+import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
+import {accountEmailQueue} from '../auth/account-email-queue.mjs';
+
+export const STUDENT_COOKIE='__Host-hazmat_student';
+const valid=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token);
+const digest=token=>createHash('sha256').update(token).digest();
+export const studentCookie=token=>STUDENT_COOKIE+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?43200:0);
+export function readStudentCookie(header){
+ if(typeof header!=='string'||header.length>8192)return null;
+ const tokens=header.split(';').map(s=>s.trim()).filter(s=>s.startsWith(STUDENT_COOKIE+'=')).map(s=>s.slice(STUDENT_COOKIE.length+1));
+ return tokens.length===1&&valid(tokens[0])?tokens[0]:null;
+}
+export function studentAccess(pool){
+ return Object.freeze({
+  async issue(account){
+   const token=randomBytes(32).toString('hex');
+   const {rows:[result]}=await pool.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[account.accountId,account.credentialHash,digest(token)]);
+   return result?.ok===true?token:null;
+  },
+  async revoke(token){if(valid(token))await pool.query('SELECT public.revoke_student_session($1)',[digest(token)]);},
+  async courses(token,{touch=false}={}){
+   if(!valid(token))return null;
+   const {rows}=await pool.query('SELECT * FROM public.student_course_access($1,$2)',[digest(token),touch]);
+   if(!rows.some(r=>r.authenticated===true))return null;
+   return [...new Set(rows.filter(r=>r.authenticated&&['ground','air','sea','forklift'].includes(r.course_key)).map(r=>r.course_key))].sort();
+  },
+  async claim(token,invite){
+   if(!valid(token)||!valid(invite))return false;
+   const {rows:[result]}=await pool.query('SELECT public.claim_student_entitlement($1,$2) AS ok',[digest(token),digest(invite)]);
+   return result?.ok===true;
+  }
+ });
+}
+const send=(res,status,data)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
+async function body(req){
+ let size=0;const chunks=[];
+ for await(const chunk of req){size+=chunk.length;if(size>8192)throw Object.assign(Error('Body limit'),{code:'BODY_LIMIT'});chunks.push(chunk);}
+ const input=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ if(!input||typeof input!=='object'||Array.isArray(input))throw new TypeError('Invalid body');
+ return input;
+}
+const exact=(input,keys)=>Object.keys(input).length===keys.length&&keys.every(key=>Object.hasOwn(input,key));
+export async function studentApi(pool,origin,env=process.env){
+ const accounts=await accountService(pool),access=studentAccess(pool);
+ const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(env.ACCOUNT_EMAIL_KEY,'hex')):null;
+ const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
+ const local=attemptLimiter({limit:180,windowMs:60000});
+ async function claim(bucket,identity){
+  if(!shared||!identity)throw Error('Protection unavailable');
+  const result=await shared.claim(bucket,identity);
+  if(!result.allowed)throw Object.assign(Error('Rate limit'),{code:'RATE_LIMIT',retryAfter:result.retryAfter});
+ }
+ return async(req,res)=>{
+  try{
+   const url=new URL(req.url,origin),path=url.pathname.slice('/api/student/'.length),token=readStudentCookie(req.headers.cookie);
+   if(url.search||req.headers['sec-fetch-site']==='cross-site')return send(res,403,{error:'FORBIDDEN'});
+   if(req.method==='GET'&&path==='courses'){
+    const courses=await access.courses(token,{touch:true});
+    return courses===null?send(res,401,{error:'UNAUTHENTICATED'}):send(res,200,{authenticated:true,courses});
+   }
+   if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+   if(!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
+   const network=requestNetwork(req,proxies),limit=local.consume(network);
+   if(!network||!shared)throw Error('Protection unavailable');
+   if(!limit.allowed)throw Object.assign(Error('Rate limit'),{code:'RATE_LIMIT',retryAfter:limit.retryAfter});
+   await claim('network',network);
+   const input=await body(req),email=normalizeEmail(input.email);
+   if(path==='register'){
+    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(!exact(input,['email','password','first','last'])||!email)return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('email',email);
+    await accounts.registerStudent(input);
+    await queue.enqueue(email,'verify_email',{studentOnly:true});
+    return send(res,202,{verificationRequired:true});
+   }
+   if(path==='resend-verification'||path==='request-password-reset'){
+    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(!exact(input,['email'])||!email)return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('email',email);
+    const verification=path==='resend-verification';
+    await queue.enqueue(email,verification?'verify_email':'reset_password',{studentOnly:true});
+    return send(res,202,verification?{verificationRequired:true}:{requested:true});
+   }
+   if(path==='verify-email'||path==='reset-password'){
+    if(!exact(input,['token','password'])||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('token',input.token);
+    const verification=path==='verify-email';
+    if(!await accounts.redeemRoleAction(input.token,input.password,verification?'verify_email':'reset_password','student'))return send(res,400,{error:'INVALID_REQUEST'});
+    res.setHeader('Set-Cookie',studentCookie(''));
+    return send(res,200,verification?{verified:true}:{reset:true});
+   }
+   if(path==='login'){
+    if(!exact(input,['email','password'])||!email)return send(res,401,{error:'INVALID_CREDENTIALS'});
+    await claim('login',email);
+    const account=await accounts.authenticate(email,input.password);
+    const next=account?await access.issue(account):null;
+    if(!next)return send(res,401,{error:'INVALID_CREDENTIALS'});
+    await access.revoke(token);
+    res.setHeader('Set-Cookie',studentCookie(next));
+    return send(res,200,{authenticated:true});
+   }
+   if(path==='logout'){
+    if(!exact(input,[]))return send(res,400,{error:'INVALID_REQUEST'});
+    await access.revoke(token);res.setHeader('Set-Cookie',studentCookie(''));
+    return send(res,200,{authenticated:false});
+   }
+   if(path==='claim'){
+    if(!valid(token)||await access.courses(token)===null)return send(res,401,{error:'UNAUTHENTICATED'});
+    if(!exact(input,['token'])||!valid(input.token))return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('token',input.token);
+    return await access.claim(token,input.token)?send(res,200,{claimed:true}):send(res,400,{error:'INVALID_OR_UNAVAILABLE_INVITATION'});
+   }
+   return send(res,404,{error:'NOT_FOUND'});
+  }catch(error){
+   if(error.code==='RATE_LIMIT'){res.setHeader('Retry-After',String(error.retryAfter));return send(res,429,{error:'RATE_LIMIT'});}
+   if(error.code==='BODY_LIMIT')return send(res,413,{error:'INVALID_REQUEST'});
+   if(error instanceof TypeError||error instanceof SyntaxError)return send(res,400,{error:'INVALID_REQUEST'});
+   if(error.code==='AUTH_BUSY')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+   return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+  }
+ };
+}

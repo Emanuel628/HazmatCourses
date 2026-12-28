@@ -41,6 +41,24 @@ export async function accountService(pool) {
       throw error;
     } finally { client.release(broken); }
   }
+  async function registerStudent(input) {
+    if(!input||typeof input!=='object'||Object.keys(input).some(k=>!['email','password','first','last'].includes(k)))throw new TypeError('Invalid registration');
+    const email=normalizeEmail(input.email);
+    const name=v=>typeof v==='string'&&v.trim()&&[...v.trim()].length<=80&&!/[\u0000-\u001f\u007f]/.test(v)?v.trim():null;
+    const first=name(input.first),last=name(input.last);
+    if(!email||!first||!last||!validNewPassword(input.password))throw new TypeError('Invalid registration');
+    const passwordHash=await bounded(()=>hashPassword(input.password));
+    await pool.query('SELECT public.register_student($1,$2,$3,$4)',[email,passwordHash,first,last]);
+  }
+  async function redeemRoleAction(token,password,purpose,role){
+    const digest=accountTokenDigest(token);
+    if(!digest||!validNewPassword(password)||!['verify_email','reset_password'].includes(purpose)||!['student','employer'].includes(role))return false;
+    return bounded(async()=>{
+      const passwordHash=await hashPassword(password);
+      const {rows:[result]}=await pool.query('SELECT public.redeem_role_account_action($1,$2,$3,$4) AS ok',[digest,purpose,passwordHash,role]);
+      return result?.ok===true;
+    });
+  }
   async function authenticate(emailInput,password) {
     const email = normalizeEmail(emailInput);
     if (!email || typeof password !== 'string' || Buffer.byteLength(password,'utf8')>1024) return null;
@@ -98,5 +116,5 @@ export async function accountService(pool) {
       return result.ok===true;
     });
   }
-  return Object.freeze({registerEmployer,authenticate,reauthenticate,issueAction,verifyEmail,resetPassword});
+  return Object.freeze({registerEmployer,registerStudent,redeemRoleAction,authenticate,reauthenticate,issueAction,verifyEmail,resetPassword});
 }
