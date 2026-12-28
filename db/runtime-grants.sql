@@ -54,6 +54,14 @@ GRANT EXECUTE ON FUNCTION public.queue_account_email(uuid,text,bytea,bytea) TO h
 GRANT EXECUTE ON FUNCTION public.lease_account_email(),public.finish_account_email(uuid,uuid,boolean) TO hazmat_runtime;
 REVOKE ALL ON auth_attempt_windows FROM hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.claim_auth_attempt(text,bytea),public.purge_auth_attempt_windows(),public.redeem_employer_password_reset(bytea,text),public.issue_auth_session(uuid,text,bytea) TO hazmat_runtime;
+REVOKE ALL ON student_accounts,student_sessions FROM hazmat_runtime;
+GRANT SELECT (account_id) ON student_accounts TO hazmat_runtime;
+REVOKE INSERT,UPDATE ON course_entitlements FROM hazmat_runtime;
+GRANT INSERT (employer_id,request_id,payment_reference,revoked_at),UPDATE (revoked_at) ON course_entitlements TO hazmat_runtime;
+REVOKE UPDATE ON course_access_tokens FROM hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.register_student(text,text,text,text),public.redeem_role_account_action(bytea,text,text,text),
+ public.issue_student_session(uuid,text,bytea),public.revoke_student_session(bytea),
+ public.claim_student_entitlement(bytea,bytea),public.student_course_access(bytea,boolean) TO hazmat_runtime;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;

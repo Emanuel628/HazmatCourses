@@ -19,6 +19,7 @@ function assignedCourses(person){
  return trainingCatalog.filter(course=>ids.includes(course.id))
 }
 function currentLearner(){
+ if(window.__HAZMAT_STUDENT_LIVE__===true)return defaultLearner;
  try{return learners().find(x=>x.id===sessionStorage.getItem(tabKey))||defaultLearner}
  catch{return defaultLearner}
 }

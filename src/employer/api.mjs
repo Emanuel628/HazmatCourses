@@ -65,7 +65,7 @@ export async function employerApi(pool,origin){
     const input=await body(req);
     if(Object.keys(input).length!==2||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
     await claim('token',input.token);
-    return await accounts.verifyEmail(input.token,input.password)?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
+    return await accounts.redeemRoleAction(input.token,input.password,'verify_email','employer')?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
    }
    if(path==='/api/employer/request-password-reset'&&req.method==='POST'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});

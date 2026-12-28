@@ -6,9 +6,14 @@ import { questionReports } from './src/question-reports.mjs';
 import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument } from './src/public-routes.mjs';
 import { forkliftPages } from './src/forklift-pages.mjs';
 import { invitations } from './src/invitations.mjs';
-import { employerVerificationPage, employerPasswordResetPage } from './src/auth/employer-verification-page.mjs';
+import { employerVerificationPage, employerPasswordResetPage, studentVerificationPage, studentPasswordResetPage } from './src/auth/employer-verification-page.mjs';
 import { accountEmailDeliveryConfigured } from './src/auth/account-email-config.mjs';
 
+import {studentAccountPage} from './src/student/account-page.mjs';
+import {studentApi,studentAccess,readStudentCookie} from './src/student/api.mjs';
+const studentEnabled=process.env.STUDENT_BACKEND_ENABLED==='true';
+if(studentEnabled&&process.env.EMPLOYER_BACKEND_ENABLED!=='true')throw Error('Student backend requires configured employer database infrastructure');
+const liveStudentLinks=html=>studentEnabled?html.replaceAll('href="#student-login"','href="/student-account"').replaceAll('href="#student-register"','href="/student-account?view=register"').replaceAll('href="/#student-login"','href="/student-account"').replaceAll('href="/#student-register"','href="/student-account?view=register"').replace('<head>','<head><script>window.__HAZMAT_STUDENT_LIVE__=true;</script>'):html;
 const load = (file, type, compress = false) => {
   const body = readFileSync(new URL(file, import.meta.url));
   const variants = { identity: body };
@@ -21,15 +26,16 @@ const load = (file, type, compress = false) => {
 const course = load('./Course.html', 'text/html; charset=utf-8', true);
 const origin=publicOrigin(process.env.PUBLIC_ORIGIN);
 const publicPages=new Map();
-const shell=course.variants.identity.toString();
+const shell=liveStudentLinks(course.variants.identity.toString());
 function documentResource(text,type='text/html; charset=utf-8'){
- const body=Buffer.from(text);
+ const body=Buffer.from(liveStudentLinks(text));
  return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
 }
 publicPages.set('/',documentResource(homepageDocument(readFileSync(new URL('./generated/public/home.html',import.meta.url),'utf8'),origin)));
 publicPages.set('/app',documentResource(homepageDocument(shell,null)));
 publicPages.set('/verify-email',documentResource(employerVerificationPage));
 publicPages.set('/reset-password',documentResource(employerPasswordResetPage));
+if(studentEnabled){publicPages.set('/student-account',documentResource(studentAccountPage));publicPages.set('/claim',documentResource(studentAccountPage));publicPages.set('/student/verify-email',documentResource(studentVerificationPage));publicPages.set('/student/reset-password',documentResource(studentPasswordResetPage));}
 // The first lesson ships inside its public page so it is readable without script.
 const prerendered={ground:readFileSync(new URL('./generated/pages/ground.html',import.meta.url),'utf8')
  .replace(/^<article\b[^>]*>/,tag=>tag.replace(/ hidden(?=[ >])/,'').replace('<article','<article data-prerendered="ground"'))};
@@ -74,7 +80,7 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-let employerPool, employerHandler, emailTimer, noticeTimer, authCleanupTimer;
+let employerPool, employerHandler, studentHandler, learnerAccess, emailTimer, noticeTimer, authCleanupTimer;
 if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
   if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
@@ -83,6 +89,7 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   const {employerApi}=await import('./src/employer/api.mjs');
   employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
   try{employerHandler=await employerApi(employerPool,origin);
+    if(studentEnabled){studentHandler=await studentApi(employerPool,origin);learnerAccess=studentAccess(employerPool);}
     authCleanupTimer=setInterval(()=>employerPool.query('SELECT public.purge_auth_attempt_windows()').catch(()=>console.error('Authentication budget cleanup failed')),300000);authCleanupTimer.unref();
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
     if(accountEmailDeliveryConfigured()){
@@ -105,12 +112,16 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   }
   catch(error){await employerPool.end();throw error;}
 }
-const server=createServer((req,res)=>{
+const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0];
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(path==='/api/student'||path.startsWith('/api/student/')){
+    if(!studentHandler)return res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'SERVICE_UNAVAILABLE'}));
+    return studentHandler(req,res);
+  }
   if(path==='/api/employer'||path.startsWith('/api/employer/')){
     if(!employerHandler)return res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'SERVICE_UNAVAILABLE'}));
     return employerHandler(req,res);
@@ -120,14 +131,24 @@ const server=createServer((req,res)=>{
   if (!['GET','HEAD'].includes(req.method)) return res.writeHead(405,{Allow:'GET, HEAD'}).end();
   if(path==='/health') return res.writeHead(200,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'ok');
   if(path==='/course-revision')return res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end(req.method==='HEAD'?undefined:revision);
-  const resource=path==='/Course.html'?course:publicPages.get(path)||assets.get(path);
+  // Only the first public lesson remains available without a paid entitlement.
+  // Never serve a protected fragment from a shared cache or before authorization.
+  const protectedLesson=studentEnabled&&path.startsWith('/pages/')&&path!=='/pages/'+revision+'/ground.html';
+  if(protectedLesson){
+    res.setHeader('Cache-Control','private, no-store');
+    try{
+      const courses=await learnerAccess.courses(readStudentCookie(req.headers.cookie),{touch:req.method==='GET'});
+      if(!courses?.includes('ground'))return res.writeHead(courses===null?401:403).end();
+    }catch{return res.writeHead(503).end();}
+  }
+  const resource=path==='/Course.html'?(studentEnabled?publicPages.get('/app'):course):publicPages.get(path)||assets.get(path);
   if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
   res.setHeader('Vary','Accept-Encoding');
   if(!selected)return res.writeHead(406).end();
   const body=resource.variants[selected],etag=resource.tags[selected];
   res.setHeader('ETag',etag);
-  res.setHeader('Cache-Control',(resource===course||publicPages.has(path))?'no-store':'public, max-age=3600');
+  res.setHeader('Cache-Control',protectedLesson?'private, no-store':(resource===course||publicPages.has(path)||path==='/Course.html')?'no-store':'public, max-age=3600');
   if(req.headers['if-none-match']?.split(',').some(tag=>tag.trim()==='*'||tag.trim().replace(/^W\//,'')===etag))return res.writeHead(304).end();
   res.setHeader('Content-Type',resource.type);
   res.setHeader('Content-Length',body.length);

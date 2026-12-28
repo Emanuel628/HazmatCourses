@@ -8,7 +8,7 @@ export function accountActionMessage(action,origin){
  if(!action||!accountTokenDigest(action.token)||!normalizeEmail(action.email))throw new TypeError('Invalid account action');
  const verification=action.purpose==='verify_email';
  if(!verification&&action.purpose!=='reset_password')throw new TypeError('Invalid account action purpose');
- const url=new URL(verification?'/verify-email':'/reset-password',base);
+ const url=new URL(action.role==='student'?(verification?'/student/verify-email':'/student/reset-password'):(verification?'/verify-email':'/reset-password'),base);
  url.hash='token='+action.token;
  const subject=verification?'Verify your email address':'Reset your password';
  const duration=verification?'24 hours':'30 minutes';
