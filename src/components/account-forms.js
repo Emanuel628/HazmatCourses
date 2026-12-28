@@ -38,24 +38,8 @@ document.addEventListener('click',event=>{const toggle=event.target.closest('[da
    const response=await fetch('/api/employer/request-password-reset',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('employer-reset-id').value})});
    if(response.status===429){notice.classList.add('form-error');notice.textContent='Too many attempts. Try again shortly.';return;}
    if(!response.ok||!(await response.json()).requested)throw Error();
-   form.reset();notice.textContent='If a verified employer account exists for that address, a password reset link will be sent. If your email is not verified, request a verification link from employer sign in.';
+   form.reset();notice.textContent='If a verified employer account exists for that address, a password reset link will be sent. If your email is not verified, use your original verification email or contact support.';
   }catch{notice.classList.add('form-error');notice.textContent='Password reset is unavailable. Please try again later.';}
   finally{button.disabled=false;}
   return;
  }if(first&&form.closest('#student-register')){form.reset();demoPortalSessions.add('student');location.hash='student-onboarding';return;}form.reset();form.querySelector('.form-status').textContent='Account services are unavailable. No information was sent or saved.';});
-document.addEventListener('click',async event=>{
- const button=event.target.closest('[data-employer-resend]');if(!button||button.disabled)return;
- const form=button.closest('.account-form'),email=form.querySelector('#employer-login-id'),notice=form.querySelector('.form-status');
- notice.classList.remove('form-error');
- if(!email.reportValidity()||!email.value.trim())return;
- if(employerPracticePreview){notice.textContent='Verification email is unavailable in the practice environment.';return;}
- const submit=form.querySelector('button[type=submit]');if(submit.disabled)return;
- button.disabled=true;submit.disabled=true;notice.textContent='Requesting verification email…';
- try{
-  const response=await fetch('/api/employer/resend-verification',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value})});
-  if(response.status===429){notice.classList.add('form-error');notice.textContent='Too many attempts. Try again shortly.';return;}
-  if(!response.ok||!(await response.json()).verificationRequired)throw Error();
-  notice.textContent='If your account needs verification, a verification link will be sent to your email address.';
- }catch{notice.classList.add('form-error');notice.textContent='Verification email is unavailable. Please try again later.';}
- finally{button.disabled=false;submit.disabled=false;}
-});
