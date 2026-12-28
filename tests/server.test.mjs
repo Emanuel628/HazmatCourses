@@ -208,3 +208,9 @@ test('employer verification page uses explicit password confirmation and is not 
  assert.match(page,/history\.replaceState/);
  assert.match(page,/\/api\/employer\/verify-email/);
 });
+
+test('employer password reset page is no-store and requires explicit confirmation',async()=>{
+ const response=await fetch(base+'/reset-password');
+ assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+ const page=await response.text();assert.match(page,/id="activation-confirm"/);assert.match(page,/history\.replaceState/);assert.match(page,/\/api\/employer\/reset-password/);
+});

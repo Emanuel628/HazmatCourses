@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {accountService} from '../src/auth/accounts.mjs';
+import {sessionService} from '../src/auth/sessions.mjs';
 import {contactService} from '../src/employer/contacts.mjs';
 import {courseCertificateIssuer} from '../src/employer/course-certificates.mjs';
 import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
@@ -35,7 +36,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),1);
+  assert.equal(await migrate(client),2);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -43,7 +44,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,20);
+  assert.equal(rows.length,21);
+  assert.ok(rows.some(r=>r.name.startsWith('021_employer_auth_protection')));
   assert.ok(rows.some(r=>r.name.startsWith('020_employer_email_ownership')));
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('017_course_completion_certificates')));
@@ -124,6 +126,20 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('SELECT * FROM hazmat_schema_migrations'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM account_action_tokens'),{code:'42501'});
    assert.equal((await client.query("SELECT public.issue_account_action(NULL,'verify_email',NULL) AS ok")).rows[0].ok,false);
+   // Independent runtime connections must enforce one shared fixed-window budget.
+   const limitKey=randomBytes(32),secondConnection=new Client({connectionString});
+   await secondConnection.connect();
+   try{
+    await secondConnection.query('SET ROLE hazmat_runtime');
+    const results=await Promise.all(Array.from({length:8},(_,i)=>(i%2?secondConnection:client).query("SELECT public.claim_auth_attempt('email',$1) AS retry",[limitKey])));
+    assert.equal(results.filter(r=>r.rows[0].retry===0).length,5);
+    assert.equal(results.filter(r=>r.rows[0].retry>0).length,3);
+    assert.equal((await client.query("SELECT public.claim_auth_attempt('email',$1) AS retry",[randomBytes(32)])).rows[0].retry,0);
+    assert.equal((await client.query("SELECT public.claim_auth_attempt('login',$1) AS retry",[limitKey])).rows[0].retry,0);
+   }finally{await secondConnection.end();}
+   await assert.rejects(client.query('SELECT * FROM auth_attempt_windows'),{code:'42501'});
+   await assert.rejects(client.query('DELETE FROM auth_attempt_windows'),{code:'42501'});
+   assert.equal((await client.query("SELECT public.claim_auth_attempt('invalid',$1) AS retry",[limitKey])).rows[0].retry,-1);
    const accountApi=await accountService({query:(...args)=>client.query(...args)});
    await assert.rejects(client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('bypass-denied@example.invalid','fixture',now())"),{code:'42501'});
    const legacyLink=await accountApi.issueAction('legacy-owner@example.invalid','verify_email');
@@ -133,7 +149,21 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    const legacyPassword='a replacement test password';
    assert.equal(await accountApi.verifyEmail(legacyLink.token,legacyPassword),true);
    assert.equal(await accountApi.verifyEmail(legacyLink.token,legacyPassword),false);
-   assert.equal((await accountApi.authenticate('legacy-owner@example.invalid',legacyPassword)).accountId,legacy.id);
+   const checked=await accountApi.authenticate('legacy-owner@example.invalid',legacyPassword);
+   assert.equal(checked.accountId,legacy.id);
+   const legacySessions=sessionService({query:(...args)=>client.query(...args)});
+   const existingSession=await legacySessions.issue(legacy.id,checked.credentialHash);
+   assert.ok(await legacySessions.validate(existingSession));
+   const legacyRecovery=await accountApi.issueAction('legacy-owner@example.invalid','reset_password');
+   assert.ok(legacyRecovery);
+   const freshPassword='a fresh reset test password';
+   assert.equal(await accountApi.resetPassword(legacyRecovery.token,freshPassword,{employerOnly:true}),true);
+   assert.equal(await accountApi.resetPassword(legacyRecovery.token,freshPassword,{employerOnly:true}),false);
+   assert.equal(await legacySessions.validate(existingSession),null);
+   await assert.rejects(legacySessions.issue(legacy.id,checked.credentialHash),{code:'INVALID_CREDENTIALS'});
+   assert.equal(await accountApi.authenticate('legacy-owner@example.invalid',legacyPassword),null);
+   assert.equal((await accountApi.authenticate('legacy-owner@example.invalid',freshPassword)).accountId,legacy.id);
+   await assert.rejects(client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[randomBytes(32),legacy.id]),{code:'42501'});
    const {rows:[newAccount]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('action-service@example.com','fixture') RETURNING id");
    assert.equal(await accountApi.issueAction('missing@example.com','verify_email'),null);
    const verification=await accountApi.issueAction('action-service@example.com','verify_email');
@@ -142,6 +172,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.equal(await accountApi.verifyEmail(verification.token),false);
    const recovery=await accountApi.issueAction('action-service@example.com','reset_password');
    assert.equal(await accountApi.resetPassword(recovery.token,'short'),false);
+   assert.equal(await accountApi.resetPassword(recovery.token,'a sufficiently long test password',{employerOnly:true}),false);
    assert.equal(await accountApi.resetPassword(recovery.token,'a sufficiently long test password'),true);
    assert.equal(await accountApi.resetPassword(recovery.token,'another sufficiently long password'),false);
    assert.equal((await accountApi.authenticate('action-service@example.com','a sufficiently long test password')).accountId,newAccount.id);

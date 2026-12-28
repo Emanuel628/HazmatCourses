@@ -4,6 +4,8 @@ import {validNewPassword} from '../auth/passwords.mjs';
 import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
+import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimiter} from '../auth/shared-attempt-limiter.mjs';
+import {accountTokenDigest} from '../auth/account-tokens.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
 import {renewalDeliveryConfigured} from './notice-preferences.mjs';
@@ -21,17 +23,32 @@ export async function employerApi(pool,origin){
  const queue=accountEmailDeliveryConfigured()?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  // Mirrors the server.mjs condition for starting the renewal notice worker.
  const noticesConfigured=renewalDeliveryConfigured();
- const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
+ const shared=sharedAttemptLimiter(pool,rateLimitSecret()),proxies=trustedProxyAddresses(process.env.EMPLOYER_TRUSTED_PROXY_IPS);
+ const localNetwork=attemptLimiter({limit:180,windowMs:60000}),workspace=attemptLimiter({limit:120,windowMs:60000});
+ const authPaths=new Set(['/api/employer/register','/api/employer/resend-verification','/api/employer/verify-email','/api/employer/login','/api/employer/request-password-reset','/api/employer/reset-password']);
+ const rateError=retryAfter=>Object.assign(Error('Rate limit'),{code:'RATE_LIMIT',retryAfter});
+ const protectionError=()=>Object.assign(Error('Authentication protection unavailable'),{code:'AUTH_PROTECTION_UNAVAILABLE'});
+ async function claim(bucket,identity){
+  if(!shared||!identity)throw protectionError();
+  const result=await shared.claim(bucket,identity);
+  if(!result.allowed)throw rateError(result.retryAfter);
+ }
  return async(req,res)=>{
   try{
    const url=new URL(req.url,origin),path=url.pathname,token=readSessionCookie(req.headers.cookie);
-   if(!global.consume('all').allowed)return send(res,429,{error:'TRY_LATER'});
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
+   if(req.method==='POST'&&authPaths.has(path)){
+    if(!queue&&['/api/employer/register','/api/employer/resend-verification','/api/employer/request-password-reset'].includes(path))return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const network=requestNetwork(req,proxies);
+    if(!network||!shared)throw protectionError();
+    const local=localNetwork.consume(network);if(!local.allowed)throw rateError(local.retryAfter);
+    await claim('network',network);
+   }
    if(path==='/api/employer/register'&&req.method==='POST'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(!email)return send(res,400,{error:'INVALID_REQUEST'});
-    if(!limiter.consume('verification:'+email).allowed)return send(res,429,{error:'TRY_LATER'});
+    await claim('email',email);
     try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
     await queue.enqueue(email,'verify_email',{employerOnly:true});
     return send(res,202,{verificationRequired:true});
@@ -40,31 +57,51 @@ export async function employerApi(pool,origin){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(Object.keys(input).length!==1||!email)return send(res,400,{error:'INVALID_REQUEST'});
-    if(!limiter.consume('verification:'+email).allowed)return send(res,429,{error:'TRY_LATER'});
+    await claim('email',email);
     await queue.enqueue(email,'verify_email',{employerOnly:true});
     return send(res,202,{verificationRequired:true});
    }
    if(path==='/api/employer/verify-email'&&req.method==='POST'){
-    if(!limiter.consume('verify-email').allowed)return send(res,429,{error:'TRY_LATER'});
     const input=await body(req);
-    if(Object.keys(input).length!==2||!Object.hasOwn(input,'token')||!Object.hasOwn(input,'password')||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    if(Object.keys(input).length!==2||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('token',input.token);
     return await accounts.verifyEmail(input.token,input.password)?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
+   }
+   if(path==='/api/employer/request-password-reset'&&req.method==='POST'){
+    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const input=await body(req),email=normalizeEmail(input.email);
+    if(Object.keys(input).length!==1||!email)return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('email',email);
+    await queue.enqueue(email,'reset_password',{employerOnly:true});
+    return send(res,202,{requested:true});
+   }
+   if(path==='/api/employer/reset-password'&&req.method==='POST'){
+    const input=await body(req);
+    if(Object.keys(input).length!==2||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('token',input.token);
+    if(!await accounts.resetPassword(input.token,input.password,{employerOnly:true}))return send(res,400,{error:'INVALID_REQUEST'});
+    res.setHeader('Set-Cookie',clearSessionCookie());
+    return send(res,200,{reset:true});
    }
    if(path==='/api/employer/login'&&req.method==='POST'){
     const input=await body(req);
-    if(!limiter.consume('login:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
+    const email=normalizeEmail(input.email);
+    if(email)await claim('login',email);
     const account=await accounts.authenticate(input.email,input.password);
     if(!account)return send(res,401,{error:'INVALID_CREDENTIALS'});
     const owner=await pool.query('SELECT employer_id FROM employer_owners WHERE account_id=$1',[account.accountId]);
     if(owner.rowCount!==1)return send(res,401,{error:'INVALID_CREDENTIALS'});
-    const next=await sessions.issue(account.accountId);
+    const next=await sessions.issue(account.accountId,account.credentialHash);
     await sessions.revoke(token);
     res.setHeader('Set-Cookie',sessionCookie(next));return send(res,200,{authenticated:true});
    }
    if(path==='/api/employer/logout'&&req.method==='POST'){
     await sessions.revoke(token);res.setHeader('Set-Cookie',clearSessionCookie());return send(res,200,{authenticated:false});
    }
-   if(!await sessions.validate(token,{touch:path!=='/api/employer/session'}))return send(res,401,{error:'UNAUTHENTICATED'});
+   if(!token)return send(res,401,{error:'UNAUTHENTICATED'});
+   const local=workspace.consume(token);if(!local.allowed)throw rateError(local.retryAfter);
+   const session=await sessions.validate(token,{touch:path!=='/api/employer/session'});
+   if(!session)return send(res,401,{error:'UNAUTHENTICATED'});
    const owner=await pool.query("SELECT e.name FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[createHash('sha256').update(token).digest()]);
    if(owner.rowCount!==1)return send(res,401,{error:'UNAUTHENTICATED'});
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
@@ -162,18 +199,19 @@ export async function employerApi(pool,origin){
     '/api/employer/contacts/enrollment-match':()=>contacts.enrollmentMatch(token,input),
     '/api/employer/enrollment':()=>contacts.requestEnrollment(token,input),
     '/api/employer/enrollment/bulk':()=>contacts.requestBulkEnrollment(token,input),
-    '/api/employer/reauthenticate':async()=>{if(!limiter.consume('reauth:'+token).allowed)throw Object.assign(Error('Rate limit'),{code:'RATE_LIMIT'});return {authenticated:await accounts.reauthenticate(token,input.password)};}
+    '/api/employer/reauthenticate':async()=>{await claim('reauth',session.account_id);return {authenticated:await accounts.reauthenticate(token,input.password)};}
    };
    if(!Object.hasOwn(actions,path))return send(res,404,{error:'NOT_FOUND'});
    return send(res,200,await actions[path]());
   }catch(error){
    const code=error.code;
-   if(code==='UNAUTHENTICATED')return send(res,401,{error:code});
+   if(code==='UNAUTHENTICATED'||code==='INVALID_CREDENTIALS')return send(res,401,{error:code});
    if(code==='TRAINING_EXPORT_LIMIT')return send(res,422,{error:code});
    if(code==='TRAINING_RECORD_NOT_FOUND'||code==='FORKLIFT_SCOPE_NOT_FOUND'||code==='PURCHASE_ORDER_NOT_FOUND')return send(res,404,{error:code});
    if(code==='NOTICE_NOT_AUTHORIZED')return send(res,403,{error:code});
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
-   if(code==='RATE_LIMIT'||code==='AUTH_BUSY')return send(res,429,{error:'TRY_LATER'});
+   if(code==='AUTH_PROTECTION_UNAVAILABLE')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+   if(code==='RATE_LIMIT'||code==='AUTH_BUSY'){res.setHeader('Retry-After',String(error.retryAfter||1));return send(res,429,{error:'TRY_LATER'});}
    if(code==='23505'||['PROFILE_CONFLICT','NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
