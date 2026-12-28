@@ -66,6 +66,7 @@ const forkliftStyles=`
 #forkliftCourse .course-rail:has(#courseMenu[hidden]) .course-rail-title{display:block;padding:.5rem}
 #forkliftCourse nav[aria-label="Lesson pages"]{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
 #forkliftCourse #courseSidebar :is(a,summary){min-height:44px;padding-block:.65rem}
+#forkliftCourse figure[data-photo-assignment] img{display:block;max-width:100%;height:auto;border-radius:.25rem}
 #forkliftCourse .pick fieldset{min-inline-size:0}
 #forkliftCourse .pick label{display:flex;align-items:baseline;gap:.55rem;padding:.45rem .5rem;min-height:44px}
 #forkliftCourse :is(.ft-quiz,.pick) input{flex:none}

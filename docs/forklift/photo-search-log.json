@@ -1,0 +1,2240 @@
+{
+  "date": "2026-12-28",
+  "method": "Individual exact-caption search for Wikimedia Commons or DVIDS. Machine returned leads only; results can be irrelevant, blocked or mismatched. Presence is not licensing or technical approval. Additional source searches and OSHA references are documented in photo-sourcing-results.md.",
+  "assignments": [
+    {
+      "id": "FT-M02-L01-001",
+      "query": "Electric counterbalanced rider forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Warnock hersey coquitlam fire test sample transport with counterweight to prevent tipping over2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarnock_hersey_coquitlam_fire_test_sample_transport_with_counterweight_to_prevent_tipping_over2.jpg"
+        },
+        {
+          "title": "Category:Electric forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3AElectric_forklifts"
+        },
+        {
+          "title": "File:Machines vehicles for construction (2023-07-20) E911a 32.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMachines_vehicles_for_construction_%282023-07-20%29_E911a_32.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-002",
+      "query": "Reach truck designed for narrow aisle storage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Reach truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach_truck.jpg"
+        },
+        {
+          "title": "File:Reach-lifttruck-2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach-lifttruck-2.jpg"
+        },
+        {
+          "title": "File:Volvo 4400 reach truck (11815871316).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AVolvo_4400_reach_truck_%2811815871316%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-003",
+      "query": "Order picker with an elevating operator platform. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Lift Table Wheeled Extenders.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALift_Table_Wheeled_Extenders.jpg"
+        },
+        {
+          "title": "File:Picking.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APicking.jpg"
+        },
+        {
+          "title": "Category:Telescopic vertical lifting platforms - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ATelescopic_vertical_lifting_platforms"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-004",
+      "query": "Walk-behind powered pallet truck. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Toyota Walkie Stacker Forklift on Pepsi Truck in Irvine, FL.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AToyota_Walkie_Stacker_Forklift_on_Pepsi_Truck_in_Irvine%2C_FL.jpg"
+        },
+        {
+          "title": "File:Electric-Pedestrian-Platform-Truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AElectric-Pedestrian-Platform-Truck.jpg"
+        },
+        {
+          "title": "File:Electric pallet jack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AElectric_pallet_jack.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-005",
+      "query": "Electric rider pallet truck. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Electric pallet jack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AElectric_pallet_jack.jpg"
+        },
+        {
+          "title": "File:Ride-on pallet jack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARide-on_pallet_jack.jpg"
+        },
+        {
+          "title": "File:Toyota Walkie Stacker Forklift on Pepsi Truck in Irvine, FL.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AToyota_Walkie_Stacker_Forklift_on_Pepsi_Truck_in_Irvine%2C_FL.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-006",
+      "query": "Internal combustion cushion-tire forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Early-gasoline-engine-models.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEarly-gasoline-engine-models.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Marine reverses a forklift [Image 4 of 11]",
+          "url": "https://www.dvidshub.net/image/5901026/marine-reverses-forklift"
+        },
+        {
+          "title": "File:Gabelstapler Vollgummireifen.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGabelstapler_Vollgummireifen.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-007",
+      "query": "Internal combustion pneumatic-tire forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - SFR [Image 58 of 59]",
+          "url": "https://www.dvidshub.net/image/6162446/sfr"
+        },
+        {
+          "title": "Category:Forklift tires - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3AForklift_tires"
+        },
+        {
+          "title": "DVIDS - Images - Keeping assets mission-ready [Image 1 of 4]",
+          "url": "https://www.dvidshub.net/image/905596/keeping-assets-mission-ready"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-008",
+      "query": "Industrial tow tractor with material carts. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Gasoline Powered Tractor.png - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGasoline_Powered_Tractor.png"
+        },
+        {
+          "title": "File:Industrial Transfer Cart.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIndustrial_Transfer_Cart.jpg"
+        },
+        {
+          "title": "File:Holt Caterpillar tractor and five-ton trailers, Gorge Dam, April 1921 (SPWS 137).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHolt_Caterpillar_tractor_and_five-ton_trailers%2C_Gorge_Dam%2C_April_1921_%28SPWS_137%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L01-009",
+      "query": "Rough terrain forklift with vertical mast. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "Category:Rough Terrain Forklift Truck (Vertical Mast) - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ARough_Terrain_Forklift_Truck_%28Vertical_Mast%29"
+        },
+        {
+          "title": "File:Bell rough terrain forklift (15120294110).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABell_rough_terrain_forklift_%2815120294110%29.jpg"
+        },
+        {
+          "title": "Microsoft PowerPoint - ComCamDaily_OIF_20090708.pps [Compatibility Mode]",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_5140.pdf#page=7"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L02-001",
+      "query": "Sit-down counterbalanced forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Warnock hersey coquitlam fire test sample transport with counterweight to prevent tipping over2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarnock_hersey_coquitlam_fire_test_sample_transport_with_counterweight_to_prevent_tipping_over2.jpg"
+        },
+        {
+          "title": "File:Moffett forklift.webp - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMoffett_forklift.webp"
+        },
+        {
+          "title": "File:Forklift back.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_back.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L02-002",
+      "query": "Passenger automobile. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Driver and passengers in an early automobile.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADriver_and_passengers_in_an_early_automobile.jpg"
+        },
+        {
+          "title": "File:Tourist automobile 1910.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATourist_automobile_1910.jpg"
+        },
+        {
+          "title": "File:Driver and passengers in an early automobile. - DPLA - 3e9a76ba56108110d2f927ae53bcf95f.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADriver_and_passengers_in_an_early_automobile._-_DPLA_-_3e9a76ba56108110d2f927ae53bcf95f.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L02-003",
+      "query": "Rear steering axle of a counterbalanced forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "Category:Steering wheels (forklift) - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ASteering_wheels_%28forklift%29"
+        },
+        {
+          "title": "File:Forklift back.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_back.jpg"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L02-004",
+      "query": "Illustrative forklift load obstructing the forward line of sight. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Heavy equipment operator picks up heavy workload [Image 1 of 9]",
+          "url": "https://www.dvidshub.net/image/555398/heavy-equipment-operator-picks-up-heavy-workload"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        },
+        {
+          "title": "File:PeopleForklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APeopleForklift.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L02-005",
+      "query": "Counterbalanced forklift operator compartment and controls. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "# Forklift / Equipment Operation, Usage & Safety",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_65132.pdf#page=10"
+        },
+        {
+          "title": "File:Container forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AContainer_forklift.jpg"
+        },
+        {
+          "title": "File:Forklift back.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_back.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L03-001",
+      "query": "Side view of a counterbalanced forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Marine reverses a forklift [Image 4 of 11]",
+          "url": "https://www.dvidshub.net/image/5901026/marine-reverses-forklift"
+        },
+        {
+          "title": "File:Forklift back.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_back.jpg"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L03-002",
+      "query": "Operator compartment of a sit-down counterbalanced forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "# Forklift / Equipment Operation, Usage & Safety",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_65132.pdf#page=10"
+        },
+        {
+          "title": "PWD Rota Monthly Newsletter 2021.04 (ENGLISH).pub - Publisher",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_58634.pdf#page=4"
+        },
+        {
+          "title": "File:Container forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AContainer_forklift.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L03-003",
+      "query": "Mast, carriage and forks on a forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "PWD Rota Monthly Newsletter 2021.04 (ENGLISH).pub - Publisher",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_58634.pdf#page=1"
+        },
+        {
+          "title": "# NAVAL SAFETY CENTER COMPLETES STUDY ON MITIGATING SHIPBOARD FORKLIFT RISKS",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_56650.pdf#page=28"
+        },
+        {
+          "title": "PWD Rota Monthly Newsletter 2021.04 (ENGLISH).pub - Publisher",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_58634.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L03-004",
+      "query": "Designated operator compartment of a stand-up reach truck. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        },
+        {
+          "title": "File:Reach-lifttruck-1.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach-lifttruck-1.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Moving boxes [Image 5 of 18]",
+          "url": "https://www.dvidshub.net/image/443565/moving-boxes"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L03-005",
+      "query": "Legible manufacturer capacity plate on an industrial truck. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Leyland truck information plaque.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALeyland_truck_information_plaque.jpg"
+        },
+        {
+          "title": "File:Machine loaded onto a truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMachine_loaded_onto_a_truck.jpg"
+        },
+        {
+          "title": "File:Capacity Yard Truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACapacity_Yard_Truck.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L04-001",
+      "query": "Counterbalanced forklift carrying a pallet in a suitable travel position. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:200416-H-NI589-255.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A200416-H-NI589-255.jpg"
+        },
+        {
+          "title": "File:Container loading with forklift at warehouse in Thailand.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AContainer_loading_with_forklift_at_warehouse_in_Thailand.jpg"
+        },
+        {
+          "title": "File:2008-07-26 Clark GCS-15 forklift transporting potted trees.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A2008-07-26_Clark_GCS-15_forklift_transporting_potted_trees.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L04-003",
+      "query": "Load with uneven weight distribution; actual center of gravity must be established. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Centre of Gravity.png - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACentre_of_Gravity.png"
+        },
+        {
+          "title": "DVIDS - Images - Members of the 181st Logistics Readiness Squadron conduct cargo weight distribution training [Image 2 of 9]",
+          "url": "https://www.dvidshub.net/image/9740107/members-181st-logistics-readiness-squadron-conduct-cargo-weight-distribution-training"
+        },
+        {
+          "title": "DVIDS - Images - USS Gerald R. Ford (CVN 78) Incline Experiment [Image 9 of 10]",
+          "url": "https://www.dvidshub.net/image/6177595/uss-gerald-r-ford-cvn-78-incline-experiment"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L04-002",
+      "query": "Actual manufacturer capacity plate; use only a verified legible photograph. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Contact",
+          "url": "https://www.dvidshub.net/about/contactus"
+        },
+        {
+          "title": "DVIDS - FAQ",
+          "url": "https://www.dvidshub.net/about/faq"
+        },
+        {
+          "title": "DVIDS - Images - DoD workshop use only [Image 3 of 7]",
+          "url": "https://www.dvidshub.net/image/4286349/dod-workshop-use-only"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L05-001",
+      "query": "LPG-powered counterbalanced forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Clark Forklift (28731840615).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AClark_Forklift_%2828731840615%29.jpg"
+        },
+        {
+          "title": "Category:Liquefied petroleum gas forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ALiquefied_petroleum_gas_forklifts"
+        },
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L05-002",
+      "query": "Internal combustion forklift engine compartment, photographed with equipment safely shut down. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - From wrench to forklift, then throttle: CLC-11 Marines seek licensing [Image 2 of 5]",
+          "url": "https://www.dvidshub.net/image/997335/wrench-forklift-then-throttle-clc-11-marines-seek-licensing"
+        },
+        {
+          "title": "File:A forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_forklift.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Safely operating forklift [Image 2 of 2]",
+          "url": "https://www.dvidshub.net/image/9484732/safely-operating-forklift"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L05-003",
+      "query": "Electric industrial truck battery compartment and secured battery. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Damaged Traction battery.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_Traction_battery.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Spc. Michael Vater attachs a cargo strap to the truck bed [Image 1 of 16]",
+          "url": "https://www.dvidshub.net/image/6737/spc-michael-vater-attachs-cargo-strap-truck-bed"
+        },
+        {
+          "title": "File:Warehouse truck, equipped with Edison storage batteries. (8b6d578f-155d-451f-674c-50c35d5cf986).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarehouse_truck%2C_equipped_with_Edison_storage_batteries._%288b6d578f-155d-451f-674c-50c35d5cf986%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L05-004",
+      "query": "Forklift instrument display with manufacturer warning indicators. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:D-W007 Warnung vor Flurfoerderzeugen.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AD-W007_Warnung_vor_Flurfoerderzeugen.svg"
+        },
+        {
+          "title": "File:Tracking System on Forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATracking_System_on_Forklift.jpg"
+        },
+        {
+          "title": "Category:Forklift warning signs - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3AForklift_warning_signs"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-001",
+      "query": "Side shifter — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Hue Shift side-by-side.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHue_Shift_side-by-side.jpg"
+        },
+        {
+          "title": "File:Side-loader.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASide-loader.jpg"
+        },
+        {
+          "title": "File:Wiki side Sharpening 1.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWiki_side_Sharpening_1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-002",
+      "query": "Fork positioner — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Thefork.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AThefork.jpg"
+        },
+        {
+          "title": "File:98 - IMG 20150816 101452.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A98_-_IMG_20150816_101452.jpg"
+        },
+        {
+          "title": "File:Fork - Made in GDR.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFork_-_Made_in_GDR.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-003",
+      "query": "Carton clamp — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ClampsHoldingCardboardTogether.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AClampsHoldingCardboardTogether.jpg"
+        },
+        {
+          "title": "File:Fclamp.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFclamp.jpg"
+        },
+        {
+          "title": "File:Clamps.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AClamps.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-004",
+      "query": "Roll clamp — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Wheelwright's Hub Clamp.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWheelwright%27s_Hub_Clamp.jpg"
+        },
+        {
+          "title": "File:Clamping.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AClamping.jpg"
+        },
+        {
+          "title": "File:Hold Down Clamp.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHold_Down_Clamp.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-005",
+      "query": "Rotator — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Rotator kicked by human.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARotator_kicked_by_human.svg"
+        },
+        {
+          "title": "DVIDS - Graphics",
+          "url": "https://www.dvidshub.net/graphic/46392/big-change-rotator-graphic"
+        },
+        {
+          "title": "File:Rotally.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARotally.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-006",
+      "query": "Push-pull attachment — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Push and Pull.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APush_and_Pull.jpg"
+        },
+        {
+          "title": "File:SceneryWagonBrake.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASceneryWagonBrake.jpg"
+        },
+        {
+          "title": "File:OldCamera CableRelease.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AOldCamera_CableRelease.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-007",
+      "query": "Drum handler — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Thomas Lang’s Drum Workshop MCD left side pedals.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AThomas_Lang%E2%80%99s_Drum_Workshop_MCD_left_side_pedals.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Journey continues for Fort Drum military working dog handler, injured during deployment [Image 2 of 5]",
+          "url": "https://www.dvidshub.net/image/5108559/journey-continues-fort-drum-military-working-dog-handler-injured-during-deployment"
+        },
+        {
+          "title": "File:Drum used in cultural events8.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADrum_used_in_cultural_events8.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-008",
+      "query": "Fork extensions — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Thefork.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AThefork.jpg"
+        },
+        {
+          "title": "File:Assorted forks.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AAssorted_forks.jpg"
+        },
+        {
+          "title": "File:Fork Exploded.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFork_Exploded.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-009",
+      "query": "Multi-pallet handler — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Palletized load.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APalletized_load.jpg"
+        },
+        {
+          "title": "File:JLG 307 telescopic handler - 4559.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AJLG_307_telescopic_handler_-_4559.jpg"
+        },
+        {
+          "title": "File:Dépileur empileur de palette.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AD%C3%A9pileur_empileur_de_palette.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L06-010",
+      "query": "Boom attachment — photograph assignment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Boom [Image 3 of 4]",
+          "url": "https://www.dvidshub.net/image/9260151/boom"
+        },
+        {
+          "title": "File:Mic boom with windshield.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMic_boom_with_windshield.jpg"
+        },
+        {
+          "title": "File:Operator.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AOperator.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L07-001",
+      "query": "Manufacturer operator manual for an identifiable industrial truck model. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        },
+        {
+          "title": "File:Toyota forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AToyota_forklift.jpg"
+        },
+        {
+          "title": "File:Forklift truck empilhadeira.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_truck_empilhadeira.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L07-003",
+      "query": "Manufacturer model and serial identification plate. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "Category:Serial plate - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ASerial_plate"
+        },
+        {
+          "title": "File:Name And Serial Number.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AName_And_Serial_Number.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Legacy Data Plate Wall of Honor Tribute Ceremony [Image 4 of 5]",
+          "url": "https://www.dvidshub.net/image/1361678/legacy-data-plate-wall-honor-tribute-ceremony"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L07-002",
+      "query": "Legible manufacturer warning decal on a forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Safety label.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASafety_label.jpg"
+        },
+        {
+          "title": "File:D-W007 Warnung vor Flurfoerderzeugen.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AD-W007_Warnung_vor_Flurfoerderzeugen.svg"
+        },
+        {
+          "title": "File:Gabelstapler an LKW.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGabelstapler_an_LKW.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M02-L07-004",
+      "query": "Operator compartment showing model-specific controls and warnings. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Emu spacesuit control module.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEmu_spacesuit_control_module.jpg"
+        },
+        {
+          "title": "File:WMATA Rolling Stock Operating Cab.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWMATA_Rolling_Stock_Operating_Cab.jpg"
+        },
+        {
+          "title": "File:387 cab layout numbered.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A387_cab_layout_numbered.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L01-001",
+      "query": "Operator visually examining a safely parked forklift before service. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Safely operating forklift [Image 2 of 2]",
+          "url": "https://www.dvidshub.net/image/9484732/safely-operating-forklift"
+        },
+        {
+          "title": "File:KSC-20160506-PH SWW0001 0022 (26658637300).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AKSC-20160506-PH_SWW0001_0022_%2826658637300%29.jpg"
+        },
+        {
+          "title": "File:KSC-20160506-PH SWW0001 0026 (26658636940).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AKSC-20160506-PH_SWW0001_0026_%2826658636940%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L01-002",
+      "query": "Forklift shift handoff in an industrial workplace. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:PeopleForklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APeopleForklift.jpg"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        },
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L01-003",
+      "query": "Equipment-specific forklift inspection checklist with illustrative entries. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Forklift Operation training [Image 4 of 5]",
+          "url": "https://www.dvidshub.net/image/8536124/forklift-operation-training"
+        },
+        {
+          "title": "File:Forklift classes.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_classes.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-001",
+      "query": "Fork heel and blade detail. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Fork and blade connecting rod, Brush diesel, Snibston.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFork_and_blade_connecting_rod%2C_Brush_diesel%2C_Snibston.jpg"
+        },
+        {
+          "title": "File:FORK (UTENSIL) (FindID 800200).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFORK_%28UTENSIL%29_%28FindID_800200%29.jpg"
+        },
+        {
+          "title": "File:Fork Tines, Knife, Sheath Or Fork Handle (probably Austria), ca. 1780–1820 (CH 18803633).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFork_Tines%2C_Knife%2C_Sheath_Or_Fork_Handle_%28probably_Austria%29%2C_ca._1780%E2%80%931820_%28CH_18803633%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-002",
+      "query": "Mast and lift chain assembly. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Catenary mast for lateral alignment.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACatenary_mast_for_lateral_alignment.jpg"
+        },
+        {
+          "title": "File:Vertical Lift Chain Installation (rubin-chain-gemini).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AVertical_Lift_Chain_Installation_%28rubin-chain-gemini%29.jpg"
+        },
+        {
+          "title": "File:Mast (3174458502).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMast_%283174458502%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-003",
+      "query": "Industrial truck tire with visible damage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Time for a new tire (2981842340).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATime_for_a_new_tire_%282981842340%29.jpg"
+        },
+        {
+          "title": "File:Tireimpactdamage.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATireimpactdamage.jpg"
+        },
+        {
+          "title": "File:Bolzenbruch.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABolzenbruch.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-004",
+      "query": "Forklift operator restraint system. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Forklift cage.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_cage.jpg"
+        },
+        {
+          "title": "File:Schwingsitz luftgefedert.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASchwingsitz_luftgefedert.jpg"
+        },
+        {
+          "title": "File:Heftruck met klem.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHeftruck_met_klem.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-005",
+      "query": "Secured industrial truck battery and visible connector. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Damaged Traction battery.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_Traction_battery.jpg"
+        },
+        {
+          "title": "File:Industrial Transfer Cart.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIndustrial_Transfer_Cart.jpg"
+        },
+        {
+          "title": "File:Warehouse truck, equipped with Edison storage batteries. (8b6d578f-155d-451f-674c-50c35d5cf986).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarehouse_truck%2C_equipped_with_Edison_storage_batteries._%288b6d578f-155d-451f-674c-50c35d5cf986%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-006",
+      "query": "LPG cylinder mounting and connection on a forklift. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Worker connects a gas cylinder to a line in a workshop during the day.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWorker_connects_a_gas_cylinder_to_a_line_in_a_workshop_during_the_day.jpg"
+        },
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "DVIDS - Images - Repair and Destroy [Image 5 of 7]",
+          "url": "https://www.dvidshub.net/image/152147/repair-and-destroy"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L02-007",
+      "query": "Visible fluid beneath parked industrial equipment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Oil sheen (37140161826).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AOil_sheen_%2837140161826%29.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Environmental precautions as waterway debris cleanup continues after Hurricane Helene",
+          "url": "https://www.dvidshub.net/image/8987486/environmental-precautions-waterway-debris-cleanup-continues-after-hurricane-helene"
+        },
+        {
+          "title": "File:Pressure tanks under construction.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APressure_tanks_under_construction.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L03-001",
+      "query": "Operator in the designated operating position of a parked industrial truck. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:KSC-20160506-PH SWW0001 0022 (26658637300).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AKSC-20160506-PH_SWW0001_0022_%2826658637300%29.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Motor transport operators prepare vehicles for mission [Image 5 of 8]",
+          "url": "https://www.dvidshub.net/image/8827741/motor-transport-operators-prepare-vehicles-mission"
+        },
+        {
+          "title": "File:A forklift operator from the 621st Signal Support Battalion, prepares to unload a crate of batteries.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_forklift_operator_from_the_621st_Signal_Support_Battalion%2C_prepares_to_unload_a_crate_of_batteries.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L03-002",
+      "query": "Manufacturer instrument display and warning indicators. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:C172 g1000 mfd.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AC172_g1000_mfd.jpg"
+        },
+        {
+          "title": "File:Lexus instrument LCD and Driver Monitor.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALexus_instrument_LCD_and_Driver_Monitor.jpg"
+        },
+        {
+          "title": "File:Annunciator Control Panel.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AAnnunciator_Control_Panel.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L03-003",
+      "query": "Clear designated industrial truck test area separated from pedestrian traffic. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:ELC After 30ft & Truck (26242356457).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AELC_After_30ft_%26_Truck_%2826242356457%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L03-004",
+      "query": "Operator checking unloaded mast controls in a clear area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Manueller Masttrenner.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AManueller_Masttrenner.jpg"
+        },
+        {
+          "title": "File:Maststation imgp7806.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMaststation_imgp7806.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L04-002",
+      "query": "Visible structural damage to a forklift fork, documented on equipment removed from service. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Disassembly [Image 1 of 4]",
+          "url": "https://www.dvidshub.net/image/1041401/disassembly"
+        },
+        {
+          "title": "DVIDS - Images - Soldiers and airmen recover, dismantle damaged aircraft [Image 6 of 7]",
+          "url": "https://www.dvidshub.net/image/430300/soldiers-and-airmen-recover-dismantle-damaged-aircraft"
+        },
+        {
+          "title": "DVIDS - Images - Civil Engineering Removes Legacy Equipment [Image 13 of 13]",
+          "url": "https://www.dvidshub.net/image/8499573/civil-engineering-removes-legacy-equipment"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L04-001",
+      "query": "Illustrative out-of-service identification tag on secured equipment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ANSI Z35.2 Tag - Out of Order Tag.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AANSI_Z35.2_Tag_-_Out_of_Order_Tag.svg"
+        },
+        {
+          "title": "DVIDS - Images - Radio tags help track AF inventory [Image 2 of 5]",
+          "url": "https://www.dvidshub.net/image/7773275/radio-tags-help-track-af-inventory"
+        },
+        {
+          "title": "File:Radio tags help track AF inventory 230425-F-OC707-0802.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARadio_tags_help_track_AF_inventory_230425-F-OC707-0802.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L04-003",
+      "query": "Authorized technician servicing secured industrial truck equipment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        },
+        {
+          "title": "DVIDS - Images - JBER mechanic innovates safety solution [Image 1 of 6]",
+          "url": "https://www.dvidshub.net/image/6043655/jber-mechanic-innovates-safety-solution"
+        },
+        {
+          "title": "DVIDS - Images - Robins AFB 78th Logistics Readiness Squadron performs daily vehicle servicing, operation training [Image 3 of 3]",
+          "url": "https://www.dvidshub.net/image/9077420/robins-afb-78th-logistics-readiness-squadron-performs-daily-vehicle-servicing-operation-training"
+        }
+      ]
+    },
+    {
+      "id": "FT-M03-L04-004",
+      "query": "Illustrative equipment inspection and defect reporting record. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - BLT 1/4 Gear Inspection [Image 2 of 5]",
+          "url": "https://www.dvidshub.net/image/3141491/blt-1-4-gear-inspection"
+        },
+        {
+          "title": "DVIDS - Images - Equipment Deficiency Inspection [Image 1 of 4]",
+          "url": "https://www.dvidshub.net/image/2886052/equipment-deficiency-inspection"
+        },
+        {
+          "title": "DVIDS - Images - Inspection [Image 1 of 33]",
+          "url": "https://www.dvidshub.net/image/1578215/inspection"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L01-001",
+      "query": "Clear industrial truck travel aisle with marked pedestrian separation. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Conveyor and walkway (6256458465).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AConveyor_and_walkway_%286256458465%29.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Grading a path for service vehicles in the future Mid-Day Storage Yard. 05-08-2019 (40852412253).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGrading_a_path_for_service_vehicles_in_the_future_Mid-Day_Storage_Yard._05-08-2019_%2840852412253%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L01-003",
+      "query": "Rear-steering forklift maneuvering with clearance around its counterweight. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Vehicle Operation Rodeo [Image 4 of 7]",
+          "url": "https://www.dvidshub.net/image/627385/vehicle-operation-rodeo"
+        },
+        {
+          "title": "DVIDS - Images - Heavy equipment operator picks up heavy workload [Image 1 of 9]",
+          "url": "https://www.dvidshub.net/image/555398/heavy-equipment-operator-picks-up-heavy-workload"
+        },
+        {
+          "title": "File:Baling forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABaling_forklift.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L01-004",
+      "query": "Forklift carrying a load that obstructs forward visibility. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Heavy equipment operator picks up heavy workload [Image 1 of 9]",
+          "url": "https://www.dvidshub.net/image/555398/heavy-equipment-operator-picks-up-heavy-workload"
+        },
+        {
+          "title": "# NAVAL SAFETY CENTER COMPLETES STUDY ON MITIGATING SHIPBOARD FORKLIFT RISKS",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_56650.pdf#page=28"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L01-002",
+      "query": "Warehouse cross aisle with obstructed visibility and traffic markings. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "<visual_element id=\"e1\">",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_30463.pdf#page=10"
+        },
+        {
+          "title": "File:DSC 9549 A cluttered warehouse aisle filled with stacked boxes piles of cardboard and various tools and supplies stretching into the dim interior.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADSC_9549_A_cluttered_warehouse_aisle_filled_with_stacked_boxes_piles_of_cardboard_and_various_tools_and_supplies_stretching_into_the_dim_interior.jpg"
+        },
+        {
+          "title": "File:EFTA00002226 - Warehouse aisle with orange and black utility vehicles white furniture and stacked materials under fluorescent lights.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEFTA00002226_-_Warehouse_aisle_with_orange_and_black_utility_vehicles_white_furniture_and_stacked_materials_under_fluorescent_lights.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L02-001",
+      "query": "Intact palletized industrial materials with stable packaging. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Palletized load.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APalletized_load.jpg"
+        },
+        {
+          "title": "File:American boxes palletised.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AAmerican_boxes_palletised.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Palletized load system [Image 3 of 5]",
+          "url": "https://www.dvidshub.net/image/770762/palletized-load-system"
+        },
+        {
+          "title": "Henry Chan, 18th Combat Sustainment Support Battalion, via DVIDS",
+          "url": "https://www.dvidshub.site/image/770762/palletized-load-system"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L02-002",
+      "query": "Damaged pallet or visibly shifted cartons, photographed without active lifting. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:BrokenPallet.jpeg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABrokenPallet.jpeg"
+        },
+        {
+          "title": "File:DB EPAL pallet broken.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADB_EPAL_pallet_broken.jpg"
+        },
+        {
+          "title": "Category:Damaged cardboard boxes - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ADamaged_cardboard_boxes"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L02-003",
+      "query": "Forks aligned with pallet openings before pickup. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Teamwork critical to air transportation mission [Image 3 of 18]",
+          "url": "https://www.dvidshub.net/image/529251/teamwork-critical-air-transportation-mission"
+        },
+        {
+          "title": "DVIDS - Images - Rations pick up [Image 5 of 8]",
+          "url": "https://www.dvidshub.net/image/1467754/rations-pick-up"
+        },
+        {
+          "title": "File:A fork lift sits outside among boxes and pallets. (bc9218e4-155d-451f-67f4-ce916b1e5471).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_fork_lift_sits_outside_among_boxes_and_pallets._%28bc9218e4-155d-451f-67f4-ce916b1e5471%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L02-004",
+      "query": "Counterbalanced forklift transporting a stable pallet in a low travel position. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:200416-H-NI589-255.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A200416-H-NI589-255.jpg"
+        },
+        {
+          "title": "File:2008-07-26 Clark GCS-15 forklift transporting potted trees.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A2008-07-26_Clark_GCS-15_forklift_transporting_potted_trees.jpg"
+        },
+        {
+          "title": "File:Warnock hersey coquitlam fire test sample transport with counterweight to prevent tipping over2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarnock_hersey_coquitlam_fire_test_sample_transport_with_counterweight_to_prevent_tipping_over2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L02-005",
+      "query": "Forklift depositing a pallet at a designated storage location with clear surroundings. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - DLA Disposition Services Fort Meade [Image 8 of 26]",
+          "url": "https://www.dvidshub.net/image/6283960/dla-disposition-services-fort-meade"
+        },
+        {
+          "title": "Photo by Nutan Chada, Defense Logistics Agency, via DVIDS",
+          "url": "https://www.dvidshub.site/image/6283960/dla-disposition-services-fort-meade"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:A fork lift sits outside among boxes and pallets. (bc9218e4-155d-451f-67f4-ce916b1e5471).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_fork_lift_sits_outside_among_boxes_and_pallets._%28bc9218e4-155d-451f-67f4-ce916b1e5471%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L03-001",
+      "query": "Reach truck and industrial pallet rack in a clear storage aisle. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Reach truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach_truck.jpg"
+        },
+        {
+          "title": "File:Automated Storage and Retrieval System.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AAutomated_Storage_and_Retrieval_System.jpg"
+        },
+        {
+          "title": "File:Modern warehouse with pallet rack storage system.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AModern_warehouse_with_pallet_rack_storage_system.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L03-002",
+      "query": "Industrial pallet rack beam and upright with capacity signage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Rayonnages pour charge lourdes.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARayonnages_pour_charge_lourdes.jpg"
+        },
+        {
+          "title": "File:Vidmar Pallet Racking 1.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AVidmar_pallet_storage1.jpg"
+        },
+        {
+          "title": "File:Pallet jacks in China - 01.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APallet_jacks_in_China_-_01.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L03-003",
+      "query": "Pallet stored at height in a warehouse rack. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Hoogbouw-magazijn.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHoogbouw-magazijn.JPG"
+        },
+        {
+          "title": "File:Pallet Rack High Density Moving In Dallas.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APallet_Rack_High_Density_Moving_In_Dallas.jpg"
+        },
+        {
+          "title": "File:Pallets in Birkenhead.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APallets_in_Birkenhead.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L03-004",
+      "query": "Clear storage aisle with no pedestrians near elevated load-handling equipment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Wiki clear-span-fabric-warehouse-building-palleted-storage-forklift-clearance.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWiki_clear-span-fabric-warehouse-building-palleted-storage-forklift-clearance.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Loading \"dock\".jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_%22dock%22.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L04-001",
+      "query": "Industrial truck ramp with clear travel path. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:PenskeRamp.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APenskeRamp.jpg"
+        },
+        {
+          "title": "File:Dump truck loading (14250405401).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADump_truck_loading_%2814250405401%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L04-002",
+      "query": "Loaded forklift on a ramp with load toward the higher end, subject to technical review. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "DVIDS - Images - 170303-N-DS065-0012 [Image 357 of 537]",
+          "url": "https://www.dvidshub.net/image/3209168/170303-n-ds065-0012"
+        },
+        {
+          "title": "DVIDS - Images - Heavy equipment operator picks up heavy workload [Image 1 of 9]",
+          "url": "https://www.dvidshub.net/image/555398/heavy-equipment-operator-picks-up-heavy-workload"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L04-003",
+      "query": "Forklift parked in a designated area with forks fully lowered. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Hyster 50XT forklift parked in downtown Campbell.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHyster_50XT_forklift_parked_in_downtown_Campbell.jpg"
+        },
+        {
+          "title": "File:A fork lift sits outside among boxes and pallets. (bc9218e4-155d-451f-67f4-ce916b1e5471).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_fork_lift_sits_outside_among_boxes_and_pallets._%28bc9218e4-155d-451f-67f4-ce916b1e5471%29.jpg"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L04-004",
+      "query": "Designated industrial truck parking area near warehouse office. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Warehouse Trucks parking.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarehouse_Trucks_parking.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Loading Dock With a Trailer and Pickup Truck, Upper East Side, New York City (MV-NYC-0627).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Dock_With_a_Trailer_and_Pickup_Truck%2C_Upper_East_Side%2C_New_York_City_%28MV-NYC-0627%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L05-001",
+      "query": "Sit-down counterbalanced forklift showing operator compartment and restraint. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:PeopleForklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APeopleForklift.jpg"
+        },
+        {
+          "title": "File:Forklift back.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_back.jpg"
+        },
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L05-002",
+      "query": "Sit-down forklift seat, steering wheel and seat belt. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Schwingsitz luftgefedert.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASchwingsitz_luftgefedert.jpg"
+        },
+        {
+          "title": "# NAVAL SAFETY CENTER COMPLETES STUDY ON MITIGATING SHIPBOARD FORKLIFT RISKS",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_56650.pdf#page=28"
+        },
+        {
+          "title": "File:PeopleForklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APeopleForklift.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L05-003",
+      "query": "Stand-up rear-entry reach truck showing operator compartment and exit. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        },
+        {
+          "title": "File:Reach truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach_truck.jpg"
+        },
+        {
+          "title": "File:Reach-lifttruck-2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach-lifttruck-2.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M04-L05-004",
+      "query": "Secured industrial truck incident area with access restricted. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Truck, Flatbed Incident Response, Boston, October 10, 2013 (10190346306).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATruck%2C_Flatbed_Incident_Response%2C_Boston%2C_October_10%2C_2013_%2810190346306%29.jpg"
+        },
+        {
+          "title": "File:EEC Safety Sign 1992 - No access for industrial trucks.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEEC_Safety_Sign_1992_-_No_access_for_industrial_trucks.svg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L01-001",
+      "query": "Marked pedestrian walkway separated from industrial truck traffic. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Separated roadside cycle and foot path.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASeparated_roadside_cycle_and_foot_path.jpg"
+        },
+        {
+          "title": "File:Signed Pedestrian Crosswalk 01.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASigned_Pedestrian_Crosswalk_01.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L01-002",
+      "query": "Warehouse blind intersection with pedestrian crossing markings. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:WTF Cathy Hall 'B' Shed cars and loading bay.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWTF_Cathy_Hall_%27B%27_Shed_cars_and_loading_bay.jpg"
+        },
+        {
+          "title": "File:Parallel crossing, Leytonstone Road.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AParallel_crossing%2C_Leytonstone_Road.jpg"
+        },
+        {
+          "title": "File:Yield-Stop Pedestrians.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AYield-Stop_Pedestrians.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L01-003",
+      "query": "Forklift beside fixed warehouse storage racks with clear maneuvering space. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Forklift.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift.JPG"
+        },
+        {
+          "title": "File:Forklift parked inside a warehouse in an industrial setting.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_parked_inside_a_warehouse_in_an_industrial_setting.jpg"
+        },
+        {
+          "title": "File:A fork lift sits outside among boxes and pallets. (bc9218e4-155d-451f-67f4-ce916b1e5471).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_fork_lift_sits_outside_among_boxes_and_pallets._%28bc9218e4-155d-451f-67f4-ce916b1e5471%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L01-004",
+      "query": "Industrial pedestrian crossing with protective barriers and designated walking route. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Secure factory entrance for pedestrians - geograph.org.uk - 6636652.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASecure_factory_entrance_for_pedestrians_-_geograph.org.uk_-_6636652.jpg"
+        },
+        {
+          "title": "File:Construction site barring pedestrian walkway 01.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AConstruction_site_barring_pedestrian_walkway_01.jpg"
+        },
+        {
+          "title": "File:Safety gate at pedestrian crossing of MAX Light Rail tracks near Orenco station.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASafety_gate_at_pedestrian_crossing_of_MAX_Light_Rail_tracks_near_Orenco_station.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L02-001",
+      "query": "Warehouse loading dock with trailer positioned at a dock door. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_dock.jpg"
+        },
+        {
+          "title": "File:Loading Dock With a Trailer and Pickup Truck, Upper East Side, New York City (MV-NYC-0627).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Dock_With_a_Trailer_and_Pickup_Truck%2C_Upper_East_Side%2C_New_York_City_%28MV-NYC-0627%29.jpg"
+        },
+        {
+          "title": "File:Modern loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AModern_loading_dock.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L02-002",
+      "query": "Trailer wheel chock and dock vehicle restraint equipment, with technical review of actual installation. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Installing chocks [Image 2 of 3]",
+          "url": "https://www.dvidshub.net/image/889518/installing-chocks"
+        },
+        {
+          "title": "File:Trailer-klemmung.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ATrailer-klemmung.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L02-003",
+      "query": "Dock leveler bridging a loading dock and trailer floor. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_dock.jpg"
+        },
+        {
+          "title": "File:Modern loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AModern_loading_dock.jpg"
+        },
+        {
+          "title": "File:Three Loading Dock Doors With a Parked Car, Upper East Side, New York City (MV-NYC-0629).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AThree_Loading_Dock_Doors_With_a_Parked_Car%2C_Upper_East_Side%2C_New_York_City_%28MV-NYC-0629%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L02-004",
+      "query": "Unoccupied loading dock opening protected by a suitable barrier. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading Dock Leveler Seals.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Dock_Leveler_Seals.jpg"
+        },
+        {
+          "title": "File:Old loading dock (50587708393).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AOld_loading_dock_%2850587708393%29.jpg"
+        },
+        {
+          "title": "File:Dock Door Bollard.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADock_Door_Bollard.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L02-005",
+      "query": "Loading dock status indicator and vehicle restraint control station. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_dock.jpg"
+        },
+        {
+          "title": "File:Modern loading dock.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AModern_loading_dock.jpg"
+        },
+        {
+          "title": "File:Loading Dock Garage Door (54181350587).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Dock_Garage_Door_%2854181350587%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L03-001",
+      "query": "Industrial processing area with restricted equipment access signage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Restricted Area Sign.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARestricted_Area_Sign.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:\"Authorized Personnel Only\" sign (43097326904).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A%22Authorized_Personnel_Only%22_sign_%2843097326904%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L03-002",
+      "query": "Industrial combustible dust warning sign at a processing area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Warning sign shows gas alert in industrial area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarning_sign_shows_gas_alert_in_industrial_area.jpg"
+        },
+        {
+          "title": "File:Danger Diesel Fuel.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADanger_Diesel_Fuel.JPG"
+        },
+        {
+          "title": "File:ISO 7010 W021.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AISO_7010_W021.svg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L03-003",
+      "query": "Actual industrial truck approval or designation marking, legible and technically verified. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Truck inspection",
+          "url": "https://www.dvidshub.net/image/1098903/truck-inspection"
+        },
+        {
+          "title": "<visual_element id=\"e1\">",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_7483.pdf#page=21"
+        },
+        {
+          "title": "File:Caution Plate White Truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACaution_Plate_White_Truck.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L03-004",
+      "query": "Restricted industrial area entrance with equipment authorization signage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:\"Authorized Personnel Only\" sign (43097326904).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A%22Authorized_Personnel_Only%22_sign_%2843097326904%29.jpg"
+        },
+        {
+          "title": "File:Restricted Area Sign.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARestricted_Area_Sign.jpg"
+        },
+        {
+          "title": "File:Restricted area sign of FEMA region 10.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARestricted_area_sign_of_FEMA_region_10.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L04-001",
+      "query": "Industrial warehouse ramp and transition between floor levels. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Ramp from sidewalk level to building level (18795699666).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARamp_from_sidewalk_level_to_building_level_%2818795699666%29.jpg"
+        },
+        {
+          "title": "File:GCT Dec 4, 2018 (45452004554).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGCT_Dec_4%2C_2018_%2845452004554%29.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L04-002",
+      "query": "Damaged industrial concrete floor joint in a forklift travel aisle. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Damaged concrete floor (Rob Tuytel via Poly Haven).webp - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_concrete_floor_%28Rob_Tuytel_via_Poly_Haven%29.webp"
+        },
+        {
+          "title": "File:Concrete cutting (49887376916).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AConcrete_cutting_%2849887376916%29.jpg"
+        },
+        {
+          "title": "File:Saw cutting the concrete (49887374736).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASaw_cutting_the_concrete_%2849887374736%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L04-003",
+      "query": "Industrial ramp transition at warehouse floor level. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Ramp to supermarket loading dock (43866000882).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARamp_to_supermarket_loading_dock_%2843866000882%29.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Ramp from sidewalk level to building level (18795699666).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARamp_from_sidewalk_level_to_building_level_%2818795699666%29.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L04-004",
+      "query": "Warehouse ramp with marked traffic restrictions and pedestrian separation. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Safe Road Construction.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASafe_Road_Construction.jpg"
+        },
+        {
+          "title": "File:Hydraulic bollards up TWC 60 jeh.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHydraulic_bollards_up_TWC_60_jeh.jpg"
+        },
+        {
+          "title": "File:Dock + rampa.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADock_%2B_rampa.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L05-001",
+      "query": "Internal combustion forklift operating in an indoor receiving area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - EE Forklift [Image 7 of 12]",
+          "url": "https://www.dvidshub.net/image/6564730/ee-forklift"
+        },
+        {
+          "title": "File:Forklift parked inside a warehouse in an industrial setting.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_parked_inside_a_warehouse_in_an_industrial_setting.jpg"
+        },
+        {
+          "title": "DVIDS - Images - David Burnett Operates Forklift [Image 1 of 2]",
+          "url": "https://www.dvidshub.net/image/8052998/david-burnett-operates-forklift"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L05-002",
+      "query": "Combustion forklift exhaust outlet, photographed with equipment safely stationary. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Heavy equipment operator picks up heavy workload [Image 9 of 9]",
+          "url": "https://www.dvidshub.net/image/555396/heavy-equipment-operator-picks-up-heavy-workload"
+        },
+        {
+          "title": "DVIDS - Images - Safely operating forklift [Image 2 of 2]",
+          "url": "https://www.dvidshub.net/image/9484732/safely-operating-forklift"
+        },
+        {
+          "title": "DVIDS - Images - From wrench to forklift, then throttle: CLC-11 Marines seek licensing [Image 2 of 5]",
+          "url": "https://www.dvidshub.net/image/997335/wrench-forklift-then-throttle-clc-11-marines-seek-licensing"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L05-003",
+      "query": "Industrial ventilation equipment in an enclosed warehouse work area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - HVAC keeps the Rock cool [Image 5 of 6]",
+          "url": "https://www.dvidshub.net/image/2941843/hvac-keeps-rock-cool"
+        },
+        {
+          "title": "File:EFTA00001378 - Industrial ventilation system components and machinery in a basement utility space.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEFTA00001378_-_Industrial_ventilation_system_components_and_machinery_in_a_basement_utility_space.jpg"
+        },
+        {
+          "title": "File:Ventilation industrielle photo.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AVentilation_industrielle_photo.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L05-004",
+      "query": "Industrial carbon monoxide monitor with display and alarm indicators. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:CO detector.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACO_detector.JPG"
+        },
+        {
+          "title": "File:Carbon Monoxide Sensor 2.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACarbon_Monoxide_Sensor_2.jpg"
+        },
+        {
+          "title": "File:Generator Carbon Monoxide Warning.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AGenerator_Carbon_Monoxide_Warning.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L06-001",
+      "query": "Reach truck in a high-density warehouse storage aisle. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:ReachTruckFRKLFT.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReachTruckFRKLFT.jpg"
+        },
+        {
+          "title": "File:Reach truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach_truck.jpg"
+        },
+        {
+          "title": "File:Reach-lifttruck-1.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach-lifttruck-1.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L06-002",
+      "query": "Very-narrow-aisle industrial truck operating in its designated storage system. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Reach truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AReach_truck.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Gathering Supplies from the Warehouse [Image 4 of 10]",
+          "url": "https://www.dvidshub.net/image/7617018/gathering-supplies-warehouse"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L06-003",
+      "query": "Warehouse storage aisle with pallet overhang or temporary obstruction, technically reviewed. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Modern warehouse with pallet rack storage system.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AModern_warehouse_with_pallet_rack_storage_system.jpg"
+        },
+        {
+          "title": "File:DSC 9549 A cluttered warehouse aisle filled with stacked boxes piles of cardboard and various tools and supplies stretching into the dim interior.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADSC_9549_A_cluttered_warehouse_aisle_filled_with_stacked_boxes_piles_of_cardboard_and_various_tools_and_supplies_stretching_into_the_dim_interior.jpg"
+        },
+        {
+          "title": "<visual_element id=\"e1\">",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_30463.pdf#page=10"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L06-004",
+      "query": "Warehouse overhead sprinkler pipes and structural beams above forklift operating area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "Senior Airman Veronica Klyber, 379th Expeditionary Logistics Readiness Squadron expeditionary theatre distribution center journeyman, prepares to place a crate of Joint Service Lightweight Integrated Suit Technology pants in a warehouse here, Wednesday. (U.S. Air Force photo by Senior Airman Kasey Zickmund)",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_6710.pdf#page=16"
+        },
+        {
+          "title": "# CRANE Quarterly",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_58706.pdf#page=1"
+        },
+        {
+          "title": "File:SprinkleranschluesseSF.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASprinkleranschluesseSF.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L07-001",
+      "query": "Industrial staging area with different packaged load types. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Industrial storage area (Unsplash).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIndustrial_storage_area_%28Unsplash%29.jpg"
+        },
+        {
+          "title": "File:Loading Area.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ALoading_Area.jpg"
+        },
+        {
+          "title": "File:Palletized load.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APalletized_load.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L07-002",
+      "query": "Properly secured industrial drums on a suitable pallet. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Class prepares Soldiers for redeployment [Image 4 of 7]",
+          "url": "https://www.dvidshub.net/image/129468/class-prepares-soldiers-redeployment"
+        },
+        {
+          "title": "DVIDS - Images - Embark Instruction [Image 4 of 19]",
+          "url": "https://www.dvidshub.net/image/1051842/embark-instruction"
+        },
+        {
+          "title": "DVIDS - Images - Marines 'go green' in Iraq [Image 2 of 2]",
+          "url": "https://www.dvidshub.net/image/223018/marines-go-green-iraq"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L07-003",
+      "query": "Warehouse floor-stacked packaged materials with stable alignment and designated staging. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Spangdahlem Post Office Brings the World to Your Door [Image 5 of 6]",
+          "url": "https://www.dvidshub.net/image/6335554/spangdahlem-post-office-brings-world-your-door"
+        },
+        {
+          "title": "File:Warehouse goods.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AWarehouse_goods.jpg"
+        },
+        {
+          "title": "File:DSC 9549 A cluttered warehouse aisle filled with stacked boxes piles of cardboard and various tools and supplies stretching into the dim interior.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADSC_9549_A_cluttered_warehouse_aisle_filled_with_stacked_boxes_piles_of_cardboard_and_various_tools_and_supplies_stretching_into_the_dim_interior.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M05-L07-004",
+      "query": "Warehouse temporary maintenance exclusion zone and alternate traffic route. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "DVIDS - Images - Final phases of temporary repairs on Carnes Road at MCB Camp Pendleton [Image 5 of 8]",
+          "url": "https://www.dvidshub.net/image/5088434/final-phases-temporary-repairs-carnes-road-mcb-camp-pendleton"
+        },
+        {
+          "title": "File:MUTCD CW20-1b.svg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AMUTCD_CW20-1b.svg"
+        },
+        {
+          "title": "DVIDS - Images - Kolekole Pass Access Wrap [Image 2 of 4]",
+          "url": "https://www.dvidshub.net/image/9605434/kolekole-pass-access-wrap"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L01-001",
+      "query": "Designated industrial truck fueling station. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Flying J diesel pumps.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFlying_J_diesel_pumps.jpg"
+        },
+        {
+          "title": "File:Fuel pump truck at Heathrow Airport - geograph.org.uk - 5075782.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFuel_pump_truck_at_Heathrow_Airport_-_geograph.org.uk_-_5075782.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Fuelers Construct Fuel System Supply Point [Image 14 of 46]",
+          "url": "https://www.dvidshub.net/image/9552369/fuelers-construct-fuel-system-supply-point"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L01-002",
+      "query": "Clearly identified gasoline, diesel or LPG industrial truck fuel equipment. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Peterbilt propane truck at Sam’s Club.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3APeterbilt_propane_truck_at_Sam%E2%80%99s_Club.jpg"
+        },
+        {
+          "title": "File:Flying J diesel pumps.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFlying_J_diesel_pumps.jpg"
+        },
+        {
+          "title": "File:Red diesel tank.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARed_diesel_tank.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L01-003",
+      "query": "Approved liquid fuel dispenser and nozzle at an industrial fueling area. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Control panel and fuel nozzle at a gas station.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AControl_panel_and_fuel_nozzle_at_a_gas_station.jpg"
+        },
+        {
+          "title": "DVIDS - Images - 49th LRS Airmen increase ground refueling capabilities [Image 4 of 4]",
+          "url": "https://www.dvidshub.net/image/5937052/49th-lrs-airmen-increase-ground-refueling-capabilities"
+        },
+        {
+          "title": "DVIDS - Images - 379th ELRS broadens capabilities with austere location fueling device [Image 4 of 6]",
+          "url": "https://www.dvidshub.net/image/7483998/379th-elrs-broadens-capabilities-with-austere-location-fueling-device"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L01-004",
+      "query": "Industrial spill response station with appropriate warning signage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Boom Deployment from Platform Hondo (51854566094).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABoom_Deployment_from_Platform_Hondo_%2851854566094%29.jpg"
+        },
+        {
+          "title": "File:Boom Deployment from Offshore Platform (51869279652).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABoom_Deployment_from_Offshore_Platform_%2851869279652%29.jpg"
+        },
+        {
+          "title": "File:Secondary Spill Containment.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ASecondary_Spill_Containment.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L02-001",
+      "query": "LPG-powered forklift with correctly mounted cylinder. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "Category:Liquefied petroleum gas forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ALiquefied_petroleum_gas_forklifts"
+        },
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "DVIDS - Images - Keeping assets mission-ready [Image 1 of 4]",
+          "url": "https://www.dvidshub.net/image/905596/keeping-assets-mission-ready"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L02-002",
+      "query": "Actual forklift LPG cylinder with identifiable valve guard, service connection and locating feature. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "Category:Liquefied petroleum gas forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ALiquefied_petroleum_gas_forklifts"
+        },
+        {
+          "title": "File:A forklift.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AA_forklift.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L02-003",
+      "query": "Forklift LPG cylinder mounting bracket and retention mechanism. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "Category:Liquefied petroleum gas forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ALiquefied_petroleum_gas_forklifts"
+        },
+        {
+          "title": "DVIDS - Images - Repair and Destroy [Image 5 of 7]",
+          "url": "https://www.dvidshub.net/image/152147/repair-and-destroy"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L02-004",
+      "query": "Correctly secured forklift LPG cylinder with manufacturer-specific locating feature visible. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "Category:Liquefied petroleum gas forklifts - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/Category%3ALiquefied_petroleum_gas_forklifts"
+        },
+        {
+          "title": "File:Ferrellgas truck.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AFerrellgas_truck.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L02-005",
+      "query": "Designated forklift LPG cylinder storage rack or cage with appropriate signage. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Forklift cage.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AForklift_cage.jpg"
+        },
+        {
+          "title": "File:In-vehicle LPG bottle 011.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIn-vehicle_LPG_bottle_011.JPG"
+        },
+        {
+          "title": "File:2008-07-24 Bundle of compressed gas bottles.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3A2008-07-24_Bundle_of_compressed_gas_bottles.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L03-001",
+      "query": "Electric industrial truck at a designated charging station. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Zaptruck-xl-electric-truck-angel-island-front.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AZaptruck-xl-electric-truck-angel-island-front.jpg"
+        },
+        {
+          "title": "C:\\Users\\Chanhan.Lee\\AppData\\Local\\Temp\\mso9710.tmp",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_62622.pdf#page=11"
+        },
+        {
+          "title": "File:Unloading battery pack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AUnloading_battery_pack.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L03-002",
+      "query": "Identifiable industrial traction battery and its manufacturer label. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Russian Tudor Accumulator Company Label.png - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ARussian_Tudor_Accumulator_Company_Label.png"
+        },
+        {
+          "title": "File:Damaged Traction battery.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_Traction_battery.jpg"
+        },
+        {
+          "title": "File:Oerlikon Blei-Traktionsbatterie.JPG - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AOerlikon_Blei-Traktionsbatterie.JPG"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L03-003",
+      "query": "Industrial battery charging area with protected charging equipment and ventilation. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Ventilation ductwork in a mechanical room of a power sub-station. (CS179, 1-23-2019) (33031023038).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AVentilation_ductwork_in_a_mechanical_room_of_a_power_sub-station._%28CS179%2C_1-23-2019%29_%2833031023038%29.jpg"
+        },
+        {
+          "title": "File:Air-cooled industrial and commercial battery energy storage system.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AAir-cooled_industrial_and_commercial_battery_energy_storage_system.jpg"
+        },
+        {
+          "title": "File:Battery Energy Storage System Manufacturers.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABattery_Energy_Storage_System_Manufacturers.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L03-004",
+      "query": "Industrial battery charger and intact compatible charging connector. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Still-ladegeraet-24V-1 hg 05.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AStill-ladegeraet-24V-1_hg_05.jpg"
+        },
+        {
+          "title": "File:Still-ladegeraet-24V-1 hg 01.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AStill-ladegeraet-24V-1_hg_01.jpg"
+        },
+        {
+          "title": "File:Charger PCB.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ACharger_PCB.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L04-001",
+      "query": "Industrial forklift traction battery in an approved battery exchange station. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Damaged Traction battery.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_Traction_battery.jpg"
+        },
+        {
+          "title": "File:Unloading battery pack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AUnloading_battery_pack.jpg"
+        },
+        {
+          "title": "File:East Penn Manufacturing Deka Batteries Volvo D13.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AEast_Penn_Manufacturing_Deka_Batteries_Volvo_D13.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L04-002",
+      "query": "Electric forklift battery specification plate showing manufacturer battery requirements. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Still-ladegeraet-24V-1 hg 05.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AStill-ladegeraet-24V-1_hg_05.jpg"
+        },
+        {
+          "title": "DVIDS - Images - Army Spc. Repairs Forklift Battery in Iraq [Image 2 of 2]",
+          "url": "https://www.dvidshub.net/image/9154143/army-spc-repairs-forklift-battery-iraq"
+        },
+        {
+          "title": "DVIDS - News - Electrically charged battery could modernize the use of lifting equipment",
+          "url": "https://www.dvidshub.net/news/449461/electrically-charged-battery-could-modernize-use-lifting-equipment"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L04-003",
+      "query": "Approved industrial battery extraction or lifting equipment in use. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "File:Unloading battery pack.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AUnloading_battery_pack.jpg"
+        },
+        {
+          "title": "File:Industrial Transfer Cart.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AIndustrial_Transfer_Cart.jpg"
+        },
+        {
+          "title": "File:Damaged Traction battery.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ADamaged_Traction_battery.jpg"
+        }
+      ]
+    },
+    {
+      "id": "FT-M06-L04-004",
+      "query": "Industrial battery maintenance area with appropriate protective equipment and emergency flushing provision. photo site:commons.wikimedia.org/wiki/File OR site:dvidshub.net/image",
+      "candidateResults": [
+        {
+          "title": "<visual_element id=\"e1\">",
+          "url": "https://media-cdn.dvidshub.net/pubs/pdf_10258.pdf#page=15"
+        },
+        {
+          "title": "File:Bldg-1 scarified floor--PCB storage area (7789013650).jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3ABldg-1_scarified_floor--PCB_storage_area_%287789013650%29.jpg"
+        },
+        {
+          "title": "File:High-Pressure-Cleaning-with-Personal-Protective-Equipment-02.jpg - Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File%3AHigh-Pressure-Cleaning-with-Personal-Protective-Equipment-02.jpg"
+        }
+      ]
+    }
+  ]
+}
