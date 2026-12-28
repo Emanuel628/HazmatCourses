@@ -21,7 +21,7 @@ export async function accountService(pool) {
     active++;
     try { return await work(); } finally { active--; }
   }
-  async function registerEmployer(input,{requireVerification=true}={}) {
+  async function registerEmployer(input) {
     if (!input || typeof input !== 'object' || Object.keys(input).some(k=>!['email','password','company'].includes(k))) throw new TypeError('Invalid registration');
     const email = normalizeEmail(input.email);
     const company = typeof input.company === 'string' ? input.company.trim().replace(/\s+/g,' ') : '';
@@ -31,11 +31,11 @@ export async function accountService(pool) {
     let broken = false;
     try {
       await client.query('BEGIN');
-      const account = requireVerification ? await client.query('INSERT INTO accounts(email,password_hash) VALUES ($1,$2) RETURNING id',[email,passwordHash]) : await client.query('INSERT INTO accounts(email,password_hash,verified_at) VALUES ($1,$2,now()) RETURNING id',[email,passwordHash]);
+      const account = await client.query('INSERT INTO accounts(email,password_hash) VALUES ($1,$2) RETURNING id',[email,passwordHash]);
       const employer = await client.query('INSERT INTO employers(name) VALUES ($1) RETURNING id',[company]);
       await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES ($1,$2)',[employer.rows[0].id,account.rows[0].id]);
       await client.query('COMMIT');
-      return {accountId:account.rows[0].id,verificationRequired:requireVerification};
+      return {accountId:account.rows[0].id,verificationRequired:true};
     } catch (error) {
       try { await client.query('ROLLBACK'); } catch { broken=true; }
       throw error;
@@ -73,9 +73,19 @@ export async function accountService(pool) {
     const {rows:[result]}=await pool.query('SELECT public.issue_account_action($1,$2,$3) AS ok',[account.id,purpose,action.digest]);
     return result.ok?{email:account.email,token:action.token,purpose,ttlSeconds:action.ttlSeconds}:null;
   }
-  async function verifyEmail(token){
+  async function verifyEmail(token,password){
     const digest=accountTokenDigest(token);
     if(!digest)return false;
+    // Employer activation installs a password chosen by the holder of the email link.
+    // The database rejects passwordless verification of employer accounts.
+    if(password!==undefined){
+      if(!validNewPassword(password))return false;
+      return bounded(async()=>{
+        const passwordHash=await hashPassword(password);
+        const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'verify_email',passwordHash]);
+        return result.ok===true;
+      });
+    }
     const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'verify_email',null]);
     return result.ok===true;
   }

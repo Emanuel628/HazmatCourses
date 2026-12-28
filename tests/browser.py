@@ -473,11 +473,42 @@ def check_forklift_layout(p):
     assert p.locator('.scroll-table[tabindex="0"] table').count() > 0
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
+
+def check_employer_email_activation(p):
+    token='a'*64
+    password='fixture activation password'
+    requests=[]
+    def respond(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(status=200,content_type='application/json',body='{"verified":true}')
+    p.route('**/api/employer/verify-email',respond)
+    p.goto(base+'/verify-email#token='+token)
+    p.wait_for_function("location.hash===''")
+    assert not requests
+    p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    for width in (390,1280):
+        p.set_viewport_size({"width":width,"height":844})
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not p.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    p.fill('#activation-password',password)
+    p.fill('#activation-confirm','a different fixture password')
+    p.click('#verify')
+    assert p.locator('#status').inner_text()=='Passwords do not match.'
+    assert not requests
+    p.fill('#activation-confirm',password)
+    p.click('#verify')
+    p.wait_for_function("document.querySelector('#status').textContent.includes('Your email is verified')")
+    assert requests==[{'token':token,'password':password}]
+    assert p.locator('#activation-password').input_value()==''
+    assert not p.locator('#verify').is_enabled()
+    p.goto(base+'/verify-email')
+    assert not p.locator('#verify').is_enabled()
+
 def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons]:
+        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]

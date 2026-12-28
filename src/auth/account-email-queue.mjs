@@ -26,11 +26,11 @@ export function openAccountEmail(payload,key,digest){
 export function accountEmailQueue(pool,key){
  if(!Buffer.isBuffer(key)||key.length!==32)throw new TypeError('Invalid account email key');
  const secret=Buffer.from(key);
- return Object.freeze({async enqueue(emailInput,purpose){
+ return Object.freeze({async enqueue(emailInput,purpose,{employerOnly=false}={}){
   const email=normalizeEmail(emailInput);
   if(!email)return false;
   const action=createAccountToken(purpose);
-  const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1',[email]);
+  const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1'+(employerOnly?' AND EXISTS (SELECT 1 FROM employer_owners WHERE account_id=accounts.id)':''),[email]);
   if(!account)return false;
   const payload=sealAccountEmail({...action,email:account.email},secret,action.digest);
   const {rows:[result]}=await pool.query('SELECT public.queue_account_email($1,$2,$3,$4) AS ok',[account.id,purpose,action.digest,payload]);

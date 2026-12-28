@@ -1,5 +1,7 @@
 import {createHash} from 'node:crypto';
-import {accountService} from '../auth/accounts.mjs';
+import {accountService,normalizeEmail} from '../auth/accounts.mjs';
+import {validNewPassword} from '../auth/passwords.mjs';
+import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
@@ -16,7 +18,7 @@ async function body(req){
 export async function employerApi(pool,origin){
  const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
  const key=process.env.ACCOUNT_EMAIL_KEY;
- const queue=/^[a-f0-9]{64}$/i.test(key||'')?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
+ const queue=accountEmailDeliveryConfigured()?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  // Mirrors the server.mjs condition for starting the renewal notice worker.
  const noticesConfigured=renewalDeliveryConfigured();
  const limiter=attemptLimiter({limit:10}),global=attemptLimiter({limit:120,windowMs:60000});
@@ -26,25 +28,27 @@ export async function employerApi(pool,origin){
    if(!global.consume('all').allowed)return send(res,429,{error:'TRY_LATER'});
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
    if(path==='/api/employer/register'&&req.method==='POST'){
-    const requireVerification=process.env.EMPLOYER_EMAIL_VERIFICATION_REQUIRED!=='false';
-    if(requireVerification&&!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
-    const input=await body(req);
-    if(!limiter.consume('register:'+String(input.email).trim().toLowerCase().slice(0,254)).allowed)return send(res,429,{error:'TRY_LATER'});
-    if(!requireVerification){
-     const account=await accounts.registerEmployer(input,{requireVerification:false});
-     const next=await sessions.issue(account.accountId);
-     await sessions.revoke(token);
-     res.setHeader('Set-Cookie',sessionCookie(next));
-     return send(res,201,{authenticated:true,verificationRequired:false});
-    }
+    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const input=await body(req),email=normalizeEmail(input.email);
+    if(!email)return send(res,400,{error:'INVALID_REQUEST'});
+    if(!limiter.consume('verification:'+email).allowed)return send(res,429,{error:'TRY_LATER'});
     try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
-    await queue.enqueue(input.email,'verify_email');
+    await queue.enqueue(email,'verify_email',{employerOnly:true});
+    return send(res,202,{verificationRequired:true});
+   }
+   if(path==='/api/employer/resend-verification'&&req.method==='POST'){
+    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    const input=await body(req),email=normalizeEmail(input.email);
+    if(Object.keys(input).length!==1||!email)return send(res,400,{error:'INVALID_REQUEST'});
+    if(!limiter.consume('verification:'+email).allowed)return send(res,429,{error:'TRY_LATER'});
+    await queue.enqueue(email,'verify_email',{employerOnly:true});
     return send(res,202,{verificationRequired:true});
    }
    if(path==='/api/employer/verify-email'&&req.method==='POST'){
     if(!limiter.consume('verify-email').allowed)return send(res,429,{error:'TRY_LATER'});
     const input=await body(req);
-    return await accounts.verifyEmail(input.token)?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
+    if(Object.keys(input).length!==2||!Object.hasOwn(input,'token')||!Object.hasOwn(input,'password')||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    return await accounts.verifyEmail(input.token,input.password)?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
    }
    if(path==='/api/employer/login'&&req.method==='POST'){
     const input=await body(req);
