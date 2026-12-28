@@ -152,8 +152,8 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
  }
  form.onsubmit=event=>{event.preventDefault();applied=readFilters();offset=0;load();};
  get('liveRecordsClear').onclick=()=>{form.reset();applied=readFilters();offset=0;load();};
- get('liveRecordsPrevious').onclick=()=>{if(offset>0){offset=Math.max(0,offset-limit);load();}};
- get('liveRecordsNext').onclick=()=>{if(offset+limit<total){offset+=limit;load();}};
+ get('liveRecordsPrevious').onclick=()=>{if(offset>0){offset=Math.max(0,offset-limit);load();get('liveRecordsStatus').focus();}};
+ get('liveRecordsNext').onclick=()=>{if(offset+limit<total){offset+=limit;load();get('liveRecordsStatus').focus();}};
  get('liveRecordClose').onclick=()=>clearDetail(true);
  return Object.freeze({load,reset});
 };

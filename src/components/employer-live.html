@@ -47,7 +47,7 @@
    </section>
    <section class="ed-box live-overview-records" aria-labelledby="liveForkliftHeading">
 <h3 id="liveForkliftHeading">Forklift training records</h3><p>Review equipment and workplace scopes separately from hazmat records. Evidence history does not establish current authorization.</p>
-<button type="button" id="liveForkliftLoad">View forklift records</button><p id="liveForkliftStatus" role="status"></p><div id="liveForkliftRows"></div><div class="ed-line" id="liveForkliftPager" hidden><button type="button" id="liveForkliftPrevious">Previous</button><button type="button" id="liveForkliftNext">Next</button></div><div id="liveForkliftHistory"></div>
+<button type="button" id="liveForkliftLoad">View forklift records</button><p id="liveForkliftStatus" role="status" tabindex="-1"></p><div id="liveForkliftRows"></div><div class="ed-line" id="liveForkliftPager" hidden><button type="button" id="liveForkliftPrevious">Previous</button><button type="button" id="liveForkliftNext">Next</button></div><p id="liveForkliftHistoryStatus" role="status" tabindex="-1"></p><div id="liveForkliftHistory"></div>
 </section><div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
      <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
@@ -85,7 +85,7 @@
      <label>Planning date through<input name="through" type="date" max="9999-12-31"></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveTrainingClear" type="button">Clear filters</button></div>
     </form>
-    <p id="liveTrainingStatus" role="status"></p>
+    <p id="liveTrainingStatus" role="status" tabindex="-1"></p>
     <div id="liveTrainingRows" role="region" tabindex="0" aria-label="Employee training matrix"></div>
     <div id="liveTrainingPagination" class="ed-line" hidden><button id="liveTrainingPrevious" type="button">Previous</button><span id="liveTrainingCount"></span><button id="liveTrainingNext" type="button">Next</button></div>
     <p class="live-muted">Request-only identities are shown separately if their exact name and email no longer match a saved contact. A missing request does not mean the employee is required to take that course.</p>
@@ -131,7 +131,7 @@
      <label>Review date through<input name="through" type="date" max="9999-12-31"></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filters</button><button id="liveExternalClear" type="button">Clear filters</button></div>
     </form>
-    <p id="liveExternalStatus" role="status"></p>
+    <p id="liveExternalStatus" role="status" tabindex="-1"></p>
     <div id="liveExternalRows"></div>
     <div id="liveExternalPagination" class="ed-line" hidden><button id="liveExternalPrevious" type="button">Previous</button><button id="liveExternalNext" type="button">Next</button></div>
    </section>
@@ -157,7 +157,7 @@
      <label>Email status<select name="status"><option value="">All statuses</option><option value="waiting">Waiting to send</option><option value="sent">Accepted by email service</option><option value="stopped">Stopped</option></select></label>
      <div class="live-matrix-filter-actions"><button type="submit">Apply filter</button></div>
     </form>
-    <p id="liveNoticeStatus" role="status"></p>
+    <p id="liveNoticeStatus" role="status" tabindex="-1"></p>
     <div id="liveNoticeRows"></div>
     <div id="liveNoticePagination" class="ed-line" hidden><button id="liveNoticePrevious" type="button">Previous</button><button id="liveNoticeNext" type="button">Next</button></div>
     <p class="live-muted">Accepted means the email service accepted the message, not that it was delivered or read. Stopped includes notices withheld or whose acceptance could not be confirmed. Only queued notices appear here.</p>
@@ -231,14 +231,14 @@
    <p>Choose an XLSX (one worksheet), CSV or TSV file, or paste a table with headers. Maximum 1 MB, 1,000 employee rows and 100 columns. Data is read on this device; only selected, mapped contact fields are sent when you explicitly check the directory or confirm import.</p>
    <button type="button" id="liveImportTemplate">Download CSV template</button>
    <form id="liveImportForm" class="ed-fields"><label>File<input name="file" type="file" accept=".xlsx,.csv,.tsv"></label><label>Or paste data<textarea name="paste"></textarea></label><div class="ed-line"><button id="liveImportRead" class="ed-primary">Map columns</button><button id="liveImportClear" type="button">Clear import</button></div></form><p id="liveImportStatus" role="status"></p>
-   <form id="liveImportMap" hidden class="live-import-mapping">
-    <h3>Map columns</h3>
+   <form id="liveImportMap" aria-labelledby="liveImportMapHeading" hidden class="live-import-mapping">
+    <h3 id="liveImportMapHeading" tabindex="-1">Map columns</h3>
     <label>How names are stored<select name="nameMode"><option value="separate">Separate first and last name columns</option><option value="full">One full-name column</option></select></label>
     <div id="liveImportFields" class="ed-fields"></div>
     <p id="liveImportMappingHint" class="live-muted"></p>
     <button class="ed-primary">Preview mapped contacts</button>
    </form>
-   <form id="liveImportConfirm" hidden><h3>Review mapped contacts</h3><p id="liveImportReviewHint"></p><p id="liveImportValidationSummary" role="status"></p><div id="liveImportPreview"></div><button id="liveImportCheck" type="button" class="ed-primary">Check selected contacts</button><div id="liveImportDirectoryReview" hidden><h3>Directory review</h3><p id="liveImportDirectoryResult" role="status"></p><label id="liveImportSameNames" hidden><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label id="liveImportNewDepartments" hidden><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><p id="liveImportCommitStatus" role="status"></p><div class="ed-line"><button id="liveImportCommit" class="ed-primary" disabled>Import selected contacts</button><button id="liveImportCloseReview" type="button" hidden>Close unconfirmed review</button></div></div></form>
+   <form id="liveImportConfirm" aria-labelledby="liveImportConfirmHeading" hidden><h3 id="liveImportConfirmHeading" tabindex="-1">Review mapped contacts</h3><p id="liveImportReviewHint"></p><p id="liveImportValidationSummary" role="status"></p><div id="liveImportPreview"></div><button id="liveImportCheck" type="button" class="ed-primary">Check selected contacts</button><div id="liveImportDirectoryReview" hidden><h3 id="liveImportDirectoryHeading" tabindex="-1">Directory review</h3><p id="liveImportDirectoryResult" role="status"></p><label id="liveImportSameNames" hidden><input type="checkbox" name="allowSameNames"> Confirm selected same-name contacts may be separate people</label><label id="liveImportNewDepartments" hidden><input type="checkbox" name="allowNewDepartments"> Confirm new departments</label><p id="liveImportCommitStatus" role="status"></p><div class="ed-line"><button id="liveImportCommit" class="ed-primary" disabled>Import selected contacts</button><button id="liveImportCloseReview" type="button" hidden>Close unconfirmed review</button></div></div></form>
   </details>
   </section><section data-live-panel="certs" id="live-panel-certs" aria-labelledby="live-heading-certs" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-certs" tabindex="-1">Certificates &amp; training records</h2></div>
@@ -256,7 +256,7 @@
      <p class="live-muted">Exports all matching records, not just this page (up to 1,000). Includes employee names and evidence; omits the recorded email column. Store securely; this is not certification or an inspection-complete record.</p>
      <p id="liveRecordsExportStatus" role="status"></p>
     </div>
-    <p id="liveRecordsStatus" role="status"></p>
+    <p id="liveRecordsStatus" role="status" tabindex="-1"></p>
     <div id="liveRecordsRows"></div>
     <div id="liveRecordsPagination" class="ed-line" hidden><button id="liveRecordsPrevious" type="button" disabled>Previous</button><button id="liveRecordsNext" type="button" disabled>Next</button></div>
    </div>
@@ -273,7 +273,7 @@
     <section id="liveRecordCertificates" class="live-record-review" aria-labelledby="liveRecordCertificatesHeading" hidden>
      <div class="live-overview-section-head"><h4 id="liveRecordCertificatesHeading">Course completion certificates</h4><button id="liveCertificatesLoad" type="button">Load issued certificates</button></div>
      <p>Only certificates issued by the training provider appear here. Employer verification and course access do not issue a certificate.</p>
-     <p id="liveCertificatesStatus" role="status"></p>
+     <p id="liveCertificatesStatus" role="status" tabindex="-1"></p>
      <div id="liveCertificatesContent" hidden>
       <div id="liveCertificatesCurrent"></div><div id="liveCertificatesHistory"></div>
       <div id="liveCertificatesPagination" class="ed-line" hidden><button id="liveCertificatesPrevious" type="button">Previous certificates</button><button id="liveCertificatesNext" type="button">Next certificates</button></div>
@@ -326,7 +326,7 @@
     <div class="live-overview-section-head"><h3 id="liveCheckoutHeading">Training awaiting payment</h3><button id="liveCheckoutRefresh" type="button">Refresh</button></div>
     <p id="liveCheckoutMode" class="live-checkout-mode" hidden>Stripe test mode — no real money will be charged.</p>
     <p class="live-muted">Payment is confirmed only after the processor verifies it.</p>
-    <p id="liveCheckoutStatus" role="status"></p>
+    <p id="liveCheckoutStatus" role="status" tabindex="-1"></p>
     <div id="liveCheckoutRows" aria-busy="false"></div>
     <div id="liveCheckoutPages" class="ed-line" hidden><button id="liveCheckoutPrevious" type="button" disabled>Previous</button><button id="liveCheckoutNext" type="button" disabled>Next</button></div>
    </section>
@@ -337,7 +337,7 @@
      <label>Payment status<select name="status"><option value="">All statuses</option><option value="paid">Payment confirmed</option><option value="pending">Payment pending</option><option value="refunded">Full refund recorded</option><option value="review">Payment review needed</option></select></label>
      <div class="ed-line live-matrix-filter-actions"><button class="ed-primary">Apply filters</button><button id="livePurchaseClear" type="button">Clear filters</button></div>
     </form>
-    <p id="livePurchaseStatus" role="status"></p>
+    <p id="livePurchaseStatus" role="status" tabindex="-1"></p>
     <div id="livePurchaseRows"></div>
     <div id="livePurchasePagination" class="ed-line" hidden><button id="livePurchasePrevious" type="button" disabled>Previous</button><button id="livePurchaseNext" type="button" disabled>Next</button></div>
    </div>

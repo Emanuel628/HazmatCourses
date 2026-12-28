@@ -3,7 +3,7 @@
 
 .live-workspace .live-head-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.live-workspace #liveEmployerStatus:empty{display:none}.live-workspace .live-muted{color:#52677c;font-size:.875rem}.live-workspace button{min-height:44px;max-width:100%;white-space:normal}.live-workspace .ed-line{flex-wrap:wrap;gap:.75rem}.live-workspace .live-nav a{min-height:44px}@media(max-width:30rem){.live-workspace .live-workspace-head .live-head-actions{width:100%}.live-workspace .live-head-actions button{flex:1}}
 
-.live-workspace :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #185898;outline-offset:3px}.live-workspace h2[tabindex]:focus{outline:none}.live-workspace #liveEmployerRows:focus-visible{outline-offset:2px}.live-workspace summary{cursor:pointer;min-height:44px;align-content:center}
+.live-workspace :is(a[href],button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #185898;outline-offset:3px}.live-workspace h2[tabindex]:focus:not(:focus-visible){outline:none}.live-workspace #liveEmployerRows:focus-visible{outline-offset:2px}.live-workspace summary{cursor:pointer;min-height:44px;align-content:center}
 
 /* Live directory uses a scrollable native table, not legacy practice cards. */
 .live-workspace #liveEmployerRows{max-width:100%;min-width:0;overflow-x:auto}.live-workspace #liveEmployerRows table{display:table;min-width:48rem;max-width:none}.live-workspace #liveEmployerRows thead{display:table-header-group;position:static;clip-path:none;width:auto;overflow:visible}.live-workspace #liveEmployerRows tbody{display:table-row-group}.live-workspace #liveEmployerRows tr{display:table-row;padding:0}.live-workspace #liveEmployerRows :is(th,td){display:table-cell;vertical-align:middle}.live-workspace #liveEmployerRows input[type=checkbox]{display:inline-block;width:1.25rem;height:1.25rem;min-height:0;margin:0;vertical-align:middle;cursor:pointer}
@@ -286,3 +286,6 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
  .live-workspace .live-checkout-row button{width:100%;justify-self:stretch;margin-top:.25rem}
  .live-workspace #liveCheckoutPages button{flex:1}
 }
+
+/* Phase 8B: preserve visible keyboard focus when navigating within the workspace. */
+.live-workspace :is(a[href],button,input,select,textarea,summary,[tabindex]){scroll-margin-block:1rem}
