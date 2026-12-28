@@ -9,7 +9,11 @@ DO $$ BEGIN
 END $$;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO hazmat_runtime;
-GRANT SELECT,INSERT ON employers,accounts,employer_owners TO hazmat_runtime;
+GRANT SELECT,INSERT ON employers,employer_owners TO hazmat_runtime;
+GRANT SELECT ON accounts TO hazmat_runtime;
+REVOKE INSERT ON accounts FROM hazmat_runtime;
+REVOKE INSERT (verified_at) ON accounts FROM hazmat_runtime;
+GRANT INSERT (email,password_hash) ON accounts TO hazmat_runtime;
 REVOKE UPDATE ON employers FROM hazmat_runtime;
 REVOKE UPDATE(name,profile_version) ON employers FROM hazmat_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON sessions,employee_contacts TO hazmat_runtime;

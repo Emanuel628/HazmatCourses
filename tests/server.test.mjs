@@ -197,3 +197,14 @@ test('standalone CSS excludes unrelated component bundles and retains required s
   console.log('Delivery '+path+': '+Buffer.byteLength(html)+' HTML bytes; '+Buffer.byteLength(styles)+' CSS bytes');
  }
 });
+
+test('employer verification page uses explicit password confirmation and is not cached',async()=>{
+ const response=await fetch(base+'/verify-email');
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ const page=await response.text();
+ assert.match(page,/autocomplete="new-password"/);
+ assert.match(page,/id="activation-confirm"/);
+ assert.match(page,/history\.replaceState/);
+ assert.match(page,/\/api\/employer\/verify-email/);
+});

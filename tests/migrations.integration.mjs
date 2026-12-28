@@ -6,7 +6,10 @@ import {contactService} from '../src/employer/contacts.mjs';
 import {courseCertificateIssuer} from '../src/employer/course-certificates.mjs';
 import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
 import {Client} from 'pg';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir,copyFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {queueRenewalNotices,leaseRenewalNotice,validateRenewalLease,renewalMessage,finishRenewalNotice} from '../src/employer/notifications.mjs';
 import {renewalNoticeWorker} from '../src/employer/notification-worker.mjs';
 import {migrate} from '../db/migrate.mjs';
@@ -17,10 +20,31 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
-  assert.equal(await migrate(client),19);
+  // Upgrade from the actual 019 schema to exercise legacy account revocation,
+  // not just a fresh empty database.
+  const prior=await mkdtemp(join(tmpdir(),'hazmat-pre-020-'));
+  try{
+   const migrationDir=new URL('../db/migrations/',import.meta.url);
+   for(const name of (await readdir(migrationDir)).filter(n=>/^0(0[1-9]|1[0-9])_.*\.sql$/.test(n)))await copyFile(new URL(name,migrationDir),join(prior,name));
+   assert.equal(await migrate(client,pathToFileURL(prior+'/')),19);
+  }finally{await rm(prior,{recursive:true,force:true});}
+  const {rows:[legacy]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('legacy-owner@example.invalid','legacy',now()) RETURNING id");
+  const {rows:[legacyTenant]}=await client.query("INSERT INTO employers(name) VALUES('Legacy fixture') RETURNING id");
+  await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[legacyTenant.id,legacy.id]);
+  const oldToken=randomBytes(32),oldReset=randomBytes(32);
+  await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
+  await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
+  const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
+  assert.equal(await migrate(client),1);
   assert.equal(await migrate(client),0);
+  assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
+  assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
+  assert.equal((await client.query('SELECT * FROM sessions WHERE account_id=$1',[legacy.id])).rowCount,0);
+  assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
+  assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,19);
+  assert.equal(rows.length,20);
+  assert.ok(rows.some(r=>r.name.startsWith('020_employer_email_ownership')));
   assert.ok(rows.some(r=>r.name.startsWith('016_forklift_training_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('017_course_completion_certificates')));
   assert.ok(rows.some(r=>r.name.startsWith('018_employer_company_profile')));
@@ -101,6 +125,15 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    await assert.rejects(client.query('SELECT * FROM account_action_tokens'),{code:'42501'});
    assert.equal((await client.query("SELECT public.issue_account_action(NULL,'verify_email',NULL) AS ok")).rows[0].ok,false);
    const accountApi=await accountService({query:(...args)=>client.query(...args)});
+   await assert.rejects(client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('bypass-denied@example.invalid','fixture',now())"),{code:'42501'});
+   const legacyLink=await accountApi.issueAction('legacy-owner@example.invalid','verify_email');
+   assert.ok(legacyLink);
+   assert.equal(await accountApi.verifyEmail(legacyLink.token),false);
+   assert.equal(await accountApi.authenticate('legacy-owner@example.invalid','legacy'),null);
+   const legacyPassword='a replacement test password';
+   assert.equal(await accountApi.verifyEmail(legacyLink.token,legacyPassword),true);
+   assert.equal(await accountApi.verifyEmail(legacyLink.token,legacyPassword),false);
+   assert.equal((await accountApi.authenticate('legacy-owner@example.invalid',legacyPassword)).accountId,legacy.id);
    const {rows:[newAccount]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('action-service@example.com','fixture') RETURNING id");
    assert.equal(await accountApi.issueAction('missing@example.com','verify_email'),null);
    const verification=await accountApi.issueAction('action-service@example.com','verify_email');
@@ -701,7 +734,11 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query('UPDATE accounts SET verified_at=NULL WHERE id=$1',[owner.account_id]);
   const proof=randomBytes(32);
   assert.equal(await issue(owner.account_id,'verify_email',proof),true);
-  assert.equal(await redeem(proof,'verify_email'),true);
+  assert.equal(await redeem(proof,'verify_email'),false);
+  assert.equal(await redeem(proof,'verify_email',passwordHash),true);
+  assert.equal((await client.query('SELECT * FROM sessions WHERE account_id=$1',[owner.account_id])).rowCount,0);
+  tokens[0]=randomBytes(32).toString('hex');
+  await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[createHash('sha256').update(tokens[0]).digest(),owner.account_id]);
   await client.query('SET ROLE hazmat_runtime');
   try{
    await assert.rejects(status.saveNoticePreferences(tokens[0],preferences(true,false),false),{code:'NOTICE_NOT_AUTHORIZED'});
