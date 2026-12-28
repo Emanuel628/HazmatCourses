@@ -1,0 +1,129 @@
+name: Employer dashboard audit (disposable)
+on:
+  push:
+    branches: [audit/employer-dashboard-mock-load]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mock-browser:
+    if: github.ref == 'refs/heads/audit/employer-dashboard-mock-load'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Full desktop/mobile mocked employer regression
+        run: |
+          npm start > /tmp/mock-browser-server.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/health
+          BASELINE_SCREENSHOTS=audit-results/mock-screenshots python scripts/capture-baseline.py
+      - name: Upload mock browser captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: employer-mock-browser-captures
+          path: audit-results/
+          if-no-files-found: ignore
+          retention-days: 7
+  real-browser-and-load:
+    if: github.ref == 'refs/heads/audit/employer-dashboard-mock-load'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: audit-disposable-only
+          POSTGRES_DB: hazmat_employer_audit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hazmat_employer_audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      EMPLOYER_AUDIT_ONLY: 'yes'
+      AUDIT_DB_URL: postgresql://postgres:audit-disposable-only@127.0.0.1:5432/hazmat_employer_audit
+      EMPLOYER_DATABASE_URL: postgresql://hazmat_runtime:audit-only-runtime-2026@127.0.0.1:5432/hazmat_employer_audit
+      EMPLOYER_BACKEND_ENABLED: 'true'
+      STUDENT_BACKEND_ENABLED: 'false'
+      STRIPE_PAYMENTS_ENABLED: 'false'
+      COMMERCIAL_RELEASE_ENABLED: 'false'
+      PUBLIC_ORIGIN: https://127.0.0.1:3443
+      AUTH_RATE_LIMIT_KEY: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      FORKLIFT_EMPLOYER_READ_ENABLED: 'true'
+      DB_POOL_MAX: '10'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Seed disposable tenant fixtures and configure database TLS
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          node tests/employer-audit-seed.mjs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout /tmp/employer-audit.key -out /tmp/employer-audit.crt
+          docker cp /tmp/employer-audit.crt "$PG_CONTAINER:/tmp/employer-audit.crt"
+          docker cp /tmp/employer-audit.key "$PG_CONTAINER:/tmp/employer-audit.key"
+          docker exec -u root "$PG_CONTAINER" sh -c 'chown postgres:postgres /tmp/employer-audit.crt /tmp/employer-audit.key && chmod 600 /tmp/employer-audit.key'
+          docker exec "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d hazmat_employer_audit -c "ALTER SYSTEM SET ssl_cert_file='/tmp/employer-audit.crt'"
+          docker exec "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d hazmat_employer_audit -c "ALTER SYSTEM SET ssl_key_file='/tmp/employer-audit.key'"
+          docker exec "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d hazmat_employer_audit -c "ALTER SYSTEM SET ssl=on"
+          docker exec "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d hazmat_employer_audit -c "SELECT pg_reload_conf()"
+          # Verify the app itself uses the dedicated login, verified TLS, actual routes and RLS.
+          sleep 2
+      - name: Start real app and loopback TLS proxy
+        id: server
+        run: |
+          export DB_CA_CERT="$(cat /tmp/employer-audit.crt)"
+          npm start > /tmp/employer-audit-server.log 2>&1 &
+          node tests/employer-audit-proxy.mjs > /tmp/employer-audit-proxy.log 2>&1 &
+          for i in $(seq 1 50); do if curl -fsS http://127.0.0.1:3000/health && curl -kfsS https://127.0.0.1:3443/health; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/health || { cat /tmp/employer-audit-server.log; exit 1; }
+          curl -kfsS https://127.0.0.1:3443/health
+      - name: Actual authenticated Playwright workflows at three widths
+        id: browser
+        continue-on-error: true
+        run: python tests/employer-audit-browser.py
+      - name: 1,000 unique users at controlled concurrency and simultaneous burst
+        if: steps.server.outcome == 'success'
+        id: stress
+        continue-on-error: true
+        run: node tests/employer-audit-stress.mjs
+      - name: Upload audit results and synthetic captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: employer-actual-audit-results
+          path: audit-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Report outcomes
+        if: always()
+        env:
+          BROWSER_OUTCOME: ${{ steps.browser.outcome }}
+          STRESS_OUTCOME: ${{ steps.stress.outcome }}
+        run: |
+          echo "Browser outcome: $BROWSER_OUTCOME; stress outcome: $STRESS_OUTCOME"
+          if [ "$BROWSER_OUTCOME" != success ] || [ "$STRESS_OUTCOME" != success ]; then exit 1; fi
