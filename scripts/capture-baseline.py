@@ -1553,6 +1553,87 @@ with sync_playwright() as w:
         assert p.locator("#livePurchaseRows").count()==1
         assert p.locator("#livePurchaseRows button:visible").count()==0
         expect(p.locator("#liveDepartment")).to_be_visible()
+        # Phase 8A: enable only the browser fixture, never the live payment service.
+        expect(p.locator("#liveCheckout")).to_be_hidden()
+        purchases[:]=[paid,pending,refunded,review]
+        checkout_ready={"id":"00000000-0000-4000-8000-000000002101","employee":"Alexandria Long Fixture Employee Name "+"W"*90,"course_key":"ground","amount":25000,"state":"ready"}
+        checkout_pending={**checkout_ready,"id":"00000000-0000-4000-8000-000000002102","employee":"Pending Checkout Fixture","state":"pending"}
+        checkout_data=[checkout_ready,checkout_pending]
+        checkout_available=[False]
+        checkout_posts=[]
+        checkout_response=[None]
+        def checkout_listing(route):
+            params=parse_qs(urlsplit(route.request.url).query)
+            assert set(params)=={"offset"}
+            start=int(params["offset"][0])
+            route.fulfill(json={"configured":True,"available":checkout_available[0],"live":False,"total":len(checkout_data),"requests":checkout_data[start:start+25]})
+        def checkout_post(route):
+            assert route.request.method=="POST"
+            payload=route.request.post_data_json
+            checkout_posts.append(payload)
+            assert payload=={"requestId":checkout_ready["id"],"expectedAmount":25000}
+            if checkout_response[0] is None:
+                route.fulfill(status=409,json={"error":"CHECKOUT_CONFLICT"})
+            else:
+                route.fulfill(json=checkout_response[0])
+        p.route("**/api/employer/checkout-requests?*",checkout_listing)
+        p.route("**/api/employer/checkout",checkout_post)
+        p.evaluate("window.__HAZMAT_PAYMENTS_LIVE__=true")
+        p.get_by_role("link",name="View purchase history").click()
+        checkout_status=p.locator("#liveCheckoutStatus")
+        expect(checkout_status).to_contain_text("Checkout is unavailable")
+        expect(p.locator("#liveCheckoutMode")).to_be_hidden()
+        checkout_available[0]=True
+        p.locator("#liveCheckoutRefresh").click()
+        expect(checkout_status).to_have_text("1–2 of 2 requests awaiting payment.")
+        expect(p.locator("#liveCheckoutMode")).to_contain_text("Stripe test mode")
+        expect(p.locator("#liveCheckoutRows")).to_contain_text("Ready for checkout")
+        expect(p.locator("#liveCheckoutRows")).to_contain_text("Payment pending")
+        expect(p.locator("#liveCheckoutRows")).to_contain_text("$250.00 USD")
+        expect(p.locator("#liveCheckoutRows button")).to_have_count(2)
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        issues=p.evaluate("async()=> (await axe.run('#liveCheckout')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+        assert not issues,(width,issues)
+        assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        capture("employer-checkout")
+        original_viewport=p.viewport_size
+        for checkout_width in (320,768):
+            p.set_viewport_size({"width":checkout_width,"height":original_viewport["height"]})
+            assert p.locator("#liveCheckoutRows").evaluate("""el=>[...el.querySelectorAll('.live-checkout-row')].every(row=>{
+              const rect=row.getBoundingClientRect(),button=row.querySelector('button').getBoundingClientRect();
+              return row.scrollWidth<=row.clientWidth+1 && button.left>=rect.left-1 && button.right<=rect.right+1 && button.height>=43;
+            })"""),checkout_width
+            if checkout_width==320:
+                assert p.locator("#liveCheckoutRows").evaluate("el=>[...el.querySelectorAll('.live-checkout-row')].every(row=>Math.abs(row.querySelector('button').getBoundingClientRect().width-row.clientWidth)<=2)")
+        p.set_viewport_size(original_viewport)
+        pay_button=p.locator("#liveCheckoutRows button").first
+        pay_button.click()
+        expect(checkout_status).to_contain_text("The order changed or requires payment reconciliation")
+        expect(pay_button).to_be_enabled()
+        checkout_response[0]={"url":"https://checkout.stripe.com/c/pay/fixture","amountMinor":25000,"currency":"usd","live":True}
+        pay_button.click()
+        expect(checkout_status).to_have_text("Checkout is unavailable. No payment has been confirmed.")
+        assert p.url.endswith("#employer-live-purchases") and len(checkout_posts)==2
+        checkout_data.extend([{**checkout_pending,"id":f"00000000-0000-4000-8000-{2200+i:012d}"} for i in range(24)])
+        p.locator("#liveCheckoutRefresh").click()
+        expect(checkout_status).to_have_text("1–25 of 26 requests awaiting payment.")
+        p.locator("#liveCheckoutNext").click()
+        expect(checkout_status).to_have_text("26–26 of 26 requests awaiting payment.")
+        expect(p.locator("#liveCheckoutNext")).to_be_disabled()
+        p.locator("#liveCheckoutPrevious").click()
+        expect(checkout_status).to_have_text("1–25 of 26 requests awaiting payment.")
+        checkout_data[:]=[checkout_ready,checkout_ready]
+        p.locator("#liveCheckoutRefresh").click()
+        expect(checkout_status).to_have_text("Checkout requests unavailable. Refresh to retry.")
+        expect(p.locator("#liveCheckoutRows button")).to_have_count(0)
+        checkout_data.clear()
+        p.locator("#liveCheckoutRefresh").click()
+        expect(checkout_status).to_have_text("No training requests awaiting payment.")
+        p.get_by_role("link",name="Back to settings").click()
+        expect(p.locator("#liveCheckout")).to_be_hidden()
+        p.evaluate("window.__HAZMAT_PAYMENTS_LIVE__=false")
+        p.unroute("**/api/employer/checkout-requests?*")
+        p.unroute("**/api/employer/checkout")
         p.unroute("**/api/employer/purchases?*")
         p.unroute("**/api/employer/purchase-order?*")
         # Profile update, stale revision and password clearing.

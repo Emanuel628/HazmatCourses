@@ -16,47 +16,72 @@ const employerPurchaseWorkspace=({get,request,visible,unauthorized})=>{
   Number.isSafeInteger(r.amountMinor)&&r.amountMinor>0&&r.amountMinor<=2147483647&&Object.hasOwn(stateNames,r.status)&&instant(r.createdAt)&&Date.parse(r.createdAt)<=Date.parse(retrieved)&&
   (r.paidAt===null?['pending','review'].includes(r.status):r.status!=='pending'&&instant(r.paidAt)&&Date.parse(r.paidAt)>=Date.parse(r.createdAt)&&Date.parse(r.paidAt)<=Date.parse(retrieved))&&
   (r.status==='refunded'?instant(r.refundRecordedAt)&&Date.parse(r.refundRecordedAt)>=Date.parse(r.paidAt)&&Date.parse(r.refundRecordedAt)<=Date.parse(retrieved):r.refundRecordedAt===null);
- const checkout=get('liveCheckout'),checkoutRows=get('liveCheckoutRows'),checkoutStatus=get('liveCheckoutStatus'),checkoutPages=get('liveCheckoutPages');
+ const checkout=get('liveCheckout'),checkoutRows=get('liveCheckoutRows'),checkoutStatus=get('liveCheckoutStatus'),checkoutMode=get('liveCheckoutMode'),checkoutPages=get('liveCheckoutPages'),
+  checkoutRefresh=get('liveCheckoutRefresh'),checkoutPrevious=get('liveCheckoutPrevious'),checkoutNext=get('liveCheckoutNext');
+ const checkoutLimit=25;
  let checkoutGeneration=0,checkoutOffset=0,checkoutTotal=0,checkoutBusy=false;
  const checkoutEnabled=()=>window.__HAZMAT_PAYMENTS_LIVE__===true;
- function resetCheckout(){checkoutGeneration++;checkout.hidden=true;checkoutRows.replaceChildren();checkoutStatus.textContent='';checkoutPages.hidden=true;checkoutOffset=0;checkoutTotal=0;checkoutBusy=false;}
+ function checkoutControls(){
+  checkoutRefresh.disabled=checkoutBusy;
+  checkoutPrevious.disabled=checkoutBusy||checkoutOffset===0;
+  checkoutNext.disabled=checkoutBusy||checkoutOffset+checkoutLimit>=checkoutTotal;
+  checkoutRows.querySelectorAll('button').forEach(button=>button.disabled=checkoutBusy);
+ }
+ function resetCheckout(){
+  checkoutGeneration++;checkout.hidden=true;checkoutRows.replaceChildren();checkoutRows.setAttribute('aria-busy','false');
+  checkoutMode.hidden=true;checkoutStatus.textContent='';checkoutPages.hidden=true;checkoutOffset=0;checkoutTotal=0;checkoutBusy=false;checkoutControls();
+ }
  async function loadCheckout(page=0){
-  if(!checkoutEnabled()||!visible())return;
-  const marker=++checkoutGeneration;checkout.hidden=false;checkoutRows.replaceChildren();checkoutPages.hidden=true;checkoutStatus.textContent='Retrieving pending training requests…';
+  if(!checkoutEnabled()||!visible()||checkoutBusy)return;
+  const marker=++checkoutGeneration;checkout.hidden=false;checkoutRows.replaceChildren();checkoutRows.setAttribute('aria-busy','true');
+  checkoutMode.hidden=true;checkoutPages.hidden=true;checkoutStatus.textContent='Retrieving pending training requests…';
   try{
    const result=await request('checkout-requests?'+new URLSearchParams({offset:page}));
    if(marker!==checkoutGeneration||!visible())return;
    if(result.configured!==true||result.available!==true){checkoutStatus.textContent='Checkout is unavailable until this course is approved for release.';return;}
-   if(!Array.isArray(result.requests)||!Number.isSafeInteger(result.total)||result.total<0||typeof result.live!=='boolean'||result.requests.some(r=>!uuid(r.id)||!str(r.employee,161)||r.course_key!=='ground'||!Number.isSafeInteger(r.amount)||r.amount<50||!['ready','pending'].includes(r.state)))throw Error('Invalid checkout request list');
-   checkoutOffset=page;checkoutTotal=result.total;checkoutStatus.textContent=(result.live?'':'Stripe test mode — no real money will be charged. ')+(result.total?result.total+' request(s) awaiting payment.':'No training requests awaiting payment.');
+   if(!Array.isArray(result.requests)||!Number.isSafeInteger(result.total)||result.total<0||typeof result.live!=='boolean'||
+    result.requests.length!==Math.min(checkoutLimit,Math.max(0,result.total-page))||
+    new Set(result.requests.map(r=>r?.id)).size!==result.requests.length||
+    result.requests.some(r=>!r||!uuid(r.id)||!str(r.employee,161)||r.course_key!=='ground'||!Number.isSafeInteger(r.amount)||r.amount<50||r.amount>2147483647||!['ready','pending'].includes(r.state)))throw Error('Invalid checkout request list');
+   checkoutOffset=page;checkoutTotal=result.total;checkoutMode.hidden=result.live;
+   if(page>0&&!result.requests.length){
+    checkoutStatus.textContent='No requests remain on this page. Return to the previous page or refresh.';
+    checkoutPages.hidden=false;checkoutControls();return;
+   }
+   checkoutStatus.textContent=result.total?(page+1)+'–'+(page+result.requests.length)+' of '+result.total+' '+(result.total===1?'request awaiting payment.':'requests awaiting payment.'):'No training requests awaiting payment.';
    for(const row of result.requests){
-    const item=element('div','','live-evidence-row live-purchase-row'),identity=element('div'),payment=element('div'),note=element('div');
-    identity.append(element('strong',row.employee),element('p',courseLabel(row.course_key)));
-    payment.append(element('strong',money(row.amount)+' USD'),element('p',row.state==='pending'?'Payment pending':'Ready for checkout'));
-    note.append(element('p','Payment is confirmed only after the processor verifies it.'));
-    const button=element('button',row.state==='pending'?'Continue checkout':'Pay '+money(row.amount));button.type='button';button.setAttribute('aria-label',button.textContent+' for '+row.employee);
+    const item=element('div','','live-evidence-row live-checkout-row'),identity=element('div'),payment=element('div');
+    identity.append(element('strong',row.employee),element('p',courseLabel(row.course_key),'live-muted'));
+    payment.append(element('strong',money(row.amount)+' USD'),element('p',row.state==='pending'?'Payment pending':'Ready for checkout','live-purchase-state'));
+    const button=element('button',row.state==='pending'?'Continue checkout':'Pay '+money(row.amount),'ed-primary');
+    button.type='button';button.setAttribute('aria-label',button.textContent+' for '+row.employee);
     button.onclick=async()=>{
-     if(checkoutBusy||!visible())return;checkoutBusy=true;button.disabled=true;checkoutStatus.textContent='Preparing secure Stripe checkout…';
+     if(checkoutBusy||!visible()||marker!==checkoutGeneration)return;
+     checkoutBusy=true;checkoutControls();checkoutStatus.textContent='Preparing secure Stripe checkout…';
+     let redirecting=false;
      try{
-      const result=await request('checkout',{requestId:row.id,expectedAmount:row.amount});
+      const response=await request('checkout',{requestId:row.id,expectedAmount:row.amount});
       if(marker!==checkoutGeneration||!visible())return;
-      const url=new URL(result.url);
-      if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com'||url.username||url.password||url.port||result.amountMinor!==row.amount||result.currency!=='usd')throw Error('Invalid checkout response');
-      location.assign(url.href);
+      const url=new URL(response.url);
+      if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com'||url.username||url.password||url.port||response.amountMinor!==row.amount||response.currency!=='usd'||response.live!==result.live)throw Error('Invalid checkout response');
+      location.assign(url.href);redirecting=true;
      }catch(error){
       if(marker!==checkoutGeneration||!visible())return;
       if(error.status===401){unauthorized(error);return;}
       checkoutStatus.textContent=error.status===409?'The order changed or requires payment reconciliation. Refresh before attempting payment again.':'Checkout is unavailable. No payment has been confirmed.';
-     }finally{checkoutBusy=false;button.disabled=false;}
+     }finally{
+      if(marker===checkoutGeneration&&visible()&&!redirecting){checkoutBusy=false;checkoutControls();if(document.activeElement===document.body)button.focus();}
+     }
     };
-    item.append(identity,payment,note,button);checkoutRows.append(item);
+    item.append(identity,payment,button);checkoutRows.append(item);
    }
-   checkoutPages.hidden=checkoutTotal<=25;get('liveCheckoutPrevious').disabled=page===0;get('liveCheckoutNext').disabled=page+25>=checkoutTotal;
+   checkoutPages.hidden=checkoutTotal<=checkoutLimit;checkoutControls();
   }catch(error){if(marker===checkoutGeneration&&visible()){if(error.status===401)unauthorized(error);else checkoutStatus.textContent='Checkout requests unavailable. Refresh to retry.';}}
+  finally{if(marker===checkoutGeneration)checkoutRows.setAttribute('aria-busy','false');}
  }
- get('liveCheckoutRefresh').onclick=()=>loadCheckout(0);
- get('liveCheckoutPrevious').onclick=()=>loadCheckout(Math.max(0,checkoutOffset-25));
- get('liveCheckoutNext').onclick=()=>loadCheckout(checkoutOffset+25);
+ checkoutRefresh.onclick=()=>loadCheckout(0);
+ checkoutPrevious.onclick=()=>loadCheckout(Math.max(0,checkoutOffset-checkoutLimit));
+ checkoutNext.onclick=()=>loadCheckout(checkoutOffset+checkoutLimit);
  const filterNames=['search','course','status'],read=()=>Object.fromEntries(filterNames.map(k=>[k,form.elements[k].value.trim()])),limit=25;
  let generation=0,detailGeneration=0,offset=0,total=0,applied=read(),url=null,opener=null;
  const filtersMatch=()=>filterNames.every(k=>read()[k]===applied[k]);

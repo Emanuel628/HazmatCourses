@@ -324,9 +324,11 @@
    <p>Review stored training orders, confirmed payments and recorded refunds. Pending orders and enrollment requests do not establish payment.</p>
    <section id="liveCheckout" class="ed-box" aria-labelledby="liveCheckoutHeading" hidden>
     <div class="live-overview-section-head"><h3 id="liveCheckoutHeading">Training awaiting payment</h3><button id="liveCheckoutRefresh" type="button">Refresh</button></div>
+    <p id="liveCheckoutMode" class="live-checkout-mode" hidden>Stripe test mode — no real money will be charged.</p>
+    <p class="live-muted">Payment is confirmed only after the processor verifies it.</p>
     <p id="liveCheckoutStatus" role="status"></p>
-    <div id="liveCheckoutRows"></div>
-    <div id="liveCheckoutPages" class="ed-line" hidden><button id="liveCheckoutPrevious" type="button">Previous</button><button id="liveCheckoutNext" type="button">Next</button></div>
+    <div id="liveCheckoutRows" aria-busy="false"></div>
+    <div id="liveCheckoutPages" class="ed-line" hidden><button id="liveCheckoutPrevious" type="button" disabled>Previous</button><button id="liveCheckoutNext" type="button" disabled>Next</button></div>
    </section>
    <div class="ed-box">
     <form id="livePurchaseFilters" class="ed-fields live-matrix-filters">

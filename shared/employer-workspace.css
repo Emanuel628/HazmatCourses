@@ -268,3 +268,21 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace #liveCompanyProfile>p{grid-column:1/-1;margin:0}
 .live-workspace #liveCompanyEmail{overflow-wrap:anywhere;margin:.3rem 0}
 .live-workspace #liveEmployerDeleteAll{margin-top:1rem}
+
+/* Phase 8A: checkout follows the existing workspace evidence grid and controls. */
+.live-workspace #liveCheckout h3{margin:0}
+.live-workspace #liveCheckout .live-overview-section-head{align-items:center}
+.live-workspace .live-checkout-mode{padding:.65rem .8rem;border:1px solid var(--line);border-radius:var(--ui-radius,.75rem);background:#fff6e3;color:#654508;font-weight:650;overflow-wrap:anywhere}
+.live-workspace .live-checkout-row{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,auto)}
+.live-workspace .live-checkout-row:last-child{border-bottom:0}
+.live-workspace .live-checkout-row button{justify-self:end}
+.live-workspace #liveCheckoutPages{margin-top:1rem;justify-content:flex-end}
+@media(max-width:48rem){
+ .live-workspace .live-checkout-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .8rem}
+ .live-workspace .live-checkout-row button{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:30rem){
+ .live-workspace .live-checkout-row{grid-template-columns:minmax(0,1fr);gap:.45rem}
+ .live-workspace .live-checkout-row button{width:100%;justify-self:stretch;margin-top:.25rem}
+ .live-workspace #liveCheckoutPages button{flex:1}
+}
