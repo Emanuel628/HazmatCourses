@@ -1,14 +1,14 @@
 // Live student workspace. Practice scores are intentionally not imported.
 export const studentAccountPage= `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>My learning | Hazmat Courses</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f8f9fb;color:#172b45;font:1rem system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #d9dfe7;padding:1rem max(1rem,calc((100% - 70rem)/2));display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{font-weight:650;text-decoration:none}main{max-width:42rem;margin:clamp(1rem,5vh,3rem) auto;padding:1.5rem;background:white;border:1px solid #d9dfe7;border-radius:10px}h1{margin:0 0 1rem;font-size:1.7rem}h2{font-size:1.25rem}p{line-height:1.55}label{display:block;font-weight:600;margin-top:1rem}input{width:100%;font:inherit;padding:.7rem;border:1px solid #758294;border-radius:5px;margin:.4rem 0}button,.action{display:inline-block;font:inherit;font-weight:650;padding:.7rem 1rem;border:1px solid #bd881c;background:#f5c459;color:#172b45;border-radius:5px;cursor:pointer;text-decoration:none}form button{width:100%;margin-top:1rem}button:disabled{opacity:.65;cursor:not-allowed}a{color:#154977}.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}.course{padding:1rem;border:1px solid #d9dfe7;border-radius:8px;margin:1rem 0}.course h2{margin:0 0 .7rem}#status{min-height:1.5em}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #16609c;outline-offset:3px}[hidden]{display:none!important}@media(max-width:45rem){main{margin:1rem}}
+*{box-sizing:border-box}body{margin:0;background:#f8f9fb;color:#172b45;font:1rem system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #d9dfe7;padding:1rem max(1rem,calc((100% - 70rem)/2));display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{font-weight:650;text-decoration:none}main{max-width:42rem;margin:clamp(1rem,5vh,3rem) auto;padding:1.5rem;background:white;border:1px solid #d9dfe7;border-radius:10px}h1{margin:0 0 1rem;font-size:1.7rem}h2{font-size:1.25rem}p{line-height:1.55}label{display:block;font-weight:600;margin-top:1rem}input{width:100%;font:inherit;padding:.7rem;border:1px solid #758294;border-radius:5px;margin:.4rem 0}button,.action{display:inline-block;font:inherit;font-weight:650;padding:.7rem 1rem;border:1px solid #bd881c;background:#f5c459;color:#172b45;border-radius:5px;cursor:pointer;text-decoration:none}form button{width:100%;margin-top:1rem}button:disabled{opacity:.65;cursor:not-allowed}a{color:#154977}.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}.course{padding:1rem;border:1px solid #d9dfe7;border-radius:8px;margin:1rem 0}.course h2{margin:0 0 .7rem}#status{min-height:1.5em}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #16609c;outline-offset:3px}[hidden]{display:none!important}@media(max-width:45rem){main{margin:1rem}}.course p{overflow-wrap:anywhere}.course button,.course .action{margin:.3rem .3rem .3rem 0}.exam-options label{display:flex;align-items:flex-start;gap:.55rem;font-weight:400;margin:.6rem 0}.exam-options input{width:auto;margin:.3rem 0}.exam-options fieldset{border:1px solid #d9dfe7;border-radius:6px;margin:1rem 0;padding:1rem;min-width:0}.exam-options legend{font-weight:650}.review-item{border-left:3px solid #758294;padding-left:.8rem;margin:1rem 0}.review-item[data-correct="true"]{border-color:#237548}.review-item[data-correct="false"]{border-color:#b2382b}#printCertificate{overflow-wrap:anywhere}@media print{header,main>*:not(#printCertificate){display:none!important}main{max-width:none;margin:0;border:0;padding:0}#printCertificate button{display:none!important}}
 </style></head><body><header><a href="/">Hazmat Courses</a><a href="/courses">Courses</a></header><main>
 <section id="guest"><h1 id="heading">Student sign in</h1><p id="invitation" hidden>Sign in with the email address your employer used for your training invitation.</p>
 <form id="credentials"><div id="names" hidden><label for="first">First name</label><input id="first" autocomplete="given-name" maxlength="80"><label for="last">Last name</label><input id="last" autocomplete="family-name" maxlength="80"></div>
 <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254"><div id="passwords"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="128"></div>
 <button id="submit" type="submit">Sign in</button></form>
 <div class="links"><a href="?view=register" data-view="register">Create a free account</a><a href="?view=login" data-view="login">Sign in</a><a href="?view=reset" data-view="reset">Forgot password?</a><a href="?view=verify" data-view="verify">Resend verification email</a></div></section>
-<section id="workspace" hidden><h1>My learning</h1><p>Courses assigned to your verified account appear here. Only confirmed, active training access is shown.</p><button id="claim" hidden>Accept training invitation</button><div id="courses"></div><p>Course activities are practice until trusted grading and completion records are released. Local practice does not create a certificate.</p><button id="logout">Sign out</button></section>
-<p id="status" role="status" aria-live="polite"></p></main><script>
+<section id="workspace" hidden><h1>My learning</h1><p>Courses assigned to your verified account appear here. Access and completion records are shown separately.</p><button id="claim" hidden>Accept training invitation</button><div id="courses"></div><p>Only released final assessments create course completion evidence. Course completion is not employer certification.</p><button id="logout">Sign out</button></section>
+<p id="status" role="status" aria-live="polite"></p><section id="printCertificate" hidden></section></main><script>
 (()=>{const $=id=>document.getElementById(id),status=$('status'),form=$('credentials'),submit=$('submit'),password=$('password');
 let invitation=new URLSearchParams(location.hash.slice(1)).get('token')||(location.pathname==='/claim'?location.hash.slice(1):null);
 if(!/^[a-f0-9]{64}$/.test(invitation||''))invitation=null;
@@ -20,10 +20,69 @@ function showView(value){view=Object.hasOwn(views,value)?value:'login';$('headin
 async function request(path,input){const options={cache:'no-store',credentials:'same-origin'};if(input!==undefined)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});const response=await fetch('/api/student/'+path,options);const result=await response.json();if(!response.ok)throw Object.assign(Error('Request rejected'),{status:response.status});return result;}
 function error(e){return e.status===429?'Too many attempts. Try again shortly.':e.status===401?'Email or password is incorrect, or your email has not been verified.':e.status===400?'The request or invitation is invalid, expired or unavailable.':'Student account services are unavailable. Try again later.';}
 const titles={ground:'DOT / 49 CFR hazmat training',air:'IATA / ICAO air training',sea:'IMDG maritime training',forklift:'Forklift operator theory'};
-async function load(){try{const result=await request('courses');$('guest').hidden=true;$('workspace').hidden=false;$('claim').hidden=!invitation;$('courses').replaceChildren();
-if(!result.courses.length){const p=document.createElement('p');p.textContent='No active training assignments yet.';$('courses').append(p);}
-for(const key of result.courses){if(!Object.hasOwn(titles,key))continue;const section=document.createElement('section');section.className='course';const title=document.createElement('h2');title.textContent=titles[key];section.append(title);
-if(key==='ground'){const link=document.createElement('a');link.className='action';link.href='/#ground';link.textContent='Open course';section.append(link);}else{const p=document.createElement('p');p.textContent='This course is not yet available through the live learner course interface.';section.append(p);}$('courses').append(section);}return true;
+const element=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
+function certificateView(cert){
+ const panel=$('printCertificate');panel.replaceChildren();
+ panel.append(element('h1','Course completion certificate'),element('p',cert.withdrawnAt?'Withdrawn — historical record only':'Pathway: verified online course completion'));
+ const dl=element('dl');
+ for(const [label,value] of [['Learner',cert.employeeName],['Course',cert.title],['Provider',cert.provider],['Provider address',cert.providerAddress],['Completed (UTC)',cert.completedAt],['Assessment',cert.correct+' / '+cert.total],['Curriculum revision',cert.revision],['Assessment revision',cert.assessmentRevision],['Materials',cert.materials],['Evidence reference',cert.evidence],['Certificate reference',cert.reference],['Issued (UTC)',cert.issuedAt],...(cert.withdrawnAt?[['Withdrawn (UTC)',cert.withdrawnAt],['Reason',cert.withdrawalReason]]:[])]){
+  dl.append(element('dt',label),element('dd',String(value??'')));
+ }
+ panel.append(dl,element('p','Online course completion only. This document is not employer certification or a determination of function-specific competency. The issuer’s current record remains authoritative.'));
+ const close=element('button','Back to My learning');close.type='button';close.onclick=()=>{panel.hidden=true;$('workspace').hidden=false;};
+ const print=element('button','Print certificate');print.type='button';print.onclick=()=>window.print();
+ panel.append(close,' ',print);$('workspace').hidden=true;panel.hidden=false;panel.querySelector('h1').tabIndex=-1;panel.querySelector('h1').focus();
+}
+function appendCertificates(container,certs){
+ for(const cert of certs??[]){const button=element('button',cert.withdrawnAt?'View withdrawn certificate':'View course completion certificate');button.type='button';button.onclick=()=>certificateView(cert);container.append(button);}
+}
+const finalLabels={unreleased:'The final assessment for this course has not been released.',locked:'Review all required lesson pages before starting the final assessment.',inactive:'Training access is inactive. Existing completion records are retained.',revision_conflict:'This assignment is bound to a different training revision. Contact support before continuing.'};
+function renderFinal(panel,assignment,result){
+ panel.replaceChildren();
+ const heading=element('h3','Final assessment');heading.tabIndex=-1;panel.append(heading);heading.focus();
+ if(Object.hasOwn(finalLabels,result.state)){panel.append(element('p',finalLabels[result.state]));if(result.state==='locked')panel.append(element('p',result.visited+' of '+result.required+' required pages presented.'));return;}
+ if(!['ready','retry','passed'].includes(result.state)){panel.append(element('p','Final assessment is unavailable.'));return;}
+ if(result.attempts>0)panel.append(element('p',(result.state==='passed'?'Passed':'Below 80%')+' · '+result.correct+' of '+result.total+' correct · '+result.attempts+' attempt(s).'));
+ else panel.append(element('p','Score 80% or higher to pass. Correct answers are retained if a retry is needed.'));
+ if(result.review?.length){
+  const review=element('details');review.append(element('summary','Review your answers'));
+  for(const item of result.review){const entry=element('div');entry.className='review-item';entry.dataset.correct=String(item.selected===item.correct);entry.append(element('p',(item.id+1)+'. '+item.prompt),element('p','Your answer: '+item.choices[item.selected]),element('p','Correct answer: '+item.choices[item.correct]),element('p',item.explanation));review.append(entry);}
+  panel.append(review);
+ }
+ if(result.state==='passed'){appendCertificates(panel,result.certificates);return;}
+ const exam=element('form');exam.className='exam-options';
+ for(const q of result.questions){
+  const field=element('fieldset');field.append(element('legend',(q.id+1)+'. '+q.prompt));
+  q.choices.forEach((choice,i)=>{const label=element('label'),radio=element('input');radio.type='radio';radio.name='q'+q.id;radio.value=String(i);radio.required=true;label.append(radio,choice);field.append(label);});
+  exam.append(field);
+ }
+ const button=element('button',result.state==='retry'?'Submit missed questions':'Submit final assessment');button.type='submit';
+ const note=element('p');note.setAttribute('role','status');exam.append(button,note);panel.append(exam);
+ let submission=null;
+ exam.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  if(!submission){const data=new FormData(exam),answers={};for(const q of result.questions)answers[q.id]=Number(data.get('q'+q.id));submission={assignment,requestId:crypto.randomUUID(),answers};for(const radio of exam.querySelectorAll('input'))radio.disabled=true;}
+  busy=true;button.disabled=true;note.textContent='Submitting…';
+  try{const next=await request('final-submit',submission);renderFinal(panel,assignment,next);}
+  catch(e){note.textContent=e.status===409?'The assessment state changed. Reopen the assessment to check the saved result.':'Submission could not be confirmed. Retry to check the same submission.';button.disabled=e.status===409;button.textContent='Retry submission';}
+  finally{busy=false;}
+ });
+}
+async function load(){try{const result=await request('learning');$('guest').hidden=true;$('workspace').hidden=false;$('claim').hidden=!invitation;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();
+if(!result.assignments.length)$('courses').append(element('p','No training assignments yet.'));
+for(const assignment of result.assignments){const key=assignment.course;if(!Object.hasOwn(titles,key))continue;
+ const section=element('section');section.className='course';section.append(element('h2',titles[key]),element('p',assignment.company),element('p',assignment.active?'Active training access':'Inactive training access'));
+ if(key==='ground'&&assignment.active){
+  section.append(element('p',assignment.visited+' course page(s) presented.'));
+  const link=element('a',assignment.visited?'Resume course':'Open course');link.className='action';
+  link.href='/courses/ground?assignment='+encodeURIComponent(assignment.assignment)+'#'+encodeURIComponent(assignment.lastRoute||'ground');section.append(link);
+  const exam=element('button','Final assessment');exam.type='button';const panel=element('div');
+  exam.onclick=async()=>{if(busy)return;busy=true;exam.disabled=true;try{renderFinal(panel,assignment.assignment,await request('final-state',{assignment:assignment.assignment}));}catch(e){status.textContent=error(e);}finally{busy=false;exam.disabled=false;}};
+  section.append(exam,panel);
+ }else if(assignment.active)section.append(element('p','This course is not yet available through the live learner course interface.'));
+ appendCertificates(section,assignment.certificates);
+ $('courses').append(section);
+}return true;
 }catch(e){$('workspace').hidden=true;$('guest').hidden=false;if(e.status!==401)status.textContent=error(e);return false;}}
 document.querySelectorAll('[data-view]').forEach(link=>link.addEventListener('click',e=>{if(busy)return;e.preventDefault();showView(link.dataset.view);}));
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;status.textContent='Please wait…';const email=$('email').value;
@@ -32,7 +91,7 @@ else if(view==='register'){await request('register',{email,password:password.val
 else{await request(view==='reset'?'request-password-reset':'resend-verification',{email});status.textContent='If an eligible account exists, a link will be sent to your email address.';}}
 catch(e){status.textContent=error(e);}finally{password.value='';busy=false;submit.disabled=false;}});
 $('claim').addEventListener('click',async()=>{if(!invitation||busy)return;busy=true;$('claim').disabled=true;try{await request('claim',{token:invitation});invitation=null;status.textContent='Training invitation accepted.';await load();}catch(e){status.textContent=error(e);}finally{busy=false;$('claim').disabled=false;}});
-$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;try{await request('logout',{});$('workspace').hidden=true;$('guest').hidden=false;showView('login');status.textContent='Signed out.';}catch(e){status.textContent=error(e);}finally{busy=false;}});
+$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;try{await request('logout',{});$('workspace').hidden=true;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();$('guest').hidden=false;showView('login');status.textContent='Signed out.';}catch(e){status.textContent=error(e);}finally{busy=false;}});
 showView(new URLSearchParams(location.search).get('view'));load();
 })();
 </script></body></html>`;

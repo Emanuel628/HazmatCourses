@@ -5,6 +5,7 @@ import {accountService} from '../src/auth/accounts.mjs';
 import {sessionService} from '../src/auth/sessions.mjs';
 import {contactService} from '../src/employer/contacts.mjs';
 import {courseCertificateIssuer} from '../src/employer/course-certificates.mjs';
+import {readTrainingEvidence,trainingEvidenceVersion} from '../src/employer/training-records.mjs';
 import {renewalPlanningJoin,renewalTodaySql} from '../src/employer/renewal-planning.mjs';
 import {Client} from 'pg';
 import {readFile,readdir,copyFile,mkdtemp,rm} from 'node:fs/promises';
@@ -36,7 +37,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),3);
+  assert.equal(await migrate(client),4);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -44,7 +45,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,22);
+  assert.equal(rows.length,23);
+  assert.ok(rows.some(r=>r.name.startsWith('023_student_learning_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('022_student_identity_access')));
   assert.ok(rows.some(r=>r.name.startsWith('021_employer_auth_protection')));
   assert.ok(rows.some(r=>r.name.startsWith('020_employer_email_ownership')));
@@ -151,7 +153,73 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[otherStudentSession])).rows,[{authenticated:true,course_key:null}]);
    await assert.rejects(client.query('UPDATE course_entitlements SET claimed_account_id=$1',[otherStudentId]),{code:'42501'});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  // Phase 7D: disposable release fixtures only. No sample release is migrated.
+  const learningRevision='1234567890abcdef',wrongRevision='abcdef1234567890',releaseQuestions=Array.from({length:5},(_,i)=>({prompt:'Synthetic question '+i,choices:['correct','incorrect'],correct:0,explanation:'Synthetic explanation'}));
+  const finalState=async(session=studentSession,grant=validInvite.grant,rev=learningRevision)=>(await client.query('SELECT public.student_final_state($1,$2,$3) AS result',[session,grant,rev])).rows[0].result;
+  const visitStudent=(route,record=true,session=studentSession,grant=validInvite.grant,rev=learningRevision)=>dbCall('SELECT public.record_student_lesson($1,$2,$3,$4,$5) AS ok',[session,grant,rev,route,record]);
+  const gradeStudent=async(request,answers,session=studentSession,grant=validInvite.grant,rev=learningRevision)=>(await client.query('SELECT public.submit_student_final($1,$2,$3,$4,$5::jsonb) AS result',[session,grant,rev,request,JSON.stringify(answers)])).rows[0].result;
+  const studentOverview=async(session=studentSession)=>(await client.query('SELECT public.student_learning_overview($1,$2) AS result',[session,learningRevision])).rows[0].result;
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   assert.deepEqual(await finalState(),{state:'unreleased'});
+   assert.equal(await finalState(otherStudentSession),null);
+   assert.equal(await visitStudent('ground',true,otherStudentSession),false);
+   assert.equal(await visitStudent('ground',false),true);
+   assert.equal((await studentOverview())[0].visited,0);
+   assert.equal(await visitStudent('ground'),true);
+   assert.equal(await visitStudent('ground'),true);
+   assert.equal((await studentOverview())[0].visited,1);
+   assert.equal((await studentOverview())[0].lastRoute,'ground');
+   assert.deepEqual(await studentOverview(otherStudentSession),[]);
+   assert.deepEqual(await gradeStudent(randomUUID(),{'0':0}),{error:'NOT_READY'});
+   await assert.rejects(client.query('SELECT * FROM approved_learning_releases'),{code:'42501'});
+   await assert.rejects(client.query('SELECT * FROM student_final_attempts'),{code:'42501'});
+   await assert.rejects(client.query('INSERT INTO student_lesson_visits DEFAULT VALUES'),{code:'42501'});
+   await assert.rejects(client.query('INSERT INTO platform_training_records DEFAULT VALUES'),{code:'42501'});
+   await assert.rejects(client.query('INSERT INTO course_completion_certificates DEFAULT VALUES'),{code:'42501'});
+  }finally{await client.query('RESET ROLE');}
+  assert.equal((await client.query('SELECT * FROM platform_training_records WHERE entitlement_id=$1',[validInvite.grant])).rowCount,0);
+  await client.query("INSERT INTO approved_learning_releases(course_key,curriculum_revision,assessment_revision,required_routes,questions,course_title,provider_name,provider_address,materials_reference,approval_reference) VALUES('ground',$1,$2,$3,$4::jsonb,'Synthetic course','Synthetic provider','Synthetic address','Synthetic materials','Disposable approval fixture')",[learningRevision,'a'.repeat(64),['ground','ground-2'],JSON.stringify(releaseQuestions)]);
+  await assert.rejects(client.query("UPDATE approved_learning_releases SET course_title='tampered'"),{code:'23514'});
+  await client.query('SET ROLE hazmat_runtime');
+  const firstAttempt=randomUUID(),retryAttempt=randomUUID();
+  try{
+   assert.deepEqual(await finalState(),{state:'locked',visited:1,required:2});
+   assert.equal(await visitStudent('ground-2',true,studentSession,validInvite.grant,wrongRevision),true);
+   assert.deepEqual(await finalState(),{state:'locked',visited:1,required:2});
+   assert.equal(await visitStudent('ground-2'),true);
+   const ready=await finalState();
+   assert.equal(ready.state,'ready');assert.equal(ready.questions.length,5);assert.equal(ready.review.length,0);
+   assert.ok(ready.questions.every(q=>!Object.hasOwn(q,'correct')&&!Object.hasOwn(q,'explanation')));
+   assert.deepEqual(await gradeStudent(randomUUID(),{'0':0}),{error:'INVALID_ANSWERS'});
+   assert.deepEqual(await gradeStudent(randomUUID(),{'0':0,'1':0,'2':0,'3':1,'4':7}),{error:'INVALID_ANSWERS'});
+   assert.deepEqual(await gradeStudent(randomUUID(),{'0':0,'1':0,'2':0,'3':1,'4':1},otherStudentSession),{error:'UNAVAILABLE'});
+   const answers={'0':0,'1':0,'2':0,'3':1,'4':1},failed=await gradeStudent(firstAttempt,answers);
+   assert.equal(failed.state,'retry');assert.equal(failed.correct,3);assert.equal(failed.total,5);assert.equal(failed.certificates.length,0);
+   assert.deepEqual(failed.questions.map(q=>q.id),[3,4]);assert.equal(failed.review.length,5);
+   assert.equal((await gradeStudent(firstAttempt,answers)).attempts,1);
+   assert.deepEqual(await gradeStudent(firstAttempt,{'0':1}),{error:'REQUEST_CONFLICT'});
+   assert.deepEqual(await gradeStudent(randomUUID(),{'0':0,'3':0,'4':1}),{error:'INVALID_ANSWERS'});
+   const passed=await gradeStudent(retryAttempt,{'3':0,'4':1});
+   assert.equal(passed.state,'passed');assert.equal(passed.correct,4);assert.equal(passed.total,5);assert.equal(passed.attempts,2);
+   assert.equal(passed.questions.length,0);assert.equal(passed.certificates.length,1);
+   assert.equal((await gradeStudent(retryAttempt,{'3':0,'4':1})).certificates[0].reference,passed.certificates[0].reference);
+   assert.deepEqual(await gradeStudent(randomUUID(),{'4':0}),{error:'NOT_READY'});
+   assert.equal((await studentOverview())[0].certificates[0].reference,passed.certificates[0].reference);
+  }finally{await client.query('RESET ROLE');}
+  const {rows:[gradedEvidence]}=await client.query('SELECT * FROM platform_training_records WHERE entitlement_id=$1',[validInvite.grant]);
+  assert.equal(gradedEvidence.assessment_correct,4);assert.equal(gradedEvidence.assessment_total,5);assert.ok(gradedEvidence.completed_at);
+  const {rows:[issuedCertificate]}=await client.query('SELECT reference,encode(evidence_hash,\'hex\') AS hash FROM course_completion_certificates WHERE entitlement_id=$1',[validInvite.grant]);
+  const {rows:[gradedRequest]}=await client.query('SELECT request_id FROM course_entitlements WHERE id=$1',[validInvite.grant]);
+  const originalEvidence=await readTrainingEvidence(client,studentTenant.id,{source:'platform',id:gradedRequest.request_id});
+  assert.equal(issuedCertificate.hash,trainingEvidenceVersion(originalEvidence.record));
+  assert.equal((await client.query('SELECT * FROM student_final_attempts WHERE entitlement_id=$1',[validInvite.grant])).rowCount,2);
+  await assert.rejects(client.query('UPDATE student_final_attempts SET correct=5 WHERE entitlement_id=$1',[validInvite.grant]),{code:'23514'});
   await client.query("UPDATE payment_orders SET status='refunded' WHERE id=$1",[validInvite.order]);
+  assert.equal(await visitStudent('ground'),false);
+  assert.equal((await finalState()).state,'inactive');
+  assert.equal((await studentOverview())[0].certificates[0].reference,issuedCertificate.reference);
+
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
   await client.query("UPDATE student_sessions SET last_seen_at=now()-interval '16 minutes' WHERE token_hash=$1",[otherStudentSession]);
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,true)',[otherStudentSession])).rows,[{authenticated:false,course_key:null}]);
