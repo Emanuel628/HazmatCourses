@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "commit": "",
+  "curriculumRevision": "",
+  "approvedAt": "",
+  "approvedBy": "",
+  "evidence": {
+    "identityAndEmail": "",
+    "tenantIsolationAndTls": "",
+    "proxyAndAbuseProtection": "",
+    "privacyAndRetention": "",
+    "backupsAndRestore": "",
+    "incidentResponseAndVendors": "",
+    "paymentRefundAndDelivery": "",
+    "groundRegulatoryAndCourseApproval": "",
+    "regressionAccessibilityAndDeployedReview": ""
+  }
+}

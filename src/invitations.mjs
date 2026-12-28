@@ -1,7 +1,7 @@
 // Fixed invitation content and destination. Never accept an arbitrary message or URL.
 export function invitations(catalog,env=process.env,send=fetch){
  const {RESEND_API_KEY,INVITE_FROM,INVITE_CODE,PUBLIC_ORIGIN}=env
- const enabled=Boolean(RESEND_API_KEY&&INVITE_FROM&&INVITE_CODE?.length>=32&&/^https:\/\/[a-z0-9.-]+$/i.test(PUBLIC_ORIGIN))
+ const enabled=Boolean(env.EMPLOYER_BACKEND_ENABLED!=='true'&&env.STUDENT_BACKEND_ENABLED!=='true'&&RESEND_API_KEY&&INVITE_FROM&&INVITE_CODE?.length>=32&&/^https:\/\/[a-z0-9.-]+$/i.test(PUBLIC_ORIGIN))
  let windowStart=0,count=0
  return async function handle(req,res){
   const finish=(code,body={})=>{

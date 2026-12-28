@@ -156,6 +156,32 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
     return result;
    });
   }
+  if(['charge.dispute.created','charge.dispute.updated','charge.dispute.closed','charge.dispute.funds_withdrawn','charge.dispute.funds_reinstated'].includes(event.type)){
+   // A current dispute always requires operator reconciliation, even if it
+   // was closed in the merchant's favor. Never reactivate access automatically.
+   const dispute=await stripe.disputes.retrieve(event.data?.object?.id);
+   if(dispute.id!==event.data?.object?.id||dispute.livemode!==config.live||!validId(dispute.charge,'ch_')||
+      !Number.isSafeInteger(dispute.amount)||dispute.amount<=0)throw Error('Dispute mismatch');
+   const charge=await stripe.charges.retrieve(dispute.charge);
+   if(charge.id!==dispute.charge||charge.livemode!==config.live||charge.currency!==dispute.currency||dispute.amount>charge.amount||!validId(charge.payment_intent,'pi_')||
+      (dispute.payment_intent&&dispute.payment_intent!==charge.payment_intent))throw Error('Dispute charge mismatch');
+   const mapping=await locateIntent(charge.payment_intent);
+   if(!mapping){
+    const intent=await stripe.paymentIntents.retrieve(charge.payment_intent);
+    if(intent.id===charge.payment_intent&&await locateAttempt(intent.metadata?.attempt_id))throw Error('Payment event pending');
+    return {ignored:true};
+   }
+   return tenantTransaction(mapping.tenant,async c=>{
+    const {rows:[order]}=await c.query('SELECT * FROM payment_orders WHERE employer_id=$1 AND id=$2 FOR UPDATE',[mapping.tenant,mapping.order_id]);
+    if(!order||order.processor_live!==config.live||order.stripe_charge_id!==charge.id||order.stripe_payment_intent_id!==charge.payment_intent||order.currency!==charge.currency||order.amount_minor!==charge.amount||!['paid','review','refunded'].includes(order.status))throw Error('Dispute order mismatch');
+    const recorded=await c.query('INSERT INTO payment_events(employer_id,event_id,order_id,event_type) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING event_id',[mapping.tenant,event.id,order.id,event.type]);
+    if(!recorded.rowCount)return {changed:false};
+    if(order.status==='paid')await c.query("UPDATE payment_orders SET status='review' WHERE employer_id=$1 AND id=$2",[mapping.tenant,order.id]);
+    // Pending encrypted invitations are no longer useful; retain delivery history.
+    await c.query("UPDATE delivery_outbox SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL WHERE employer_id=$1 AND entitlement_id IN (SELECT id FROM course_entitlements WHERE employer_id=$1 AND request_id=$2) AND sent_at IS NULL AND failed_at IS NULL",[mapping.tenant,order.request_id]);
+    return {changed:true,status:order.status==='refunded'?'refunded':'review'};
+   });
+  }
   if(event.type==='charge.refunded'){
    const charge=await stripe.charges.retrieve(event.data?.object?.id);
    if(charge.id!==event.data?.object?.id||charge.livemode!==config.live||!validId(charge.payment_intent,'pi_'))throw Error('Refund mismatch');
@@ -191,7 +217,7 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
    const tenant=next.tenant,job=await tenantTransaction(tenant,c=>leaseDelivery(c,tenant));
    if(!job)return 'empty';
    const active=await tenantTransaction(tenant,async c=>{
-    const {rowCount}=await c.query("SELECT 1 FROM delivery_outbox d JOIN course_entitlements e ON e.employer_id=d.employer_id AND e.id=d.entitlement_id JOIN payment_orders p ON p.employer_id=e.employer_id AND p.request_id=e.request_id WHERE d.employer_id=$1 AND d.id=$2 AND d.lease_id=$3 AND d.lease_until>now() AND d.sent_at IS NULL AND d.failed_at IS NULL AND e.revoked_at IS NULL AND e.claimed_account_id IS NULL AND p.status='paid' AND p.stripe_payment_intent_id=e.payment_reference AND p.processor_live=$4 AND EXISTS(SELECT 1 FROM course_access_tokens t WHERE t.employer_id=e.employer_id AND t.entitlement_id=e.id AND t.expires_at>now() AND t.consumed_at IS NULL)",[tenant,job.id,job.lease_id,config.live]);
+    const {rowCount}=await c.query("SELECT 1 FROM delivery_outbox d JOIN course_entitlements e ON e.employer_id=d.employer_id AND e.id=d.entitlement_id JOIN payment_orders p ON p.employer_id=e.employer_id AND p.request_id=e.request_id WHERE d.employer_id=$1 AND d.id=$2 AND d.lease_id=$3 AND d.lease_until>now() AND d.sent_at IS NULL AND d.failed_at IS NULL AND e.revoked_at IS NULL AND e.claimed_account_id IS NULL AND p.status='paid' AND p.stripe_payment_intent_id=e.payment_reference AND p.processor_live=$4 AND p.checkout_revision=$5 AND EXISTS(SELECT 1 FROM approved_learning_releases l WHERE l.course_key='ground' AND l.curriculum_revision=p.checkout_revision) AND EXISTS(SELECT 1 FROM course_access_tokens t WHERE t.employer_id=e.employer_id AND t.entitlement_id=e.id AND t.expires_at>now() AND t.consumed_at IS NULL)",[tenant,job.id,job.lease_id,config.live,revision]);
     return rowCount===1;
    });
    let accepted=false;
