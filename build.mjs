@@ -102,8 +102,12 @@ const {onboarding,checkout}=buildEnrollmentPages(icon);
 const dashboard=navIcons(read('src/components/dashboard.html').replace('__DASHBOARD_PHOTO__',()=>asset('warehouse.jpg','image/jpeg')));
 const certificate=read('src/templates/certificate.html').replace('__CERTIFICATE_SEAL_PATH__',()=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32,r=i%2===0?54:49;return (i===0?'M':'L')+(Math.cos(a)*r)+','+(Math.sin(a)*r)}).join(' ')+'Z');
 
+const forkliftPhotoCredits=JSON.parse(read('docs/forklift/photo-credits.json'));
+const creditText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const forkliftCreditsHtml='<h2>Forklift instructional photography</h2><ul>'+forkliftPhotoCredits.map(photo=>`<li><a href="${creditText(photo.source)}">${creditText(photo.title)}</a> — ${creditText(photo.author)}. <a href="${creditText(photo.licenseUrl)}">${creditText(photo.license)}</a>. ${creditText(photo.edits)}</li>`).join('')+'</ul>';
+
 const pages = [
- ['image-credits','Image credits',`<small>Photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a></small>`],
+ ['image-credits','Image credits',`<small>Photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a></small>${forkliftCreditsHtml}`],
  ['accessibility','Accessibility',read('shared/reading.html').replace('<details id="displayOptions">','<div id="displayOptions">').replace(/<summary>[\s\S]*?<\/summary>/,'').replace('</details>','</div>')],
  ['course-guide','Find my course',courseGuide(catalog.map(c=>c.id==='ground'?{...c,target:curriculum.groups[0].pages[0]}:c),icon,asset)],
  ['cdl-exams','CDL Hazmat Practice Exams',read('src/components/cdl-exams.html')],
