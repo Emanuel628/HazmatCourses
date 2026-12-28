@@ -64,7 +64,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(!email)return send(res,400,{error:'INVALID_REQUEST'});
-    await claim('email',email);
+    await claim('email','employer:'+email);
     try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
     await queue.enqueue(email,'verify_email',{employerOnly:true});
     return send(res,202,{verificationRequired:true});
@@ -73,7 +73,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(Object.keys(input).length!==1||!email)return send(res,400,{error:'INVALID_REQUEST'});
-    await claim('email',email);
+    await claim('email','employer:'+email);
     await queue.enqueue(email,'verify_email',{employerOnly:true});
     return send(res,202,{verificationRequired:true});
    }
@@ -87,7 +87,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(Object.keys(input).length!==1||!email)return send(res,400,{error:'INVALID_REQUEST'});
-    await claim('email',email);
+    await claim('email','employer:'+email);
     await queue.enqueue(email,'reset_password',{employerOnly:true});
     return send(res,202,{requested:true});
    }
@@ -103,8 +103,8 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     signIn=true;
     const input=await body(req);
     const email=normalizeEmail(input.email);
-    if(email)await claim('login',email);
-    const account=await accounts.authenticate(input.email,input.password);
+    if(email)await claim('login','employer:'+email);
+    const account=await accounts.authenticate(input.email,input.password,'employer');
     if(!account)return send(res,401,{error:'INVALID_CREDENTIALS'});
     const owner=await pool.query('SELECT employer_id FROM employer_owners WHERE account_id=$1',[account.accountId]);
     if(owner.rowCount!==1)return send(res,401,{error:'INVALID_CREDENTIALS'});

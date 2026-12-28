@@ -3,6 +3,8 @@ if(location.pathname==='/app')history.replaceState(history.state,'','/'+location
 const demoPortalSessions=new Set();
 // Local-only practice workspace; never grants a server session or API access.
 const employerPracticePreview=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&window.__HAZMAT_EMPLOYER_PRACTICE__===true;
+// Student practice is local/offline only; never present it as a real sign-in on a hosted site.
+const studentPracticePreview=!window.__HAZMAT_STUDENT_LIVE__&&(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
 let routeSequence=0,activeRoute=null;
 const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
 const publicRouteForLink=a=>publicPathRoutes[a.pathname]&&!a.hash&&a.origin===location.origin?publicPathRoutes[a.pathname]:a.hash.slice(1);
@@ -22,7 +24,8 @@ async function showRoute(event){
  const employerRoutes={'employer-live':'overview','employer-live-people':'people','employer-live-training':'training','employer-live-external':'external','employer-live-notices':'notices','employer-live-certs':'certs','employer-live-assign':'assign','employer-live-settings':'settings','employer-live-purchases':'purchases'};
  const employerView=Object.hasOwn(employerRoutes,hash)?employerRoutes[hash]:undefined;
  const studentWorkspace=/^student-(dashboard|courses|progress|records|browse|onboarding|checkout|cdl-exams)$/.test(hash)||hash==='module-record';
- const studentSignedIn=demoPortalSessions.has('student')||studentWorkspace;
+ if(studentWorkspace&&!studentPracticePreview){location.replace('#student-login');return;}
+ const studentSignedIn=studentPracticePreview&&(demoPortalSessions.has('student')||studentWorkspace);
  document.body.toggleAttribute('data-student-session',studentSignedIn);
  for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
  document.querySelector('.learning-sidebar').hidden=studentSignedIn;

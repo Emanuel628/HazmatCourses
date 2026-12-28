@@ -80,7 +80,7 @@ export async function studentApi(pool,origin,env=process.env,learning=null){
    if(path==='register'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(!exact(input,['email','password','first','last'])||!email)return send(res,400,{error:'INVALID_REQUEST'});
-    await claim('email',email);
+    await claim('email','student:'+email);
     await accounts.registerStudent(input);
     await queue.enqueue(email,'verify_email',{studentOnly:true});
     return send(res,202,{verificationRequired:true});
@@ -88,7 +88,7 @@ export async function studentApi(pool,origin,env=process.env,learning=null){
    if(path==='resend-verification'||path==='request-password-reset'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(!exact(input,['email'])||!email)return send(res,400,{error:'INVALID_REQUEST'});
-    await claim('email',email);
+    await claim('email','student:'+email);
     const verification=path==='resend-verification';
     await queue.enqueue(email,verification?'verify_email':'reset_password',{studentOnly:true});
     return send(res,202,verification?{verificationRequired:true}:{requested:true});
@@ -103,8 +103,8 @@ export async function studentApi(pool,origin,env=process.env,learning=null){
    }
    if(path==='login'){
     if(!exact(input,['email','password'])||!email)return send(res,401,{error:'INVALID_CREDENTIALS'});
-    await claim('login',email);
-    const account=await accounts.authenticate(email,input.password);
+    await claim('login','student:'+email);
+    const account=await accounts.authenticate(email,input.password,'student');
     const next=account?await access.issue(account):null;
     if(!next)return send(res,401,{error:'INVALID_CREDENTIALS'});
     await access.revoke(token);

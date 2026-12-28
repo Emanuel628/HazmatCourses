@@ -28,9 +28,10 @@ export function accountEmailQueue(pool,key){
  const secret=Buffer.from(key);
  return Object.freeze({async enqueue(emailInput,purpose,{employerOnly=false,studentOnly=false}={}){
   const email=normalizeEmail(emailInput);
-  if(!email)return false;
+  if(!email||employerOnly&&studentOnly)return false;
+  const role=studentOnly?'student':'employer';
   const action=createAccountToken(purpose);
-  const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1'+(employerOnly?' AND EXISTS (SELECT 1 FROM employer_owners WHERE account_id=accounts.id)':studentOnly?' AND EXISTS (SELECT 1 FROM student_accounts WHERE account_id=accounts.id)':''),[email]);
+  const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1 AND account_role=$2'+(employerOnly?' AND EXISTS (SELECT 1 FROM employer_owners WHERE account_id=accounts.id)':studentOnly?' AND EXISTS (SELECT 1 FROM student_accounts WHERE account_id=accounts.id)':''),[email,role]);
   if(!account)return false;
   const payload=sealAccountEmail({...action,email:account.email,...(studentOnly?{role:'student'}:{})},secret,action.digest);
   const {rows:[result]}=await pool.query('SELECT public.queue_account_email($1,$2,$3,$4) AS ok',[account.id,purpose,action.digest,payload]);
