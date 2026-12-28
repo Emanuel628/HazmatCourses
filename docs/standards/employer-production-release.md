@@ -1,4 +1,4 @@
-# Employer dashboard production release — Phase 7F
+# Employer dashboard production release — Phase 7F / 8D
 Status: **blocked for commercial release**. Repository implementation is not approval or deployed evidence. Do not enter real employee data or take real payments until the owner and appropriate reviewers approve the actual production environment.
 
 ## Release checklist (evidence references, not checkboxes to waive)
@@ -56,3 +56,18 @@ Public sources rechecked: [PHMSA industry training requirements](https://www.phm
 
 ## Acceptance
 Automated checks: migration replay/checksums, restricted actual PostgreSQL roles with synthetic release/payment and expired/active fixtures, shared mutation rate limit across two connections, legacy invitation refusal, release gate rejection on absent/mismatched evidence and configuration, dispute replay/closure/refund, durable evidence retained, and full CI. Actual production evidence, authorized real provider test and security review cannot be manufactured by CI; record them separately. Phase 8 is the final integrated audit before release.
+
+## Phase 8D closeout — implementation versus launch
+Source review covered the employer/student session boundaries, tenant RLS/grants, trusted learning and payment separation, the commercial manifest, and the earlier lifecycle/deployment safeguards. The commercial preflight now verifies the actual restricted login, all current tenant-policy inventories and standard scope predicates, protected table/column privileges (including TRUNCATE), and exact privileged-function access/ownership metadata. The disposable database drift tests intentionally alter and restore privileges/policies; they must never be run against a deployed database. Keep both dedicated database URLs under their respective login names; a migration administrator using SET ROLE is not a runtime credential. The manifest is an attestation bound to an exact deployment and accepts only canonical HTTPS origin and real UTC approval dates.
+
+| Closeout item | State |
+|---|---|
+| Employer dashboard development phases 1–8 | Complete when 8D and prior work are merged with passing CI |
+| Actual production restricted logins, TLS, RLS denial and proxy/multi-replica verification | Pending deployed evidence |
+| Real verification/reset and transactional message acceptance | Pending authorized provider tests |
+| Complete and formally approved ground curriculum/assessment/provider/price | Pending owner and course release evidence |
+| Stripe checkout/refund/dispute/invitation reconciliation | Pending isolated processor tests and approved controls |
+| Published privacy notice, lifecycle/backup restore, incident response and vendor review | Pending approval and documented drills |
+| Independent deployed security/accessibility/visual and regulatory release review | Pending evidence |
+
+The checklist above is not a new development phase and cannot be waived by passing source-level tests. No commercial activation, production data collection, live billing or regulatory approval is represented by this closeout. Leave production feature flags unchanged until the release procedure is satisfied.

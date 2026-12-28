@@ -15,3 +15,34 @@ test('reject missing, stale, placeholder, mismatched, or future evidence and uns
  for(const override of [{RAILWAY_GIT_COMMIT_SHA:'b'.repeat(40)},{COMMERCIAL_RELEASE_EVIDENCE_JSON:'{}'},{COMMERCIAL_RELEASE_EVIDENCE_JSON:JSON.stringify({...evidence,approvedAt:'2026-12-29T00:00:00Z'})},{COMMERCIAL_RELEASE_EVIDENCE_JSON:JSON.stringify({...evidence,evidence:{...evidence.evidence,privacyAndRetention:'pending approval'}})},{EMPLOYER_TRUSTED_PROXY_IPS:''},{AUTH_RATE_LIMIT_KEY:env.ACCOUNT_EMAIL_KEY},{PUBLIC_ORIGIN:'http://example.invalid'},{STUDENT_BACKEND_ENABLED:'false'}])assert.throws(()=>commercialReleaseGate({...env,...override},revision,{live:true},now));
  assert.throws(()=>commercialReleaseGate(env,'abcdef1234567890',{live:true},now),/stale/);
 });
+
+test('runtime pool requires the actual restricted login, not a privileged connection with SET ROLE',async()=>{
+ const {createRuntimePool}=await import('../db/runtime-pool.mjs');
+ const role={name:'hazmat_runtime',login_name:'hazmat_runtime',rolcanlogin:true,rolsuper:false,rolbypassrls:false,rolcreaterole:false,rolcreatedb:false,rolreplication:false,inherited:false,owns_relations:false,schema_create:false};
+ const env={DATABASE_URL:'postgresql://hazmat_runtime:fixture@example.invalid/db'};
+ let actual=role,closed=0,opened=0;
+ class FixturePool {
+  constructor(options){opened++;assert.equal(options.ssl.rejectUnauthorized,true);}
+  on(){}
+  async query(sql){assert.match(sql,/session_user AS login_name/);return {rows:[actual]};}
+  async end(){closed++;}
+ }
+ await createRuntimePool(FixturePool,env);
+ assert.equal(opened,1);
+ await assert.rejects(createRuntimePool(FixturePool,{DATABASE_URL:'postgresql://postgres:fixture@example.invalid/db?options=-c%20role%3Dhazmat_runtime'}),/Restricted database login/);
+ assert.equal(opened,1);
+ for(const patch of [{login_name:'postgres'},{rolcanlogin:false},{rolbypassrls:true},{inherited:true},{schema_create:true},{owns_relations:true}]){
+  actual={...role,...patch};
+  await assert.rejects(createRuntimePool(FixturePool,env),/Unsafe database runtime role/);
+ }
+ assert.equal(closed,6);
+});
+
+test('commercial approval requires canonical HTTPS origin and a real UTC calendar timestamp',()=>{
+ for(const PUBLIC_ORIGIN of ['https://user@example.invalid','https://example.invalid?x=1','https://example.invalid#fragment','https://example.invalid:443','https://EXAMPLE.invalid','https://example.invalid/']){
+  assert.throws(()=>commercialReleaseGate({...env,PUBLIC_ORIGIN},revision,{live:true},now),/configuration/);
+ }
+ for(const approvedAt of ['2026-02-30T12:00:00Z','2026-12-27T24:00:00Z','2026-12-28T11:00:00+00:00']){
+  assert.throws(()=>commercialReleaseGate({...env,COMMERCIAL_RELEASE_EVIDENCE_JSON:JSON.stringify({...evidence,approvedAt})},revision,{live:true},now),/evidence/);
+ }
+});
