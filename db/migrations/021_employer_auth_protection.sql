@@ -59,13 +59,13 @@ REVOKE ALL ON FUNCTION public.redeem_employer_password_reset(bytea,text) FROM PU
 -- Bind login to the exact credential that was checked. Hold the account row
 -- lock until the session is saved so a concurrent reset cannot resurrect it.
 CREATE FUNCTION public.issue_auth_session(p_account uuid,p_password_hash text,p_token_hash bytea)
-RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 BEGIN
  IF p_account IS NULL OR p_password_hash IS NULL OR p_token_hash IS NULL OR octet_length(p_token_hash)<>32 THEN RETURN false; END IF;
  PERFORM 1 FROM public.accounts WHERE id=p_account AND verified_at IS NOT NULL AND password_hash=p_password_hash FOR UPDATE;
  IF NOT FOUND THEN RETURN false; END IF;
  INSERT INTO public.sessions(token_hash,account_id,expires_at) VALUES(p_token_hash,p_account,now()+interval '12 hours');
  RETURN true;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION public.issue_auth_session(uuid,text,bytea) FROM PUBLIC;
 COMMIT;
