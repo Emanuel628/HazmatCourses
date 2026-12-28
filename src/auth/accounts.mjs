@@ -59,11 +59,11 @@ export async function accountService(pool) {
       return result?.ok===true;
     });
   }
-  async function authenticate(emailInput,password) {
+  async function authenticate(emailInput,password,role='employer') {
     const email = normalizeEmail(emailInput);
-    if (!email || typeof password !== 'string' || Buffer.byteLength(password,'utf8')>1024) return null;
+    if (!['employer','student'].includes(role)||!email || typeof password !== 'string' || Buffer.byteLength(password,'utf8')>1024) return null;
     return bounded(async()=>{
-      const result = await pool.query('SELECT id,password_hash,verified_at FROM accounts WHERE lower(email)=$1',[email]);
+      const result = await pool.query('SELECT id,password_hash,verified_at FROM accounts WHERE lower(email)=$1 AND account_role=$2',[email,role]);
       const account = result.rows[0];
       const matches = await verifyPassword(password,account?.password_hash ?? dummy);
       return matches && account?.verified_at ? {accountId:account.id,credentialHash:account.password_hash} : null;
@@ -82,11 +82,11 @@ export async function accountService(pool) {
     });
   }
   // Internal only: the caller must enforce rate limits and deliver solely to the stored email.
-  async function issueAction(emailInput,purpose){
+  async function issueAction(emailInput,purpose,role='employer'){
     const email=normalizeEmail(emailInput);
-    if(!email)return null;
+    if(!email||!['employer','student'].includes(role))return null;
     const action=createAccountToken(purpose);
-    const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1',[email]);
+    const {rows:[account]}=await pool.query('SELECT id,email FROM accounts WHERE lower(email)=$1 AND account_role=$2',[email,role]);
     if(!account)return null;
     const {rows:[result]}=await pool.query('SELECT public.issue_account_action($1,$2,$3) AS ok',[account.id,purpose,action.digest]);
     return result.ok?{email:account.email,token:action.token,purpose,ttlSeconds:action.ttlSeconds}:null;

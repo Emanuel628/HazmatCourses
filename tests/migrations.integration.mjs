@@ -1,3 +1,4 @@
+import {hashPassword} from '../src/auth/passwords.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
@@ -39,7 +40,22 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),6);
+  // Stage the actual pre-separation schema to prove existing student IDs and credentials survive 026.
+  const preSeparation=await mkdtemp(join(tmpdir(),'hazmat-pre-026-'));
+  try{
+   const migrationDir=new URL('../db/migrations/',import.meta.url);
+   for(const name of (await readdir(migrationDir)).filter(n=>/^\d{3}_[a-z_]+\.sql$/.test(n)&&!n.startsWith('026_')))await copyFile(new URL(name,migrationDir),join(preSeparation,name));
+   assert.equal(await migrate(client,pathToFileURL(preSeparation+'/')),6);
+  }finally{await rm(preSeparation,{recursive:true,force:true});}
+  const legacyStudentPassword='Existing student fixture password!';
+  const legacyStudentHash=await hashPassword(legacyStudentPassword);
+  assert.equal((await client.query("SELECT public.register_student($1,$2,'Existing','Learner') AS ok",['existing-student@example.invalid',legacyStudentHash])).rows[0].ok,true);
+  const {rows:[legacyStudent]}=await client.query("UPDATE accounts SET verified_at=now() WHERE email='existing-student@example.invalid' RETURNING id");
+  const legacyStudentSession=randomBytes(32);
+  assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
+  assert.equal(await migrate(client),1);
+  assert.deepEqual((await client.query('SELECT id,account_role,password_hash FROM accounts WHERE id=$1',[legacyStudent.id])).rows[0],{id:legacyStudent.id,account_role:'student',password_hash:legacyStudentHash});
+  assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[legacyStudentSession])).rows,[{authenticated:true,course_key:null}]);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -47,7 +63,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,25);
+  assert.equal(rows.length,26);
+  assert.ok(rows.some(r=>r.name.startsWith('026_separate_portal_accounts')));
   assert.ok(rows.some(r=>r.name.startsWith('025_release_safeguards')));
   assert.ok(rows.some(r=>r.name.startsWith('024_stripe_checkout_delivery')));
   assert.ok(rows.some(r=>r.name.startsWith('023_student_learning_evidence')));
@@ -104,7 +121,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   try{
    assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[sutEmail,studentHash,'Student','Fixture']),true);
    assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[otherEmail,studentHash,'Other','Fixture']),true);
-   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',['fixture0@example.com',studentHash,'Forbidden','Fixture']),false);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',['fixture0@example.com',studentHash,'Separate','Fixture']),true);
    assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[sutEmail,studentHash,'Duplicate','Fixture']),false);
    await assert.rejects(client.query('SELECT * FROM student_sessions'),{code:'42501'});
    await assert.rejects(client.query('SELECT first_name FROM student_accounts'),{code:'42501'});
@@ -124,10 +141,52 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[id,studentHash,session]),false);
     assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[id,studentReplacement,session]),true);
    }
-   const owner=(await client.query("SELECT id FROM accounts WHERE email='fixture0@example.com'")).rows[0].id;
+   const owner=(await client.query("SELECT id FROM accounts WHERE email='fixture0@example.com' AND account_role='employer'")).rows[0].id;
    assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[owner,'fixture',randomBytes(32)]),false);
    assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[createHash('sha256').update(tokens[0]).digest()])).rows,[{authenticated:false,course_key:null}]);
    assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
+  }finally{await client.query('RESET ROLE');}
+  // Same normalized email, separate IDs, passwords, sessions, and verification/reset actions.
+  const dualEmail='two-portals@example.invalid';
+  const dualOwnerPassword='Employer-only fixture password!';
+  const dualStudentPassword='Student-only fixture password!';
+  const dualResetPassword='Student reset fixture password!';
+  const dualOwnerHash=await hashPassword(dualOwnerPassword),dualStudentHash=await hashPassword(dualStudentPassword);
+  const {rows:[dualOwner]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES($1,$2,now()) RETURNING id",[dualEmail,dualOwnerHash]);
+  const {rows:[dualTenant]}=await client.query("INSERT INTO employers(name) VALUES('Dual account boundary') RETURNING id");
+  await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[dualTenant.id,dualOwner.id]);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const identity=await accountService({query:(...args)=>client.query(...args)});
+   assert.equal(await identity.authenticate(dualEmail,dualOwnerPassword,'student'),null);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[dualEmail,dualStudentHash,'Separate','Student']),true);
+   assert.equal(await dbCall('SELECT public.register_student($1,$2,$3,$4) AS ok',[dualEmail,dualStudentHash,'Duplicate','Student']),false);
+   const {rows:[dualStudent]}=await client.query("SELECT id FROM accounts WHERE email=$1 AND account_role='student'",[dualEmail]);
+   assert.notEqual(dualStudent.id,dualOwner.id);
+   const activation=await identity.issueAction(dualEmail,'verify_email','student');
+   assert.equal(await identity.redeemRoleAction(activation.token,dualStudentPassword,'verify_email','employer'),false);
+   assert.equal(await identity.redeemRoleAction(activation.token,dualStudentPassword,'verify_email','student'),true);
+   assert.equal((await identity.authenticate(dualEmail.toUpperCase(),dualOwnerPassword,'employer')).accountId,dualOwner.id);
+   assert.equal((await identity.authenticate(dualEmail,dualStudentPassword,'student')).accountId,dualStudent.id);
+   assert.equal(await identity.authenticate(dualEmail,dualOwnerPassword,'student'),null);
+   assert.equal(await identity.authenticate(dualEmail,dualStudentPassword,'employer'),null);
+   const ownerSession=await sessionService({query:(...args)=>client.query(...args)}).issue(dualOwner.id,dualOwnerHash);
+   const verifiedStudent=await identity.authenticate(dualEmail,dualStudentPassword,'student');
+   const learnerSession=randomBytes(32);
+   assert.equal(await dbCall('SELECT public.issue_auth_session($1,$2,$3) AS ok',[dualStudent.id,verifiedStudent.credentialHash,randomBytes(32)]),false);
+   assert.equal(await dbCall('SELECT public.issue_student_session($1,$2,$3) AS ok',[dualStudent.id,verifiedStudent.credentialHash,learnerSession]),true);
+   const recovery=await identity.issueAction(dualEmail,'reset_password','student');
+   assert.equal(await identity.redeemRoleAction(recovery.token,dualResetPassword,'reset_password','employer'),false);
+   assert.equal(await identity.redeemRoleAction(recovery.token,dualResetPassword,'reset_password','student'),true);
+   assert.equal(await identity.authenticate(dualEmail,dualStudentPassword,'student'),null);
+   assert.equal((await identity.authenticate(dualEmail,dualResetPassword,'student')).accountId,dualStudent.id);
+   assert.equal((await identity.authenticate(dualEmail,dualOwnerPassword,'employer')).accountId,dualOwner.id);
+   assert.ok(await sessionService({query:(...args)=>client.query(...args)}).validate(ownerSession));
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[learnerSession])).rows,[{authenticated:false,course_key:null}]);
+   const samePasswordRecovery=await identity.issueAction(dualEmail,'reset_password','student');
+   assert.equal(await identity.redeemRoleAction(samePasswordRecovery.token,dualOwnerPassword,'reset_password','student'),true);
+   assert.equal((await identity.authenticate(dualEmail,dualOwnerPassword,'student')).accountId,dualStudent.id);
+   assert.equal((await identity.authenticate(dualEmail,dualOwnerPassword,'employer')).accountId,dualOwner.id);
   }finally{await client.query('RESET ROLE');}
   const makeStudentInvite=async(tenant,email,course,{expired=false,paid=true,confirmed=true}={})=>{
    const {rows:[req]}=await client.query("INSERT INTO enrollment_requests(employer_id,request_key,learner_first,learner_last,learner_email,course_key) VALUES($1,$2,'Student','Boundary',$3,$4) RETURNING id",[tenant,randomUUID(),email,course]);

@@ -55,3 +55,39 @@ test('account email delivery requires complete worker configuration',async()=>{
  for(const name of Object.keys(env))assert.equal(accountEmailDeliveryConfigured({...env,[name]:''}),false);
  assert.equal(accountEmailDeliveryConfigured({...env,ACCOUNT_EMAIL_FROM:'   '}),false);
 });
+
+test('same email uses independent role-specific credential lookups',async()=>{
+ const employerHash=await hashPassword('employer fixture password!');
+ const studentHash=await hashPassword('student fixture password!');
+ const service=await accountService({query:async(sql,[email,role])=>{
+  assert.match(sql,/account_role=\$2/);
+  assert.equal(email,'same@example.com');
+  return {rows:[{id:role,password_hash:role==='employer'?employerHash:studentHash,verified_at:new Date()}]};
+ }});
+ assert.equal((await service.authenticate('SAME@example.com','employer fixture password!','employer')).accountId,'employer');
+ assert.equal((await service.authenticate('same@example.com','student fixture password!','student')).accountId,'student');
+ assert.equal(await service.authenticate('same@example.com','employer fixture password!','student'),null);
+ assert.equal(await service.authenticate('same@example.com','student fixture password!','employer'),null);
+ assert.equal(await service.authenticate('same@example.com','student fixture password!','unknown'),null);
+});
+
+test('account email queue selects the exact portal account for the same address',async()=>{
+ const {accountEmailQueue,openAccountEmail}=await import('../src/auth/account-email-queue.mjs');
+ const key=Buffer.alloc(32,4),jobs=[];
+ const pool={async query(sql,args){
+  if(sql.startsWith('SELECT id,email FROM accounts')){
+   assert.match(sql,/account_role=\$2/);
+   assert.equal(args[0],'same@example.com');
+   return {rows:[{id:args[1],email:args[0]}]};
+  }
+  jobs.push(args);
+  return {rows:[{ok:true}]};
+ }};
+ const queue=accountEmailQueue(pool,key);
+ assert.equal(await queue.enqueue('same@example.com','reset_password',{employerOnly:true}),true);
+ assert.equal(await queue.enqueue('same@example.com','reset_password',{studentOnly:true}),true);
+ assert.equal(await queue.enqueue('same@example.com','reset_password',{studentOnly:true,employerOnly:true}),false);
+ assert.deepEqual(jobs.map(j=>j[0]),['employer','student']);
+ assert.equal(openAccountEmail(jobs[0][3],key,jobs[0][2]).role,undefined);
+ assert.equal(openAccountEmail(jobs[1][3],key,jobs[1][2]).role,'student');
+});
