@@ -21,6 +21,8 @@ test('invitations require configuration and permission and use fixed catalog lin
   return status
  }
  assert.equal(await post('ground','',invitations(catalog,{})),503)
+ assert.equal(await post('ground',headers.authorization,invitations(catalog,{...env,EMPLOYER_BACKEND_ENABLED:'true'})),503)
+ assert.equal(await post('ground',headers.authorization,invitations(catalog,{...env,STUDENT_BACKEND_ENABLED:'true'})),503)
  assert.equal(await post('ground',''),403)
  assert.equal(await post('unknown'),400)
  assert.equal(sent.length,0)
@@ -78,6 +80,8 @@ test('compression and security headers',async()=>{
  assert.equal(r.headers.get('content-encoding'),'gzip');
  assert.equal(r.headers.get('x-frame-options'),'DENY');
  assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+ assert.equal(r.headers.get('strict-transport-security'),'max-age=31536000');
+ assert.equal((await fetch(base+'/app')).headers.get('referrer-policy'),'no-referrer');
  await r.text();
 });
 test('image caching and conditional request',async()=>{

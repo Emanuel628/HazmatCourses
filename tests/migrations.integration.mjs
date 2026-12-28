@@ -16,6 +16,7 @@ import {queueRenewalNotices,leaseRenewalNotice,validateRenewalLease,renewalMessa
 import {renewalNoticeWorker} from '../src/employer/notification-worker.mjs';
 import {migrate} from '../db/migrate.mjs';
 import {paymentService} from '../src/employer/payment-service.mjs';
+import {verifyReleaseDatabase} from '../db/release-preflight.mjs';
 test('migration ledger, replay, and checksum drift on disposable PostgreSQL',async()=>{
  const connectionString=process.env.TEST_DATABASE_URL;
  assert.ok(connectionString);
@@ -38,7 +39,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   await client.query("INSERT INTO sessions(token_hash,account_id,expires_at) VALUES($1,$2,now()+interval '1 hour')",[oldToken,legacy.id]);
   await client.query("SELECT public.issue_account_action($1,'reset_password',$2)",[legacy.id,oldReset]);
   const {rows:[otherAccount]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('non-employer@example.invalid','fixture',now()) RETURNING id");
-  assert.equal(await migrate(client),5);
+  assert.equal(await migrate(client),6);
   assert.equal(await migrate(client),0);
   assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[legacy.id])).rows[0].verified_at,null);
   assert.ok((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[otherAccount.id])).rows[0].verified_at);
@@ -46,7 +47,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,24);
+  assert.equal(rows.length,25);
+  assert.ok(rows.some(r=>r.name.startsWith('025_release_safeguards')));
   assert.ok(rows.some(r=>r.name.startsWith('024_stripe_checkout_delivery')));
   assert.ok(rows.some(r=>r.name.startsWith('023_student_learning_evidence')));
   assert.ok(rows.some(r=>r.name.startsWith('022_student_identity_access')));
@@ -282,6 +284,11 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     assert.equal(results.filter(r=>r.rows[0].retry>0).length,3);
     assert.equal((await client.query("SELECT public.claim_auth_attempt('email',$1) AS retry",[randomBytes(32)])).rows[0].retry,0);
     assert.equal((await client.query("SELECT public.claim_auth_attempt('login',$1) AS retry",[limitKey])).rows[0].retry,0);
+    const workspaceKey=randomBytes(32);
+    const writes=await Promise.all(Array.from({length:121},(_,i)=>(i%2?secondConnection:client).query("SELECT public.claim_auth_attempt('workspace',$1) AS retry",[workspaceKey])));
+    assert.equal(writes.filter(r=>r.rows[0].retry===0).length,120);
+    assert.equal(writes.filter(r=>r.rows[0].retry>0).length,1);
+    assert.equal((await client.query("SELECT public.claim_auth_attempt('workspace',$1) AS retry",[randomBytes(32)])).rows[0].retry,0);
    }finally{await secondConnection.end();}
    await assert.rejects(client.query('SELECT * FROM auth_attempt_windows'),{code:'42501'});
    await assert.rejects(client.query('DELETE FROM auth_attempt_windows'),{code:'42501'});
@@ -1079,7 +1086,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     return simulatedSession={id:sessionId,livemode:false,mode:'payment',status:'open',payment_status:'unpaid',client_reference_id:body.client_reference_id,metadata:body.metadata,amount_total:25000,currency:'usd',payment_intent:null,url:'https://checkout.stripe.com/c/pay/'+processorId};},
    retrieve:async(id)=>{assert.equal(id,sessionId);return simulatedSession;}
   }},paymentIntents:{retrieve:async(id)=>{assert.equal(id,intentId);return {id:intentId,livemode:false,status:'succeeded',amount:25000,amount_received:25000,currency:'usd',latest_charge:chargeId,metadata:simulatedSession.metadata};}},
-   charges:{retrieve:async(id)=>{assert.equal(id,chargeId);return charge;}}};
+   charges:{retrieve:async(id)=>{assert.equal(id,chargeId);return charge;}},
+   disputes:{retrieve:async(id)=>{assert.equal(id,'du_'+processorId);return {id,livemode:false,charge:chargeId,payment_intent:intentId,amount:25000,currency:'usd',status:'needs_response'};}}};
   const paymentOptions={pool:{connect:async()=>({query:client.query.bind(client),release(){}}),query:client.query.bind(client)},stripe,config:{amount:25000,live:false,invitationKey:randomBytes(32)},origin:'https://example.invalid',revision:learningRevision,sendEmail:async(message,options)=>emails.push({message,options})};
   const processor=paymentService(paymentOptions),checkoutEvent={id:'evt_'+processorId,type:'checkout.session.completed',livemode:false,data:{object:{id:sessionId}}};
   const refundEvent={id:'evt_refund_'+processorId,type:'charge.refunded',livemode:false,data:{object:{id:chargeId}}};
@@ -1107,13 +1115,19 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.match(emails[0].message.text,/https:\/\/example\.invalid\/claim#[A-Za-z0-9_-]+/);
    assert.match(emails[0].options.idempotencyKey,/^training-invitation-/);
    assert.equal(await processor.deliverOnce(),'empty');
+   const disputeEvent={id:'evt_dispute_'+processorId,type:'charge.dispute.created',livemode:false,data:{object:{id:'du_'+processorId}}};
+   assert.deepEqual(await processor.processEvent(disputeEvent),{changed:true,status:'review'});
+   assert.deepEqual(await processor.processEvent(disputeEvent),{changed:false});
+   assert.deepEqual(await processor.processEvent({...disputeEvent,id:'evt_closed_'+processorId,type:'charge.dispute.closed'}),{changed:true,status:'review'});
+   assert.deepEqual(await processor.processEvent(checkoutEvent),{fulfilled:false});
+   assert.equal(await processor.deliverOnce(),'empty');
    charge.amount_refunded=25000;charge.refunded=true;
    assert.deepEqual(await processor.processEvent(refundEvent),{changed:true,status:'refunded'});
    assert.deepEqual(await processor.processEvent(refundEvent),{changed:false});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
   const checkoutEvidence=(await client.query("SELECT p.status,e.revoked_at,d.sent_at,octet_length(d.encrypted_payload) AS payload_bytes FROM payment_orders p JOIN course_entitlements e USING(employer_id,request_id) JOIN delivery_outbox d ON d.employer_id=e.employer_id AND d.entitlement_id=e.id WHERE p.request_id=$1",[checkoutRequest])).rows;
   assert.equal(checkoutEvidence.length,1);assert.equal(checkoutEvidence[0].status,'refunded');assert.ok(checkoutEvidence[0].revoked_at);assert.ok(checkoutEvidence[0].sent_at);assert.equal(checkoutEvidence[0].payload_bytes,0);
-  assert.equal((await client.query('SELECT count(*)::int AS n FROM payment_events WHERE employer_id=$1',[checkoutTenant.id])).rows[0].n,2);
+  assert.equal((await client.query('SELECT count(*)::int AS n FROM payment_events WHERE employer_id=$1',[checkoutTenant.id])).rows[0].n,4);
   const billOrder=async(tenant,name,course,status,hasPaidEvent,hasRefundEvent)=>{
    const requestId=await billRequest(tenant,name,course),paid=status!=='pending',key=randomUUID();
    const {rows:[order]}=await client.query(`INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,status,created_at,paid_at,stripe_session_id,stripe_payment_intent_id)
@@ -1217,6 +1231,43 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    {event_type:'company.profile_changed',affected_count:1,actor_id:settingsA.actor},
    {event_type:'contacts.deleted_all',affected_count:2,actor_id:settingsA.actor}]);
   assert.equal((await client.query('SELECT * FROM account_email_outbox WHERE sent_at IS NOT NULL AND encrypted_payload=decode(repeat(\'00\',30),\'hex\')')).rowCount,1);
+  // Phase 7F: exact build metadata and role grants verified on disposable PostgreSQL.
+  const preflightPool={connect:async()=>({query:client.query.bind(client),release(){}})};
+  for(const role of ['hazmat_runtime','hazmat_payments']){
+   await client.query('SET ROLE '+role);
+   try{
+    assert.equal(await verifyReleaseDatabase(preflightPool,role,learningRevision,{requireTls:false}),true);
+    if(role==='hazmat_payments'){
+     await assert.rejects(verifyReleaseDatabase(preflightPool,role,wrongRevision,{requireTls:false}),/preflight failed/);
+     await assert.rejects(client.query("SELECT public.purge_expired_operational_data()"),{code:'42501'});
+    }
+   }finally{await client.query('RESET ROLE');}
+  }
+  const expiredEmployer=randomBytes(32),activeEmployer=randomBytes(32),expiredStudent=randomBytes(32),activeStudent=randomBytes(32),expiredAction=randomBytes(32),activeAction=randomBytes(32);
+  await client.query("INSERT INTO sessions(token_hash,account_id,created_at,last_seen_at,expires_at) VALUES($1,$3,now()-interval '20 minutes',now()-interval '16 minutes',now()+interval '1 hour'),($2,$3,now(),now(),now()+interval '1 hour')",[expiredEmployer,activeEmployer,settingsA.actor]);
+  await client.query("INSERT INTO student_sessions(token_hash,account_id,last_seen_at,expires_at) VALUES($1,$3,now()-interval '16 minutes',now()+interval '1 hour'),($2,$3,now(),now()+interval '1 hour')",[expiredStudent,activeStudent,studentId]);
+  await client.query("INSERT INTO account_action_tokens(token_hash,account_id,purpose,created_at,expires_at) VALUES($1,$3,'reset_password',now()-interval '2 hours',now()-interval '1 hour'),($2,$3,'reset_password',now(),now()+interval '1 hour')",[expiredAction,activeAction,settingsA.actor]);
+  await client.query("INSERT INTO account_email_outbox(token_hash,encrypted_payload) VALUES($1,$3),($2,$3)",[expiredAction,activeAction,randomBytes(40)]);
+  const expiredReview=randomUUID(),activeReview=randomUUID();
+  await client.query("INSERT INTO employee_import_reviews(employer_id,review_id,actor_id,payload_digest,snapshot_digest,addition_count,skipped_count,require_same_name,require_new_department,created_at,expires_at) VALUES($1,$2,$4,$5,$6,1,0,false,false,now()-interval '1 hour',now()-interval '1 minute'),($1,$3,$4,$5,$6,1,0,false,false,now(),now()+interval '10 minutes')",[settingsA.id,expiredReview,activeReview,settingsA.actor,randomBytes(32),randomBytes(32)]);
+  const inactiveJob=(await client.query("INSERT INTO delivery_outbox(employer_id,entitlement_id,kind,encrypted_payload) VALUES($1,$2,'course_invitation',$3) RETURNING id",[studentTenant.id,expiredInvite.grant,randomBytes(40)])).rows[0].id;
+  const beforeCounts=(await client.query("SELECT (SELECT count(*) FROM course_entitlements)::int AS grants,(SELECT count(*) FROM payment_orders)::int AS orders,(SELECT count(*) FROM platform_training_records)::int AS progress,(SELECT count(*) FROM course_completion_certificates)::int AS certificates,(SELECT count(*) FROM employee_contacts)::int AS contacts")).rows[0];
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   const counts=(await client.query('SELECT public.purge_expired_operational_data() AS counts')).rows[0].counts;
+   for(const key of ['employerSessions','studentSessions','accountActions','importReviews','invitationTokens','invitationsCleared'])assert.ok(counts[key]>=1,key);
+   assert.deepEqual((await client.query('SELECT public.purge_expired_operational_data() AS counts')).rows[0].counts,{employerSessions:0,studentSessions:0,accountActions:0,importReviews:0,invitationTokens:0,invitationsCleared:0});
+  }finally{await client.query('RESET ROLE');}
+  for(const [table,expired,active] of [['sessions',expiredEmployer,activeEmployer],['student_sessions',expiredStudent,activeStudent],['account_action_tokens',expiredAction,activeAction],['account_email_outbox',expiredAction,activeAction]]){
+   const rows=(await client.query('SELECT token_hash FROM '+table+' WHERE token_hash IN ($1,$2)',[expired,active])).rows;
+   assert.equal(rows.length,1);assert.deepEqual(rows[0].token_hash,active);
+  }
+  assert.deepEqual((await client.query('SELECT review_id FROM employee_import_reviews WHERE review_id IN ($1,$2)',[expiredReview,activeReview])).rows,[{review_id:activeReview}]);
+  assert.equal((await client.query('SELECT token_hash FROM course_access_tokens WHERE token_hash=$1',[expiredInvite.token])).rowCount,0);
+  assert.equal((await client.query('SELECT token_hash FROM course_access_tokens WHERE token_hash=$1',[foreignInvite.token])).rowCount,1);
+  const cleared=(await client.query('SELECT failed_at,octet_length(encrypted_payload) AS bytes FROM delivery_outbox WHERE id=$1',[inactiveJob])).rows[0];
+  assert.ok(cleared.failed_at);assert.equal(cleared.bytes,0);
+  assert.deepEqual((await client.query("SELECT (SELECT count(*) FROM course_entitlements)::int AS grants,(SELECT count(*) FROM payment_orders)::int AS orders,(SELECT count(*) FROM platform_training_records)::int AS progress,(SELECT count(*) FROM course_completion_certificates)::int AS certificates,(SELECT count(*) FROM employee_contacts)::int AS contacts")).rows[0],beforeCounts);
  }finally{await client.end();}
 });
 

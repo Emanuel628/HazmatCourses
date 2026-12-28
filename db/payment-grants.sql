@@ -21,4 +21,9 @@ GRANT INSERT(employer_id,request_id,payment_reference),UPDATE(revoked_at) ON cou
 GRANT INSERT(employer_id,entitlement_id,token_hash,expires_at),UPDATE(consumed_at) ON course_access_tokens TO hazmat_payments;
 GRANT INSERT(employer_id,entitlement_id,kind,encrypted_payload),UPDATE(encrypted_payload,attempts,next_attempt_at,lease_id,lease_until,sent_at,failed_at) ON delivery_outbox TO hazmat_payments;
 GRANT EXECUTE ON FUNCTION public.lookup_checkout_attempt(uuid),public.lookup_payment_intent(text),public.next_invitation_tenant() TO hazmat_payments;
+DO $$ BEGIN
+ IF to_regclass('public.hazmat_schema_migrations') IS NOT NULL THEN
+  GRANT SELECT(name,checksum) ON public.hazmat_schema_migrations TO hazmat_payments;
+ END IF;
+END $$;
 COMMIT;

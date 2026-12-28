@@ -1,6 +1,6 @@
 import {createHmac} from 'node:crypto';
 import {isIP} from 'node:net';
-const buckets=new Set(['network','login','email','token','reauth']);
+const buckets=new Set(['network','login','email','token','reauth','workspace']);
 function ip(value){
  if(typeof value!=='string'||value.length>64||value.includes('%'))return null;
  if(isIP(value)===4)return value;

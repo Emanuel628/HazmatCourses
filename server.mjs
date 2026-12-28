@@ -14,6 +14,8 @@ import {studentApi,studentAccess,readStudentCookie} from './src/student/api.mjs'
 import {studentLearning,validAssignment} from './src/student/learning.mjs';
 import {stripeConfig,stripeClient} from './src/employer/stripe-client.mjs';
 import {paymentService} from './src/employer/payment-service.mjs';
+import {commercialReleaseGate} from './src/security/release-gate.mjs';
+import {verifyReleaseDatabase} from './db/release-preflight.mjs';
 const paymentConfig=stripeConfig();
 const studentEnabled=process.env.STUDENT_BACKEND_ENABLED==='true';
 if(studentEnabled&&process.env.EMPLOYER_BACKEND_ENABLED!=='true')throw Error('Student backend requires configured employer database infrastructure');
@@ -67,6 +69,7 @@ for (const entry of readdirSync(new URL('./media/',import.meta.url),{withFileTyp
 }
 const curriculum=JSON.parse(readFileSync(new URL('./courses/ground/curriculum.json',import.meta.url),'utf8'));
 const revision=course.variants.identity.toString().match(/const courseRevision="([a-f0-9]+)"/)[1];
+const commercialRelease=commercialReleaseGate(process.env,revision,paymentConfig);
 for(const route of curriculum.groups.flatMap(g=>g.pages))assets.set('/pages/'+revision+'/'+route+'.html',load('./generated/pages/'+route+'.html','text/html; charset=utf-8',true));
 const report=questionReports(JSON.parse(readFileSync(new URL('./courses/cdl/easy.json',import.meta.url),'utf8')));
 const port = Number(process.env.PORT || 3000);
@@ -94,8 +97,14 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   const {employerApi}=await import('./src/employer/api.mjs');
   employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
   try{
+    if(commercialRelease)await verifyReleaseDatabase(employerPool,'hazmat_runtime',revision);
     if(studentEnabled){learnerLearning=studentLearning(employerPool,{revision,routes:curriculum.groups.flatMap(g=>g.pages)});studentHandler=await studentApi(employerPool,origin,process.env,learnerLearning);learnerAccess=studentAccess(employerPool);}
-    authCleanupTimer=setInterval(()=>employerPool.query('SELECT public.purge_auth_attempt_windows()').catch(()=>console.error('Authentication budget cleanup failed')),300000);authCleanupTimer.unref();
+    let cleanupBusy=false;
+    const cleanup=async()=>{if(cleanupBusy)return;cleanupBusy=true;
+      try{await employerPool.query('SELECT public.purge_auth_attempt_windows()');await employerPool.query('SELECT public.purge_expired_operational_data()');}
+      catch{console.error('Operational expiry cleanup failed');}finally{cleanupBusy=false;}
+    };
+    authCleanupTimer=setInterval(cleanup,300000);authCleanupTimer.unref();
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
     if(accountEmailDeliveryConfigured()){
       const {accountEmailWorker}=await import('./src/auth/account-email-worker.mjs');
@@ -105,6 +114,7 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
       };
       if(paymentConfig){
         paymentPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.PAYMENTS_DATABASE_URL},'hazmat_payments');
+        if(commercialRelease)await verifyReleaseDatabase(paymentPool,'hazmat_payments',revision);
         payments=paymentService({pool:paymentPool,stripe:stripeClient(paymentConfig),config:paymentConfig,origin,revision,sendEmail});
         invitationTimer=setInterval(()=>payments.deliverOnce().catch(()=>console.error('Training invitation worker failed')),5000);invitationTimer.unref();
       }
@@ -121,13 +131,15 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
     }
     employerHandler=await employerApi(employerPool,origin,payments);
   }
-  catch(error){clearInterval(invitationTimer);await Promise.allSettled([employerPool.end(),paymentPool?.end()]);throw error;}
+  catch(error){clearInterval(authCleanupTimer);clearInterval(emailTimer);clearInterval(noticeTimer);clearInterval(invitationTimer);await Promise.allSettled([employerPool.end(),paymentPool?.end()]);throw error;}
 }
-const server=createServer(async(req,res)=>{
+const server=createServer({requestTimeout:30000,headersTimeout:10000,connectionsCheckingInterval:5000,maxHeaderSize:16384},async(req,res)=>{
   const path=req.url.split('?')[0];
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  const sensitive=path==='/app'||path==='/Course.html'||path.startsWith('/pages/')||path.startsWith('/api/')||path==='/claim'||path==='/student-account'||path.includes('verify-email')||path.includes('reset-password');
+  res.setHeader('Referrer-Policy',sensitive?'no-referrer':'strict-origin-when-cross-origin');
+  if(origin?.startsWith('https://'))res.setHeader('Strict-Transport-Security','max-age=31536000');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   if(path==='/api/payments/stripe-webhook'){
     if(!payments)return res.writeHead(503,{'Cache-Control':'no-store'}).end();

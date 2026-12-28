@@ -4,6 +4,18 @@ import {contactInput,contactService} from '../src/employer/contacts.mjs';
 import {externalTrainingInput} from '../src/employer/external-training.mjs';
 import {employerApi} from '../src/employer/api.mjs';
 import {isCalendarDate} from '../src/employer/renewal-planning.mjs';
+// HTTP contract fixtures supply the same shared limiter dependency as production.
+// Only the database result is simulated; the real claim logic remains active.
+const fixtureRateEnv={AUTH_RATE_LIMIT_KEY:'a'.repeat(64)};
+function fixtureEmployerApi(pool,origin){
+ return employerApi({...pool,async query(sql,params){
+  if(sql==='SELECT public.claim_auth_attempt($1,$2) AS retry_after'){
+   assert.equal(params[0],'workspace');assert.equal(params[1].length,32);
+   return {rows:[{retry_after:0}]};
+  }
+  return pool.query(sql,params);
+ }},origin,null,fixtureRateEnv);
+}
 test('contact allowlist and normalization',()=>{
  assert.deepEqual(contactInput({first:' María ',last:'de la Cruz',email:'TEST@example.com'}),['María','de la Cruz','test@example.com',null,null]);
  for(const input of [{first:'A',last:'B',salary:100},{first:'',last:'B'},{first:'A',last:'B',email:'bad'},{first:'A\nB',last:'C'}])assert.throws(()=>contactInput(input),/INVALID_CONTACT/);
@@ -390,7 +402,7 @@ test('training evidence export HTTP contract requires authentication, exact filt
   return {rows:[],rowCount:0};
  },release(){}};
  const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:authenticated?1:0,rows:authenticated?[{account_id:'actor'}]:[]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
- const handle=await employerApi(pool,'https://example.invalid');
+ const handle=await fixtureEmployerApi(pool,'https://example.invalid');
  async function get(query,headers={cookie}){
   let status,json,responseHeaders;
   await handle({url:'/api/employer/training-records/export'+query,method:'GET',headers},{writeHead(code,h){status=code;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
@@ -470,7 +482,7 @@ test('employer training review HTTP endpoint denies anonymous, cross-origin and 
   return {rowCount:0,rows:[]};
  },release(){}};
  const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
- const handle=await employerApi(pool,origin);
+ const handle=await fixtureEmployerApi(pool,origin);
  async function call(method,path,headers,input){
   let code,json,responseHeaders;await handle({url:'/api/employer/training-reviews'+path,method,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},{writeHead(status,h){code=status;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
   return {code,json,responseHeaders};
@@ -505,7 +517,7 @@ test('course certificate read endpoint is authenticated, source-bound and has no
   return {rows:[],rowCount:0};
  },release(){}};
  const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
- const handle=await employerApi(pool,origin);
+ const handle=await fixtureEmployerApi(pool,origin);
  async function call(method,path,headers,input={}){
   let status,json,responseHeaders;await handle({url:'/api/employer/training-certificates'+path,method,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},{writeHead(code,h){status=code;responseHeaders=h;return this;},end(body){json=JSON.parse(body);}});
   return {status,json,responseHeaders};
@@ -594,7 +606,7 @@ test('purchase history HTTP endpoints are authenticated, read-only, no-store and
   return {rowCount:0,rows:[]};
  },release(){}};
  const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture employer'}]}};
- const handle=await employerApi(pool,origin);
+ const handle=await fixtureEmployerApi(pool,origin);
  async function call(method,path,headers={cookie},input={}){
   let status,json,responseHeaders;
   await handle({method,url:'/api/employer/'+path,headers,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},
@@ -651,7 +663,7 @@ test('settings HTTP contracts deny anonymous and foreign-origin requests, reject
   return {rowCount:0,rows:[]};
  },release(){}};
  const pool={connect:async()=>client,query:async sql=>sql.startsWith('UPDATE sessions')?{rowCount:1,rows:[{account_id:'actor'}]}:{rowCount:1,rows:[{name:'Fixture'}]}};
- const handle=await employerApi(pool,origin),headers={cookie,origin,'content-type':'application/json'};
+ const handle=await fixtureEmployerApi(pool,origin),headers={cookie,origin,'content-type':'application/json'};
  async function call(method,path,h=headers,input={}){
   let status,json,responseHeaders;
   await handle({method,url:'/api/employer/'+path,headers:h,async *[Symbol.asyncIterator](){yield Buffer.from(JSON.stringify(input));}},
@@ -671,4 +683,31 @@ test('settings HTTP contracts deny anonymous and foreign-origin requests, reject
  assert.deepEqual((await call('GET','contact-deletion-preview')).json,{count:2});
  assert.deepEqual((await call('POST','contacts/delete-all',headers,{confirmation:'DELETE',expectedCount:2})).json,{deleted:2});
  assert.deepEqual([profileReads,profileWrites,previewReads,deleted],[1,1,1,1]);
+});
+
+test('authenticated employer mutations fail closed or return Retry-After when shared protection is unavailable or exhausted',async()=>{
+ const origin='https://example.invalid',cookie='__Host-hazmat_session='+'a'.repeat(64);
+ let bodyReads=0,claims=0,retry=37;
+ const pool={async query(sql,params){
+  if(sql.startsWith('UPDATE sessions'))return {rowCount:1,rows:[{account_id:'actor'}]};
+  if(sql.includes('FROM sessions s JOIN accounts'))return {rowCount:1,rows:[{name:'Fixture'}]};
+  if(sql==='SELECT public.claim_auth_attempt($1,$2) AS retry_after'){
+   claims++;assert.equal(params[0],'workspace');assert.equal(params[1].length,32);
+   if(retry===null)throw Error('Database unavailable');
+   return {rows:[{retry_after:retry}]};
+  }
+  throw Error('Unexpected query');
+ },async connect(){throw Error('Mutation must not start');}};
+ async function post(handler){
+  let status,json;const headers={};
+  await handler({method:'POST',url:'/api/employer/profile',headers:{cookie,origin,'content-type':'application/json'},async *[Symbol.asyncIterator](){bodyReads++;yield Buffer.from('{}');}},
+   {setHeader(k,v){headers[k]=v;},writeHead(code,h){status=code;Object.assign(headers,h);return this;},end(body){json=JSON.parse(body);}});
+  return {status,json,headers};
+ }
+ const unconfigured=await employerApi(pool,origin,null,{});
+ assert.equal((await post(unconfigured)).status,503);assert.equal(claims,0);
+ const configured=await employerApi(pool,origin,null,fixtureRateEnv);
+ const blocked=await post(configured);assert.equal(blocked.status,429);assert.equal(blocked.headers['Retry-After'],'37');assert.equal(blocked.json.error,'TRY_LATER');
+ retry=null;assert.equal((await post(configured)).status,503);
+ assert.equal(claims,2);assert.equal(bodyReads,0);
 });

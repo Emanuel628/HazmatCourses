@@ -38,9 +38,9 @@ async function main(){
   if(!connectionString || process.env.CONFIRM_DATABASE_MIGRATION!=='yes')throw Error('Explicit migration credential and confirmation required');
   const url=new URL(connectionString);
   if(!['postgres:','postgresql:'].includes(url.protocol)||[...url.searchParams.keys()].length)throw Error('Invalid migration connection URL');
-  if(decodeURIComponent(url.username)==='hazmat_runtime')throw Error('Runtime role cannot migrate');
+  if(['hazmat_runtime','hazmat_payments'].includes(decodeURIComponent(url.username)))throw Error('Runtime role cannot migrate');
   const client=new Client({connectionString,ssl:{rejectUnauthorized:true,...(process.env.DB_CA_CERT?{ca:process.env.DB_CA_CERT}:{})},connectionTimeoutMillis:5000});
-  try{await client.connect();const identity=await client.query('SELECT current_user AS name');if(identity.rows[0].name==='hazmat_runtime')throw Error('Runtime cannot migrate');const count=await migrate(client);console.log('Applied migrations: '+count);}
+  try{await client.connect();const identity=await client.query('SELECT current_user AS name');if(['hazmat_runtime','hazmat_payments'].includes(identity.rows[0].name))throw Error('Runtime cannot migrate');const count=await migrate(client);console.log('Applied migrations: '+count);}
   finally{await client.end();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

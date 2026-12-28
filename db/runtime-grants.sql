@@ -69,6 +69,13 @@ GRANT EXECUTE ON FUNCTION public.record_student_lesson(bytea,uuid,text,text,bool
 REVOKE INSERT,UPDATE ON payment_orders,payment_events,course_entitlements,course_access_tokens,delivery_outbox FROM hazmat_runtime;
 REVOKE INSERT (employer_id,request_id,payment_reference,revoked_at),UPDATE (revoked_at) ON course_entitlements FROM hazmat_runtime;
 REVOKE ALL ON payment_checkout_attempts,course_access_tokens,delivery_outbox FROM hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.purge_expired_operational_data() TO hazmat_runtime;
+-- Metadata only; direct SQL migration smoke tests may not have a ledger.
+DO $$ BEGIN
+ IF to_regclass('public.hazmat_schema_migrations') IS NOT NULL THEN
+  GRANT SELECT(name,checksum) ON public.hazmat_schema_migrations TO hazmat_runtime;
+ END IF;
+END $$;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;

@@ -42,7 +42,7 @@ export function stripeClient(config,{fetcher=fetch}={}){
  return Object.freeze({checkout:{sessions:{
   create:(body,{idempotencyKey})=>call('checkout/sessions',{method:'POST',body,key:idempotencyKey}),
   retrieve:retrieve('checkout/sessions','cs_(test|live)_')
- }},paymentIntents:{retrieve:retrieve('payment_intents','pi_')},charges:{retrieve:retrieve('charges','ch_')},
+ }},paymentIntents:{retrieve:retrieve('payment_intents','pi_')},charges:{retrieve:retrieve('charges','ch_')},disputes:{retrieve:retrieve('disputes','du_')},
  webhooks:{constructEvent:(body,signature,secret)=>verifyStripeSignature(body,signature,secret)}});
 }
 export function checkoutUrl(session){
