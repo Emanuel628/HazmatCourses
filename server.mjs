@@ -6,7 +6,7 @@ import { questionReports } from './src/question-reports.mjs';
 import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument } from './src/public-routes.mjs';
 import { forkliftPages } from './src/forklift-pages.mjs';
 import { invitations } from './src/invitations.mjs';
-import { employerVerificationPage } from './src/auth/employer-verification-page.mjs';
+import { employerVerificationPage, employerPasswordResetPage } from './src/auth/employer-verification-page.mjs';
 import { accountEmailDeliveryConfigured } from './src/auth/account-email-config.mjs';
 
 const load = (file, type, compress = false) => {
@@ -29,6 +29,7 @@ function documentResource(text,type='text/html; charset=utf-8'){
 publicPages.set('/',documentResource(homepageDocument(readFileSync(new URL('./generated/public/home.html',import.meta.url),'utf8'),origin)));
 publicPages.set('/app',documentResource(homepageDocument(shell,null)));
 publicPages.set('/verify-email',documentResource(employerVerificationPage));
+publicPages.set('/reset-password',documentResource(employerPasswordResetPage));
 // The first lesson ships inside its public page so it is readable without script.
 const prerendered={ground:readFileSync(new URL('./generated/pages/ground.html',import.meta.url),'utf8')
  .replace(/^<article\b[^>]*>/,tag=>tag.replace(/ hidden(?=[ >])/,'').replace('<article','<article data-prerendered="ground"'))};
@@ -73,7 +74,7 @@ function encoding(header, variants) {
 for (const resource of [course,...assets.values(),...publicPages.values()]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
-let employerPool, employerHandler, emailTimer, noticeTimer;
+let employerPool, employerHandler, emailTimer, noticeTimer, authCleanupTimer;
 if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   if(!origin?.startsWith('https://'))throw Error('Employer backend requires HTTPS PUBLIC_ORIGIN');
   if(!process.env.EMPLOYER_DATABASE_URL)throw Error('Restricted EMPLOYER_DATABASE_URL required');
@@ -82,6 +83,7 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
   const {employerApi}=await import('./src/employer/api.mjs');
   employerPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.EMPLOYER_DATABASE_URL});
   try{employerHandler=await employerApi(employerPool,origin);
+    authCleanupTimer=setInterval(()=>employerPool.query('SELECT public.purge_auth_attempt_windows()').catch(()=>console.error('Authentication budget cleanup failed')),300000);authCleanupTimer.unref();
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
     if(accountEmailDeliveryConfigured()){
       const {accountEmailWorker}=await import('./src/auth/account-email-worker.mjs');
@@ -140,6 +142,7 @@ if(employerPool){
     stopping=true;
     clearInterval(emailTimer);
     clearInterval(noticeTimer);
+    clearInterval(authCleanupTimer);
     const timeout=setTimeout(()=>process.exit(1),30000);
     timeout.unref();
     server.close(async()=>{try{await employerPool.end();clearTimeout(timeout);}catch{process.exitCode=1;}});

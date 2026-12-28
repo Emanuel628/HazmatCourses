@@ -27,6 +27,21 @@ document.addEventListener('click',event=>{const toggle=event.target.closest('[da
  form.reset();notice.textContent='If your account needs verification, check your email for a link to verify ownership and set your sign-in password.';
  }catch{notice.classList.add('form-error');notice.textContent='Account registration is unavailable. Please try again later.';}finally{button.disabled=false;}
  return;
+  }
+ if(form.closest('#employer-forgot-password')){
+  const notice=form.querySelector('.form-status'),button=form.querySelector('button[type=submit]');
+  if(button.disabled)return;
+  notice.classList.remove('form-error');
+  if(employerPracticePreview){notice.textContent='Password reset email is unavailable in the practice environment.';return;}
+  button.disabled=true;notice.textContent='Requesting password reset…';
+  try{
+   const response=await fetch('/api/employer/request-password-reset',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('employer-reset-id').value})});
+   if(response.status===429){notice.classList.add('form-error');notice.textContent='Too many attempts. Try again shortly.';return;}
+   if(!response.ok||!(await response.json()).requested)throw Error();
+   form.reset();notice.textContent='If a verified employer account exists for that address, a password reset link will be sent. If your email is not verified, request a verification link from employer sign in.';
+  }catch{notice.classList.add('form-error');notice.textContent='Password reset is unavailable. Please try again later.';}
+  finally{button.disabled=false;}
+  return;
  }if(first&&form.closest('#student-register')){form.reset();demoPortalSessions.add('student');location.hash='student-onboarding';return;}form.reset();form.querySelector('.form-status').textContent='Account services are unavailable. No information was sent or saved.';});
 document.addEventListener('click',async event=>{
  const button=event.target.closest('[data-employer-resend]');if(!button||button.disabled)return;

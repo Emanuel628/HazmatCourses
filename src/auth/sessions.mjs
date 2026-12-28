@@ -15,11 +15,11 @@ export function readSessionCookie(header){
  return values.length===1&&valid(values[0])?values[0]:null;
 }
 export function sessionService(pool){
- async function issue(accountId){
+ async function issue(accountId,credentialHash){
+  if(typeof credentialHash!=='string'||!credentialHash)throw TypeError('Verified credential required');
   const token=randomBytes(32).toString('hex');
-  const result=await pool.query(`INSERT INTO sessions(token_hash,account_id,expires_at)
-   SELECT $1,id,now()+interval '12 hours' FROM accounts WHERE id=$2 AND verified_at IS NOT NULL RETURNING account_id`,[digest(token),accountId]);
-  if(result.rowCount!==1)throw Error('Account unavailable');
+  const {rows:[result]}=await pool.query('SELECT public.issue_auth_session($1,$2,$3) AS ok',[accountId,credentialHash,digest(token)]);
+  if(result?.ok!==true)throw Object.assign(Error('Account unavailable'),{code:'INVALID_CREDENTIALS'});
   return token;
  }
  async function validate(token,{touch=false}={}){

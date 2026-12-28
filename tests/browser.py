@@ -503,6 +503,27 @@ def check_employer_email_activation(p):
     assert not p.locator('#verify').is_enabled()
     p.goto(base+'/verify-email')
     assert not p.locator('#verify').is_enabled()
+    reset_requests=[]
+    def reset_response(route):
+        reset_requests.append(route.request.post_data_json)
+        route.fulfill(status=200,content_type='application/json',body='{"reset":true}')
+    p.route('**/api/employer/reset-password',reset_response)
+    p.goto(base+'/reset-password#token='+token)
+    p.wait_for_function("location.hash===''")
+    assert not reset_requests
+    p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    for width in (390,1280):
+        p.set_viewport_size({"width":width,"height":844})
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not p.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    p.fill('#activation-password',password)
+    p.fill('#activation-confirm',password)
+    p.click('#verify')
+    p.wait_for_function("document.querySelector('#status').textContent.includes('Your password has been reset')")
+    assert reset_requests==[{'token':token,'password':password}]
+    assert p.locator('#activation-password').input_value()==''
+    assert not p.locator('#verify').is_enabled()
+
 
 def run():
     failed=[]

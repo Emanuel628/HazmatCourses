@@ -16,7 +16,10 @@ REVOKE INSERT (verified_at) ON accounts FROM hazmat_runtime;
 GRANT INSERT (email,password_hash) ON accounts TO hazmat_runtime;
 REVOKE UPDATE ON employers FROM hazmat_runtime;
 REVOKE UPDATE(name,profile_version) ON employers FROM hazmat_runtime;
-GRANT SELECT,INSERT,UPDATE,DELETE ON sessions,employee_contacts TO hazmat_runtime;
+GRANT SELECT,INSERT,UPDATE,DELETE ON employee_contacts TO hazmat_runtime;
+GRANT SELECT,DELETE ON sessions TO hazmat_runtime;
+REVOKE INSERT,UPDATE ON sessions FROM hazmat_runtime;
+GRANT UPDATE(last_seen_at,reauthenticated_at) ON sessions TO hazmat_runtime;
 REVOKE ALL ON employee_import_reviews FROM hazmat_runtime;
 GRANT SELECT,DELETE ON employee_import_reviews TO hazmat_runtime;
 GRANT INSERT (employer_id,review_id,actor_id,payload_digest,snapshot_digest,addition_count,skipped_count,require_same_name,require_new_department,expires_at) ON employee_import_reviews TO hazmat_runtime;
@@ -49,6 +52,8 @@ GRANT SELECT,INSERT,UPDATE ON course_entitlements,course_access_tokens,delivery_
 GRANT EXECUTE ON FUNCTION public.issue_account_action(uuid,text,bytea), public.redeem_account_action(bytea,text,text) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.queue_account_email(uuid,text,bytea,bytea) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.lease_account_email(),public.finish_account_email(uuid,uuid,boolean) TO hazmat_runtime;
+REVOKE ALL ON auth_attempt_windows FROM hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.claim_auth_attempt(text,bytea),public.purge_auth_attempt_windows(),public.redeem_employer_password_reset(bytea,text),public.issue_auth_session(uuid,text,bytea) TO hazmat_runtime;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;

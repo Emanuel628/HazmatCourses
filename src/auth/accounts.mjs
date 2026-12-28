@@ -48,7 +48,7 @@ export async function accountService(pool) {
       const result = await pool.query('SELECT id,password_hash,verified_at FROM accounts WHERE lower(email)=$1',[email]);
       const account = result.rows[0];
       const matches = await verifyPassword(password,account?.password_hash ?? dummy);
-      return matches && account?.verified_at ? {accountId:account.id} : null;
+      return matches && account?.verified_at ? {accountId:account.id,credentialHash:account.password_hash} : null;
     });
   }
   async function reauthenticate(token,password){
@@ -89,12 +89,12 @@ export async function accountService(pool) {
     const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'verify_email',null]);
     return result.ok===true;
   }
-  async function resetPassword(token,password){
+  async function resetPassword(token,password,{employerOnly=false}={}){
     const digest=accountTokenDigest(token);
     if(!digest||!validNewPassword(password))return false;
     return bounded(async()=>{
       const passwordHash=await hashPassword(password);
-      const {rows:[result]}=await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'reset_password',passwordHash]);
+      const {rows:[result]}=employerOnly?await pool.query('SELECT public.redeem_employer_password_reset($1,$2) AS ok',[digest,passwordHash]):await pool.query('SELECT public.redeem_account_action($1,$2,$3) AS ok',[digest,'reset_password',passwordHash]);
       return result.ok===true;
     });
   }
