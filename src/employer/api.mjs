@@ -17,13 +17,13 @@ async function body(req){
  if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Invalid body');
  return value;
 }
-export async function employerApi(pool,origin,payments=null){
+export async function employerApi(pool,origin,payments=null,env=process.env){
  const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
- const key=process.env.ACCOUNT_EMAIL_KEY;
- const queue=accountEmailDeliveryConfigured()?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
+ const key=env.ACCOUNT_EMAIL_KEY;
+ const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  // Mirrors the server.mjs condition for starting the renewal notice worker.
- const noticesConfigured=renewalDeliveryConfigured();
- const shared=sharedAttemptLimiter(pool,rateLimitSecret()),proxies=trustedProxyAddresses(process.env.EMPLOYER_TRUSTED_PROXY_IPS);
+ const noticesConfigured=renewalDeliveryConfigured(env);
+ const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
  const localNetwork=attemptLimiter({limit:180,windowMs:60000}),workspace=attemptLimiter({limit:120,windowMs:60000});
  const authPaths=new Set(['/api/employer/register','/api/employer/resend-verification','/api/employer/verify-email','/api/employer/login','/api/employer/request-password-reset','/api/employer/reset-password']);
  const rateError=retryAfter=>Object.assign(Error('Rate limit'),{code:'RATE_LIMIT',retryAfter});
@@ -108,7 +108,7 @@ export async function employerApi(pool,origin,payments=null){
    if(req.method==='POST')await claim('workspace',String(session.account_id));
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
    if(path==='/api/employer/forklift-scopes'||path==='/api/employer/forklift-history'){
-    if(process.env.FORKLIFT_EMPLOYER_READ_ENABLED!=='true')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(env.FORKLIFT_EMPLOYER_READ_ENABLED!=='true')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(req.method!=='GET')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
     const p=url.searchParams,history=path.endsWith('history'),keys=history?['id','limit','offset']:['limit','offset'];
     if([...p.keys()].some(k=>!keys.includes(k)||p.getAll(k).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
