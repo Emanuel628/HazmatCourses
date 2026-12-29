@@ -298,3 +298,5 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace #liveForkliftEditor textarea{min-height:5rem;resize:vertical}
 .live-workspace #liveForkliftEditor button,.live-workspace #liveForkliftRows button,.live-workspace #liveForkliftCreate{max-width:100%;white-space:normal;margin:.2rem}
 .live-workspace #liveForkliftRows,.live-workspace #liveForkliftHistory{overflow-wrap:anywhere}
+
+.live-workspace #liveForkliftHistory button{max-width:100%;white-space:normal;margin:.2rem}

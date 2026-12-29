@@ -126,6 +126,13 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    if(req.method==='POST')await claim('workspace',String(session.account_id));
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
    const practicalEnabled=env.FORKLIFT_EMPLOYER_READ_ENABLED==='true'&&env.FORKLIFT_EMPLOYER_PRACTICAL_ENABLED==='true';
+   const certificationEnabled=practicalEnabled&&env.FORKLIFT_EMPLOYER_CERTIFICATION_ENABLED==='true';
+   if(path.startsWith('/api/employer/forklift-certification/')){
+    if(!certificationEnabled)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+    if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await practical.certificationWrite(token,path.split('/').pop(),await body(req)));
+   }
    if(path==='/api/employer/forklift-candidates'){
     if(!practicalEnabled)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(req.method!=='GET')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
@@ -145,7 +152,12 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     const p=url.searchParams,history=path.endsWith('history'),keys=history?['id','limit','offset']:['limit','offset'];
     if([...p.keys()].some(k=>!keys.includes(k)||p.getAll(k).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     const limit=Number(p.get('limit')??25),offset=Number(p.get('offset')??0);
-    return send(res,200,{...(history?await contacts.forkliftHistory(token,p.get('id'),limit,offset):await contacts.forkliftScopes(token,limit,offset)),practicalEnabled});
+    const page=history?await contacts.forkliftHistory(token,p.get('id'),limit,offset):await contacts.forkliftScopes(token,limit,offset);
+    if(certificationEnabled&&!history){
+     const states=await practical.certificationStatus(token,page.records.map(r=>r.id));
+     page.records=page.records.map(r=>({...r,certificationState:states[r.id]??{status:'unavailable'}}));
+    }
+    return send(res,200,{...page,practicalEnabled,certificationEnabled});
    }
    if(path==='/api/employer/profile'&&req.method==='GET'){
     if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});

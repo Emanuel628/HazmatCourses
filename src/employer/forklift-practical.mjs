@@ -13,5 +13,14 @@ export function forkliftPracticalService(pool){
   const {requestId,...data}=input;
   return result(await pool.query('SELECT public.forklift_practical_write($1,$2,$3,$4::jsonb) AS result',[digest(token),action,requestId,JSON.stringify(data)]));
  }
- return {candidates,write};
+ async function certificationStatus(token,ids){
+  if(!Array.isArray(ids)||ids.length>50||!ids.every(uuid))throw fail('INVALID_REQUEST');
+  return result(await pool.query('SELECT public.forklift_certification_status($1,$2::uuid[]) AS result',[digest(token),ids]));
+ }
+ async function certificationWrite(token,action,input){
+  if(!['certify','authorize','suspend','refresher','resolve','withdraw'].includes(action)||!input||typeof input!=='object'||Array.isArray(input)||!uuid(input.requestId))throw fail('INVALID_REQUEST');
+  const {requestId,...data}=input;
+  return result(await pool.query('SELECT public.forklift_certification_write($1,$2,$3,$4::jsonb) AS result',[digest(token),action,requestId,JSON.stringify(data)]));
+ }
+ return {candidates,write,certificationStatus,certificationWrite};
 }
