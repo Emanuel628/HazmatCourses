@@ -43,3 +43,13 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
 #contact.page>.action{margin-top:.5rem}
 #image-credits.page>h2{margin-block:2rem 1rem}
 #image-credits.page li{margin-block:.5rem;overflow-wrap:anywhere}
+
+/* Dedicated help pages keep the same spacing and reading width as the storefront. */
+#faq.page{padding-block:clamp(1.5rem,4vw,3rem);max-width:58rem}
+#faq.page>h1{margin-bottom:1.5rem}
+#faq details{border-bottom:1px solid var(--line)}
+#faq summary{cursor:pointer;min-height:44px;padding:.9rem 0;font-weight:650;line-height:1.5}
+#faq details p{padding:0 0 1.25rem;max-width:66ch}
+#contact.page h2{margin-block:1.5rem .75rem}
+#contact.page li{margin-block:.5rem}
+#contact.page>.action+p{margin-top:1rem}

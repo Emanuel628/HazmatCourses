@@ -6,7 +6,7 @@ const employerPracticePreview=['localhost','127.0.0.1','[::1]'].includes(locatio
 // Student practice is local/offline only; never present it as a real sign-in on a hosted site.
 const studentPracticePreview=!window.__HAZMAT_STUDENT_LIVE__&&(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname));
 let routeSequence=0,activeRoute=null;
-const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/contact':'contact','/':'home'};
+const publicPathRoutes={'/courses/ground':'ground','/cdl-exams':'cdl-exams','/courses':'course-guide','/courses/air':'air','/courses/sea':'sea','/courses/cdl-prep':'cdl-prep','/courses/cdl-practice':'cdl-practice','/courses/forklift':'forklift','/employers':'employers','/accessibility':'accessibility','/faq':'faq','/image-credits':'image-credits','/contact':'contact','/':'home'};
 const publicRouteForLink=a=>publicPathRoutes[a.pathname]&&!a.hash&&a.origin===location.origin?publicPathRoutes[a.pathname]:a.hash.slice(1);
 async function showRoute(event){
  const initialLoad=routeSequence===0;
@@ -95,7 +95,7 @@ document.addEventListener('click',e=>{
  // Public URLs must request their own document once route-specific delivery is enabled.
  // Preserve the legacy shell's in-memory navigation until then.
  if(['/courses','/cdl-exams','/courses/ground'].includes(a.pathname)&&!demoPortalSessions.size)return;
- if(document.body.hasAttribute('data-isolated-public')||['/contact','/employers','/accessibility','/courses/air','/courses/sea','/courses/cdl-prep','/courses/cdl-practice','/courses/forklift'].includes(a.pathname))return;
+ if(document.body.hasAttribute('data-isolated-public')||['/contact','/employers','/accessibility','/faq','/image-credits','/courses/air','/courses/sea','/courses/cdl-prep','/courses/cdl-practice','/courses/forklift'].includes(a.pathname))return;
  e.preventDefault();history.pushState(null,'',a.pathname+a.search);delete document.body.dataset.publicRoute;showRoute();
 });
 window.addEventListener('popstate',()=>{if(!location.hash){delete document.body.dataset.publicRoute;showRoute()}});

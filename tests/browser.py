@@ -619,11 +619,31 @@ def check_polish_regressions(p):
     assert link.evaluate("a=>getComputedStyle(a).transform")=='none'
 
 
+def check_commercial_help(p):
+    for path in ('/faq','/contact','/image-credits','/not-a-real-page'):
+        response=p.goto(base+path)
+        assert response.status==(404 if path=='/not-a-real-page' else 200)
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        for width in (320,390,1440):
+            p.set_viewport_size({"width":width,"height":800})
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (path,width)
+            assert not p.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)"), (path,width)
+        if path=='/faq':
+            assert p.locator('#faq details').count()==11
+            first=p.locator('#faq summary').first
+            first.focus()
+            p.keyboard.press('Enter')
+            assert p.locator('#faq details').first.get_attribute('open') is not None
+        if path=='/not-a-real-page':
+            assert p.get_by_role('heading',name='Page not found').is_visible()
+            p.get_by_role('link',name='Browse courses').click()
+            p.wait_for_url('**/courses')
+
 def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions]:
+        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions,check_commercial_help]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]

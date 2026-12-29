@@ -107,8 +107,13 @@ const forkliftPhotoCredits=JSON.parse(read('docs/forklift/photo-credits.json'));
 const creditText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const forkliftCreditsHtml='<h2>Forklift instructional photography</h2><ul>'+forkliftPhotoCredits.map(photo=>`<li><a href="${creditText(photo.source)}">${creditText(photo.title)}</a> — ${creditText(photo.author)}. <a href="${creditText(photo.licenseUrl)}">${creditText(photo.license)}</a>. ${creditText(photo.edits)}</li>`).join('')+'</ul>';
 
+// Reuse the approved homepage questions for the dedicated FAQ; no duplicate content to maintain.
+const faq=read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0]);
+const faqBody=faq.replace(/^<section[^>]*><h2>[^<]*<\/h2>/,'').replace(/<\/section>\s*$/,'');
+const contactBody=(email?'<p>Email us about choosing a course, account access, training assignments or purchase questions.</p><a class="action" href="mailto:'+email+'">'+email+'</a><p>Include the course name and a short description of your question. For an existing order, include its reference if available. Do not send passwords, card details or employee training records by email.</p>':'<p>A public support address is not available yet. If your employer assigned your training, contact your training coordinator.</p>')+'<h2>Before you contact us</h2><ul><li><a href="#faq">Frequently asked questions</a> about training, course access and certificates.</li><li><a href="#course-guide">Course catalog</a> for course availability.</li><li><a href="#employers">Employer training</a> for team training options.</li></ul>';
 const pages = [
  ['image-credits','Image credits',`<small>Photography: ${Object.entries(photos).map(([name,id])=>`<a href="https://www.pexels.com/photo/${id}/">${name}</a>`).join(' · ')}. Stock photography: <a href="https://www.pexels.com/license/">Pexels license</a></small>${forkliftCreditsHtml}`],
+ ['faq','Frequently asked questions',faqBody],
  ['accessibility','Accessibility',read('shared/reading.html').replace('<details id="displayOptions">','<div id="displayOptions">').replace(/<summary>[\s\S]*?<\/summary>/,'').replace('</details>','</div>')],
  ['course-guide','Find my course',courseGuide(catalog.map(c=>c.id==='ground'?{...c,target:curriculum.groups[0].pages[0]}:c),icon,asset)],
  ['cdl-exams','CDL Hazmat Practice Exams',read('src/components/cdl-exams.html')],
@@ -120,7 +125,7 @@ const pages = [
  ['student-checkout','Checkout',checkout],
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
- ['contact','Contact',email?`<p>Email us with questions about courses, availability or employee training.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>A public support address is not available yet. If your employer assigned your training, contact your training coordinator.</p>'],
+ ['contact','Contact',contactBody],
  ['account','Create account',accountChoice(icon,symbols)],
  ['employers','Training for teams',read('src/components/employers.html')],
  ...catalog.filter(c=>c.id!=='ground').map(c=>[c.target,c.name,courseDetails(c,asset,curriculum,previewSummary)])
@@ -268,7 +273,7 @@ ${navIcons(read('src/templates/site-navigation.html'))}
 <div id="home">
 ${home(icon,asset,curriculum.groups[0].pages[0])}
 ${read('src/templates/references.html')}
-${read('src/templates/faq.html').replaceAll('__GROUND_ROUTE__',()=>curriculum.groups[0].pages[0])}
+${faq}
 </div>
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout','employer-live'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
 <div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
@@ -310,7 +315,7 @@ if(!offline){
   .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+groundScript+'\n</script>');
  writeFileSync('generated/public/ground.html',publicStyles(groundDocument,'ground'));
 
- for(const id of ['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']){
+ for(const id of ['cdl-exams','course-guide','contact','employers','accessibility','faq','image-credits','air','sea','cdl-prep','cdl-practice','forklift']){
   const [,name,body]=pages.find(page=>page[0]===id);
   const guestScript=id==='cdl-exams'?[read('src/components/cdl-engine.js'),read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')),'window.startGuestCdlExam();'].join('\n'):'';
   const document=shellDocument
