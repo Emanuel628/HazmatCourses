@@ -37,7 +37,7 @@ export function publicDocument(shell,entry,origin,content=''){
 // Keep the legacy shell intact while providing canonical homepage navigation.
 export function homepageDocument(shell,origin){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
- return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
+ return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':origin&&route!=='app'?'href="/app#'+route+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
 }
@@ -50,7 +50,7 @@ export function isolatedPublicDocument(document,entry,origin){
  return document
  .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
  .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
- .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/#'+route)+'"')
+ .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/app#'+route)+'"')
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body data-isolated-public','<body data-public-route="'+id+'" data-isolated-public');
 }
