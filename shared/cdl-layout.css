@@ -122,3 +122,13 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 
 
 #cdlTest .cdl-report-link{text-align:right;margin:clamp(3rem,6vw,4.5rem) 0 0;font-size:.875rem;line-height:1.5}#cdlTest .cdl-report-link a{display:inline-block;width:auto;height:auto;padding:.375rem 0;text-decoration:underline;color:var(--ui-link,#164f86)}
+
+/* Section 6C: consistent assessment and results spacing. */
+@media screen{
+ #cdlTest,#cdlResults :is(.cdl-result-summary,.cdl-result-subjects,.cdl-result-review){padding:clamp(1rem,3vw,2rem)}
+ #cdlQuestion{gap:.75rem}
+ #cdlQuestion legend{margin-bottom:1.5rem}
+ #cdlTest .cdl-controls{margin-top:1.5rem;padding-top:1.25rem}
+ #cdl-exams #cdlResults{gap:clamp(1rem,2vw,1.5rem)}
+ #cdlResults .cdl-result-actions{gap:1rem;margin-top:1.5rem}
+}
