@@ -119,7 +119,7 @@ const pages = [
  ['student-checkout','Checkout',checkout],
  ['student-dashboard','My learning',dashboard],
  ['student-certificate','Training record',certificate],
- ['contact','Contact',email?`<p>For questions about training or course availability, email us.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>No public support address is configured yet. If your employer assigned the course, contact your training coordinator.</p>'],
+ ['contact','Contact',email?`<p>Email us with questions about courses, availability or employee training.</p><a class="action" href="mailto:${email}">${email}</a>`:'<p>Email support is not available yet. If your employer assigned your training, contact your training coordinator.</p>'],
  ['account','Create account',accountChoice(icon,symbols)],
  ['employers','Training for teams',read('src/components/employers.html')],
  ...catalog.filter(c=>c.id!=='ground').map(c=>[c.target,c.name,courseDetails(c,asset,curriculum,previewSummary)])
