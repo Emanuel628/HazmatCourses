@@ -29,3 +29,11 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
  #siteMenu{padding:.5rem .75rem}
 }
 
+
+/* Public utility pages: scoped to their own content, not account workspaces. */
+:is(#contact,#accessibility,#image-credits).page{padding-block:clamp(1.5rem,4vw,3rem)}
+:is(#contact,#accessibility,#image-credits).page>h1{margin-bottom:1.5rem}
+:is(#contact,#accessibility,#image-credits).page>p{margin-block:0 1rem}
+#contact.page>.action{margin-top:.5rem}
+#image-credits.page>h2{margin-block:2rem 1rem}
+#image-credits.page li{margin-block:.5rem;overflow-wrap:anywhere}
