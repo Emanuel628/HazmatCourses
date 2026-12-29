@@ -1,6 +1,8 @@
 const renderEmployer=(()=>{
  const root=$id('team')
  const programs=trainingCatalog.map(c=>c.name)
+ const courseName=id=>trainingCatalog.find(c=>c.id===id)?.name
+ const legacyCourseNames={'49 CFR':courseName('ground'),'IATA':courseName('air'),'IATA / ICAO':courseName('air'),'IMDG':courseName('sea')}
  const snapshot='2026-12-21'
  const names=['Michael Rivera','Sarah Miller','James Taylor','Lisa Chen','Amir Patel','Rosa Diaz','Owen Blake','Emma Brooks','Noah Hall','Zoe Young','Eli Davis','Ana Silva','Leo James','Jade Lopez','Ian West','Nina Scott','Sam Bell','Ella Reed','Ravi Rao','Mia Lane','Ava Park','Max Stone','Ada King','Paul Lee']
  const remaining={1:72,2:0,20:45,21:80,22:35,23:62}
@@ -9,13 +11,13 @@ const renderEmployer=(()=>{
   name,personId:'sample-'+i,course:programs[i%3],progress:remaining[i]??100,due:renewals[i]||'2028-11-'+String(i+1).padStart(2,'0'),
   completed:['2024-01-15',null,null,'2024-01-29','2025-02-12'][i]||'2026-11-'+String(i+1).padStart(2,'0')
  }))
- const sampleAwards=[...samples,{name:'Lisa Chen',personId:'sample-3',course:'IMDG',progress:100,completed:'2026-09-10',due:'2028-09-10'}]
+ const sampleAwards=[...samples,{name:'Lisa Chen',personId:'sample-3',course:courseName('sea'),progress:100,completed:'2026-09-10',due:'2028-09-10'}]
  const key='employer-demo-v1'
  const saved=readRecord(key,{})||{}
  let state={
   fullName:saved.fullName||'',email:saved.email||'',
   company:typeof saved.company==='string'?saved.company:'Atlantic Distribution',
-  orders:Array.isArray(saved.orders)?saved.orders.map(o=>o?.course==='IATA'?{...o,course:'IATA / ICAO'}:o).filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
+  orders:Array.isArray(saved.orders)?saved.orders.map(o=>o&&Object.hasOwn(legacyCourseNames,o.course)?{...o,course:legacyCourseNames[o.course]}:o).filter(o=>typeof o?.name==='string'&&programs.includes(o.course)):[],
   endorsements:Array.isArray(saved.endorsements)?saved.endorsements.filter(Number.isInteger):[]
  }
  const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
@@ -512,9 +514,9 @@ const renderEmployer=(()=>{
    if(!isLocal()){
     const requirements=node('section','')
     requirements.append(node('h3','Training record evidence'),node('p','Training provider name and address · Not recorded'),node('p','Training material version/reference · Not recorded'))
-    if(r.course==='49 CFR')requirements.append(node('p','Required training and testing certification · '+(confirmed?'Illustrative endorsement only':'Not recorded')),node('p','Reference: 49 CFR 172.704(d)'))
-    else if(r.course==='IATA / ICAO')requirements.append(node('p','Training and assessment completion month · '+r.completed.slice(0,7)),node('p','Assigned functions and competency assessment evidence · Not recorded'),node('p','Reference: ICAO Technical Instructions / IATA DGR training provisions'))
-    else if(r.course==='IMDG')requirements.append(node('p','Shore-side duties and training scope · Not recorded'),node('p','Applicable competent authority retention requirements · Not verified'),node('p','Reference: IMDG Code chapter 1.3'))
+    if(r.course===courseName('ground'))requirements.append(node('p','Required training and testing certification · '+(confirmed?'Illustrative endorsement only':'Not recorded')),node('p','Reference: 49 CFR 172.704(d)'))
+    else if(r.course===courseName('air'))requirements.append(node('p','Training and assessment completion month · '+r.completed.slice(0,7)),node('p','Assigned functions and competency assessment evidence · Not recorded'),node('p','Reference: ICAO Technical Instructions / IATA DGR training provisions'))
+    else if(r.course===courseName('sea'))requirements.append(node('p','Shore-side duties and training scope · Not recorded'),node('p','Applicable competent authority retention requirements · Not verified'),node('p','Reference: IMDG Code chapter 1.3'))
     requirements.append(node('p','Incomplete illustrative evidence — not an inspection-ready regulatory record.'))
     paper.append(requirements)
    }
@@ -656,7 +658,7 @@ const renderEmployer=(()=>{
    badge.className='ed-renewal '+band.toLowerCase()
    const assigned=state.orders.some(o=>o.personId===r.personId&&o.course===r.course&&o.renewalDue===r.due)
    const action=button(assigned?'Renewal assigned':'Assign renewal',()=>renewalAssignment(r));action.disabled=assigned
-   item.append(node('strong',r.name+' — '+(r.course==='49 CFR'?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),badge,action)
+   item.append(node('strong',r.name+' — '+(r.course===courseName('ground')?'DOT / 49 CFR':r.course)),node('span','Renewal due '+date(r.due)),badge,action)
    return item
   }))
   directory()
