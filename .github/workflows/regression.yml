@@ -35,3 +35,4 @@ jobs:
           python tests/notices.py
           python tests/student-learning-browser.py
           python tests/forklift-practical-browser.py
+          python tests/forklift-certification-browser.py

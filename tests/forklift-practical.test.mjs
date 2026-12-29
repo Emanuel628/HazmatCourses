@@ -32,3 +32,17 @@ test('migration and runtime grant maintain restricted ledger access and evaluati
  assert.match(grants,/GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime/);
  assert.doesNotMatch(grants,/GRANT (?:INSERT|UPDATE|DELETE).*forklift_training_(?:scopes|events)/);
 });
+
+test('certification status and writes use authenticated typed database functions',async()=>{
+ const token='a'.repeat(64),requestId=randomUUID(),scopeId=randomUUID(),calls=[];
+ const service=forkliftPracticalService({query:async(sql,args)=>{calls.push({sql,args});return {rows:[{result:{eventId:requestId}}]};}});
+ await assert.rejects(service.certificationWrite(token,'forge',{requestId}),/INVALID_REQUEST/);
+ await assert.rejects(service.certificationStatus(token,Array(51).fill(scopeId)),/INVALID_REQUEST/);
+ await assert.rejects(service.certificationStatus('invalid',[scopeId]),/UNAUTHENTICATED/);
+ assert.equal(calls.length,0);
+ await service.certificationStatus(token,[scopeId]);
+ assert.match(calls[0].sql,/public\.forklift_certification_status/);
+ await service.certificationWrite(token,'certify',{requestId,scopeId,attested:true});
+ assert.deepEqual(calls[1].args,[createHash('sha256').update(token).digest(),'certify',requestId,JSON.stringify({scopeId,attested:true})]);
+ assert.match(calls[1].sql,/public\.forklift_certification_write/);
+});

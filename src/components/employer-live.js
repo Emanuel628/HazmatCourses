@@ -452,7 +452,8 @@ const liveEmployer=(()=>{
  noticeFilters.onsubmit=event=>{event.preventDefault();noticeStatus=noticeFilters.elements.status.value;noticeOffset=0;loadNotices();};
  get('liveNoticePrevious').onclick=()=>{noticeOffset=Math.max(0,noticeOffset-25);loadNotices();get('liveNoticeStatus').focus();};
  get('liveNoticeNext').onclick=()=>{noticeOffset+=25;loadNotices();get('liveNoticeStatus').focus();};
- let forkliftVersion=0,forkliftOffset=0;
+ let forkliftVersion=0,forkliftOffset=0,forkliftPrintUrls=[];
+ const clearForkliftPrints=()=>{for(const url of forkliftPrintUrls)URL.revokeObjectURL(url);forkliftPrintUrls=[];};
  const forkliftTasks={inspection:'Pre-use inspection',controls:'Controls and operating position',travel:'Travel, steering and visibility',loadHandling:'Load handling and stacking',pedestrians:'Pedestrian separation',parking:'Parking and securing',energy:'Fueling or charging duties',siteHazards:'Actual workplace hazards and applicable tasks'};
  const forkliftCore=new Set(['inspection','controls','travel','parking','siteHazards']);
  const forkliftVisible=()=>active&&!directory.hidden&&!get('live-panel-overview').hidden;
@@ -463,7 +464,7 @@ const liveEmployer=(()=>{
   if(kind==='input')input.type='text';input.maxLength=max;wrap.append(input);form.append(wrap);return input;
  }
  function forkliftButton(label,handler){const b=forkliftText('button',label);b.type='button';b.onclick=handler;return b;}
- function forkliftForm(title,action,read,onSuccess){
+ function forkliftForm(title,action,read,onSuccess,endpoint='forklift-practical/'){
   const root=get('liveForkliftEditor');root.replaceChildren();const form=document.createElement('form');form.className='ed-box';
   const heading=forkliftText('h4',title),status=forkliftText('p','');status.setAttribute('role','status');heading.tabIndex=-1;
   form.append(heading);root.append(form);let pending=null,busy=false;
@@ -475,8 +476,8 @@ const liveEmployer=(()=>{
     if(pending&&pending.fingerprint!==fingerprint){status.textContent='Check the record history before changing a submission whose result was not confirmed.';return;}
     if(!pending)pending={fingerprint,data:{...input,requestId:crypto.randomUUID()}};
     busy=true;for(const el of controls())el.disabled=true;status.textContent='Saving…';
-    try{const result=await request('forklift-practical/'+action,pending.data);if(!form.isConnected||!forkliftVisible())return;pending=null;root.replaceChildren();await onSuccess(result);}
-    catch(error){if(!form.isConnected||!forkliftVisible())return;if(error.status===401){failure(error);return;}if(error.status===400||error.status===404||error.status===409)pending=null;status.textContent=error.status===400?'Check dates, required fields and evaluation reasons.':error.code==='FORKLIFT_RETRAINING_REQUIRED'?'Record relevant corrective practical training before a competent reassessment.':error.status===409?'The evidence has changed. Close and refresh the record.':error.status===404?'The eligible learner or scope is no longer available.':'Save could not be confirmed. Retry unchanged to avoid duplicate records.';}
+    try{const result=await request(endpoint+action,pending.data);if(!form.isConnected||!forkliftVisible())return;pending=null;root.replaceChildren();await onSuccess(result);}
+    catch(error){if(!form.isConnected||!forkliftVisible())return;if(error.status===401){failure(error);return;}if(error.status===400||error.status===404||error.status===409)pending=null;status.textContent=error.status===400?'Check the required fields and dates.':error.code==='FORKLIFT_RETRAINING_REQUIRED'?'Record relevant corrective practical training before a competent reassessment.':error.status===409?'The evidence has changed. Close and refresh the record.':error.status===404?'The eligible learner or scope is no longer available.':'Save could not be confirmed. Retry unchanged to avoid duplicate records.';}
     finally{busy=false;for(const el of controls())el.disabled=false;}
    };heading.focus();
   };
@@ -526,10 +527,72 @@ const liveEmployer=(()=>{
   finish();
  }
 
- function resetForklift(){forkliftVersion++;forkliftOffset=0;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
+ const forkliftStates={authorized:'Authorized for this scope',authorization_pending:'Employer authorization pending',certification_pending:'Employer certification pending',refresher_required:'Refresher training required — not authorized',evaluation_due:'Evaluation due — not authorized',evaluation_pending:'Workplace evaluation or reassessment required',practical_pending:'Practical training required',theory_unverified:'Theory evidence unverified',legacy_unverified:'Legacy record — not verified',unavailable:'Authorization status unavailable'};
+ function forkliftCertificationControls(item,row){
+  const st=row.certificationState;
+  const group=document.createElement('section');group.className='ed-box';group.append(forkliftText('h4',forkliftStates[st.status]||'Authorization status unavailable'));
+  if(st.nextEvaluationOn)group.append(forkliftText('p','Next evaluation by '+st.nextEvaluationOn));
+  if(st.asOf)group.append(forkliftText('p','Status as of '+st.asOf+' (UTC).'));
+  if(st.canCertify)group.append(forkliftButton('Record employer certification',()=>forkliftCertificationForm(row,'certify')));
+  if(st.certified&&!st.authorized)group.append(forkliftButton('Grant employer authorization',()=>forkliftCertificationForm(row,'authorize')));
+  if(st.authorized)group.append(forkliftButton('Suspend authorization',()=>forkliftCertificationForm(row,'suspend',st.authorizationId)));
+  if(st.refresherId){
+   group.append(forkliftText('p','Open refresher: '+st.refresherReason+' ('+st.refresherDate+')'));
+   if(st.canResolveRefresher)group.append(forkliftButton('Resolve refresher requirement',()=>forkliftCertificationForm(row,'resolve',st.refresherId)));
+  }
+  if(st.asOf)group.append(forkliftButton('Record refresher trigger',()=>forkliftCertificationForm(row,'refresher')));
+  item.append(group);
+ }
+ function forkliftCertificationForm(row,action,targetId){
+  const st=row.certificationState||{},titles={certify:'Record employer certification',authorize:'Grant employer authorization',suspend:'Suspend authorization',refresher:'Record refresher trigger',resolve:'Resolve refresher requirement',withdraw:'Withdraw evidence'};
+  const {form,finish}=forkliftForm(titles[action]+' — '+row.operatorName,action,f=>{
+   const data={scopeId:row.id};
+   if(action==='certify')return {...data,evaluationId:st.evaluationId,practicalId:st.practicalId,person:f.elements.person.value,attested:f.elements.attested.checked};
+   if(action==='authorize')return {...data,certificationId:st.certificationId,attested:f.elements.attested.checked};
+   if(action==='refresher')return {...data,trigger:f.elements.trigger.value,reason:f.elements.reason.value};
+   return {...data,targetId,reason:f.elements.reason.value};
+  },async()=>loadForklift(forkliftOffset,titles[action]+' saved.'),'forklift-certification/');
+  if(row.equipmentScope)form.append(forkliftText('p','Equipment: '+row.equipmentScope),forkliftText('p','Workplace: '+row.workplaceScope));
+  if(action==='certify'){
+   form.append(forkliftText('p','This employer record documents training and a competent workplace evaluation. It does not grant operating authorization.'));
+   forkliftField(form,'person','Certifying employer representative full name','input',161);
+   forkliftField(form,'attested','I certify that this operator has received all applicable truck and workplace training and has been evaluated by qualified personnel as required by 29 CFR 1910.178(l).').type='checkbox';
+  }else if(action==='authorize'){
+   forkliftField(form,'attested','I authorize this operator to operate only the recorded truck/equipment and workplace scope, subject to company safety rules and current competency.').type='checkbox';
+  }else{
+   if(action==='refresher'){
+    const select=forkliftField(form,'trigger','Refresher trigger','select');select.append(new Option('Select trigger',''));
+    for(const [value,label] of Object.entries({unsafe_operation:'Unsafe operation observed',accident_near_miss:'Accident or near miss',unsafe_evaluation:'Unsafe evaluation',different_truck:'Different truck type',workplace_change:'Changed workplace conditions',other:'Other safety or evidence concern'}))select.append(new Option(label,value));
+    form.append(forkliftText('p','This blocks authorization for the selected scope. Create a new scope if the equipment or workplace description changes.'));
+   }
+   if(action==='resolve')form.append(forkliftText('p','Confirm corrective training and evaluation addressed the trigger and this equipment and workplace scope is still accurate. Certification and authorization must be recorded again.'));
+   if(action==='withdraw')form.append(forkliftText('p','The original record remains in history. Withdrawal blocks authorization until corrective review. Confirm the evidence reference: '+targetId));
+   forkliftField(form,'reason',action==='resolve'?'Describe corrective training, evaluation and resolution':'Reason and relevant details','textarea');
+  }
+  finish();
+ }
+ function forkliftPrintable(root,event){
+  const r=event.evidence.record,fields={operatorName:'Operator',employerName:'Employer',equipmentScope:'Equipment scope',workplaceScope:'Workplace scope',theoryDate:'Online theory completed',theoryProvider:'Formal instruction provider',trainingDate:'Practical training date',trainerName:'Practical trainer',evaluationDate:'Workplace evaluation date',evaluatorName:'Evaluator',nextEvaluationOn:'Next evaluation by',certifiedBy:'Employer representative',certifiedOn:'Date certified'};
+  const doc=document.implementation.createHTMLDocument('Employer forklift certification record');
+  doc.documentElement.lang='en';
+  const meta=doc.createElement('meta');meta.charset='utf-8';doc.head.prepend(meta);
+  const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";doc.head.append(csp);
+  const style=doc.createElement('style');style.textContent='body{font:16px/1.5 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:1rem;color:#142b40;overflow-wrap:anywhere}dt{font-weight:bold}dd{margin:0 0 .6rem} @media print{body{margin:0;padding:0;font-size:12pt}}';doc.head.append(style);
+  const add=(parent,tag,text)=>{const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;};
+  add(doc.body,'h1','Employer forklift certification record');add(doc.body,'p','Historical record — not proof of current authorization. Verify the current status in the employer dashboard before relying on this record.');
+  if(event.withdrawn)add(doc.body,'p','WITHDRAWN — do not rely on this record.');
+  add(doc.body,'p','Record reference: '+event.id);add(doc.body,'p','29 CFR 1910.178(l)(6)');
+  const dl=add(doc.body,'dl',''),details=document.createElement('details');details.append(forkliftText('summary','Employer certification details'));
+  for(const [key,label] of Object.entries(fields)){add(dl,'dt',label);add(dl,'dd',r[key]||'');details.append(forkliftText('p',label+': '+(r[key]||'')));}
+  add(doc.body,'p','Retrieved '+new Date().toISOString()+'. This is an employer record, not a license or OSHA-issued certificate.');
+  const url=URL.createObjectURL(new Blob(['<!doctype html>\n'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));forkliftPrintUrls.push(url);
+  const link=forkliftText('a','Open printable employer certification');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+  details.append(link);root.append(details);
+ }
+ function resetForklift(){clearForkliftPrints();forkliftVersion++;forkliftOffset=0;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
  async function loadForklift(offset=0,message=''){
   if(!active||directory.hidden||get('live-panel-overview').hidden)return;
-  const version=++forkliftVersion;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
+  clearForkliftPrints();const version=++forkliftVersion;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
   try{
    const result=await request('forklift-scopes?limit=25&offset='+offset);
    if(version!==forkliftVersion)return;
@@ -545,27 +608,35 @@ const liveEmployer=(()=>{
      item.append(forkliftButton(row.practical?'Record additional practical training':'Record practical training',()=>forkliftEvidenceForm(row,'practical')));
      if(row.practical)item.append(forkliftButton('Record workplace evaluation',()=>forkliftEvidenceForm(row,'evaluation')));
     }
+    if(result.certificationEnabled&&row.workflowAvailable&&row.certificationState)forkliftCertificationControls(item,row);
     get('liveForkliftRows').append(item);
    }
-   get('liveForkliftStatus').textContent=message||(result.records.length?'Recorded scopes — authorization not verified.':'No forklift scopes recorded.');
+   get('liveForkliftStatus').textContent=message||(result.records.length?(result.certificationEnabled?'Employer records by equipment and workplace.':'Recorded scopes — authorization not verified.'):'No forklift scopes recorded.');
    get('liveForkliftPager').hidden=false;get('liveForkliftPrevious').disabled=offset===0;get('liveForkliftNext').disabled=!result.hasMore;
   }catch(error){if(version===forkliftVersion){if(error.status===401)failure(error);else get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}}
  }
  let forkliftHistoryVersion=0;
  async function loadForkliftHistory(id,offset){
   if(!active||directory.hidden||get('live-panel-overview').hidden)return;
-  const version=forkliftVersion,hv=++forkliftHistoryVersion,root=get('liveForkliftHistory'),historyStatus=get('liveForkliftHistoryStatus');root.replaceChildren();historyStatus.textContent='Loading evidence history…';historyStatus.focus();
+  clearForkliftPrints();const version=forkliftVersion,hv=++forkliftHistoryVersion,root=get('liveForkliftHistory'),historyStatus=get('liveForkliftHistoryStatus');root.replaceChildren();historyStatus.textContent='Loading evidence history…';historyStatus.focus();
   try{
    const result=await request('forklift-history?id='+encodeURIComponent(id)+'&limit=25&offset='+offset);
    if(version!==forkliftVersion||hv!==forkliftHistoryVersion)return;
    root.replaceChildren();const heading=document.createElement('h4');heading.textContent='Evidence history (not current authorization)';root.append(heading);
-   for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ');root.append(p);
+   for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ')+(row.withdrawn?' — withdrawn':'');root.append(p);
     const input=row.evidence?.input;if(input&&['practical_completed','evaluation_recorded'].includes(row.kind)){
      const details=document.createElement('details');details.append(forkliftText('summary','Recorded evidence'));
      for(const key of ['person','qualifications','demonstrations','exercises','notes'])if(input[key])details.append(forkliftText('p',key+': '+input[key]));
      for(const [key,value] of Object.entries(input.tasks||{}))details.append(forkliftText('p',(forkliftTasks[key]||key)+': '+value.status.replaceAll('_',' ')+(value.reason?' — '+value.reason:'')));
      root.append(details);
-    }}
+    }
+    if(input&&row.kind==='certification_recorded'&&row.evidence.record)forkliftPrintable(root,row);
+    if(input?.reason)root.append(forkliftText('p',(input.trigger?input.trigger.replaceAll('_',' ')+': ':'Reason: ')+input.reason));
+    if(row.relatedEventId)root.append(forkliftText('p','Related evidence: '+row.relatedEventId));
+    if(result.certificationEnabled&&!row.withdrawn&&input&&['practical_completed','evaluation_recorded','certification_recorded','authorization_granted'].includes(row.kind)){
+     root.append(forkliftButton('Withdraw '+row.kind.replaceAll('_',' ')+' ('+row.occurredOn+')',()=>forkliftCertificationForm({id,operatorName:'selected scope'},'withdraw',row.id)));
+    }
+   }
    historyStatus.textContent=result.records.length?'Evidence history retrieved: '+result.records.length+(result.records.length===1?' event':' events')+' on this page.':'No evidence events recorded.';
    for(const [label,next,disabled] of [['Previous',offset-25,offset===0],['Next',offset+25,!result.hasMore]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=()=>loadForkliftHistory(id,next);root.append(b);}
   }catch(error){if(version===forkliftVersion&&hv===forkliftHistoryVersion){if(error.status===401)failure(error);else historyStatus.textContent='Evidence history unavailable.';}}

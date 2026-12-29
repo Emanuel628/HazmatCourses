@@ -79,6 +79,7 @@ END $$;
 REVOKE ALL ON public.forklift_assessment_attempts FROM hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.submit_forklift_assessment(bytea,uuid,uuid,text,jsonb), public.forklift_assessment_history(bytea,uuid) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.forklift_course_access(bytea,uuid,text),public.open_forklift_final(bytea,uuid,text,boolean),public.submit_forklift_final(bytea,uuid,text,uuid,jsonb) TO hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.forklift_certification_status(bytea,uuid[]),public.forklift_certification_write(bytea,text,uuid,jsonb) TO hazmat_runtime;
 -- Immutable forklift ledgers: only authenticated typed functions can write.
 GRANT EXECUTE ON FUNCTION public.forklift_practical_candidates(bytea,text,integer),public.forklift_practical_write(bytea,text,uuid,jsonb) TO hazmat_runtime;
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
