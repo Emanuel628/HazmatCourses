@@ -32,7 +32,7 @@ document.addEventListener('click',event=>{const toggle=event.target.closest('[da
   const notice=form.querySelector('.form-status'),button=form.querySelector('button[type=submit]');
   if(button.disabled)return;
   notice.classList.remove('form-error');
-  if(employerPracticePreview){notice.textContent='Password reset emails are not available in the practice environment.';return;}
+  if(employerPracticePreview){notice.textContent='Password reset emails are not available for preview accounts.';return;}
   button.disabled=true;notice.textContent='Requesting password reset…';
   try{
    const response=await fetch('/api/employer/request-password-reset',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('employer-reset-id').value})});
