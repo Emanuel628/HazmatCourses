@@ -6,8 +6,11 @@ body>header .wrap,footer.site-footer>.wrap{width:100%}
 @media screen{body[data-page=lesson]>header .shell,body[data-page=lesson] .site-footer .shell{max-width:none}}
 body>header .bar{padding-block:.35rem;min-height:4.5rem}
 body>header .brand{font-size:clamp(1.45rem,2.1vw,2.15rem);gap:.7rem}
-.brand small{display:block;font-size:max(.65rem,.44em);font-weight:500;letter-spacing:0;margin-top:.18em}
-body>header .brand svg{width:clamp(3rem,4.3vw,4.25rem);height:auto}
+body>header .brand{min-width:0}
+body>header .brand-compact{width:clamp(3rem,4.3vw,4.25rem);height:auto;flex:none}
+body>header .brand-full{display:none;width:clamp(12rem,24vw,19rem);max-width:100%;height:auto;min-width:0}
+body:has(#home:not([hidden]))>header .brand-full{display:block}
+body:has(#home:not([hidden]))>header :is(.brand-compact,.brand-name){display:none}
 body>header nav{font-size:clamp(.95rem,1.14vw,1.125rem);gap:clamp(.8rem,2.25vw,2.5rem)}
 body>header nav a:is([aria-current],:hover){text-decoration-color:#ce7800;text-decoration-thickness:.22rem}
 body>header nav a[href="#team"],body>header .student-link,#siteMenu{border:2px solid var(--ink);border-radius:.38rem;padding:.55rem 1rem;justify-content:center}
@@ -16,7 +19,7 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
 #siteMenu{background:white;color:var(--ink)}
 .public-hero a:focus-visible,.team-band section:first-child a:focus-visible{outline:3px solid white;outline-offset:3px}
 .site-footer .footer-main{gap:2rem 5vw}
-.site-footer .footer-wordmark svg{width:3rem;height:auto}
+.site-footer .footer-brand-mark{width:3rem;height:auto;flex:none;background:white;border-radius:.25rem;padding:.2rem}
 @media(min-width:62.01rem) and (max-width:80rem){
  body>header nav{gap:.85rem;font-size:.9rem}
  body>header nav a[href="#team"],body>header .student-link{padding:.55rem .6rem}
@@ -25,7 +28,9 @@ body>header nav .student-link:is([aria-current],:hover){text-decoration-color:va
 @media(max-width:62rem){
  body>header .bar{min-height:4rem}
  body>header .brand{font-size:clamp(1rem,5vw,1.5rem);gap:.4rem}
- body>header .brand svg{width:2.55rem}
+ body>header .brand-compact{width:2.55rem}
+ body>header .brand-full{width:min(15rem,100%)}
+ body:has(#home:not([hidden]))>header .brand{flex:0 1 auto;max-width:calc(100% - 5.5rem)}
  body>header nav{gap:.5rem;padding-block:.5rem}
  #siteMenu{padding:.5rem .75rem}
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 110" width="340" height="110">
+  <title>9 Diamonds — Concept 06</title>
+  <path d="M47 7 L91 51 L47 95 L3 51Z M47 23 L19 51 L47 79 L75 51Z" fill="#142D43" fill-rule="evenodd"/>
+  <path d="M47 31 L67 51 L47 71 L27 51Z" fill="#E67D22"/>
+  <text x="108" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-1.2" fill="#142D43">9 DIAMONDS</text>
+  <rect x="109" y="68" width="218" height="2" fill="#E67D22"/>
+  <text x="109" y="85" font-family="Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.05" fill="#526171">SAFETY &amp; COMPLIANCE TRAINING</text>
+</svg>

@@ -10,12 +10,12 @@ export const publicRoutes = [
  ['/courses/forklift','forklift','Forklift Operator Safety Training — Online Theory','Study forklift safety theory, inspections and load stability. Practical training and workplace evaluation are also required.'],
  ['/employers','employers','Training for teams','Explore hazardous materials training options for employers.'],
  ['/accessibility','accessibility','Accessibility','Adjust reading and accessibility preferences.'],
- ['/contact','contact','Contact','Contact Hazmat Courses about training.']
+ ['/contact','contact','Contact','Contact 9 Diamonds about training.']
 ];
 const escape = value => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Social metadata is generated only for public documents.
 function socialMetadata(title,description,path,origin){
- const tags=[['og:type','website'],['og:site_name','Hazmat Courses'],['og:title',title],['og:description',description]];
+ const tags=[['og:type','website'],['og:site_name','9 Diamonds'],['og:title',title],['og:description',description]];
  if(origin)tags.push(['og:url',origin+path],['og:image',origin+'/media/warehouse.jpg'],['og:image:alt','Warehouse storage and shipping operations']);
  return tags.map(([key,value])=>'<meta property="'+key+'" content="'+escape(value)+'">').join('')+
  '<meta name="twitter:card" content="'+(origin?'summary_large_image':'summary')+'">'+
@@ -36,8 +36,8 @@ export function publicDocument(shell,entry,origin,content=''){
  links.set('home','/');
  return shell.replace('<div id="home">','<div id="home" hidden>')
  .replace(marker,()=>marker.replace(' hidden','')+content)
- .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
- .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | Hazmat Courses',description,path,origin))
+ .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | 9 Diamonds</title>')
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | 9 Diamonds',description,path,origin))
  .replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body>','<body data-public-route="'+id+'">');
@@ -49,7 +49,7 @@ export function homepageDocument(shell,origin,{application=false}={}){
  if(!application)links.set('home','/');
  return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':!application&&route!=='app'?'href="/app#'+route+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
- .replace(/<\/head>/,()=>application?'</head>':(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata(shell.match(/<title>([^<]*)<\/title>/)?.[1]||'Hazmat Courses',shell.match(/<meta name="description" content="([^"]*)">/)?.[1]||'','/',origin)+'</head>');
+ .replace(/<\/head>/,()=>application?'</head>':(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata(shell.match(/<title>([^<]*)<\/title>/)?.[1]||'9 Diamonds',shell.match(/<meta name="description" content="([^"]*)">/)?.[1]||'','/',origin)+'</head>');
 }
 
 export function studentAccountLinks(html){
@@ -62,8 +62,8 @@ export function isolatedPublicDocument(document,entry,origin){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
  links.set('home','/');
  return document
- .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
- .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | Hazmat Courses',description,path,origin))
+ .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | 9 Diamonds</title>')
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | 9 Diamonds',description,path,origin))
  .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/app#'+route)+'"')
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body data-isolated-public','<body data-public-route="'+id+'" data-isolated-public');

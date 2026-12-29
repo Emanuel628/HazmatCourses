@@ -32,7 +32,7 @@ async function showRoute(){
  page.hidden=false;ground.append(page);
  if(!page.dataset.initialized){setupCoursePage(page,route);page.dataset.initialized='true'}
  updateCourseNav(route);
- if(sequence>1){document.title=page.querySelector('h1').textContent+' | Hazmat Courses';focusReadingTarget(page.querySelector('h1'))}
+ if(sequence>1){document.title=page.querySelector('h1').textContent+' | 9 Diamonds';focusReadingTarget(page.querySelector('h1'))}
  activeRoute=route;window.scrollTo(0,positions.get(route)||0);savePage();
 }
 window.addEventListener('scroll',()=>{if(!activeRoute||(location.hash.slice(1)||'ground')!==activeRoute)return;positions.set(activeRoute,scrollY);clearTimeout(saveTimer);saveTimer=setTimeout(savePage,150)},{passive:true});
