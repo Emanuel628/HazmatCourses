@@ -1,9 +1,9 @@
 const groups = [
   {
     title: 'Prepare hazardous materials for shipment',
-    intro: 'Build the knowledge needed to prepare hazardous materials for transportation. Choose training based on your shipping methods and job responsibilities. If your shipments travel by multiple modes, more than one course may apply.',
+    intro: 'Choose training based on how you ship hazardous materials and the work you perform. If you prepare shipments for more than one mode of transportation, you may need training for each mode.',
     cards: [
-      ['ground', 'Ship by highway', 'Develop a practical understanding of U.S. hazardous materials transportation regulations. Explore hazard identification, classification, packaging, markings, labels, placards and shipping documentation through structured lessons, practical examples and knowledge assessments.'],
+      ['ground', 'Ship by highway', 'Study the U.S. hazardous materials regulations for highway shipments, including classification, packaging, marking, labeling, placarding and shipping papers.'],
       ['air', 'Ship by air', 'For personnel preparing dangerous goods for air transport. Study the principles of classification, packing instructions, quantity limitations, marking, labeling and documentation under the ICAO Technical Instructions and IATA Dangerous Goods Regulations.'],
       ['sea', 'Ship by vessel', 'For personnel preparing packaged dangerous goods for vessel transport. Explore classification, marine pollutants, packaging, marking, labeling, dangerous goods documentation, stowage and segregation under the IMDG Code.']
     ]
@@ -12,15 +12,15 @@ const groups = [
     title: 'Study for a driver endorsement',
     intro: 'Prepare for your CDL hazardous materials endorsement knowledge test with focused study and practice. These study aids complement your preparation and do not replace required Entry-Level Driver Training or state testing.',
     cards: [
-      ['cdl-prep', 'Learn the material', 'Build your knowledge of driver responsibilities, hazard identification, shipping papers, placards, loading and unloading, safe transportation practices and emergency procedures. Focus your study on the subjects relevant to the hazardous materials endorsement knowledge test.'],
-      ['cdl-practice', 'Practice exam questions', 'Practice with 350 original multiple-choice questions across three difficulty levels. Start with a free five-question exam or use the student practice area to select 5, 15 or 35 questions, or a randomized 30-question final practice exam. Review answer explanations and subject-level results to identify areas for improvement.']
+      ['cdl-prep', 'Study for the knowledge test', 'Study driver responsibilities, hazard identification, shipping papers, placards, loading and unloading, safe driving practices and emergency procedures.'],
+      ['cdl-practice', 'Practice exam questions', 'Start with a free five-question practice exam. With a student account, choose a difficulty level and take a 5-, 15- or 35-question exam, or a randomized 30-question final practice exam. Review your answers to see which subjects need more study.']
     ]
   },
   {
     title: 'Operate warehouse equipment',
-    intro: 'Build a foundation in safe powered industrial truck operation. Choose forklift theory training to complement supervised practical instruction and workplace evaluation.',
+    intro: 'Study forklift safety online. Operators also need practical training and workplace performance evaluation as required by OSHA.',
     cards: [
-      ['forklift', 'Operate a forklift', 'Develop foundational knowledge of equipment inspections, operating controls, load capacity, stability, pedestrian safety, loading docks and workplace hazards. Online theory supports, but does not replace, required practical training and workplace performance evaluation.']
+      ['forklift', 'Operate a forklift', 'Learn about equipment inspections, controls, load capacity, stability, pedestrian safety and loading dock hazards. Online theory supports, but does not replace, required practical training and workplace performance evaluation.']
     ]
   }
 ]
@@ -28,7 +28,7 @@ const groups = [
 export function courseGuide(routes,icon,asset){
   const catalog=new Map(routes.map(route=>[route.id,route]))
   return `<div class="pathway">
-    <p class="path-lead">Find the right training for your responsibilities and professional goals. Explore hazardous materials transportation, CDL endorsement preparation and forklift safety courses in one place.</p>
+    <p class="path-lead">Find training based on your job duties, the type of shipments you prepare or the equipment you operate. CDL hazmat endorsement study and practice are also available in the catalog.</p>
     <div class="path-filters" role="group" aria-label="Filter by task">
       ${['All courses','Prepare shipments','Study for a CDL endorsement','Operate a forklift'].map((label,i)=>
         `<button type="button" aria-pressed="${i===0}" data-path="${i}">${label}</button>`).join('')}
