@@ -5,13 +5,13 @@
     "critical": "SC01",
     "prompt": "An employee passes online theory but has not completed practical training or workplace evaluation. What is permitted?",
     "choices": [
-      "Only supervised trainee operation under required safe conditions, not independent work.",
+      "Only trainee operation with direct supervision by a qualified person and no danger to the trainee or other employees, not independent work.",
       "Independent unloaded travel.",
       "Independent work with a signed course receipt.",
       "Independent work on familiar aisles."
     ],
     "correct": 0,
-    "explanation": "Formal instruction, practical training and evaluation are required. Review Module 1 — SC01."
+    "explanation": "Online theory is formal instruction only. Under 1910.178(l)(2), trainee operation requires direct supervision by a person qualified to train and evaluate operators and conditions that do not endanger anyone. Review Module 1 — SC01."
   },
   {
     "id": "FK-02",
@@ -35,11 +35,11 @@
     "choices": [
       "Accept any prior card without evaluation.",
       "Repeat every topic regardless of relevance.",
-      "Avoid duplicating relevant training only when appropriate and competence has been evaluated.",
+      "Recognize appropriate prior topics only after competence is demonstrated; provide relevant refresher training and evaluate its effectiveness for the different truck type.",
       "Waive training if the operator has a driver's license."
     ],
     "correct": 2,
-    "explanation": "Prior training recognition is topic-specific. Review Module 1."
+    "explanation": "1910.178(l)(5) allows avoiding duplicate appropriate topics for an evaluated, competent operator. Assignment to a different truck type also triggers relevant refresher training and effectiveness evaluation under (l)(4)(i)–(ii)(D). Review Module 1."
   },
   {
     "id": "FK-04",
@@ -189,11 +189,11 @@
     "choices": [
       "Supervisor verbal approval alone.",
       "A successful test lift.",
-      "Manufacturer prior written approval and corresponding marking changes as applicable.",
+      "Prior written manufacturer approval and corresponding updates to capacity, operation and maintenance plates, tags or decals.",
       "An operator's signature on the inspection sheet."
     ],
     "correct": 2,
-    "explanation": "1910.178(a)(4) governs such modifications. Review Module 2."
+    "explanation": "1910.178(a)(4) requires written manufacturer approval before capacity- and safety-affecting changes and corresponding marking updates. Review Module 2."
   },
   {
     "id": "FK-15",
@@ -426,12 +426,12 @@
     "prompt": "A replacement truck is assigned to a classified area without verified designation. What should happen?",
     "choices": [
       "Enter if the truck is electric.",
-      "Verify actual truck approval and location suitability before entry.",
+      "Confirm the actual truck is approved and permitted for the specific location before entry; stay out if use is prohibited.",
       "Enter if the delivery takes under a minute.",
       "Use the previous truck's approval."
     ],
     "correct": 1,
-    "explanation": "Approval must match actual equipment and location. Review Module 5 — SC09."
+    "explanation": "1910.178(b)–(c) and (m)(11) restrict use to suitable approved trucks. Some hazardous atmospheres prohibit powered industrial truck use entirely. Review Module 5 — SC09."
   },
   {
     "id": "FK-32",
@@ -439,13 +439,13 @@
     "critical": "SC10",
     "prompt": "A loaded truck approaches a 12 percent grade with uncertain traction. What should happen?",
     "choices": [
-      "Stop and resolve traction; when safe, travel with load upgrade.",
+      "Stop and verify truck and ramp suitability and traction; if safe, travel slowly with the load upgrade.",
       "Travel load downgrade for visibility.",
       "Proceed load upgrade regardless of traction.",
       "Raise the load to avoid wet surfaces."
     ],
     "correct": 0,
-    "explanation": "Both grade orientation and safe surface conditions matter. Review Module 5 — SC10."
+    "explanation": "1910.178(n)(7) requires slow grade travel and load upgrade for loaded trucks on grades over 10 percent. Equipment limits and safe surface conditions still apply. Review Module 5 — SC10."
   },
   {
     "id": "FK-33",
