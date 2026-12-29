@@ -7,7 +7,7 @@ const only=(v,keys)=>object(v)&&Object.keys(v).every(k=>keys.includes(k));
 export const maxBulkEnrollment=50;
 
 export function bulkEnrollmentInput(input,contactInput){
- if(!only(input,['course','targets'])||input.course!=='ground'||!Array.isArray(input.targets)||!input.targets.length||input.targets.length>maxBulkEnrollment)throw fail('INVALID_BULK_ENROLLMENT');
+ if(!only(input,['course','targets'])||!['ground','forklift'].includes(input.course)||!Array.isArray(input.targets)||!input.targets.length||input.targets.length>maxBulkEnrollment)throw fail('INVALID_BULK_ENROLLMENT');
  const targets=input.targets.map(target=>{
   if(!only(target,['id','version','requestKey','first','last','email','saveEmail'])||!uuid(target.id)||!uuid(target.requestKey)||
    typeof target.version!=='string'||!/^[1-9][0-9]{0,17}$/.test(target.version)||typeof target.saveEmail!=='boolean')throw fail('INVALID_BULK_ENROLLMENT');

@@ -8,7 +8,10 @@ export function stripeConfig(env=process.env){
  if(!new RegExp('^sk_'+(live?'live':'test')+'_[A-Za-z0-9]+$').test(secret||'')||!/^whsec_[A-Za-z0-9]+$/.test(webhookSecret||'')||
  !/^[1-9][0-9]{0,7}$/.test(env.STRIPE_GROUND_PRICE_MINOR||'')||!Number.isSafeInteger(amount)||amount<50||!env.PAYMENTS_DATABASE_URL||
  !/^[a-f0-9]{64}$/i.test(env.INVITATION_ENCRYPTION_KEY||'')||(!live&&env.STRIPE_TEST_MODE_ALLOWED!=='true'))throw Error('Incomplete Stripe payment configuration');
- return Object.freeze({live,secret,webhookSecret,amount,invitationKey:Buffer.from(env.INVITATION_ENCRYPTION_KEY,'hex')});
+ const forkliftEnabled=env.FORKLIFT_CHECKOUT_ENABLED==='true';
+ const forkliftAmount=Number(env.STRIPE_FORKLIFT_PRICE_MINOR);
+ if(forkliftEnabled&&(env.FORKLIFT_PAID_ACCESS_ENABLED!=='true'||!/^[1-9][0-9]{0,7}$/.test(env.STRIPE_FORKLIFT_PRICE_MINOR||'')||!Number.isSafeInteger(forkliftAmount)||forkliftAmount<50))throw Error('Incomplete forklift payment configuration');
+ return Object.freeze({live,secret,webhookSecret,amount,invitationKey:Buffer.from(env.INVITATION_ENCRYPTION_KEY,'hex'),...(forkliftEnabled?{forkliftAmount}:{})});
 }
 export function verifyStripeSignature(raw,header,secret,now=Date.now()){
  if(!Buffer.isBuffer(raw)||raw.length>262144||typeof header!=='string'||header.length>4096||typeof secret!=='string'||!secret)throw Error('Invalid webhook signature');
