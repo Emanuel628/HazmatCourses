@@ -46,7 +46,7 @@ const liveEmployer=(()=>{
  }
  function renewalTime(value){
   const time=document.createElement('time');time.dateTime=value;
-  time.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));return time;
+  time.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));return time;
  }
  function renewalDescription(value){
   const block=overviewElement('div','live-renewal-summary'),badge=overviewElement('span','live-renewal-status live-renewal-'+value.state,renewalNames[value.state]);block.append(badge);
@@ -104,7 +104,7 @@ const liveEmployer=(()=>{
   for(const item of data.recent){
    const row=overviewElement('li','live-recent-row'),learner=overviewElement('div','live-recent-person'),date=document.createElement('time');
    learner.append(overviewElement('strong','',item.employee),overviewElement('span','live-muted',courseNames[item.course]));
-   date.dateTime=item.requestedAt;date.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(item.requestedAt));
+   date.dateTime=item.requestedAt;date.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'}).format(new Date(item.requestedAt));
    row.append(learner,date,overviewElement('span','live-access-status live-access-'+item.access,accessNames[item.access]));list.append(row);
   }
   get('liveOverviewRecent').replaceChildren(data.recent.length?list:overviewElement('p','live-muted','No enrollment requests yet. Use Assign training to prepare a request.'));
@@ -183,7 +183,7 @@ const liveEmployer=(()=>{
    const history=overviewElement('ul','live-matrix-history');
    for(const key of trainingModes){
     const entry=employee.courses[key];if(!entry)continue;
-    const item=overviewElement('li',''),when=document.createElement('time');when.dateTime=entry.requestedAt;when.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(entry.requestedAt));
+    const item=overviewElement('li',''),when=document.createElement('time');when.dateTime=entry.requestedAt;when.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'}).format(new Date(entry.requestedAt));
     const requested=overviewElement('span','live-muted','Requested ');requested.append(when);
     item.append(overviewElement('strong','',courseNames[key]),requested,matrixBadge(entry),progressBadge(entry));
     if(entry.progress){
@@ -191,7 +191,7 @@ const liveEmployer=(()=>{
      for(const [label,value] of [['Started (UTC)',progress.startedAt],['Completed (UTC)',progress.completedAt]]){
       if(!value)continue;
       const line=overviewElement('span','',label+' '),when=document.createElement('time');
-      when.dateTime=value;when.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));line.append(when);record.append(line);
+      when.dateTime=value;when.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));line.append(when);record.append(line);
      }
      record.append(overviewElement('span','','Curriculum revision: '+progress.revision));
      if(progress.completedAt)record.append(overviewElement('span','','Final assessment: '+progress.correct+' / '+progress.total+' ('+Math.round(progress.correct/progress.total*100)+'%)'));
@@ -290,7 +290,7 @@ const liveEmployer=(()=>{
    const item=overviewElement('li','live-external-record'),head=overviewElement('div','live-external-record-head'),identity=overviewElement('div'),name=record.first+' '+record.last;
    identity.append(overviewElement('h3','',record.title),overviewElement('p','',name),overviewElement('p','live-muted',record.email||'No recorded email'),overviewElement('p','live-muted',courseNames[record.course]+' · '+record.provider));
    if(!record.inDirectory)identity.append(overviewElement('p','live-matrix-source','Contact removed · record retained'));
-   const dates=overviewElement('div'),completion=overviewElement('p');if(record.completedOn.length===7){const month=document.createElement('time');month.dateTime=record.completedOn;month.textContent=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(record.completedOn+'-01T00:00:00Z'));completion.append('Completion month: ',month);}else completion.append('Completed: ',renewalTime(record.completedOn));dates.append(overviewElement('p','live-matrix-source','External · employer reviewed'),completion);
+   const dates=overviewElement('div'),completion=overviewElement('p');if(record.completedOn.length===7){const month=document.createElement('time');month.dateTime=record.completedOn;month.textContent=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(record.completedOn+'-01T00:00:00Z'));completion.append('Completion month: ',month);}else completion.append('Completed: ',renewalTime(record.completedOn));dates.append(overviewElement('p','live-matrix-source','External · employer reviewed'),completion);
    dates.append(overviewElement('span','live-renewal-status live-renewal-'+(record.state==='withdrawn'?'review':record.state),externalStates[record.state]));
    if(record.reviewOn){const line=overviewElement('p','live-muted');line.append('Employer review: ',renewalTime(record.reviewOn));if(record.state!=='withdrawn'){const days=(Date.parse(record.reviewOn)-Date.parse(record.asOf))/86400000;line.append(' · '+(days===0?'Today':days<0?overviewNumber.format(-days)+' days past date':overviewNumber.format(days)+' days remaining'));}dates.append(line);}
    head.append(identity,dates);item.append(head);
@@ -384,7 +384,7 @@ const liveEmployer=(()=>{
  function resetNotices(){noticeVersion++;noticeOffset=0;noticeStatus='';noticeFilters.reset();clearNotices();get('liveNoticeStatus').textContent='';}
  function noticeTime(label,value){
   const line=overviewElement('p','live-muted',label),when=document.createElement('time'),date=new Date(value);
-  when.dateTime=value;when.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(date);line.append(when);return line;
+  when.dateTime=value;when.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short'}).format(date);line.append(when);return line;
  }
  function renderNotices(result){
   const validCount=n=>Number.isSafeInteger(n)&&n>=0;
