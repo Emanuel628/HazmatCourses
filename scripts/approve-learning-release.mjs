@@ -3,14 +3,15 @@
 import {readFileSync} from 'node:fs';
 import {Client} from 'pg';
 import {prepareGroundRelease} from '../src/student/release.mjs';
+import {prepareForkliftRelease} from '../src/student/forklift-release.mjs';
 if(process.argv.length!==3||!process.env.RELEASE_DATABASE_URL)throw Error('Usage: RELEASE_DATABASE_URL=... node scripts/approve-learning-release.mjs approval.json');
 const approval=JSON.parse(readFileSync(process.argv[2],'utf8'));
 const curriculum=JSON.parse(readFileSync(new URL('../courses/ground/curriculum.json',import.meta.url),'utf8'));
 const shell=readFileSync(new URL('../Course.html',import.meta.url),'utf8');
 const revision=shell.match(/const courseRevision="([a-f0-9]{16})"/)?.[1];
 const builtCurriculum=shell.match(/const curriculum=(.+);/)?.[1];
-if(!builtCurriculum||JSON.stringify(JSON.parse(builtCurriculum))!==JSON.stringify(curriculum)||approval.revision!==revision)throw Error('Approval must match the built curriculum and revision');
-const release=prepareGroundRelease(curriculum,revision,approval);
+if(approval.course!=='forklift'&&(!builtCurriculum||JSON.stringify(JSON.parse(builtCurriculum))!==JSON.stringify(curriculum)||approval.revision!==revision))throw Error('Approval must match the built curriculum and revision');
+const release=approval.course==='forklift'?prepareForkliftRelease(approval):prepareGroundRelease(curriculum,revision,approval);
 if(approval.assessmentRevision!==release.assessmentRevision)throw Error('Approval must include exact assessment SHA-256');
 const client=new Client({connectionString:process.env.RELEASE_DATABASE_URL,ssl:{rejectUnauthorized:true,...(process.env.DB_CA_CERT?{ca:process.env.DB_CA_CERT}:{})}});
 await client.connect();

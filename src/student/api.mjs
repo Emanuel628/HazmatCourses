@@ -7,7 +7,7 @@ import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimite
 import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {validAssignment,validFinalAnswers} from './learning.mjs';
-import {studentForkliftAssessment,validForkliftAnswers} from './forklift-assessment.mjs';
+import {studentForkliftAssessment,validForkliftAnswers,validRandomizedAnswers} from './forklift-assessment.mjs';
 
 export const STUDENT_COOKIE='__Host-hazmat_student';
 const valid=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token);
@@ -122,6 +122,19 @@ export async function studentApi(pool,origin,env=process.env,learning=null,{fork
     await access.revoke(token);res.setHeader('Set-Cookie',studentCookie(''));
     return send(res,200,{authenticated:false});
    }
+   if(path==='forklift-final-open'||path==='forklift-final-submit'){
+    if(!valid(token))return send(res,401,{error:'UNAUTHENTICATED'});
+    if(!forkliftRevision)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    let result;
+    if(path==='forklift-final-open'){
+     if(!exact(input,['assignment','retry'])||!validAssignment(input.assignment)||typeof input.retry!=='boolean')return send(res,400,{error:'INVALID_REQUEST'});
+     result=await forklift.openFinal(token,input.assignment,forkliftRevision,input.retry);
+    }else{
+     if(!exact(input,['assignment','examId','answers'])||!validAssignment(input.assignment)||!validAssignment(input.examId)||!validRandomizedAnswers(input.answers))return send(res,400,{error:'INVALID_REQUEST'});
+     result=await forklift.submitFinal(token,input.assignment,forkliftRevision,input.examId,input.answers);
+    }
+    return result.error?send(res,result.error==='UNAVAILABLE'?403:result.error==='INVALID_ANSWERS'?400:409,result):send(res,200,result);
+   }
    if(path==='forklift-assessment-history'||path==='forklift-assessment-submit'){
     if(!valid(token))return send(res,401,{error:'UNAUTHENTICATED'});
     if(path==='forklift-assessment-history'){
@@ -129,7 +142,7 @@ export async function studentApi(pool,origin,env=process.env,learning=null,{fork
      const result=await forklift.history(token,input.assignment);
      return result===null?send(res,403,{error:'UNAVAILABLE'}):send(res,200,result);
     }
-    if(!exact(input,['assignment','requestId','version','answers'])||!validAssignment(input.assignment)||!validAssignment(input.requestId)||!validForkliftAnswers(input.version,input.answers))return send(res,400,{error:'INVALID_REQUEST'});
+    if(!exact(input,['assignment','requestId','version','answers'])||!validAssignment(input.assignment)||!validAssignment(input.requestId)||input.version==='forklift-final-v1'||!validForkliftAnswers(input.version,input.answers))return send(res,400,{error:'INVALID_REQUEST'});
     if(forkliftRevision&&!await access.forklift(token,input.assignment,forkliftRevision))return send(res,403,{error:'UNAVAILABLE'});
     const result=await forklift.submit(token,input.assignment,input.requestId,input.version,input.answers);
     return result.error?send(res,result.error==='UNAVAILABLE'?403:result.error==='INVALID_ANSWERS'?400:409,result):send(res,200,result);

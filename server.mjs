@@ -57,7 +57,11 @@ for(const entry of publicRoutes){
   :publicDocument(id==='ground'?readFileSync(new URL('./generated/public/ground.html',import.meta.url),'utf8'):shell,entry,origin,prerendered[id]);
  publicPages.set(entry[0],documentResource(id==='ground'?html.replace('<body data-public-route="ground">','<body data-public-route="ground" data-page="lesson">'):html));
 }
-for(const [path,html] of forkliftPages(publicPages.get('/courses/forklift').variants.identity.toString()))publicPages.set(path,documentResource(html));
+let paidForkliftFinal;
+for(const [path,html] of forkliftPages(publicPages.get('/courses/forklift').variants.identity.toString())){
+ publicPages.set(path,documentResource(html));
+ if(path==='/courses/forklift/learn/7.2-01')paidForkliftFinal=documentResource(html.replace(/<form[^>]*data-final-assessment="true"[^>]*>[\s\S]*?<\/form>/,'<div class="copy"><p>Your randomized final assessment is scored and saved through your student account.</p><a href="/student-account">Open My learning to start or resume the final assessment</a></div>'));
+}
 if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
  publicPages.set('/sitemap.xml',documentResource('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>','application/xml; charset=utf-8'));
@@ -89,7 +93,7 @@ function encoding(header, variants) {
   const weight = name => weights.get(name) ?? (name==='identity' ? (weights.get('*')===0?0:1) : weights.get('*') ?? 0);
   return ['br','gzip','identity'].filter(name=>variants[name] && weight(name)>0).sort((a,b)=>weight(b)-weight(a))[0];
 }
-for (const resource of [course,...assets.values(),...publicPages.values()]) {
+for (const resource of [course,...assets.values(),...publicPages.values(),...(paidForkliftFinal?[paidForkliftFinal]:[])]) {
   resource.tags = Object.fromEntries(Object.entries(resource.variants).map(([name,body])=>[name,'"'+createHash('sha256').update(body).digest('hex')+'"']));
 }
 let employerPool, paymentPool, payments, employerHandler, studentHandler, learnerAccess, learnerLearning, emailTimer, invitationTimer, noticeTimer, authCleanupTimer;
@@ -203,7 +207,8 @@ const server=createServer({requestTimeout:30000,headersTimeout:10000,connections
       catch{return res.writeHead(503).end();}
     }
   }
-  const resource=path==='/Course.html'?(studentEnabled?publicPages.get('/app'):course):publicPages.get(path)||assets.get(path);
+  const assignedFinal=path==='/courses/forklift/learn/7.2-01'&&(forkliftCommercial||new URL(req.url,origin||'http://localhost').searchParams.has('assignment'));
+  const resource=assignedFinal?paidForkliftFinal:path==='/Course.html'?(studentEnabled?publicPages.get('/app'):course):publicPages.get(path)||assets.get(path);
   if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
   res.setHeader('Vary','Accept-Encoding');

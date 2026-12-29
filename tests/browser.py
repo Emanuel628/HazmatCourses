@@ -484,25 +484,25 @@ def check_forklift_assessment_persistence(p):
         requests.append(data)
         assert set(data)=={'assignment','requestId','version','answers'}
         assert data['assignment']==assignment
-        assert data['version']=='forklift-final-v1'
-        assert len(data['answers'])==40
+        assert data['version']=='forklift-module-1-v1'
+        assert len(data['answers'])==10
         if len(requests)==1:
             route.fulfill(status=503,json={'error':'UNAVAILABLE'})
         else:
             assert data==requests[0], 'Retry must reuse the same request ID and answers'
-            route.fulfill(status=200,json={'id':'fixture','assessmentVersion':'forklift-final-v1','correct':39,'total':40,'passed':False,'criticalMissed':['SC01'],'submittedAt':'2026-01-01T00:00:00Z'})
+            route.fulfill(status=200,json={'id':'fixture','assessmentVersion':'forklift-module-1-v1','correct':9,'total':10,'passed':False,'criticalMissed':['SC01'],'submittedAt':'2026-01-01T00:00:00Z'})
     p.route('**/api/student/forklift-assessment-submit',submit)
     p.set_viewport_size({'width':390,'height':844})
-    assigned_url=course+'/7.2-01?assignment='+assignment
+    assigned_url=course+'/1.4-02?assignment='+assignment
     assert p.request.get(assigned_url).status==401
-    assert p.request.get(course+'/7.2-01?assignment=invalid').status==400
-    preview=p.request.get(course+'/7.2-01')
+    assert p.request.get(course+'/1.4-02?assignment=invalid').status==400
+    preview=p.request.get(course+'/1.4-02')
     assert preview.ok
     p.route(assigned_url,lambda route: route.fulfill(status=200,content_type='text/html',body=preview.text()))
     p.goto(assigned_url)
-    form=p.locator('form[data-final-assessment]')
-    score=form.locator('[data-score]')
-    assert form.locator('fieldset').count()==40
+    form=p.locator('form[data-module-assessment]')
+    score=form.locator(':scope > [role=status]')
+    assert form.locator('fieldset').count()==10
     assert p.locator('#courseSidebar a[aria-current="page"]').get_attribute('href').endswith('?assignment='+assignment)
     # Deliberately choose first radio for every question; the result must come
     # from the server response, not the browser's public practice answer key.
@@ -510,9 +510,9 @@ def check_forklift_assessment_persistence(p):
         field.locator('input[type=radio]').first.check()
     button=form.locator('button[type=submit],button:not([type]),input[type=submit]').first
     button.click()
-    p.wait_for_function("document.querySelector('form[data-final-assessment] [data-score]').textContent.includes('Result could not be confirmed')")
+    p.wait_for_function("document.querySelector('form[data-module-assessment] > [role=status]').textContent.includes('Result could not be confirmed')")
     button.click()
-    p.wait_for_function("document.querySelector('form[data-final-assessment] [data-score]').textContent.includes('39 of 40 correct')")
+    p.wait_for_function("document.querySelector('form[data-module-assessment] > [role=status]').textContent.includes('9 of 10 correct')")
     assert 'Not passed' in score.inner_text() and 'SC01' in score.inner_text()
     assert len(requests)==2
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')

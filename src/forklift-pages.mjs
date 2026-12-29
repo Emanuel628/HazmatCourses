@@ -124,7 +124,7 @@ for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
   const status=form.querySelector('[data-score]')||form.querySelector(':scope > [role=status]');
   if(choices.some(c=>!c)){status.textContent='Please answer every question.';fields[choices.findIndex(c=>!c)]?.querySelector('input')?.focus();return;}
   const version=form.dataset.finalAssessment==='true'?'forklift-final-v1':/^[1-6]$/.test(form.dataset.moduleAssessment||'')?'forklift-module-'+form.dataset.moduleAssessment+'-v1':null;
-  if(assigned&&version){
+  if(assigned&&version&&version!=='forklift-final-v1'){
    if(saving)return;
    const button=form.querySelector('button[type=submit],button:not([type]),input[type=submit]');
    if(!submission||JSON.stringify(submission.answers)!==JSON.stringify(choices))submission={assignment,requestId:crypto.randomUUID(),version,answers:choices};
