@@ -12,3 +12,6 @@
 }
 @media screen and (max-width:36rem){body>header #siteLinks{grid-template-columns:minmax(0,1fr)}body>header .brand{min-width:0}body>header #siteMenu{flex-shrink:0}}
 
+
+/* Allow navigation labels to reflow at narrow widths and enlarged text. */
+@media screen and (max-width:62rem){body>header #siteLinks a{min-width:0;overflow-wrap:anywhere}body>header .brand{max-width:100%;overflow-wrap:anywhere}}
