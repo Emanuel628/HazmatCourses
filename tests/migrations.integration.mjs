@@ -26,13 +26,28 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
  const client=new Client({connectionString});
  await client.connect();
  try{
+  // Reproduce the production ledger (001–004), not a new empty database.
+  const initial=await mkdtemp(join(tmpdir(),'hazmat-pre-005-'));
+  try{
+   const migrationDir=new URL('../db/migrations/',import.meta.url);
+   for(const name of (await readdir(migrationDir)).filter(n=>/^00[1-4]_.*\.sql$/.test(n)))await copyFile(new URL(name,migrationDir),join(initial,name));
+   assert.equal(await migrate(client,pathToFileURL(initial+'/')),4);
+  }finally{await rm(initial,{recursive:true,force:true});}
+  const initialLedger=(await client.query('SELECT name,checksum,applied_at FROM public.hazmat_schema_migrations ORDER BY name')).rows;
+  const {rows:[preserved]}=await client.query("INSERT INTO accounts(email,password_hash) VALUES('pre-upgrade@example.invalid','preserved-hash') RETURNING id");
+  await client.query('CREATE ROLE hazmat_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
+  // A grant failure after pending SQL must roll back BOTH the schema and ledger.
+  await assert.rejects(migrate(client,undefined,{reconcileGrants:true,requirePaymentRole:true}),/Missing payment role/);
+  assert.deepEqual((await client.query('SELECT name,checksum,applied_at FROM public.hazmat_schema_migrations ORDER BY name')).rows,initialLedger);
+  assert.equal((await client.query("SELECT to_regprocedure('public.claim_auth_attempt(text,bytea)') AS fn")).rows[0].fn,null);
+  assert.equal((await client.query('SELECT password_hash FROM accounts WHERE id=$1',[preserved.id])).rows[0].password_hash,'preserved-hash');
   // Upgrade from the actual 019 schema to exercise legacy account revocation,
   // not just a fresh empty database.
   const prior=await mkdtemp(join(tmpdir(),'hazmat-pre-020-'));
   try{
    const migrationDir=new URL('../db/migrations/',import.meta.url);
    for(const name of (await readdir(migrationDir)).filter(n=>/^0(0[1-9]|1[0-9])_.*\.sql$/.test(n)))await copyFile(new URL(name,migrationDir),join(prior,name));
-   assert.equal(await migrate(client,pathToFileURL(prior+'/')),19);
+   assert.equal(await migrate(client,pathToFileURL(prior+'/')),15);
   }finally{await rm(prior,{recursive:true,force:true});}
   const {rows:[legacy]}=await client.query("INSERT INTO accounts(email,password_hash,verified_at) VALUES('legacy-owner@example.invalid','legacy',now()) RETURNING id");
   const {rows:[legacyTenant]}=await client.query("INSERT INTO employers(name) VALUES('Legacy fixture') RETURNING id");
@@ -54,7 +69,17 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const {rows:[legacyStudent]}=await client.query("UPDATE accounts SET verified_at=now() WHERE email='existing-student@example.invalid' RETURNING id");
   const legacyStudentSession=randomBytes(32);
   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
-  assert.equal(await migrate(client),6);
+  // Account-only deployments may omit the payment role; grants still apply.
+  assert.equal(await migrate(client,undefined,{reconcileGrants:true}),6);
+  assert.equal((await client.query('SELECT password_hash FROM accounts WHERE id=$1',[preserved.id])).rows[0].password_hash,'preserved-hash');
+  const {rows:[authGrants]}=await client.query("SELECT has_function_privilege('hazmat_runtime','public.claim_auth_attempt(text,bytea)','EXECUTE') AS auth,has_function_privilege('hazmat_runtime','public.lease_account_email()','EXECUTE') AS email");
+  assert.deepEqual(authGrants,{auth:true,email:true});
+  await client.query('CREATE ROLE hazmat_payments NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
+  // No pending migrations: reconciliation still repairs any missing grants.
+  await client.query('REVOKE EXECUTE ON FUNCTION public.claim_auth_attempt(text,bytea) FROM hazmat_runtime');
+  assert.equal(await migrate(client,undefined,{reconcileGrants:true,requirePaymentRole:true}),0);
+  assert.equal((await client.query("SELECT has_function_privilege('hazmat_runtime','public.claim_auth_attempt(text,bytea)','EXECUTE') AS allowed")).rows[0].allowed,true);
+  assert.equal((await client.query("SELECT has_function_privilege('hazmat_payments','public.lookup_checkout_attempt(uuid)','EXECUTE') AS allowed")).rows[0].allowed,true);
   assert.deepEqual((await client.query('SELECT id,account_role,password_hash FROM accounts WHERE id=$1',[legacyStudent.id])).rows[0],{id:legacyStudent.id,account_role:'student',password_hash:legacyStudentHash});
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[legacyStudentSession])).rows,[{authenticated:true,course_key:null}]);
   assert.equal(await migrate(client),0);
@@ -107,10 +132,6 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    {id:6,dueOn:null,state:null,daysRemaining:null},
    {id:7,dueOn:null,state:null,daysRemaining:null}
   ]);
-  await client.query('CREATE ROLE hazmat_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
-  await client.query(await readFile(new URL('../db/runtime-grants.sql',import.meta.url),'utf8'));
-  await client.query('CREATE ROLE hazmat_payments NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT');
-  await client.query(await readFile(new URL('../db/payment-grants.sql',import.meta.url),'utf8'));
   const {rows:[a,b]}=await client.query("INSERT INTO employers(name) VALUES('Tenant A'),('Tenant B') RETURNING id");
   const tokens=[randomBytes(32).toString('hex'),randomBytes(32).toString('hex')];
   for(const [i,tenant] of [a,b].entries()){
