@@ -1,7 +1,7 @@
 .course-detail{margin-top:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:2rem}
 .course-detail p,.course-detail li{max-width:65ch;line-height:1.6;margin-bottom:.75rem}
 .course-detail h2{font-size:1.35rem;margin-block:1rem .5rem}
-.course-detail img{aspect-ratio:16/9;object-fit:cover}
+.course-detail img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
 body>header nav{gap:clamp(.75rem,2vw,2rem);width:auto;max-width:100%;font-size:.96rem;margin-left:auto}
 body>header nav a{max-width:100%;min-width:0}
 body>header .student-link{background:var(--ink);color:white;border:1px solid var(--ink);border-radius:.55rem;padding:.7rem 1rem;text-decoration-color:var(--accent)}
