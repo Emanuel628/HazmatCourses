@@ -12,7 +12,7 @@
     <div><dt>Active access grants</dt><dd><strong id="liveOverviewGranted">—</strong><span>Not course completions</span></dd></div>
     <div><dt>Access not issued</dt><dd><strong id="liveOverviewUnissued">—</strong><span>Requests without a grant</span></dd></div>
    </dl>
-   <article class="ed-box live-overview-setup" id="liveOverviewSetup" hidden><div><h3>Build your employee directory</h3><p>Save contacts individually or import an existing list to make assigning training easier.</p></div><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
+   <article class="ed-box live-overview-setup" id="liveOverviewSetup" hidden><div><h3>Build your employee directory</h3><p>Add employees individually or import an existing contact list.</p></div><div class="live-setup-actions"><button type="button" data-live-setup="add">Add employee</button><button type="button" data-live-setup="import">Import employees</button></div></article>
    <section class="ed-box live-overview-records" aria-labelledby="liveOverviewRecordsHeading">
     <div class="live-overview-section-head"><h3 id="liveOverviewRecordsHeading">Verified training progress</h3><a class="live-matrix-link" href="#employer-live-training">View employee activity</a></div>
     <dl class="live-record-metrics">
@@ -20,7 +20,7 @@
      <div><dt>Started · no completion recorded</dt><dd id="liveOverviewStarted">—</dd></div>
      <div><dt>No verified progress</dt><dd id="liveOverviewUnknown">—</dd></div>
     </dl>
-    <p>Counts are enrollment requests for DOT, air and sea, not unique employees. Only verified platform records count; no record does not mean training has not started. Course completion is not employer certification or regulatory compliance.</p>
+    <p>These counts reflect enrollment requests for DOT, air and sea training, not individual employees. Only verified platform records are counted. Missing records do not mean an employee has not started. Course completion does not establish employer certification or regulatory compliance.</p>
    </section>
    <section class="ed-box live-overview-records live-renewal-panel" aria-labelledby="liveOverviewRenewalHeading">
     <div class="live-overview-section-head"><h3 id="liveOverviewRenewalHeading">Renewal planning</h3><a id="liveOverviewRenewalLink" class="live-matrix-link" href="#employer-live-training">Review renewal dates</a></div>
@@ -72,7 +72,7 @@
   <section data-live-panel="training" id="live-panel-training" aria-labelledby="live-heading-training" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-training" tabindex="-1">Training matrix</h2><a class="live-matrix-link" href="#employer-live">Back to Overview</a></div>
    <p><a class="live-matrix-link" href="#employer-live-external">External training records</a></p>
-   <p class="live-muted">Review course access and verified platform training progress separately. Missing records do not establish whether an employee has started training.</p>
+   <p class="live-muted">Course access and verified training progress are shown separately. Missing records do not tell you whether an employee has started training.</p>
    <div class="ed-box live-matrix-panel">
     <form id="liveTrainingFilters" class="ed-fields live-matrix-filters">
      <label>Search employee<input name="search" type="search" maxlength="160" placeholder="Name or email"></label>
@@ -165,7 +165,7 @@
   </section>
   <section data-live-panel="assign" id="live-panel-assign" aria-labelledby="live-heading-assign" hidden>
    <h2 id="live-heading-assign" tabindex="-1">Assign training</h2>
-   <p id="liveSingleEnrollmentIntro" class="live-muted">Prepare an enrollment for an employee. Payment is required before training access can be issued.</p>
+   <p id="liveSingleEnrollmentIntro" class="live-muted">Choose an employee and course to prepare an enrollment request. Payment is required before training access can be issued.</p>
    <form id="liveEnrollment" class="live-enrollment">
     <fieldset class="ed-box"><legend>1. Employee information</legend><p>Enter a new employee or choose a matching contact.</p><div class="ed-fields">
      <label>First name<input name="first" required maxlength="80" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liveSuggestions"></label>
@@ -182,7 +182,7 @@
     <p id="liveEnrollmentMatch"></p>
     <div id="liveContactResolution" class="ed-fields" hidden>
      <label>Employee directory<select id="liveEnrollmentResolution" required></select></label>
-     <p class="live-muted">Saving or updating affects only the reusable contact. Updating replaces its email and department (a blank department removes it). You can continue without saving.</p>
+     <p class="live-muted">These changes apply only to the saved contact. Updating replaces the email and department. Leaving the department blank removes it. You can continue without saving.</p>
     </div>
     <div class="ed-line live-enrollment-actions"><button id="liveEnrollmentConfirm" class="ed-primary" type="button" disabled>Prepare enrollment request</button><button id="liveEnrollmentClose" type="button">Close review</button></div>
     <p id="liveEnrollmentStatus" role="status"></p>
@@ -201,7 +201,7 @@
     <section id="liveBulkReview" class="ed-box" aria-labelledby="liveBulkReviewHeading" hidden>
      <h4 id="liveBulkReviewHeading" tabindex="-1">3. Review enrollments</h4>
      <p id="liveBulkSummary"></p>
-     <p>All selected requests will be prepared together. No payment will be taken, course access issued or invitation sent.</p>
+     <p>This prepares all selected enrollment requests. It does not collect payment, grant course access or send invitations.</p>
      <div class="ed-line live-bulk-actions"><button id="liveBulkConfirm" class="ed-primary" type="button">Prepare enrollment requests</button><button id="liveBulkEdit" type="button">Edit enrollment details</button></div>
     </section>
     <p id="liveBulkStatus" role="status"></p>
@@ -214,7 +214,7 @@
   </section>
   <section data-live-panel="people" id="live-panel-people" aria-labelledby="live-heading-people" hidden class="ed-box"><div class="ed-line"><h2 id="live-heading-people" tabindex="-1">Employees</h2><button type="button" class="ed-primary" id="liveAddContact" aria-controls="liveEmployerContact" aria-expanded="false">Add employee</button><button type="button" id="liveOpenImport" aria-controls="liveImportDetails" aria-expanded="false">Import employees</button></div>
   <div id="liveDirectoryFeedback" class="ed-line" hidden><p id="liveDirectoryStatus" role="status"></p><button type="button" id="liveDirectoryRetry" hidden>Retry directory</button></div>
-  <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list to get started.</p>
+  <p id="liveDirectoryEmpty" hidden>No employees yet. Add an employee or import your contact list.</p>
   <form id="liveEmployerSearch" class="ed-fields"><label>Search contacts<input name="search" type="search" maxlength="160"></label><label>Department<select name="department"><option value="">All departments</option></select></label><label>Location<select name="location"><option value="">All locations</option></select></label><button>Search</button><button id="liveEmployerClearFilters" type="button">Clear filters</button></form>
   <form id="liveEmployerContact" aria-labelledby="liveContactHeading" class="ed-fields live-contact-form" hidden>
    <h3 id="liveContactHeading">Add employee</h3>
