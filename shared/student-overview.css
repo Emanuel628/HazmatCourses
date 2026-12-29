@@ -2,7 +2,7 @@
 #student-dashboard .learning-heading{display:block;margin:0 0 1.25rem}
 #student-dashboard .learning-heading h1{margin:0}
 #student-dashboard .learning-heading p{margin:.45rem 0 0;color:var(--muted)}
-#student-dashboard [data-dash-panel=overview]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1.25rem;align-items:stretch}
+#student-dashboard [data-dash-panel=overview]:not([hidden]){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:clamp(1rem,2vw,1.5rem);align-items:stretch}
 #student-dashboard [data-dash-panel=overview]>.learning-hero,#student-dashboard [data-dash-panel=overview]>.renewal-card{grid-column:auto;margin:0}
 #student-dashboard [data-dash-panel=overview]>.learning-discover{grid-column:1/-1;margin:0}
 #student-dashboard .learning-hero{background:linear-gradient(115deg,#142b40,#234d76);color:white;border:0;border-top:4px solid var(--accent);box-shadow:0 4px 14px #142b4020;display:flex;flex-direction:column;align-items:flex-start;position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,2vw,1.65rem)}
@@ -28,7 +28,7 @@
 #student-dashboard .discover-options a>span:nth-child(2){flex:1;min-width:0}
 #student-dashboard .discover-options small{display:block;font-weight:400;color:var(--muted);margin-top:.3rem}
 #student-dashboard .discover-options a:hover{border-color:#32658c;background:#eaf3fb}
-@media(max-width:48rem){#student-dashboard [data-dash-panel=overview]:not([hidden]),#student-dashboard .discover-options{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:48rem){#student-dashboard .discover-options{grid-template-columns:minmax(0,1fr)}}
 html[data-contrast] #student-dashboard .learning-hero{background:white!important;color:black!important}
 html[data-contrast] #student-dashboard .learning-hero :is([data-context],[data-next],.learning-course-label span){color:black!important}
 @media(forced-colors:active){#student-dashboard .learning-hero progress{appearance:auto}}
@@ -56,7 +56,6 @@ html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast]
 @media(forced-colors:active){#student-dashboard .learning-hero:before,#student-dashboard .dashboard-course-photo{display:none}}
 
 /* Explicit desktop placement prevents the generic full-width rule from wrapping renewals. */
-#student-dashboard [data-dash-panel=overview]:not([hidden]){grid-template-columns:minmax(0,4fr) minmax(0,1fr)}
 #student-dashboard [data-dash-panel=overview]:not([hidden])>.learning-hero{grid-column:1;grid-row:1}
 #student-dashboard [data-dash-panel=overview]:not([hidden])>.renewal-card{grid-column:2;grid-row:1;padding:clamp(.85rem,1.2vw,1.25rem);overflow-wrap:anywhere}
 
@@ -76,7 +75,6 @@ html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast]
 
 /* Section 4A: student overview spacing. */
 #student-dashboard .learning-heading{margin-bottom:1.5rem}
-#student-dashboard [data-dash-panel=overview]:not([hidden]){gap:clamp(1rem,2vw,1.5rem)}
 #student-dashboard .learning-hero{padding:clamp(1rem,2vw,2rem)}
 #student-dashboard .learning-course-label{margin-bottom:.75rem}
 #student-dashboard .learning-hero .learning-primary{margin-block:.5rem}
