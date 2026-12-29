@@ -12,7 +12,7 @@ cert={"reference":"fixture-reference","employeeName":"Synthetic Student","title"
 questions=[{"id":i,"prompt":f"Fixture question {i+1}","choices":["A","B"]} for i in range(5)]
 with sync_playwright() as p:
     browser=p.chromium.launch()
-    for viewport in [{"width":390,"height":844},{"width":1440,"height":900}]:
+    for viewport in [{"width":320,"height":700},{"width":390,"height":844},{"width":1440,"height":900}]:
         page=browser.new_page(viewport=viewport)
         errors=[]
         page.on("pageerror",lambda error: errors.append(str(error)))
@@ -65,6 +65,12 @@ with sync_playwright() as p:
         page.goto("https://student.test/student-account")
         page.get_by_role("link",name="Resume course").wait_for()
         assert page.title()=="My learning | 9 Diamonds"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator(".course-access[data-active=true]").count()==2
+        assert page.locator(".course-actions .action").count()==2
+        assert page.locator(".workspace-heading #logout").is_visible()
+        page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
         assert page.get_by_role("heading",name="DOT 49 CFR Hazmat Ground Shipper Training").is_visible()
         assert page.get_by_role("heading",name="Forklift Operator Safety Training — Online Theory").is_visible()
         assert page.get_by_role("link",name="Resume course").get_attribute("href")=="/courses/ground?assignment="+assignment+"#ground-2"
@@ -101,5 +107,56 @@ with sync_playwright() as p:
         assert page.get_by_role("heading",name="My learning").is_visible()
         assert not errors,errors
         page.close()
+    # A separate guest/empty-workspace flow exercises visible recovery controls,
+    # role-specific API requests, error feedback, and narrow-screen reflow.
+    page=browser.new_page(viewport={"width":320,"height":700})
+    signed_in=False
+    def account_handler(route):
+        global signed_in
+        url=route.request.url
+        if "/api/student/" not in url:
+            route.fulfill(status=200,content_type="text/html",body=html)
+        elif url.endswith("/learning"):
+            route.fulfill(status=200 if signed_in else 401,json={"assignments":[]} if signed_in else {"error":"UNAUTHORIZED"})
+        elif url.endswith("/login"):
+            signed_in=route.request.post_data_json["password"]=="fixture valid password"
+            route.fulfill(status=200 if signed_in else 401,json={} if signed_in else {"error":"UNAUTHORIZED"})
+        elif url.endswith("/logout"):
+            signed_in=False
+            route.fulfill(status=200,json={})
+        else:
+            route.fulfill(status=404,json={"error":"NOT_FOUND"})
+    page.route("https://student.test/**",account_handler)
+    with page.expect_response(lambda r:r.url.endswith("/learning")):
+        page.goto("https://student.test/student-account")
+    assert page.locator("#guest").is_visible()
+    assert not page.locator('[data-view=login]').is_visible()
+    assert page.locator("#submit").evaluate("el=>el.getBoundingClientRect().height>=48")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    page.locator("#password").fill("fixture incorrect password")
+    page.get_by_role("button",name="Show password").click()
+    assert page.locator("#password").get_attribute("type")=="text"
+    page.get_by_role("button",name="Hide password").click()
+    assert page.locator("#password").get_attribute("type")=="password"
+    page.locator("#email").fill("student@example.test")
+    page.locator("#submit").click()
+    page.locator("#status[data-error]").wait_for()
+    assert page.locator("#password").input_value()==""
+    page.get_by_role("link",name="Forgot password?").click()
+    assert not page.locator("#password").is_visible()
+    assert not page.locator('[data-view=reset]').is_visible()
+    assert page.url.endswith("?view=reset")
+    page.get_by_role("link",name="Sign in").click()
+    page.locator("#password").fill("fixture valid password")
+    page.locator("#submit").click()
+    page.get_by_role("heading",name="No training assignments yet").wait_for()
+    assert page.get_by_role("link",name="Browse courses").get_attribute("href")=="/courses"
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_role("button",name="Sign out").click()
+    page.get_by_role("heading",name="Student sign in").wait_for()
+    assert page.locator("#guest #status").inner_text()=="Signed out."
+    page.close()
     browser.close()
 print("Student learning browser smoke passed (mobile and desktop, synthetic API).")

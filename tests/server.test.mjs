@@ -198,6 +198,13 @@ test('public homepage and live student links use direct destinations without cha
  assert.equal(studentAccountLinks('<a href="/#student-login">Legacy</a>'),'<a href="/student-account">Legacy</a>');
 });
 
+test('employer landing example matches the live workspace without implying completed training',async()=>{
+ const page=await(await fetch(base+'/employers')).text();
+ const example=page.match(/<div class="business-preview business-real-preview">[\s\S]*?Illustrative data, not actual employee records\./)?.[0];
+ assert.ok(example);
+ for(const label of ['Employee contacts','Enrollment requests','Active access grants','Access not issued','Certificates &amp; records'])assert.ok(example.includes(label),label);
+ assert.doesNotMatch(example,/Completed training|Renewal due January|Upcoming renewals|Purchase history/);
+});
 test('public routes expose their own visible content and metadata',async()=>{
  const {publicRoutes,isolatedPublicIds}=await import('../src/public-routes.mjs');
  for(const [path,id,title,description] of publicRoutes){
