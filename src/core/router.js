@@ -30,7 +30,7 @@ async function showRoute(event){
  for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
  document.querySelector('.learning-sidebar').hidden=studentSignedIn;
  const studentTabs={'student-dashboard':'overview','student-courses':'courses','student-progress':'progress','student-records':'records'};
- for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;link.hash=role==='employer'?(employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login'):demoPortalSessions.has(role)?'student-dashboard':role+'-login'}
+ for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;if(role==='student'&&window.__HAZMAT_STUDENT_LIVE__===true){link.href='/student-account';continue;}link.hash=role==='employer'?(employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login'):demoPortalSessions.has(role)?'student-dashboard':role+'-login'}
  const main=document.querySelector('main')
  let activePage;
  if(courseRoutes.includes(hash)){

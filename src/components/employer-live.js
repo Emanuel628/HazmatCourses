@@ -13,7 +13,7 @@ const liveEmployer=(()=>{
  const purchaseWorkspace=employerPurchaseWorkspace({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-purchases').hidden,unauthorized:failure});
  let setupAction=null,overviewVersion=0;
  const overviewNumber=new Intl.NumberFormat();
- const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',forklift:'Forklift operator theory',other:'Other courses'};
+ const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',forklift:'Forklift safety theory',other:'Other courses'};
  const renewalNames={past:'Planning date passed',today:'Planning date today',future:'Future planning date',review:'Employer review needed'};
  const coursePaths={ground:'/courses/ground',air:'/courses/air',sea:'/courses/sea'};
  const accessNames={granted:'Access granted',unissued:'Access not issued',revoked:'Access revoked'};

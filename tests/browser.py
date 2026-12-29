@@ -575,11 +575,48 @@ def check_employer_email_activation(p):
     assert not p.locator('#verify').is_enabled()
 
 
+def check_polish_regressions(p):
+    p.set_viewport_size({"width":1360,"height":850})
+    p.goto(base)
+    assert p.locator('header .brand').get_attribute('href')=='/'
+    assert p.locator('footer .footer-wordmark').get_attribute('href')=='/'
+    p.locator('header .brand').click()
+    assert p.locator('body[data-isolated-public]').count()==1
+    for width in (320,390,1024,1360,1440,1920):
+        p.set_viewport_size({"width":width,"height":850})
+        p.goto(base+'/contact')
+        assert p.evaluate("""()=>{
+            const left=s=>document.querySelector(s).getBoundingClientRect().left;
+            return Math.abs(left('header .brand')-left('#contact'))<1 &&
+                   Math.abs(left('.footer-main')-left('#contact'))<1 &&
+                   document.documentElement.scrollWidth<=innerWidth;
+        }"""),width
+    # All six course names used by the old local employer preview survive a reload.
+    names=['49 CFR','IATA / ICAO','IMDG','CDL Hazmat crash course','CDL Hazmat practice exams','Forklift operator theory']
+    p.evaluate("(names)=>localStorage.setItem('employer-demo-v1',JSON.stringify({orders:names.map((course,i)=>({name:'Legacy learner '+i,personId:'legacy-'+i,course}))}))",names)
+    p.goto(base+'/app#team')
+    p.locator('#team').wait_for(state='visible')
+    p.select_option('#edMode','demo')
+    p.locator('#edNav [data-view=orders]').click()
+    assert p.locator('#edOrders tbody tr').count()==len(names)
+    for i in range(len(names)):
+        assert p.locator('#edOrders tbody tr').filter(has_text='Legacy learner '+str(i)).count()==1
+    assert 'Forklift Operator Safety Training' in p.locator('#edOrders').inner_text()
+    assert 'CDL Hazmat Endorsement Exam Preparation' in p.locator('#edOrders').inner_text()
+    p.goto(base+'/app#student-dashboard')
+    p.locator('#student-dashboard').wait_for(state='visible')
+    p.emulate_media(reduced_motion='no-preference')
+    p.evaluate("document.documentElement.setAttribute('data-reduced-motion','')")
+    link=p.locator('#student-dashboard .discover-options a').first
+    link.hover()
+    assert link.evaluate("a=>getComputedStyle(a).transform")=='none'
+
+
 def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation]:
+        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]

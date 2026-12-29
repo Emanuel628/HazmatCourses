@@ -1,8 +1,9 @@
 /* Shared storefront identity */
-body>header,footer.site-footer,#home{font-family:Inter,"Segoe UI",sans-serif;--store-width:105rem}
+body>header,footer.site-footer,#home{font-family:Inter,"Segoe UI",sans-serif;--store-width:var(--frame-max)}
 body>header{background:white;color:var(--ink);border:0;box-shadow:inset 0 -1px var(--line)}
-body>header .shell,.site-footer .shell,#home>.wrap,.public-hero .wrap{max-width:var(--store-width);width:92%;margin-inline:auto}
+body>header .shell,.site-footer .shell,#home>.wrap,.public-hero .wrap{max-width:var(--store-width);width:var(--frame-width);margin-inline:auto}
 body>header .wrap,footer.site-footer>.wrap{width:100%}
+@media screen{body[data-page=lesson]>header .shell,body[data-page=lesson] .site-footer .shell{max-width:none}}
 body>header .bar{padding-block:.35rem;min-height:4.5rem}
 body>header .brand{font-size:clamp(1.45rem,2.1vw,2.15rem);gap:.7rem}
 .brand small{display:block;font-size:max(.65rem,.44em);font-weight:500;letter-spacing:0;margin-top:.18em}

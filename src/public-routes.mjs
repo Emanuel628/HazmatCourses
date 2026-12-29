@@ -46,9 +46,14 @@ export function publicDocument(shell,entry,origin,content=''){
 // Keep the legacy shell intact while providing canonical homepage navigation.
 export function homepageDocument(shell,origin,{application=false}={}){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
+ if(!application)links.set('home','/');
  return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':!application&&route!=='app'?'href="/app#'+route+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace(/<\/head>/,()=>application?'</head>':(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata(shell.match(/<title>([^<]*)<\/title>/)?.[1]||'Hazmat Courses',shell.match(/<meta name="description" content="([^"]*)">/)?.[1]||'','/',origin)+'</head>');
+}
+
+export function studentAccountLinks(html){
+ return html.replace(/href="(?:\/app|\/)?#student-(login|register)"/g,(_,view)=>'href="/student-account'+(view==='register'?'?view=register':'')+'"');
 }
 
 export const isolatedPublicIds=new Set(['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);

@@ -74,7 +74,7 @@ function renderRenewals(){
   const badge=node('div','');badge.className='renewal-status renewal-'+color
   badge.append(node('strong',status),node('span',days<0?Math.abs(days)+(days===-1?' day overdue':' days overdue'):days===0?'Due today':days+(days===1?' day remaining':' days remaining')))
   const link=routeLink('student-browse','Renew training');link.className='action';link.dataset.renewCourse=award.courseId
-  row.append(node('h3',award.course),badge,node('p','Renewal due: '+new Date(award.due+'T00:00:00').toLocaleDateString('en-US',{dateStyle:'medium'})),link)
+  row.append(node('h3',trainingCatalog.find(c=>c.id===award.courseId)?.name||award.course),badge,node('p','Renewal due: '+new Date(award.due+'T00:00:00').toLocaleDateString('en-US',{dateStyle:'medium'})),link)
   box.append(row)
  }
 }

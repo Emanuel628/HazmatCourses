@@ -174,7 +174,7 @@
      <label>Email<input name="email" type="email" required maxlength="254"></label>
      <label>Department (optional)<input name="department" list="liveEnrollmentDepartments" maxlength="80" autocomplete="off"><datalist id="liveEnrollmentDepartments"></datalist></label>
     </div></fieldset>
-    <fieldset class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift operator theory</option></select></label></div></fieldset>
+    <fieldset class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift safety theory</option></select></label></div></fieldset>
     <button class="ed-primary" type="submit">Review enrollment</button>
    </form>
    <section id="liveEnrollmentReview" class="ed-box" aria-labelledby="liveReviewHeading" hidden>
@@ -195,7 +195,7 @@
       <p>Review the selected contacts. Enter a delivery email for any employee without one. Saving a missing email to the directory is optional.</p>
       <div id="liveBulkRows" class="live-bulk-rows"></div>
      </fieldset>
-     <fieldset id="liveBulkCourse" class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift operator theory</option></select></label></div></fieldset>
+     <fieldset id="liveBulkCourse" class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift safety theory</option></select></label></div></fieldset>
      <button id="liveBulkReviewButton" class="ed-primary" type="submit">Review enrollments</button>
     </form>
     <section id="liveBulkReview" class="ed-box" aria-labelledby="liveBulkReviewHeading" hidden>
@@ -334,7 +334,7 @@
    <div class="ed-box">
     <form id="livePurchaseFilters" class="ed-fields live-matrix-filters">
      <label>Search orders<input name="search" type="search" maxlength="160" placeholder="Employee name or order reference"></label>
-     <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option><option value="forklift">Forklift operator theory</option><option value="other">Other courses</option></select></label>
+     <label>Course<select name="course"><option value="">All courses</option><option value="ground">DOT / 49 CFR</option><option value="air">Air / ICAO &amp; IATA</option><option value="sea">Sea / IMDG</option><option value="forklift">Forklift safety theory</option><option value="other">Other courses</option></select></label>
      <label>Payment status<select name="status"><option value="">All statuses</option><option value="paid">Payment confirmed</option><option value="pending">Payment pending</option><option value="refunded">Full refund recorded</option><option value="review">Payment review needed</option></select></label>
      <div class="ed-line live-matrix-filter-actions"><button class="ed-primary">Apply filters</button><button id="livePurchaseClear" type="button">Clear filters</button></div>
     </form>
