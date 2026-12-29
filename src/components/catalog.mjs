@@ -1,7 +1,7 @@
 const items = [
- ['ground','49 CFR','Ground transportation','Training available','U.S. warehouse teams preparing hazardous materials for shipment by highway.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
- ['air','IATA / ICAO','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
- ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
+ ['ground','DOT 49 CFR Hazmat Ground Shipper Training','Ground transportation','Training available','Shipping, receiving and warehouse personnel who prepare hazardous materials for highway shipment in the U.S.','M2 17V5h13v12H8m-5 0H2m13-9h4l3 5v4h-1m-5 0h-1m1-4h6M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0'],
+ ['air','IATA/ICAO Dangerous Goods Air Shipper Training','Air transportation','Planned','Teams preparing dangerous goods for shipment by air.','M3 13l4 1 4-4-8-5 2-2 10 3 4-4q4-2 3 2l-5 5 3 10-2 2-5-8-4 4 1 4-2 1-2-4-5-3z'],
+ ['sea','IMDG Dangerous Goods Vessel Shipper Training','Vessel transportation','Planned','Personnel preparing packaged dangerous goods for shipment by vessel.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
 ];
 items.push(
  ['cdl-prep','CDL Hazmat Endorsement Exam Preparation','Driver education','Coming soon','Study the knowledge needed for the hazardous materials endorsement, including driver responsibilities, shipping papers, placards and emergency awareness.','M3 5h18v14H3zM7 9h10M7 13h7'],
@@ -14,19 +14,19 @@ const details = {
     "image": "highway-detail",
     "alt": "Cargo truck traveling on a highway",
     "action": "Start training",
-    "outline": "<p class=\"program-benefit\">Build confidence in everyday hazardous materials shipping decisions.</p><h2>Who should take it?</h2><p>Shipping, receiving, packaging, loading and logistics personnel whose duties affect transportation safety.</p><h2>What you will study</h2><ul><li>Recognize hazardous materials and understand the nine hazard classes</li><li>Navigate the U.S. Hazardous Materials Regulations and identify applicable requirements</li><li>Understand classification, packaging, marking, labeling, placarding and shipping documentation</li><li>Apply regulatory concepts through structured lessons, practical examples and assessments</li></ul><p class=\"program-note\">Employers must ensure training, testing and certification appropriate to each employee’s assigned functions.</p>"
+    "outline": "<p class=\"program-benefit\">Learn the U.S. DOT requirements for preparing hazardous materials for shipment by highway.</p><h2>Who should take it?</h2><p>Shipping, receiving, packaging, loading and logistics personnel whose duties affect transportation safety.</p><h2>What you will study</h2><ul><li>Recognize hazardous materials and understand the nine hazard classes</li><li>Use the U.S. Hazardous Materials Regulations to find requirements that apply to a shipment</li><li>Identify requirements for classification, packaging, marking, labeling, placarding and shipping papers</li><li>Practice applying shipping requirements through examples and assessments</li></ul><p class=\"program-note\">Employers must ensure training, testing and certification appropriate to each employee’s assigned functions.</p>"
   },
   "air": {
     "image": "air",
     "alt": "Ground crew and a belt loader beside an aircraft",
     "action": "View air training details",
-    "outline": "<p class=\"program-benefit\">Understand the specialized requirements for preparing dangerous goods for air transportation.</p><h2>Who should take it?</h2><p>Air cargo shippers, freight forwarders and personnel preparing dangerous goods for aircraft transport.</p><h2>What you will study</h2><ul><li>Classification and air transport restrictions</li><li>Packing instructions, quantity limitations and packaging selection</li><li>Marking, labeling and dangerous goods documentation</li><li>Acceptance checks and function-specific responsibilities</li></ul><p class=\"program-note\">Training must match the functions performed by each employee.</p>"
+    "outline": "<p class=\"program-benefit\">Study the requirements for preparing dangerous goods for air shipment under the ICAO Technical Instructions and IATA Dangerous Goods Regulations.</p><h2>Who should take it?</h2><p>Air cargo shippers, freight forwarders and personnel preparing dangerous goods for aircraft transport.</p><h2>What you will study</h2><ul><li>Classification and air transport restrictions</li><li>Packing instructions, quantity limitations and packaging selection</li><li>Marking, labeling and dangerous goods documentation</li><li>Acceptance checks and function-specific responsibilities</li></ul><p class=\"program-note\">Training must match the functions performed by each employee.</p>"
   },
   "sea": {
     "image": "sea",
     "alt": "Container ship sailing through open water",
-    "action": "View maritime details",
-    "outline": "<p class=\"program-benefit\">Build knowledge of safe packaged dangerous goods transportation by vessel.</p><h2>Who should take it?</h2><p>Ocean freight shippers, container packing teams and maritime logistics personnel.</p><h2>What you will study</h2><ul><li>Hazard classification and marine pollutants</li><li>Packaging, marking, labeling and placarding</li><li>Dangerous goods declarations and container packing documentation</li><li>Stowage and segregation of incompatible goods</li></ul>"
+    "action": "View vessel training details",
+    "outline": "<p class=\"program-benefit\">Study the IMDG Code requirements for shipping packaged dangerous goods by vessel.</p><h2>Who should take it?</h2><p>Ocean freight shippers, container packing teams and maritime logistics personnel.</p><h2>What you will study</h2><ul><li>Hazard classification and marine pollutants</li><li>Packaging, marking, labeling and placarding</li><li>Dangerous goods declarations and container packing documentation</li><li>Stowage and segregation of incompatible goods</li></ul>"
   },
   "cdl-prep": {
     "image": "driver",
@@ -61,7 +61,7 @@ function previewOutline(curriculum,summary){
   return `<details><summary>${m.title}</summary><ul>${groups.map(g=>
    `<li><a href="#${g.pages[0]}">${g.title}</a></li>`).join('')}</ul></details>`
  })
- return `<p>Explore ${summary} through structured, self-paced lessons.</p>
+ return `<p>Study ${summary} at your own pace.</p>
  <a class="action" href="#${curriculum.groups[0].pages[0]}">Start training</a>
  <h2>Course curriculum</h2>${modules.join('')}
  <p>Review each lesson and its recap. Pass each module assessment with at least 80% to complete the available course modules. Lesson knowledge checks are optional. You can retry module assessments and review and print practice records.</p>`
