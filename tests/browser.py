@@ -129,7 +129,7 @@ def check_navigation(p):
         p.wait_for_selector('#'+target+':visible')
         p.go_back()
         p.wait_for_selector('#home:visible')
-    p.click('.public-hero a[href="#account"]')
+    p.click('.public-hero a[href="/app#account"]')
     p.wait_for_selector('#account:visible')
     p.go_back()
     p.wait_for_selector('#home:visible')

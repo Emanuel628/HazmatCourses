@@ -39,7 +39,7 @@ function documentResource(text,type='text/html; charset=utf-8'){
  return {type,variants:{identity:body,gzip:gzipSync(body),br:brotliCompressSync(body,{params:{[constants.BROTLI_PARAM_QUALITY]:4}})}};
 }
 publicPages.set('/',documentResource(homepageDocument(readFileSync(new URL('./generated/public/home.html',import.meta.url),'utf8'),origin)));
-publicPages.set('/app',documentResource(homepageDocument(shell,null)));
+publicPages.set('/app',documentResource(homepageDocument(shell,null,{application:true})));
 publicPages.set('/verify-email',documentResource(employerVerificationPage));
 publicPages.set('/reset-password',documentResource(employerPasswordResetPage));
 if(studentEnabled){publicPages.set('/student-account',documentResource(studentAccountPage));publicPages.set('/claim',documentResource(studentAccountPage));publicPages.set('/student/verify-email',documentResource(studentVerificationPage));publicPages.set('/student/reset-password',documentResource(studentPasswordResetPage));}
