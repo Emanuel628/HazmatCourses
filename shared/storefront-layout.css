@@ -36,7 +36,7 @@
 .offer img{width:100%;height:auto;aspect-ratio:2.91;object-fit:cover;border-radius:.5rem .5rem 0 0;flex:none}
 .subject{padding:.95rem 1rem;gap:.85rem;line-height:1.4;font-size:clamp(.9rem,1vw,1.1rem)}
 .subject h3{margin:0;font-size:clamp(1.1rem,1.3vw,1.45rem);letter-spacing:-.02em;font-weight:820}
-.subject svg{color:#134f8b;stroke-width:1.9}
+.subject svg{color:#134f8b;stroke-width:1.9;width:2.375rem;height:2.375rem;display:block;flex:none}
 .availability{justify-content:flex-start;margin:auto .85rem .85rem;padding:.45rem .7rem;gap:.5rem;font-weight:600;background:var(--pale);color:var(--ink);border-radius:.3rem;font-size:.94rem;line-height:1.2}
 .availability span{margin-left:auto;font-size:1.1rem}
 .offer a:hover .availability{background:#d9eaf8}
@@ -65,7 +65,7 @@
  .benefits li{gap:.55rem;padding-right:1rem}
  .benefits li+li{padding-left:1rem}
  .subject{padding:.85rem;gap:.65rem}
- .subject svg{width:1.85rem}
+ .subject svg{width:1.85rem;height:1.85rem}
 }
 @media(max-width:72rem){
 
