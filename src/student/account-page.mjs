@@ -7,7 +7,7 @@ export const studentAccountPage= `<!doctype html><html lang="en"><head><meta cha
 <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254"><div id="passwords"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="128"></div>
 <button id="submit" type="submit">Sign in</button></form>
 <div class="links"><a href="?view=register" data-view="register">Create a free account</a><a href="?view=login" data-view="login">Sign in</a><a href="?view=reset" data-view="reset">Forgot password?</a><a href="?view=verify" data-view="verify">Resend verification email</a></div></section>
-<section id="workspace" hidden><h1>My learning</h1><p>Courses assigned to your verified account appear here. Access and completion records are shown separately.</p><button id="claim" hidden>Accept training invitation</button><div id="courses"></div><p>Only released final assessments create course completion evidence. Course completion is not employer certification.</p><button id="logout">Sign out</button></section>
+<section id="workspace" hidden><h1>My learning</h1><p>Your assigned courses appear here. You can check course access and completion records separately.</p><button id="claim" hidden>Accept training invitation</button><div id="courses"></div><p>Only released final assessments create course completion evidence. Course completion is not employer certification.</p><button id="logout">Sign out</button></section>
 <p id="status" role="status" aria-live="polite"></p><section id="printCertificate" hidden></section></main><script>
 (()=>{const $=id=>document.getElementById(id),status=$('status'),form=$('credentials'),submit=$('submit'),password=$('password');
 let invitation=new URLSearchParams(location.hash.slice(1)).get('token')||(location.pathname==='/claim'?location.hash.slice(1):null);
@@ -69,7 +69,7 @@ function renderFinal(panel,assignment,result){
  });
 }
 async function load(){try{const result=await request('learning');$('guest').hidden=true;$('workspace').hidden=false;$('claim').hidden=!invitation;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();
-if(!result.assignments.length)$('courses').append(element('p','No training assignments yet.'));
+if(!result.assignments.length)$('courses').append(element('p','You have no training assignments yet.'));
 for(const assignment of result.assignments){const key=assignment.course;if(!Object.hasOwn(titles,key))continue;
  const section=element('section');section.className='course';section.append(element('h2',titles[key]),element('p',assignment.company),element('p',assignment.active?'Active training access':'Inactive training access'));
  if(key==='ground'&&assignment.active){
