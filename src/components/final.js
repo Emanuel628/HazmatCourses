@@ -53,7 +53,7 @@ function renderFinal(showReview=false){
  }
  $id('finalState').textContent=!ready?'In development':result.passed?'Passed':scores.length?'Retry available':'Ready'
  $id('finalHint').textContent=!ready?'The full course and final exam are in development. Module assessments are available now.':
-  result.passed?'You passed the final exam.':scores.length?'Retry only missed questions. Your correct answers still count toward the 80% pass mark.':'Score 80% or higher to pass.'
+  result.passed?'You passed the final exam.':scores.length?'Answer the questions you missed. Your previous correct answers still count toward the 80% passing score.':'Score 80% or higher to pass.'
  start.closest('.final-card').hidden=!ready
  $id('examNotice').hidden=ready
  start.disabled=!ready
