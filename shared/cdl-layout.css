@@ -117,6 +117,8 @@ main #cdl-exams.wrap.page>h1{width:100%;max-width:none;text-align:center;margin:
 .cdl-subject-row:has([data-level=yellow]) strong{color:#856500}
 .cdl-subject-row:has([data-level=green]) strong{color:#17643b}
 @media(prefers-reduced-motion:reduce){.cdl-subject-fill{transition:none}}
+html[data-reduced-motion] :is(#cdlRingFill,.cdl-subject-fill){transition:none!important}
+html[data-reduced-motion] #cdlResults .cdl-register-pulse{animation:none!important}
 @media(forced-colors:active){.cdl-subject-track{border:1px solid CanvasText}.cdl-subject-fill{background:Highlight;forced-color-adjust:none}}
 }
 
