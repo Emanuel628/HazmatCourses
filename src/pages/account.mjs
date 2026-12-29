@@ -22,14 +22,14 @@ return `<p class="account-choice-intro">Create a student account for your own tr
  <section class="account-option" aria-labelledby="student-choice-title">
  ${icon(symbols['student-dashboard'],42)}
  <h2 id="student-choice-title">Student</h2>
- <p>Take courses, track your progress and access your training records and certificates.</p>
+ <p>Take available courses, track your progress and view training records and any issued certificates.</p>
  <a class="action" href="#student-register">Create student account</a>
  <p class="account-existing">Already registered? <a href="#student-login">Sign in</a></p>
  </section>
  <section class="account-option" aria-labelledby="employer-choice-title">
  ${icon(symbols.team,42)}
  <h2 id="employer-choice-title">Employer</h2>
- <p>Purchase and assign training, monitor employee progress and manage training records.</p>
+ <p>Organize employee contacts, prepare training requests and review available training records.</p>
  <a class="action" href="#employer-register">Create employer account</a>
  <p class="account-existing">Already registered? <a href="#employer-login">Sign in</a></p>
  </section>
