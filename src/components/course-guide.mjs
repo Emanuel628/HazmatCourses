@@ -5,12 +5,12 @@ const groups = [
     cards: [
       ['ground', 'Ship by highway', 'Study the U.S. hazardous materials regulations for highway shipments, including classification, packaging, marking, labeling, placarding and shipping papers.'],
       ['air', 'Ship by air', 'For personnel preparing dangerous goods for air transport. Study the principles of classification, packing instructions, quantity limitations, marking, labeling and documentation under the ICAO Technical Instructions and IATA Dangerous Goods Regulations.'],
-      ['sea', 'Ship by vessel', 'For personnel preparing packaged dangerous goods for vessel transport. Explore classification, marine pollutants, packaging, marking, labeling, dangerous goods documentation, stowage and segregation under the IMDG Code.']
+      ['sea', 'Ship by vessel', 'For personnel preparing packaged dangerous goods for shipment by vessel. Study classification, marine pollutants, packaging, marking, labeling, dangerous goods documentation, stowage and segregation under the IMDG Code.']
     ]
   },
   {
     title: 'Study for a driver endorsement',
-    intro: 'Prepare for your CDL hazardous materials endorsement knowledge test with focused study and practice. These study aids complement your preparation and do not replace required Entry-Level Driver Training or state testing.',
+    intro: 'Prepare for your CDL hazardous materials endorsement knowledge test with focused study and practice. These study aids complement your preparation and do not replace required entry-level driver training (ELDT) or state testing.',
     cards: [
       ['cdl-prep', 'Study for the knowledge test', 'Study driver responsibilities, hazard identification, shipping papers, placards, loading and unloading, safe driving practices and emergency procedures.'],
       ['cdl-practice', 'Practice exam questions', 'Start with a free five-question practice exam. With a student account, choose a difficulty level and take a 5-, 15- or 35-question exam, or a randomized 30-question final practice exam. Review your answers to see which subjects need more study.']
