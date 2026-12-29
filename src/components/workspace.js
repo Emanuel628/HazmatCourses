@@ -128,7 +128,7 @@ function renderDashboard(){
   row.insertCell().textContent=e.title
   row.insertCell().textContent=e.latest?resultText(e.latest):'Pending'
   const attempts=row.insertCell();attempts.textContent=String(e.history.length)
-  if(e.history.length){const history=node('details','');history.append(node('summary','History'));for(const a of [...e.history].reverse())history.append(node('p',new Date(a.date).toLocaleString()+' · '+resultText(a)));attempts.append(history)}
+  if(e.history.length){const history=node('details','');history.append(node('summary','History'));for(const a of [...e.history].reverse())history.append(node('p',new Date(a.date).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' · '+resultText(a)));attempts.append(history)}
   if(e.passed&&!e.record)attempts.append(node('small','Finish reading to unlock record.'))
  }
  $id('practiceHistory').replaceChildren(table)
@@ -216,7 +216,7 @@ function renderRecord(){
  if(!records.length)return box.append(node('p','Finish a module’s reading and pass its assessment first.'))
  box.append(node('h2',learner.name),node('p','Revision · '+courseRevision))
  for(const record of records){
-  box.append(node('h3',record.title),node('p',resultText(record)+' · '+new Date(record.date).toLocaleString()),node('p','Local ID · '+record.id))
+  box.append(node('h3',record.title),node('p',resultText(record)+' · '+new Date(record.date).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})),node('p','Local ID · '+record.id))
  }
  const printButton=node('button','Print or save PDF')
  printButton.onclick=()=>window.print()
