@@ -413,3 +413,10 @@ body>header nav a>svg,#student-dashboard :is(button,a)>svg{display:block;flex:no
 .ed .ed-renewal.expired,.ed .ed-renewal.urgent{color:#b91c1c}
 .ed .ed-renewal.approaching{color:#854d0e}
 .ed .ed-renewal.upcoming{color:#166534}
+
+/* Section 6C: final assessment spacing without changing exam behavior. */
+@media screen{
+ #student-dashboard #finalPanel :is(fieldset,section){margin-block:1.5rem;padding:clamp(1rem,2vw,1.5rem)}
+ #student-dashboard #finalPanel label{padding:.75rem;margin-block:.25rem}
+ #student-dashboard #finalPanel nav{gap:.75rem;margin-top:1.5rem}
+}
