@@ -1,5 +1,6 @@
 import {accountTokenDigest} from './account-tokens.mjs';
 import {normalizeEmail} from './accounts.mjs';
+import {transactionalMessage} from '../email/transactional.mjs';
 
 // Fixed transactional templates; never include passwords or arbitrary user content.
 export function accountActionMessage(action,origin){
@@ -10,7 +11,13 @@ export function accountActionMessage(action,origin){
  if(!verification&&action.purpose!=='reset_password')throw new TypeError('Invalid account action purpose');
  const url=new URL(action.role==='student'?(verification?'/student/verify-email':'/student/reset-password'):(verification?'/verify-email':'/reset-password'),base);
  url.hash='token='+action.token;
- const subject=verification?'Verify your email address':'Reset your password';
+ const account=action.role==='student'?'student':'employer';
+ const heading=verification?'Verify your email address':'Reset your password';
  const duration=verification?'24 hours':'30 minutes';
- return {to:normalizeEmail(action.email),subject,text:subject+'\n\nOpen this secure link to continue:\n'+url.href+'\n\nThis link expires in '+duration+' and can only be used once. If you did not request this action, you can ignore this email.'};
+ return transactionalMessage({
+  to:normalizeEmail(action.email),subject:heading+' ('+account+' account)',heading,
+  paragraphs:[verification?'Confirm the email address for your Nine Diamonds '+account+' account.':'We received a request to reset the password for your Nine Diamonds '+account+' account.'],
+  action:{label:verification?'Verify email address':'Reset password',url:url.href},
+  closing:['This link expires in '+duration+' and can only be used once. If you did not request this action, you can ignore this email.']
+ });
 }

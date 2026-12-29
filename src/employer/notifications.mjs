@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {sealPayload,openPayload} from '../auth/invitation-crypto.mjs';
 import {normalizeEmail} from '../auth/accounts.mjs';
+import {transactionalMessage} from '../email/transactional.mjs';
 import {isCalendarDate,renewalPlanningJoin,renewalTodaySql} from './renewal-planning.mjs';
 
 // Internal transaction helpers. The caller establishes trusted tenant scope
@@ -112,9 +113,11 @@ export function renewalMessage(job,employerId,key,expected){
  const data=openPayload(job.encrypted_payload,key,context(employerId,kind,id,job.recipient_contact_id));
  if(!expected||!Object.hasOwn(MODES,data.course)||!normalizeEmail(data.email)||!isCalendarDate(data.date)||
   data.email!==normalizeEmail(expected.email)||data.first!==expected.first||data.course!==expected.course||data.date!==expected.date)throw Error('Invalid notice identity');
- return {to:data.email,subject:'Hazardous materials training: renewal review',
-  text:`Hello ${data.first},\n\nYour ${MODES[data.course]} hazardous materials training record has a renewal planning date of ${data.date}. Please contact your employer about next steps.\n\nThis date is for planning. It is not a determination that your training or certification has expired.`,
-  idempotencyKey:job.id};
+ return {...transactionalMessage({
+  to:data.email,subject:'Hazardous materials training: renewal review',heading:'Training renewal review',
+  paragraphs:[`Hello ${data.first},`,`Your ${MODES[data.course]} hazardous materials training record has a renewal planning date of ${data.date}. Please contact your employer about next steps.`],
+  closing:['This date is for planning. It is not a determination that your training or certification has expired.']
+ }),idempotencyKey:job.id};
 }
 export async function finishRenewalNotice(client,employerId,job,accepted){
  if(typeof accepted!=='boolean')throw new TypeError('Invalid delivery result');

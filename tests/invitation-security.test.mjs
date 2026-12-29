@@ -17,5 +17,7 @@ test('invitation secrets are random and encrypted payloads reject tampering',()=
  const message=deliveryMessage(job,'tenant',key,'https://example.com');
  assert.equal(message.idempotencyKey,'job');
  assert.ok(message.text.includes('/claim#'+a.token));
+ assert.ok(message.html.includes('href="https://example.com/claim#'+a.token+'"'));
+ assert.match(message.html,/72 hours/);
  assert.throws(()=>deliveryMessage(job,'tenant',key,'http://example.com'));
 });

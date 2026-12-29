@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {openPayload} from '../auth/invitation-crypto.mjs';
+import {transactionalMessage} from '../email/transactional.mjs';
 // Each helper runs in an already scoped transaction. Commit lease before external delivery.
 export async function leaseDelivery(client,employerId){
  await client.query("UPDATE delivery_outbox SET failed_at=now(),encrypted_payload=''::bytea,lease_id=NULL,lease_until=NULL WHERE employer_id=$1 AND sent_at IS NULL AND failed_at IS NULL AND attempts>=5 AND (lease_until IS NULL OR lease_until<=now())",[employerId]);
@@ -13,7 +14,12 @@ export function deliveryMessage(job,employerId,key,origin){
  if(url.protocol!=='https:'||url.origin!==origin)throw Error('Invalid public origin');
  const data=openPayload(job.encrypted_payload,key,employerId+':'+job.entitlement_id);
  // Fragment avoids sending token in initial HTTP request. Claim UI must explicitly POST it.
- return {to:data.email,subject:'Your hazardous materials training invitation',text:'Your employer has assigned training. Open '+origin+'/claim#'+data.token+' to claim access. This invitation expires after 72 hours.',idempotencyKey:job.id};
+ return {...transactionalMessage({
+  to:data.email,subject:'Your training invitation',heading:'Your employer has assigned training',
+  paragraphs:['Use the link below to claim your assigned course access.'],
+  action:{label:'Claim training access',url:origin+'/claim#'+data.token},
+  closing:['This invitation expires after 72 hours. If you were not expecting this assignment, contact your employer.']
+ }),idempotencyKey:job.id};
 }
 export async function finishDelivery(client,employerId,job,accepted){
  if(typeof accepted!=='boolean')throw new TypeError('Invalid delivery result');

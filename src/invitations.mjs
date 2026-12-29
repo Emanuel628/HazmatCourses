@@ -1,3 +1,5 @@
+import {transactionalMessage} from './email/transactional.mjs';
+import {resendSender} from './email/resend.mjs';
 // Fixed invitation content and destination. Never accept an arbitrary message or URL.
 export function invitations(catalog,env=process.env,send=fetch){
  const {RESEND_API_KEY,INVITE_FROM,INVITE_CODE,PUBLIC_ORIGIN}=env
@@ -29,13 +31,13 @@ export function invitations(catalog,env=process.env,send=fetch){
   if(++count>20)return finish(429)
   const action=course.id==='ground'?'Start the available course preview':'This course is planned. View its details'
   try{
-   const response=await send('https://api.resend.com/emails',{
-    method:'POST',signal:AbortSignal.timeout(10000),
-    headers:{Authorization:'Bearer '+RESEND_API_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({from:INVITE_FROM,to:[email],subject:'Training assignment: '+course.name,
-     text:'You have been assigned '+course.name+'.\n\n'+action+':\n'+PUBLIC_ORIGIN+'/#'+course.id+'\n\nProgress stays in the browser you use to study.'})
-   })
-   return finish(response.ok?202:502)
+   await resendSender({apiKey:RESEND_API_KEY,from:INVITE_FROM,replyTo:env.CONTACT_EMAIL,send})(transactionalMessage({
+    to:email,subject:'Training assignment: '+course.name,heading:'Training assignment',
+    paragraphs:['You have been assigned '+course.name+'.'],
+    action:{label:action,url:PUBLIC_ORIGIN+'/#'+course.id},
+    closing:['Progress stays in the browser you use to study. This is a preview invitation, not paid course access.']
+   }))
+   return finish(202)
   }catch{return finish(502)}
  }
 }
