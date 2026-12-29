@@ -154,7 +154,7 @@ def check_navigation(p):
     p.wait_for_selector('#employers:visible')
     assert p.locator('body[data-isolated-public]').count()==1
     assert p.locator('#home, #student-dashboard, #ground').count()==0
-    p.click('#employers a[href="/#employer-register"]')
+    p.click('#employers a[href="/app#employer-register"]')
     p.wait_for_selector('#employer-register:visible')
     employer.click()
     assert p.locator('#employer-login [data-employer-resend]').count()==0
