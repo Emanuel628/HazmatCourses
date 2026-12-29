@@ -415,7 +415,7 @@ def check_resume(p):
     assert not p.evaluate("document.documentElement.hasAttribute('data-contrast')")
 
 expected={'ground':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
-          'cdl-prep':'CDL Hazmat crash course','cdl-practice':'CDL Hazmat practice exams','forklift':'Forklift operator theory'}
+          'cdl-prep':'CDL Hazmat Endorsement Exam Preparation','cdl-practice':'CDL Hazmat Endorsement Practice Exams','forklift':'Forklift Operator Safety Training — Online Theory'}
 
 def check_cards(p,selector,targets):
     links=p.locator(selector)
