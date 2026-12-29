@@ -9,11 +9,11 @@ function showAssessmentScore(form,status,{score,total},moduleExam){
  }
  const passed=score/total>=examPolicy.minimum/100
  status.dataset.outcome=passed?'Passed':'Failed'
- status.textContent=status.dataset.outcome+' · '+summary+(passed?'':" Review the explanations and retry whenever you like.")
+ status.textContent=status.dataset.outcome+' · '+summary+(passed?'':" Review the answers you missed before trying again.")
 }
 function setupAssessment(form,moduleExam){const key=revisionKey('49-preview-assessment-v1:'+ (form.id||form.closest('article').getAttribute('aria-labelledby')));const questions=[...form.querySelectorAll('fieldset')];if(moduleExam&&!form.textContent.includes('80%')){
  const hint=document.createElement('p')
- hint.textContent='Passing score is '+examPolicy.minimum+'%. You can retry as often as you like.'
+ hint.textContent='Passing score is '+examPolicy.minimum+'%. You can retake the assessment.'
  form.querySelector('fieldset').before(hint)
 }
 function persist(graded){writeRecord(key,{answers:questions.map(q=>q.querySelector('input:checked')?.value??null),graded})}const prior=readRecord(key,null);if(Array.isArray(prior?.answers)&&prior.answers.length===questions.length){questions.forEach((q,i)=>{for(const input of q.querySelectorAll('input'))input.checked=input.value===prior.answers[i]})}
