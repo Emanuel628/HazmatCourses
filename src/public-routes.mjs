@@ -20,7 +20,7 @@ function socialMetadata(title,description,path,origin){
  return tags.map(([key,value])=>'<meta property="'+key+'" content="'+escape(value)+'">').join('')+
  '<meta name="twitter:card" content="'+(origin?'summary_large_image':'summary')+'">'+
  '<meta name="twitter:title" content="'+escape(title)+'">'+
- '<meta name="twitter:description" content="'+escape(description)+'">';
+ '<meta name="twitter:description" content="'+escape(description)+'">'+(origin?'<meta name="twitter:image" content="'+escape(origin+'/media/warehouse.jpg')+'">':'');
 }
 export function publicOrigin(value){
  if(!value)return null;
@@ -44,11 +44,11 @@ export function publicDocument(shell,entry,origin,content=''){
 }
 
 // Keep the legacy shell intact while providing canonical homepage navigation.
-export function homepageDocument(shell,origin){
+export function homepageDocument(shell,origin,{application=false}={}){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
- return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
+ return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':!application&&route!=='app'?'href="/app#'+route+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
- .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata('Hazmat Courses | Online Hazmat, CDL and Forklift Training','Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory.','/',origin)+'</head>');
+ .replace(/<\/head>/,()=>application?'</head>':(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata(shell.match(/<title>([^<]*)<\/title>/)?.[1]||'Hazmat Courses',shell.match(/<meta name="description" content="([^"]*)">/)?.[1]||'','/',origin)+'</head>');
 }
 
 export const isolatedPublicIds=new Set(['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);
@@ -59,7 +59,7 @@ export function isolatedPublicDocument(document,entry,origin){
  return document
  .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
  .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | Hazmat Courses',description,path,origin))
- .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/#'+route)+'"')
+ .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/app#'+route)+'"')
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body data-isolated-public','<body data-public-route="'+id+'" data-isolated-public');
 }
