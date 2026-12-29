@@ -494,8 +494,8 @@ def check_forklift_assessment_persistence(p):
     p.route('**/api/student/forklift-assessment-submit',submit)
     p.set_viewport_size({'width':390,'height':844})
     assigned_url=course+'/1.4-02?assignment='+assignment
-    assert p.request.get(assigned_url).status==101
-    assert p.request.get(course+'/1.4-02?assignment=invalid').status==100
+    assert p.request.get(assigned_url).status==401
+    assert p.request.get(course+'/1.4-02?assignment=invalid').status==400
     preview=p.request.get(course+'/1.4-02')
     assert preview.ok
     p.route(assigned_url,lambda route: route.fulfill(status=200,content_type='text/html',body=preview.text()))
