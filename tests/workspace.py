@@ -224,7 +224,7 @@ with sync_playwright() as w:
     panel('people')
     p.fill('#edSearch','dock')
     assert p.locator('#edDirectory tbody tr').count()==6
-    p.select_option('#edCourse',label='IMDG')
+    p.select_option('#edCourse',label='IMDG Dangerous Goods Vessel Shipper Training')
     assert p.locator('#edDirectory tbody tr').count()==1
     assert 'Awaiting release' in p.inner_text('#edDirectory')
     p.click('#edDirectory button')
