@@ -29,7 +29,7 @@ export function home(icon,asset,groundRoute){
   <img class="hero-photo" src="${photo('warehouse')}" alt="" fetchpriority="high">
   <div class="wrap"><div class="hero-copy">
    <h1>Hazardous Materials <span>Transportation Training</span></h1>
-   <p class="modes">DOT / 49 CFR <span>IATA / ICAO</span> IMDG <span>Forklift Safety</span></p>
+   <p class="modes">DOT 49 CFR <span>IATA/ICAO</span> IMDG <span>Forklift Safety</span></p>
    <p class="intro">Online training for shipping, receiving and warehouse personnel. Study hazard classification, packaging, marking, labeling and shipping papers under DOT 49 CFR.</p>
    <div class="hero-actions">
     <a class="action" href="#course-guide">${icon('M2 3h20v18H2ZM10 8v8l6-4Z',22)}Browse Courses</a>
@@ -42,7 +42,7 @@ export function home(icon,asset,groundRoute){
    </ul>
   </div></div>
  </section>
- <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Try five practice questions without creating an account.</p><p>Create a free account to choose the difficulty and number of questions.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
+ <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Try five practice questions without creating an account.</p><p>Create a free account to choose the difficulty and number of questions.</p><p><strong>80% passing score</strong> · Free practice</p></div></section>
  <section id="courses" class="wrap" tabindex="-1">
   <div class="catalog-title"><h2>Our Training Courses</h2><a href="#course-guide">View All Courses <span aria-hidden="true">→</span></a></div>
   <div class="offers">${featured.map(card).join('')}</div>
@@ -52,7 +52,7 @@ export function home(icon,asset,groundRoute){
   
   <section><img src="${photo('reports')}" alt=""><div>
    <h2>${icon(group,42)}For Employers</h2>
-   <p>Keep employee contacts and training requests organized, and review available training records. Progress in the free training preview is saved in each learner’s browser.</p>
+   <p>Keep employee contacts and training requests organized and review available training records. Progress in the free training preview is saved in each learner’s browser.</p>
    <a class="action" href="#employers">Training for Employers <span aria-hidden="true">→</span></a>
   </div></section>
  </div>`
