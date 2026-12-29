@@ -1,0 +1,68 @@
+/* Live student account: same visual language as the storefront and employer workspace. */
+:root{--ink:#132d49;--muted:#475e76;--line:#ccd9e5;--accent:#ffb334;--pale:#edf5fc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#f2f5f9;color:var(--ink);font:1rem/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+header{background:white;border-bottom:1px solid var(--line);padding:.75rem max(4%,calc((100% - 76rem)/2));display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+header a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none}
+header a:first-child{gap:.5rem;min-width:0;font-size:1.25rem;color:var(--ink)}
+header img{flex:none}
+main{width:92%;max-width:76rem;margin:clamp(1rem,4vw,2.5rem) auto;flex:1;min-width:0}
+#guest,#printCertificate{max-width:32rem;margin-inline:auto;background:white;border:1px solid var(--line);border-radius:.75rem;padding:clamp(1rem,4vw,2rem)}
+#printCertificate{max-width:52rem}
+h1{margin:0 0 .75rem;font-size:clamp(1.75rem,3vw,2.25rem);line-height:1.2}
+h2{font-size:1.25rem;line-height:1.35;margin:0 0 .75rem}
+h3{font-size:1.1rem;line-height:1.4}
+p{margin:.75rem 0}
+a{color:#164f86;text-underline-offset:.18em}
+button,.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;font:inherit;font-weight:650;line-height:1.35;padding:.65rem 1rem;border:1px solid var(--ink);background:white;color:var(--ink);border-radius:.5rem;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+.action,#submit,.exam-options>button,#claim{background:var(--accent)}
+button:hover:not(:disabled),.action:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+button:disabled{opacity:.65;cursor:not-allowed}
+:focus-visible{outline:3px solid #1663cc;outline-offset:3px}
+[hidden]{display:none!important}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.skip:focus{position:absolute;top:.5rem;left:.5rem;background:white;padding:.75rem;z-index:1}
+#guest h1{text-align:center;margin-bottom:1.5rem}
+#credentials,#names,#passwords{display:grid;gap:.5rem;min-width:0}
+#credentials{gap:.75rem}
+#credentials label{font-weight:650}
+#credentials input{width:100%;min-width:0;min-height:48px;font:inherit;padding:.65rem .75rem;border:1px solid #65758b;border-radius:.5rem;color:var(--ink);background:white}
+#credentials label:not(:first-child){margin-top:.5rem}
+#submit{width:100%;min-height:48px;margin-top:.75rem}
+.password-row{display:flex;gap:.5rem;min-width:0}
+.password-row input{flex:1;min-width:0}
+.password-row button{flex:none}
+#password-hint{font-size:.9rem;color:var(--muted);margin:0}
+.links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem 1rem;margin-top:1.5rem;border-top:1px solid var(--line);padding-top:.75rem}
+.links a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+#status{margin:1rem 0 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.5rem;background:var(--pale);overflow-wrap:anywhere}
+#status:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
+#status[data-error]{border-color:#f2b8b5;background:#fff0f0;color:#9b1c1c;font-weight:600}
+.workspace-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.workspace-heading>div{min-width:0;flex:1 1 16rem}
+.workspace-heading h1:after{content:"";display:block;width:2.75rem;height:4px;margin-top:.5rem;border-radius:2px;background:var(--accent)}
+.workspace-heading p,.course-company,.workspace-note{color:var(--muted)}
+.workspace-heading p{margin:0}
+#claim{margin-bottom:1rem}
+#courses{display:grid;gap:1rem}
+.course,.empty-courses{background:white;border:1px solid var(--line);border-radius:.75rem;padding:clamp(1rem,3vw,1.5rem);min-width:0}
+.course h2{margin-bottom:.5rem}
+.course-company{margin:0 0 .75rem}
+.course-access{display:inline-block;border:1px solid var(--line);border-radius:.375rem;background:var(--pale);padding:.25rem .6rem;font-size:.875rem;font-weight:650;margin:0}
+.course-access[data-active="true"]{background:#e2f3e8;color:#195c38;border-color:#c1e1cb}
+.course-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1rem}
+.course-panel:not(:empty){margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.course-panel button{margin:.25rem .5rem .25rem 0}
+.workspace-note{font-size:.9rem;margin-top:1.5rem}
+.exam-options label{display:flex;align-items:flex-start;gap:.55rem;margin:.6rem 0}
+.exam-options input{flex:none;margin:.3rem 0;accent-color:var(--ink)}
+.exam-options fieldset{border:1px solid var(--line);border-radius:.5rem;margin:1rem 0;padding:1rem;min-width:0}
+.exam-options legend{font-weight:650;max-width:100%}
+.review-item{border-left:3px solid #758294;padding-left:.8rem;margin:1rem 0}
+.review-item[data-correct="true"]{border-color:#237548}
+.review-item[data-correct="false"]{border-color:#b2382b}
+#printCertificate dd{margin:0 0 1rem}
+.student-footer{margin-top:auto;padding:1rem max(4%,calc((100% - 76rem)/2));background:#142b40;color:white;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.student-footer a{color:white;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:36rem){.course-actions>*{flex:1 1 100%}.workspace-heading{gap:.75rem}#printCertificate button{margin-block:.25rem}}
+@media print{header,footer,.skip,main>*:not(#printCertificate){display:none!important}body{background:white}main{width:100%;max-width:none;margin:0}#printCertificate{max-width:none;margin:0;border:0;padding:0}#printCertificate button{display:none!important}}

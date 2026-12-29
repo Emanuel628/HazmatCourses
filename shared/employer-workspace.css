@@ -328,3 +328,9 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
  @media(max-width:62rem){.live-workspace .live-matrix-table tr.live-matrix-row td{padding-block:.5rem}}
  @media(max-width:30rem){.live-workspace .ed-box{padding:1rem}.live-workspace .live-recent-row{gap:.5rem .75rem}.live-workspace .ed-fields{gap:1rem}}
 }
+
+/* Keep the live workspace navigation readable at narrow widths and enlarged text. */
+.live-workspace .live-nav{flex-wrap:wrap;overflow-x:visible}
+.live-workspace .live-nav a{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.live-workspace .live-head-actions{min-width:0;max-width:100%}
+@media(max-width:30rem){.live-workspace .live-head-actions button{flex:1 1 8rem}}

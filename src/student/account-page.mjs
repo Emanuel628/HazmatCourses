@@ -1,17 +1,17 @@
 import {brandFavicon,compactLogo} from '../branding.mjs';
+import {readFileSync} from 'node:fs';
+const studentStyles=readFileSync(new URL('../../shared/live-student-layout.css',import.meta.url),'utf8');
 // Live student workspace. Practice scores are intentionally not imported.
 import {catalog} from "../components/catalog.mjs";
 const accountTitles=Object.fromEntries(catalog.filter(c=>["ground","air","sea","forklift"].includes(c.id)).map(c=>[c.id,c.name]));
-export const studentAccountPage= `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>My Learning | 9 Diamonds</title><link rel="icon" href="${brandFavicon}"><style>
-*{box-sizing:border-box}body{margin:0;background:#f8f9fb;color:#172b45;font:1rem system-ui,sans-serif}header{background:#fff;border-bottom:1px solid #d9dfe7;padding:1rem max(1rem,calc((100% - 70rem)/2));display:flex;justify-content:space-between;align-items:center;gap:1rem}header a{font-weight:650;text-decoration:none}main{max-width:42rem;margin:clamp(1rem,5vh,3rem) auto;padding:1.5rem;background:white;border:1px solid #d9dfe7;border-radius:10px}h1{margin:0 0 1rem;font-size:1.7rem}h2{font-size:1.25rem}p{line-height:1.55}label{display:block;font-weight:600;margin-top:1rem}input{width:100%;font:inherit;padding:.7rem;border:1px solid #758294;border-radius:5px;margin:.4rem 0}button,.action{display:inline-block;font:inherit;font-weight:650;padding:.7rem 1rem;border:1px solid #bd881c;background:#f5c459;color:#172b45;border-radius:5px;cursor:pointer;text-decoration:none}form button{width:100%;margin-top:1rem}button:disabled{opacity:.65;cursor:not-allowed}a{color:#154977}.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}.course{padding:1rem;border:1px solid #d9dfe7;border-radius:8px;margin:1rem 0}.course h2{margin:0 0 .7rem}#status{min-height:1.5em}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #16609c;outline-offset:3px}[hidden]{display:none!important}@media(max-width:45rem){main{margin:1rem}}.course p{overflow-wrap:anywhere}.course button,.course .action{margin:.3rem .3rem .3rem 0}.exam-options label{display:flex;align-items:flex-start;gap:.55rem;font-weight:400;margin:.6rem 0}.exam-options input{width:auto;margin:.3rem 0}.exam-options fieldset{border:1px solid #d9dfe7;border-radius:6px;margin:1rem 0;padding:1rem;min-width:0}.exam-options legend{font-weight:650}.review-item{border-left:3px solid #758294;padding-left:.8rem;margin:1rem 0}.review-item[data-correct="true"]{border-color:#237548}.review-item[data-correct="false"]{border-color:#b2382b}#printCertificate{overflow-wrap:anywhere}@media print{header,main>*:not(#printCertificate){display:none!important}main{max-width:none;margin:0;border:0;padding:0}#printCertificate button{display:none!important}}
-@media screen{main{width:calc(100% - 2rem);margin-inline:auto;padding:clamp(1rem,4vw,2rem)}main>form label{margin-top:1.25rem}main>form input{margin:.5rem 0 0}main>form button{margin-top:1.5rem;min-height:44px}main>.links{gap:.75rem 1rem;margin-top:1.5rem}#status:not(:empty){margin-top:1rem;overflow-wrap:anywhere}}@media screen{main .course{padding:clamp(1rem,3vw,1.5rem);margin-block:1.5rem}main .course h2{margin-bottom:.75rem}main .course p{margin-block:.75rem}main .course button,main .course .action{margin:.5rem .5rem .25rem 0}main #printCertificate{margin-block:1.5rem}}header a:first-child{display:inline-flex;align-items:center;gap:.5rem;min-width:0}header a:first-child img{flex:none}</style></head><body><header><a href="/" aria-label="9 Diamonds home"><img src="${compactLogo}" alt="" width="36" height="36">9 Diamonds</a><a href="/courses">Courses</a></header><main>
+export const studentAccountPage= `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>My Learning | 9 Diamonds</title><link rel="icon" href="${brandFavicon}"><style>${studentStyles}</style></head><body><a class="skip" href="#main">Skip to main content</a><header><a href="/" aria-label="9 Diamonds home"><img src="${compactLogo}" alt="" width="36" height="36">9 Diamonds</a><a href="/courses">Courses</a></header><main id="main" tabindex="-1">
 <section id="guest"><h1 id="heading">Student sign in</h1><p id="invitation" hidden>Use the email address your employer sent your training invitation to.</p>
 <form id="credentials"><div id="names" hidden><label for="first">First name</label><input id="first" autocomplete="given-name" maxlength="80"><label for="last">Last name</label><input id="last" autocomplete="family-name" maxlength="80"></div>
-<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254"><div id="passwords"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="128"></div>
-<button id="submit" type="submit">Sign in</button></form>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required maxlength="254"><div id="passwords"><label for="password">Password</label><div class="password-row"><input id="password" type="password" autocomplete="current-password" maxlength="128" aria-describedby="password-hint"><button type="button" id="togglePassword" aria-controls="password" aria-pressed="false">Show</button></div><p id="password-hint" hidden>Use 15–128 characters.</p></div>
+<button id="submit" type="submit">Sign in</button></form><p id="status" role="status" aria-live="polite"></p>
 <div class="links"><a href="?view=register" data-view="register">Create a free account</a><a href="?view=login" data-view="login">Sign in</a><a href="?view=reset" data-view="reset">Forgot password?</a><a href="?view=verify" data-view="verify">Resend verification email</a></div></section>
-<section id="workspace" hidden><h1>My learning</h1><p>Your assigned courses appear here. You can check course access and completion records separately.</p><button id="claim" hidden>Accept training invitation</button><div id="courses"></div><p>Only released final assessments create course completion evidence. Course completion is not employer certification.</p><button id="logout">Sign out</button></section>
-<p id="status" role="status" aria-live="polite"></p><section id="printCertificate" hidden></section></main><script>
+<section id="workspace" hidden><div class="workspace-heading"><div><h1>My learning</h1><p>Open your courses and review your training records.</p></div><button id="logout" type="button">Sign out</button></div><button id="claim" type="button" hidden>Accept training invitation</button><div id="courses"></div><p class="workspace-note">Only released final assessments create course completion evidence. Course completion is not employer certification.</p></section>
+<section id="printCertificate" hidden></section></main><footer class="student-footer"><span>9 Diamonds</span><a href="/contact">Contact support</a></footer><script>
 (()=>{const $=id=>document.getElementById(id),status=$('status'),form=$('credentials'),submit=$('submit'),password=$('password');
 let invitation=new URLSearchParams(location.hash.slice(1)).get('token')||(location.pathname==='/claim'?location.hash.slice(1):null);
 if(!/^[a-f0-9]{64}$/.test(invitation||''))invitation=null;
@@ -19,12 +19,16 @@ history.replaceState(null,'',location.pathname+location.search);
 $('invitation').hidden=!invitation;
 let view='login',busy=false;
 const views={login:['Student sign in','Sign in'],register:['Create student account','Create account'],reset:['Reset your password','Request reset link'],verify:['Verify your email','Resend verification email']};
-function showView(value){view=Object.hasOwn(views,value)?value:'login';$('heading').textContent=views[view][0];document.title=views[view][0]+' | 9 Diamonds';submit.textContent=views[view][1];$('names').hidden=view!=='register';$('first').required=$('last').required=view==='register';$('passwords').hidden=!['login','register'].includes(view);password.required=!$('passwords').hidden;password.autocomplete=view==='register'?'new-password':'current-password';password.minLength=view==='register'?15:0;password.value='';status.textContent='';}
+function report(message,isError=false){status.toggleAttribute('data-error',isError);status.textContent=message;}
+function resetPasswordVisibility(){password.type='password';$('togglePassword').textContent='Show';$('togglePassword').setAttribute('aria-pressed','false');$('togglePassword').setAttribute('aria-label','Show password');}
+$('togglePassword').onclick=()=>{const visible=password.type==='password';password.type=visible?'text':'password';$('togglePassword').textContent=visible?'Hide':'Show';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'Hide password':'Show password');};
+function showView(value){view=Object.hasOwn(views,value)?value:'login';$('heading').textContent=views[view][0];document.title=views[view][0]+' | 9 Diamonds';submit.textContent=views[view][1];$('names').hidden=view!=='register';$('first').required=$('last').required=view==='register';$('passwords').hidden=!['login','register'].includes(view);password.required=!$('passwords').hidden;password.autocomplete=view==='register'?'new-password':'current-password';password.minLength=view==='register'?15:0;password.value='';resetPasswordVisibility();$('password-hint').hidden=view!=='register';if(view==='register')password.setAttribute('aria-describedby','password-hint');else password.removeAttribute('aria-describedby');document.querySelectorAll('[data-view]').forEach(link=>link.hidden=link.dataset.view===view);report('');}
 async function request(path,input){const options={cache:'no-store',credentials:'same-origin'};if(input!==undefined)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});const response=await fetch('/api/student/'+path,options);const result=await response.json();if(!response.ok)throw Object.assign(Error('Request rejected'),{status:response.status});return result;}
 function error(e){return e.status===429?'Too many attempts. Try again shortly.':e.status===401?'Email or password is incorrect, or your email has not been verified.':e.status===400?'The request or invitation is invalid, expired or unavailable.':'Student accounts are temporarily unavailable. Try again later.';}
 const titles=${JSON.stringify(accountTitles)};
 const element=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
 function certificateView(cert){
+ const returnFocus=document.activeElement;
  const panel=$('printCertificate');panel.replaceChildren();
  panel.append(element('h1','Course completion certificate'),element('p',cert.withdrawnAt?'Withdrawn — historical record only':'Pathway: verified online course completion'));
  const dl=element('dl');
@@ -32,7 +36,7 @@ function certificateView(cert){
   dl.append(element('dt',label),element('dd',String(value??'')));
  }
  panel.append(dl,element('p','Online course completion only. This document is not employer certification or a determination of function-specific competency. The issuer’s current record remains authoritative.'));
- const close=element('button','Back to My learning');close.type='button';close.onclick=()=>{panel.hidden=true;$('workspace').hidden=false;};
+ const close=element('button','Back to My learning');close.type='button';close.onclick=()=>{panel.hidden=true;$('workspace').hidden=false;returnFocus?.focus();};
  const print=element('button','Print certificate');print.type='button';print.onclick=()=>window.print();
  panel.append(close,' ',print);$('workspace').hidden=true;panel.hidden=false;panel.querySelector('h1').tabIndex=-1;panel.querySelector('h1').focus();
 }
@@ -83,7 +87,7 @@ function renderForkliftFinal(panel,assignment,result){
   panel.append(review);
   if(result.state==='retry'){
    const retry=element('button','Retake final assessment');retry.type='button';
-   retry.onclick=async()=>{if(busy)return;busy=true;retry.disabled=true;try{renderForkliftFinal(panel,assignment,await request('forklift-final-open',{assignment,retry:true}));}catch(e){status.textContent=error(e);}finally{busy=false;retry.disabled=false;}};
+   retry.onclick=async()=>{if(busy)return;busy=true;retry.disabled=true;try{renderForkliftFinal(panel,assignment,await request('forklift-final-open',{assignment,retry:true}));}catch(e){report(error(e),true);}finally{busy=false;retry.disabled=false;}};
    panel.append(retry);
   }
   return;
@@ -108,44 +112,46 @@ function renderForkliftFinal(panel,assignment,result){
   finally{busy=false;if(note.textContent!=='This attempt was already submitted. Reopen the final assessment to view its result.')submit.disabled=false;}
  };
 }
-async function load(){try{const result=await request('learning');$('guest').hidden=true;$('workspace').hidden=false;$('claim').hidden=!invitation;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();
-if(!result.assignments.length)$('courses').append(element('p','You have no training assignments yet.'));
+async function load(){try{const result=await request('learning');$('guest').hidden=true;$('workspace').hidden=false;$('workspace').insertBefore(status,$('courses'));$('claim').hidden=!invitation;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();
+if(!result.assignments.length){const empty=element('section');empty.className='empty-courses';const browse=element('a','Browse courses');browse.className='action';browse.href='/courses';empty.append(element('h2','No training assignments yet'),element('p','Your courses will appear here when training access is issued.'),browse);$('courses').append(empty);}
 for(const assignment of result.assignments){const key=assignment.course;if(!Object.hasOwn(titles,key))continue;
- const section=element('section');section.className='course';section.append(element('h2',titles[key]),element('p',assignment.company),element('p',assignment.active?'Active training access':'Inactive training access'));
+ const section=element('section');section.className='course';const company=element('p',assignment.company);company.className='course-company';const access=element('p',assignment.active?'Active training access':'Inactive training access');access.className='course-access';access.dataset.active=String(assignment.active);section.append(element('h2',titles[key]),company,access);
+ const actions=element('div');actions.className='course-actions';const panels=element('div');section.append(actions,panels);
+ const addPanel=()=>{const panel=element('div');panel.className='course-panel';panels.append(panel);return panel;};
  if(key==='ground'&&assignment.active){
-  section.append(element('p',assignment.visited+' course page(s) presented.'));
+  section.insertBefore(element('p',assignment.visited+' course page(s) presented.'),actions);
   const link=element('a',assignment.visited?'Resume course':'Open course');link.className='action';
-  link.href='/courses/ground?assignment='+encodeURIComponent(assignment.assignment)+'#'+encodeURIComponent(assignment.lastRoute||'ground');section.append(link);
-  const exam=element('button','Final assessment');exam.type='button';const panel=element('div');
-  exam.onclick=async()=>{if(busy)return;busy=true;exam.disabled=true;try{renderFinal(panel,assignment.assignment,await request('final-state',{assignment:assignment.assignment}));}catch(e){status.textContent=error(e);}finally{busy=false;exam.disabled=false;}};
-  section.append(exam,panel);
+  link.href='/courses/ground?assignment='+encodeURIComponent(assignment.assignment)+'#'+encodeURIComponent(assignment.lastRoute||'ground');actions.append(link);
+  const exam=element('button','Final assessment');exam.type='button';const panel=addPanel();
+  exam.onclick=async()=>{if(busy)return;busy=true;exam.disabled=true;try{renderFinal(panel,assignment.assignment,await request('final-state',{assignment:assignment.assignment}));}catch(e){panel.textContent=error(e);panel.tabIndex=-1;panel.focus();}finally{busy=false;exam.disabled=false;}};
+  actions.append(exam);
  }else if(key==='forklift'){
   if(assignment.active){
-   const link=element('a','Open forklift theory');link.className='action';link.href='/courses/forklift/learn?assignment='+encodeURIComponent(assignment.assignment);section.append(link);
-   const finalButton=element('button','Start / resume forklift final');finalButton.type='button';const finalPanel=element('div');
-   finalButton.onclick=async()=>{if(busy)return;busy=true;finalButton.disabled=true;try{renderForkliftFinal(finalPanel,assignment.assignment,await request('forklift-final-open',{assignment:assignment.assignment,retry:false}));}catch(e){status.textContent=error(e);}finally{busy=false;finalButton.disabled=false;}};
-   section.append(finalButton,finalPanel);
+   const link=element('a','Open forklift theory');link.className='action';link.href='/courses/forklift/learn?assignment='+encodeURIComponent(assignment.assignment);actions.append(link);
+   const finalButton=element('button','Start / resume forklift final');finalButton.type='button';const finalPanel=addPanel();
+   finalButton.onclick=async()=>{if(busy)return;busy=true;finalButton.disabled=true;try{renderForkliftFinal(finalPanel,assignment.assignment,await request('forklift-final-open',{assignment:assignment.assignment,retry:false}));}catch(e){finalPanel.textContent=error(e);finalPanel.tabIndex=-1;finalPanel.focus();}finally{busy=false;finalButton.disabled=false;}};
+   actions.append(finalButton);
   }
-  const history=element('button','Assessment results');history.type='button';const panel=element('div');panel.setAttribute('role','status');
+  const history=element('button','Assessment results');history.type='button';const panel=addPanel();panel.setAttribute('role','status');
   history.onclick=async()=>{if(busy)return;busy=true;history.disabled=true;panel.textContent='Loading results…';
    try{const result=await request('forklift-assessment-history',{assignment:assignment.assignment});panel.replaceChildren();
     if(!result.attempts.length)panel.append(element('p','No saved assessments yet.'));
     for(const attempt of result.attempts){const label=attempt.assessmentVersion.startsWith('forklift-final-')?'Final knowledge assessment':'Module '+attempt.assessmentVersion.split('-')[2];panel.append(element('p',label+' — '+attempt.correct+'/'+attempt.total+' · '+(attempt.passed?'Passed':'Not passed')+' · '+new Date(attempt.submittedAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})));}
    }catch(e){panel.textContent=error(e);}finally{busy=false;history.disabled=false;}
-  };section.append(history,panel);
+  };actions.append(history);
  }else if(assignment.active)section.append(element('p','This course is not yet available through the live learner course interface.'));
- appendCertificates(section,assignment.certificates);
+ appendCertificates(actions,assignment.certificates);if(!actions.childElementCount)actions.hidden=true;
  $('courses').append(section);
 }document.title='My learning | 9 Diamonds';return true;
-}catch(e){$('workspace').hidden=true;$('guest').hidden=false;if(e.status!==401)status.textContent=error(e);return false;}}
-document.querySelectorAll('[data-view]').forEach(link=>link.addEventListener('click',e=>{if(busy)return;e.preventDefault();showView(link.dataset.view);}));
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;status.textContent='Please wait…';const email=$('email').value;
-try{if(view==='login'){await request('login',{email,password:password.value});form.reset();status.textContent='';await load();}
-else if(view==='register'){await request('register',{email,password:password.value,first:$('first').value,last:$('last').value});form.reset();status.textContent='If your account needs verification, check your email for a link to set your sign-in password.';}
-else{await request(view==='reset'?'request-password-reset':'resend-verification',{email});status.textContent='If an eligible account exists, a link will be sent to your email address.';}}
-catch(e){status.textContent=error(e);}finally{password.value='';busy=false;submit.disabled=false;}});
-$('claim').addEventListener('click',async()=>{if(!invitation||busy)return;busy=true;$('claim').disabled=true;try{await request('claim',{token:invitation});invitation=null;status.textContent='Training invitation accepted.';await load();}catch(e){status.textContent=error(e);}finally{busy=false;$('claim').disabled=false;}});
-$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;try{await request('logout',{});$('workspace').hidden=true;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();$('guest').hidden=false;showView('login');status.textContent='Signed out.';}catch(e){status.textContent=error(e);}finally{busy=false;}});
+}catch(e){$('workspace').hidden=true;$('guest').hidden=false;$('guest').insertBefore(status,$('guest').querySelector('.links'));if(e.status!==401)report(error(e),true);return false;}}
+document.querySelectorAll('[data-view]').forEach(link=>link.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(busy)return;history.replaceState(null,'',link.href);showView(link.dataset.view);$('heading').tabIndex=-1;$('heading').focus();}));
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;submit.disabled=true;report('Please wait…');const email=$('email').value;
+try{if(view==='login'){await request('login',{email,password:password.value});form.reset();report('');if(await load()){const heading=$('workspace').querySelector('h1');heading.tabIndex=-1;heading.focus();}else if(!status.textContent)report('Your student dashboard could not be opened. Sign in again.',true);}
+else if(view==='register'){await request('register',{email,password:password.value,first:$('first').value,last:$('last').value});form.reset();report('If your account needs verification, check your email for a link to set your sign-in password.');}
+else{await request(view==='reset'?'request-password-reset':'resend-verification',{email});report('If an eligible account exists, a link will be sent to your email address.');}}
+catch(e){report(error(e),true);}finally{password.value='';resetPasswordVisibility();busy=false;submit.disabled=false;}});
+$('claim').addEventListener('click',async()=>{if(!invitation||busy)return;busy=true;$('claim').disabled=true;try{await request('claim',{token:invitation});invitation=null;report('Training invitation accepted.');await load();}catch(e){report(error(e),true);}finally{busy=false;$('claim').disabled=false;}});
+$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;try{await request('logout',{});$('workspace').hidden=true;$('courses').replaceChildren();$('printCertificate').hidden=true;$('printCertificate').replaceChildren();$('guest').hidden=false;$('guest').insertBefore(status,$('guest').querySelector('.links'));showView('login');report('Signed out.');$('heading').tabIndex=-1;$('heading').focus();}catch(e){report(error(e),true);}finally{busy=false;}});
 showView(new URLSearchParams(location.search).get('view'));load();
 })();
 </script></body></html>`;
