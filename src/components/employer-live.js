@@ -453,20 +453,101 @@ const liveEmployer=(()=>{
  get('liveNoticePrevious').onclick=()=>{noticeOffset=Math.max(0,noticeOffset-25);loadNotices();get('liveNoticeStatus').focus();};
  get('liveNoticeNext').onclick=()=>{noticeOffset+=25;loadNotices();get('liveNoticeStatus').focus();};
  let forkliftVersion=0,forkliftOffset=0;
- function resetForklift(){forkliftVersion++;forkliftOffset=0;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
- async function loadForklift(offset=0){
+ const forkliftTasks={inspection:'Pre-use inspection',controls:'Controls and operating position',travel:'Travel, steering and visibility',loadHandling:'Load handling and stacking',pedestrians:'Pedestrian separation',parking:'Parking and securing',energy:'Fueling or charging duties',siteHazards:'Actual workplace hazards and applicable tasks'};
+ const forkliftCore=new Set(['inspection','controls','travel','parking','siteHazards']);
+ const forkliftVisible=()=>active&&!directory.hidden&&!get('live-panel-overview').hidden;
+ function forkliftText(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
+ function forkliftField(form,name,label,kind='input',max=2000){
+  const wrap=document.createElement('label');wrap.textContent=label;
+  const input=document.createElement(kind);input.name=name;input.required=true;
+  if(kind==='input')input.type='text';input.maxLength=max;wrap.append(input);form.append(wrap);return input;
+ }
+ function forkliftButton(label,handler){const b=forkliftText('button',label);b.type='button';b.onclick=handler;return b;}
+ function forkliftForm(title,action,read,onSuccess){
+  const root=get('liveForkliftEditor');root.replaceChildren();const form=document.createElement('form');form.className='ed-box';
+  const heading=forkliftText('h4',title),status=forkliftText('p','');status.setAttribute('role','status');heading.tabIndex=-1;
+  form.append(heading);root.append(form);let pending=null,busy=false;
+  const controls=()=>[...form.querySelectorAll('input,select,textarea,button')];
+  const finish=()=>{if(!forkliftVisible())return;const save=forkliftText('button','Save record');save.type='submit';form.append(save,forkliftButton('Cancel',()=>{if(!busy&&(!pending||confirm('Save may already have succeeded. Close and review the record list before submitting another record?'))){root.replaceChildren();get('liveForkliftLoad').focus();}}),status);
+   form.onsubmit=async event=>{
+    event.preventDefault();if(busy)return;
+    const input=read(form),fingerprint=JSON.stringify(input);
+    if(pending&&pending.fingerprint!==fingerprint){status.textContent='Check the record history before changing a submission whose result was not confirmed.';return;}
+    if(!pending)pending={fingerprint,data:{...input,requestId:crypto.randomUUID()}};
+    busy=true;for(const el of controls())el.disabled=true;status.textContent='Saving…';
+    try{const result=await request('forklift-practical/'+action,pending.data);if(!form.isConnected||!forkliftVisible())return;pending=null;root.replaceChildren();await onSuccess(result);}
+    catch(error){if(!form.isConnected||!forkliftVisible())return;if(error.status===401){failure(error);return;}if(error.status===400||error.status===404||error.status===409)pending=null;status.textContent=error.status===400?'Check dates, required fields and evaluation reasons.':error.code==='FORKLIFT_RETRAINING_REQUIRED'?'Record relevant corrective practical training before a competent reassessment.':error.status===409?'The evidence has changed. Close and refresh the record.':error.status===404?'The eligible learner or scope is no longer available.':'Save could not be confirmed. Retry unchanged to avoid duplicate records.';}
+    finally{busy=false;for(const el of controls())el.disabled=false;}
+   };heading.focus();
+  };
+  return {form,finish};
+ }
+ async function forkliftCandidates(offset=0,search=''){
+  if(!forkliftVisible())return;
+  const root=get('liveForkliftEditor'),version=forkliftVersion;root.replaceChildren();
+  const heading=forkliftText('h4','Select learner with verified theory pass'),filter=document.createElement('form'),field=forkliftField(filter,'search','Search employee','input',160);field.required=false;field.value=search;
+  const button=forkliftText('button','Search');button.type='submit';filter.append(button);root.append(heading,filter);filter.onsubmit=e=>{e.preventDefault();forkliftCandidates(0,field.value);};
+  const results=forkliftText('p','Loading eligible learners…');results.setAttribute('role','status');root.append(results);
+  try{const data=await request('forklift-candidates?'+new URLSearchParams({offset:String(offset),search}));if(version!==forkliftVersion||!results.isConnected)return;
+   results.textContent=data.records.length?'Choose the employee and theory record.':'No matching eligible employees. Verify the employee name/email and completed assigned theory exam.';
+   for(const row of data.records)root.append(forkliftButton(row.operatorName+' — theory passed '+row.completedOn,()=>forkliftScopeForm(row)));
+   if(offset)root.append(forkliftButton('Previous',()=>forkliftCandidates(Math.max(0,offset-25),search)));
+   if(data.hasMore)root.append(forkliftButton('Next',()=>forkliftCandidates(offset+25,search)));
+  }catch(error){if(results.isConnected){if(error.status===401)failure(error);else results.textContent='Eligible learners unavailable.';}}
+ }
+ function forkliftScopeForm(row){
+  const {form,finish}=forkliftForm('Create evaluation scope for '+row.operatorName,'scope',f=>({contactId:row.contactId,attemptId:row.attemptId,equipmentScope:f.elements.equipmentScope.value,workplaceScope:f.elements.workplaceScope.value}),async()=>{await loadForklift(0,'Evaluation scope created.');});
+  forkliftField(form,'equipmentScope','Truck type, attachment and equipment scope','textarea',600);forkliftField(form,'workplaceScope','Workplace, locations and applicable tasks','textarea',600);finish();
+ }
+ function forkliftEvidenceForm(row,action){
+  const evaluation=action==='evaluation';
+  const {form,finish}=forkliftForm((evaluation?'Record workplace evaluation — ':'Record hands-on training — ')+row.operatorName,action,f=>{
+   const data={scopeId:row.id,date:f.elements.date.value,person:f.elements.person.value,qualifications:f.elements.qualifications.value,attested:f.elements.attested.checked,notes:f.elements.notes.value};
+   if(!evaluation)return {...data,demonstrations:f.elements.demonstrations.value,exercises:f.elements.exercises.value};
+   return {...data,practicalId:row.practical.id,tasks:Object.fromEntries(Object.keys(forkliftTasks).map(k=>[k,{status:f.elements[k].value,reason:f.elements[k+'Reason'].value}]))};
+  },async result=>{await loadForklift(forkliftOffset,evaluation?(result.outcome==='competent'?'Workplace evaluation recorded. Employer certification is still required.':'Evaluation recorded; reassessment needed.'):'Hands-on training recorded.');});
+  form.append(forkliftText('p','Equipment: '+row.equipmentScope),forkliftText('p','Workplace: '+row.workplaceScope));
+  const date=forkliftField(form,'date',evaluation?'Evaluation date':'Training completion date');date.type='date';date.max=new Date().toISOString().slice(0,10);
+  forkliftField(form,'person',evaluation?'Evaluator full name':'Trainer full name','input',161);
+  forkliftField(form,'qualifications','Knowledge, training and experience supporting qualification','textarea');
+  if(!evaluation){forkliftField(form,'demonstrations','Demonstrations performed by trainer','textarea');forkliftField(form,'exercises','Supervised practical exercises performed by trainee','textarea');}
+  else {
+   form.append(forkliftText('p','Record only observed performance. For needs improvement, not observed or an inapplicable task, explain why and required follow-up. Include any additional site-specific duties.'));
+   for(const [key,label] of Object.entries(forkliftTasks)){
+    const group=document.createElement('fieldset');group.append(forkliftText('legend',label));
+    const wrap=forkliftText('label','Result'),select=document.createElement('select');select.name=key;select.required=true;
+    select.append(new Option('Select result',''),new Option('Competent','competent'),new Option('Needs improvement','needs_improvement'),new Option('Not observed','not_observed'));
+    if(!forkliftCore.has(key))select.append(new Option('Not applicable','not_applicable'));
+    wrap.append(select);group.append(wrap);const reason=forkliftField(group,key+'Reason','Reason / corrective action','textarea',1000);reason.required=false;select.onchange=()=>{reason.required=select.value!==''&&select.value!=='competent';};form.append(group);
+   }
+  }
+  forkliftField(form,'notes','Additional evidence or notes (optional)','textarea').required=false;
+  const attest=forkliftField(form,'attested',evaluation?'I confirm this evaluation was conducted in the workplace by the named qualified evaluator.':'I confirm the named qualified trainer conducted the demonstrations and supervised exercises safely.');attest.type='checkbox';
+  finish();
+ }
+
+ function resetForklift(){forkliftVersion++;forkliftOffset=0;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftStatus').textContent='';get('liveForkliftPager').hidden=true;}
+ async function loadForklift(offset=0,message=''){
   if(!active||directory.hidden||get('live-panel-overview').hidden)return;
-  const version=++forkliftVersion;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
+  const version=++forkliftVersion;get('liveForkliftEditor').replaceChildren();get('liveForkliftCreate').hidden=true;get('liveForkliftRows').replaceChildren();get('liveForkliftHistory').replaceChildren();get('liveForkliftHistoryStatus').textContent='';get('liveForkliftPager').hidden=true;get('liveForkliftStatus').textContent='Loading forklift records…';
   try{
    const result=await request('forklift-scopes?limit=25&offset='+offset);
    if(version!==forkliftVersion)return;
-   forkliftOffset=offset;
+   forkliftOffset=offset;get('liveForkliftCreate').hidden=!result.practicalEnabled;
    for(const row of result.records){
     const item=document.createElement('article');item.className='ed-box';
     for(const value of [row.operatorName,'Equipment: '+row.equipmentScope,'Workplace: '+row.workplaceScope]){const p=document.createElement('p');p.textContent=value;item.append(p);}
-    const b=document.createElement('button');b.type='button';b.textContent='View evidence history';b.setAttribute('aria-label','View evidence history for '+row.operatorName+' — '+row.equipmentScope+' — '+row.workplaceScope);b.onclick=()=>loadForkliftHistory(row.id,0);item.append(b);get('liveForkliftRows').append(item);
+    const b=document.createElement('button');b.type='button';b.textContent='View evidence history';b.setAttribute('aria-label','View evidence history for '+row.operatorName+' — '+row.equipmentScope+' — '+row.workplaceScope);b.onclick=()=>loadForkliftHistory(row.id,0);item.append(b);
+    if(result.practicalEnabled&&row.workflowAvailable){
+     item.append(forkliftText('p',row.practical?'Hands-on training recorded '+row.practical.date:'Hands-on training pending'));
+     const ev=row.evaluation&&row.practical&&row.evaluation.practicalId===row.practical.id?row.evaluation:null;
+     item.append(forkliftText('p',ev?(ev.outcome==='competent'?(ev.nextEvaluationOn<=new Date().toISOString().slice(0,10)?'Evaluation due (last recorded deadline '+ev.nextEvaluationOn+')':'Competent evaluation recorded; next evaluation by '+ev.nextEvaluationOn):'Reassessment needed'):'Workplace evaluation pending'));
+     item.append(forkliftButton(row.practical?'Record additional practical training':'Record practical training',()=>forkliftEvidenceForm(row,'practical')));
+     if(row.practical)item.append(forkliftButton('Record workplace evaluation',()=>forkliftEvidenceForm(row,'evaluation')));
+    }
+    get('liveForkliftRows').append(item);
    }
-   get('liveForkliftStatus').textContent=result.records.length?'Recorded scopes — authorization not verified.':'No forklift scopes recorded.';
+   get('liveForkliftStatus').textContent=message||(result.records.length?'Recorded scopes — authorization not verified.':'No forklift scopes recorded.');
    get('liveForkliftPager').hidden=false;get('liveForkliftPrevious').disabled=offset===0;get('liveForkliftNext').disabled=!result.hasMore;
   }catch(error){if(version===forkliftVersion){if(error.status===401)failure(error);else get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}}
  }
@@ -478,12 +559,19 @@ const liveEmployer=(()=>{
    const result=await request('forklift-history?id='+encodeURIComponent(id)+'&limit=25&offset='+offset);
    if(version!==forkliftVersion||hv!==forkliftHistoryVersion)return;
    root.replaceChildren();const heading=document.createElement('h4');heading.textContent='Evidence history (not current authorization)';root.append(heading);
-   for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ');root.append(p);}
+   for(const row of result.records){const p=document.createElement('p');p.textContent=row.occurredOn+' — '+row.kind.replaceAll('_',' ');root.append(p);
+    const input=row.evidence?.input;if(input&&['practical_completed','evaluation_recorded'].includes(row.kind)){
+     const details=document.createElement('details');details.append(forkliftText('summary','Recorded evidence'));
+     for(const key of ['person','qualifications','demonstrations','exercises','notes'])if(input[key])details.append(forkliftText('p',key+': '+input[key]));
+     for(const [key,value] of Object.entries(input.tasks||{}))details.append(forkliftText('p',(forkliftTasks[key]||key)+': '+value.status.replaceAll('_',' ')+(value.reason?' — '+value.reason:'')));
+     root.append(details);
+    }}
    historyStatus.textContent=result.records.length?'Evidence history retrieved: '+result.records.length+(result.records.length===1?' event':' events')+' on this page.':'No evidence events recorded.';
    for(const [label,next,disabled] of [['Previous',offset-25,offset===0],['Next',offset+25,!result.hasMore]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=()=>loadForkliftHistory(id,next);root.append(b);}
   }catch(error){if(version===forkliftVersion&&hv===forkliftHistoryVersion){if(error.status===401)failure(error);else historyStatus.textContent='Evidence history unavailable.';}}
  }
  get('liveForkliftLoad').onclick=()=>loadForklift();
+ get('liveForkliftCreate').onclick=()=>forkliftCandidates();
  get('liveForkliftPrevious').onclick=()=>{loadForklift(forkliftOffset-25);get('liveForkliftStatus').focus();};
  get('liveForkliftNext').onclick=()=>{loadForklift(forkliftOffset+25);get('liveForkliftStatus').focus();};
  function hide(){settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
