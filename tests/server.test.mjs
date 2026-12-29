@@ -37,9 +37,14 @@ before(async()=>{
  const socket=createServer();await new Promise(resolve=>socket.listen(0,'127.0.0.1',resolve));
  const port=socket.address().port;await new Promise(resolve=>socket.close(resolve));
  base='http://127.0.0.1:'+port;
- child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),PUBLIC_ORIGIN:'https://example.com'},stdio:'ignore'});
- for(let i=0;i<100;i++){try{if((await fetch(base+'/health')).ok)return}catch{}await new Promise(r=>setTimeout(r,50))}
- throw Error('Server failed to start');
+ child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:String(port),PUBLIC_ORIGIN:'https://example.com'},stdio:['ignore','ignore','pipe']});
+ let stderr='';child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-4000);});
+ for(let i=0;i<300;i++){
+  if(child.exitCode!==null)break;
+  try{if((await fetch(base+'/health',{signal:AbortSignal.timeout(1000)})).ok)return}catch{}
+  await new Promise(r=>setTimeout(r,100));
+ }
+ throw Error('Server failed to start'+(stderr?': '+stderr:''));
 });
 after(()=>child?.kill());
 test('hosted shell separates lessons and serves local instructional images',async()=>{

@@ -65,3 +65,7 @@ References in the third column are to § 1910.178 unless another authority is sh
 ## Scope remaining
 
 This review establishes a federal reference baseline for the theory preview. It does not verify any employer's truck manuals, workplace hazards, state-plan variations, operator performance, practical training, employer certification, or deployment configuration. The independent expert review recommended in the blueprint and the open release items in the [release review](forklift-final-release-review.md) remain separate from this correction pass.
+
+## December 29 follow-up
+
+See [Task 4 federal regulatory review](forklift-task-4-regulatory-review.md) for current-source reconciliation, all 40 final-question mappings, and five targeted clarifications to the practice and server-issued final. The preceding full lesson matrix remains the baseline for the unchanged instructional pages.

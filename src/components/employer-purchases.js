@@ -42,7 +42,7 @@ const employerPurchaseWorkspace=({get,request,visible,unauthorized})=>{
    if(!Array.isArray(result.requests)||!Number.isSafeInteger(result.total)||result.total<0||typeof result.live!=='boolean'||
     result.requests.length!==Math.min(checkoutLimit,Math.max(0,result.total-page))||
     new Set(result.requests.map(r=>r?.id)).size!==result.requests.length||
-    result.requests.some(r=>!r||!uuid(r.id)||!str(r.employee,161)||r.course_key!=='ground'||!Number.isSafeInteger(r.amount)||r.amount<50||r.amount>2147483647||!['ready','pending'].includes(r.state)))throw Error('Invalid checkout request list');
+    result.requests.some(r=>!r||!uuid(r.id)||!str(r.employee,161)||!['ground','forklift'].includes(r.course_key)||!Number.isSafeInteger(r.amount)||r.amount<50||r.amount>2147483647||!['ready','pending'].includes(r.state)))throw Error('Invalid checkout request list');
    checkoutOffset=page;checkoutTotal=result.total;checkoutMode.hidden=result.live;
    if(page>0&&!result.requests.length){
     checkoutStatus.textContent='No requests remain on this page. Return to the previous page or refresh.';

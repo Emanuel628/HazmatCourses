@@ -34,3 +34,7 @@ jobs:
           python tests/workspace.py
           python tests/notices.py
           python tests/student-learning-browser.py
+          python tests/forklift-practical-browser.py
+          python tests/forklift-certification-browser.py
+          python tests/forklift-release-browser.py
+          node tests/forklift-release-smoke.mjs

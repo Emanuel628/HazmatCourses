@@ -1,0 +1,562 @@
+[
+  {
+    "id": "FK-01",
+    "module": 1,
+    "critical": "SC01",
+    "prompt": "An employee passes online theory but has not completed practical training or workplace evaluation. What is permitted?",
+    "choices": [
+      "Only trainee operation with direct supervision by a qualified person and no danger to the trainee or other employees, not independent work.",
+      "Independent unloaded travel.",
+      "Independent work with a signed course receipt.",
+      "Independent work on familiar aisles."
+    ],
+    "correct": 0,
+    "explanation": "Online theory is formal instruction only. Under 1910.178(l)(2), trainee operation requires direct supervision by a person qualified to train and evaluate operators and conditions that do not endanger anyone. Review Module 1 — SC01."
+  },
+  {
+    "id": "FK-02",
+    "module": 1,
+    "critical": null,
+    "prompt": "When must operator performance be evaluated periodically?",
+    "choices": [
+      "Only after an injury.",
+      "Every five years.",
+      "Only when changing employers.",
+      "At least once every three years."
+    ],
+    "correct": 3,
+    "explanation": "1910.178(l)(4)(iii) establishes the interval. Review Module 1."
+  },
+  {
+    "id": "FK-03",
+    "module": 1,
+    "critical": null,
+    "prompt": "A previously trained operator changes truck types. How should prior training be handled?",
+    "choices": [
+      "Accept any prior card without evaluation.",
+      "Repeat every topic regardless of relevance.",
+      "Recognize appropriate prior topics only after competence is demonstrated; provide relevant refresher training and evaluate its effectiveness for the different truck type.",
+      "Waive training if the operator has a driver's license."
+    ],
+    "correct": 2,
+    "explanation": "1910.178(l)(5) allows avoiding duplicate appropriate topics for an evaluated, competent operator. Assignment to a different truck type also triggers relevant refresher training and effectiveness evaluation under (l)(4)(i)–(ii)(D). Review Module 1."
+  },
+  {
+    "id": "FK-04",
+    "module": 1,
+    "critical": null,
+    "prompt": "Who must conduct training and evaluation?",
+    "choices": [
+      "Any employee with seniority.",
+      "Persons with the knowledge, training and experience to do so.",
+      "Only an OSHA employee.",
+      "Any person who passed a written quiz."
+    ],
+    "correct": 1,
+    "explanation": "Qualified trainers and evaluators are required. Review Module 1."
+  },
+  {
+    "id": "FK-05",
+    "module": 1,
+    "critical": null,
+    "prompt": "Which information belongs in employer certification?",
+    "choices": [
+      "Only operator name and score.",
+      "Operator name, training date, evaluation date and identity of trainers/evaluators.",
+      "Only truck serial number and hire date.",
+      "Only course provider and payment receipt."
+    ],
+    "correct": 1,
+    "explanation": "These are the four required record elements. Review Module 1."
+  },
+  {
+    "id": "FK-06",
+    "module": 2,
+    "critical": "SC02",
+    "prompt": "A plate rates a truck at 4,000 lb at a 24-inch load center. A 3,500 lb load has a 30-inch center. What is appropriate?",
+    "choices": [
+      "Obtain applicable capacity information before lifting.",
+      "Lift because weight is below 4,000 lb.",
+      "Use a trial lift to establish capacity.",
+      "Add counterweight without approval."
+    ],
+    "correct": 0,
+    "explanation": "Capacity depends on the actual configuration and load center. Review Module 2 — SC02."
+  },
+  {
+    "id": "FK-07",
+    "module": 2,
+    "critical": null,
+    "prompt": "What distinguishes industry truck classes from fire-safety designations?",
+    "choices": [
+      "Both are interchangeable labels.",
+      "Class alone establishes classified-location approval.",
+      "Designation establishes operator competence.",
+      "Classes describe truck categories; designations address construction and fire-safety suitability."
+    ],
+    "correct": 3,
+    "explanation": "The two systems serve different purposes. Review Module 2."
+  },
+  {
+    "id": "FK-08",
+    "module": 2,
+    "critical": null,
+    "prompt": "During a forward left turn on a conventional rear-steered forklift, what happens to the rear?",
+    "choices": [
+      "It always follows the front wheels exactly.",
+      "It remains stationary.",
+      "It can swing right outside the front travel path.",
+      "It swings left by the same amount as the forks."
+    ],
+    "correct": 2,
+    "explanation": "Rear swing creates a separate clearance hazard. Review Module 2."
+  },
+  {
+    "id": "FK-09",
+    "module": 2,
+    "critical": null,
+    "prompt": "Why does raising a load affect stability?",
+    "choices": [
+      "It increases the rated capacity.",
+      "It eliminates the effect of turns.",
+      "It raises the combined center of gravity and can increase overturning risk.",
+      "It moves all weight onto the rear axle."
+    ],
+    "correct": 2,
+    "explanation": "Elevated loads change stability behavior. Review Module 2."
+  },
+  {
+    "id": "FK-10",
+    "module": 2,
+    "critical": null,
+    "prompt": "A clamp replaces standard forks. What information is needed?",
+    "choices": [
+      "Only the clamp's own maximum rating.",
+      "Applicable approved attachment configuration and capacity markings.",
+      "Only the original fork rating.",
+      "Only the load's external dimensions."
+    ],
+    "correct": 1,
+    "explanation": "Attachment effects must be included in capacity. Review Module 2."
+  },
+  {
+    "id": "FK-11",
+    "module": 2,
+    "critical": null,
+    "prompt": "An unfamiliar control has no legible label. What is appropriate?",
+    "choices": [
+      "Obtain equipment-specific instruction before operating it.",
+      "Try each control with a load.",
+      "Assume it matches the previous truck.",
+      "Ask a pedestrian to observe while experimenting."
+    ],
+    "correct": 0,
+    "explanation": "Operators need actual control knowledge. Review Module 2."
+  },
+  {
+    "id": "FK-12",
+    "module": 2,
+    "critical": null,
+    "prompt": "What is a load center?",
+    "choices": [
+      "The distance between fork tips.",
+      "The height of the mast.",
+      "The total pallet width.",
+      "The horizontal distance from the fork face to the load center of gravity."
+    ],
+    "correct": 3,
+    "explanation": "Load center affects the applicable rating. Review Module 2."
+  },
+  {
+    "id": "FK-13",
+    "module": 2,
+    "critical": null,
+    "prompt": "Why can an electric truck still be unsuitable for a restricted area?",
+    "choices": [
+      "Electric trucks always produce combustion exhaust.",
+      "All electric trucks have identical approvals.",
+      "Battery voltage alone determines location approval.",
+      "Its actual designation and location suitability may not be established."
+    ],
+    "correct": 3,
+    "explanation": "Power source is not proof of approval. Review Module 2."
+  },
+  {
+    "id": "FK-14",
+    "module": 2,
+    "critical": null,
+    "prompt": "A proposed modification affects truck capacity and safe operation. What does 29 CFR 1910.178(a)(4) specify before the modification?",
+    "choices": [
+      "Supervisor verbal approval alone.",
+      "A successful test lift.",
+      "Prior written manufacturer approval and corresponding updates to capacity, operation and maintenance plates, tags or decals.",
+      "An operator's signature on the inspection sheet."
+    ],
+    "correct": 2,
+    "explanation": "1910.178(a)(4) requires written manufacturer approval before capacity- and safety-affecting changes and corresponding marking updates. Review Module 2."
+  },
+  {
+    "id": "FK-15",
+    "module": 3,
+    "critical": "SC03",
+    "prompt": "During a functional check, the carriage moves unexpectedly. What should happen?",
+    "choices": [
+      "Finish the check with a production load.",
+      "Stop safely, report and remove the unsafe truck from service.",
+      "Continue if the movement is small.",
+      "Drive to maintenance regardless of risk."
+    ],
+    "correct": 1,
+    "explanation": "Unsafe equipment must not be operated. Review Module 3 — SC03."
+  },
+  {
+    "id": "FK-16",
+    "module": 3,
+    "critical": null,
+    "prompt": "A truck operates around the clock. When must it be examined?",
+    "choices": [
+      "After each shift.",
+      "Once each calendar week.",
+      "Only before the first shift of the day.",
+      "Only when the warning light illuminates."
+    ],
+    "correct": 0,
+    "explanation": "1910.178(q)(7) requires examination after each shift for round-the-clock use. Review Module 3."
+  },
+  {
+    "id": "FK-17",
+    "module": 3,
+    "critical": null,
+    "prompt": "What is appropriate when inspecting a suspected hydraulic leak?",
+    "choices": [
+      "Avoid contact and report the defect using approved procedures.",
+      "Feel for the leak with a bare hand.",
+      "Increase pressure to locate it.",
+      "Tighten fittings while operating."
+    ],
+    "correct": 0,
+    "explanation": "Pressurized fluid can penetrate skin. Review Module 3."
+  },
+  {
+    "id": "FK-18",
+    "module": 3,
+    "critical": null,
+    "prompt": "A parking brake does not hold during the approved check. What should happen?",
+    "choices": [
+      "Compensate with the service brake throughout the shift.",
+      "Use only level aisles.",
+      "Reduce the load weight.",
+      "Secure safely and obtain authorized correction before use."
+    ],
+    "correct": 3,
+    "explanation": "A defective brake can make the truck unsafe. Review Module 3."
+  },
+  {
+    "id": "FK-19",
+    "module": 3,
+    "critical": null,
+    "prompt": "Who may repair a defective industrial truck?",
+    "choices": [
+      "Any operator with basic tools.",
+      "Any employee who reported the defect.",
+      "Authorized personnel.",
+      "Only the employee who last operated it."
+    ],
+    "correct": 2,
+    "explanation": "Repairs must be made by authorized personnel. Review Module 3."
+  },
+  {
+    "id": "FK-20",
+    "module": 3,
+    "critical": null,
+    "prompt": "Why perform motor-off checks before functional checks?",
+    "choices": [
+      "To eliminate the need for functional checks.",
+      "To identify visible defects before energizing equipment.",
+      "To verify full rated capacity by appearance.",
+      "To reset all warning systems."
+    ],
+    "correct": 1,
+    "explanation": "The checks address different hazards. Review Module 3."
+  },
+  {
+    "id": "FK-21",
+    "module": 4,
+    "critical": "SC04",
+    "prompt": "A pallet has broken support boards and cartons shifting sideways. What is appropriate?",
+    "choices": [
+      "Lift slowly to stabilize it.",
+      "Arrange safe correction before handling.",
+      "Use greater mast tilt to compensate.",
+      "Raise it above nearby loads."
+    ],
+    "correct": 1,
+    "explanation": "Handle only stable or safely arranged loads. Review Module 4 — SC04."
+  },
+  {
+    "id": "FK-22",
+    "module": 4,
+    "critical": "SC05",
+    "prompt": "A coworker wants to retrieve an item beneath raised unloaded forks. What should happen?",
+    "choices": [
+      "Prevent entry beneath the elevated portion and establish a safe condition.",
+      "Allow entry because the forks are empty.",
+      "Hold the lift control while they enter.",
+      "Permit entry if the parking brake is set."
+    ],
+    "correct": 0,
+    "explanation": "No person may stand or pass beneath an elevated truck portion. Review Module 4 — SC05."
+  },
+  {
+    "id": "FK-23",
+    "module": 4,
+    "critical": "SC06",
+    "prompt": "An operator transfers from a seated counterbalanced truck to a stand-up truck. What emergency preparation is needed?",
+    "choices": [
+      "Apply the seated truck response to every design.",
+      "Assume jumping is always correct.",
+      "Rely on the overhead guard alone.",
+      "Learn the actual manufacturer's equipment-specific emergency response."
+    ],
+    "correct": 3,
+    "explanation": "Tipover response depends on equipment design. Review Module 4 — SC06."
+  },
+  {
+    "id": "FK-24",
+    "module": 4,
+    "critical": null,
+    "prompt": "A load obstructs forward view on a level approved route. What is appropriate?",
+    "choices": [
+      "Raise the load above eye level.",
+      "Travel forward using the horn alone.",
+      "Travel with the load trailing while maintaining a clear view of the path.",
+      "Lean outside the operator compartment."
+    ],
+    "correct": 2,
+    "explanation": "Travel with load trailing when forward view is obstructed, subject to applicable conditions. Review Module 4."
+  },
+  {
+    "id": "FK-25",
+    "module": 4,
+    "critical": null,
+    "prompt": "An operator leaves the truck 15 feet away but out of sight. Is it unattended?",
+    "choices": [
+      "No, because it is within 25 feet.",
+      "Only if the engine remains running.",
+      "Yes; apply unattended-truck requirements.",
+      "Only if the forks are loaded."
+    ],
+    "correct": 2,
+    "explanation": "Out of view qualifies regardless of distance. Review Module 4."
+  },
+  {
+    "id": "FK-26",
+    "module": 4,
+    "critical": null,
+    "prompt": "What safe following distance does 29 CFR 1910.178(n)(1) describe?",
+    "choices": [
+      "One fork length.",
+      "Approximately three truck lengths, with safe control.",
+      "Exactly one foot.",
+      "Whatever distance allows horn communication."
+    ],
+    "correct": 1,
+    "explanation": "Maintain a safe distance of approximately three truck lengths and keep the truck under control. Allow more distance when needed for safe stopping. Review Module 4."
+  },
+  {
+    "id": "FK-27",
+    "module": 4,
+    "critical": null,
+    "prompt": "When approaching an obstructed cross aisle, what should the operator do?",
+    "choices": [
+      "Slow down and sound the horn.",
+      "Maintain speed if the warning light works.",
+      "Raise the load for visibility.",
+      "Follow the preceding truck closely."
+    ],
+    "correct": 0,
+    "explanation": "Obstructed intersections require reduced speed and horn warning. Review Module 4."
+  },
+  {
+    "id": "FK-28",
+    "module": 4,
+    "critical": null,
+    "prompt": "What should be established before elevated rack placement?",
+    "choices": [
+      "Only that the forks reach the beam.",
+      "Only that the pallet fits between uprights.",
+      "Only that another operator used the location.",
+      "Rack suitability, support, load stability and clearance."
+    ],
+    "correct": 3,
+    "explanation": "Storage and equipment conditions must be suitable. Review Module 4."
+  },
+  {
+    "id": "FK-29",
+    "module": 5,
+    "critical": "SC07",
+    "prompt": "A pedestrian is between the counterweight and a column before a turn. What is appropriate?",
+    "choices": [
+      "Turn if the pedestrian watches the forks.",
+      "Sound the horn and continue slowly.",
+      "Proceed if the pedestrian signals.",
+      "Stop and establish separation from the crushing zone."
+    ],
+    "correct": 3,
+    "explanation": "Rear swing can crush people against fixed objects. Review Module 5 — SC07."
+  },
+  {
+    "id": "FK-30",
+    "module": 5,
+    "critical": "SC08",
+    "prompt": "A dockboard is rated and secured but trailer immobilization is unconfirmed. What should happen?",
+    "choices": [
+      "Board unloaded to check movement.",
+      "Rely on the dockboard to hold the trailer.",
+      "Do not board until trailer security and other conditions are verified.",
+      "Enter if the driver is nearby."
+    ],
+    "correct": 2,
+    "explanation": "Trailer immobilization is a separate requirement. Review Module 5 — SC08."
+  },
+  {
+    "id": "FK-31",
+    "module": 5,
+    "critical": "SC09",
+    "prompt": "A replacement truck is assigned to a classified area without verified designation. What should happen?",
+    "choices": [
+      "Enter if the truck is electric.",
+      "Confirm the actual truck is approved and permitted for the specific location before entry; stay out if use is prohibited.",
+      "Enter if the delivery takes under a minute.",
+      "Use the previous truck's approval."
+    ],
+    "correct": 1,
+    "explanation": "1910.178(b)–(c) and (m)(11) restrict use to suitable approved trucks. Some hazardous atmospheres prohibit powered industrial truck use entirely. Review Module 5 — SC09."
+  },
+  {
+    "id": "FK-32",
+    "module": 5,
+    "critical": "SC10",
+    "prompt": "A loaded truck approaches a 12 percent grade with uncertain traction. What should happen?",
+    "choices": [
+      "Stop and verify truck and ramp suitability and traction; if safe, travel slowly with the load upgrade.",
+      "Travel load downgrade for visibility.",
+      "Proceed load upgrade regardless of traction.",
+      "Raise the load to avoid wet surfaces."
+    ],
+    "correct": 0,
+    "explanation": "1910.178(n)(7) requires slow grade travel and load upgrade for loaded trucks on grades over 10 percent. Equipment limits and safe surface conditions still apply. Review Module 5 — SC10."
+  },
+  {
+    "id": "FK-33",
+    "module": 5,
+    "critical": "SC11",
+    "prompt": "A CO alarm sounds and a coworker is confused. What should happen?",
+    "choices": [
+      "Withdraw to fresh air, activate emergency response and seek medical assistance without unprotected rescue.",
+      "Investigate the source before leaving.",
+      "Wait for a second alarm.",
+      "Reset the monitor and resume."
+    ],
+    "correct": 0,
+    "explanation": "Suspected CO exposure requires prompt emergency response. Review Module 5 — SC11."
+  },
+  {
+    "id": "FK-34",
+    "module": 5,
+    "critical": null,
+    "prompt": "A doorway clears the unloaded truck but the loaded mast envelope is unknown. What should happen?",
+    "choices": [
+      "Test clearance slowly.",
+      "Rely solely on a spotter.",
+      "Tilt forward until the load fits.",
+      "Verify actual clearance or use an approved alternate route."
+    ],
+    "correct": 3,
+    "explanation": "Check the entire truck and load envelope. Review Module 5."
+  },
+  {
+    "id": "FK-35",
+    "module": 5,
+    "critical": null,
+    "prompt": "A temporary layout change could affect safe operation. What is required?",
+    "choices": [
+      "Wait for the next periodic evaluation.",
+      "Only update the operator's card.",
+      "Relevant refresher training including evaluation of effectiveness.",
+      "No action if the truck is unchanged."
+    ],
+    "correct": 2,
+    "explanation": "Workplace changes can trigger refresher training. Review Module 5."
+  },
+  {
+    "id": "FK-36",
+    "module": 5,
+    "critical": null,
+    "prompt": "A shifted stack has uncertain support. What is appropriate?",
+    "choices": [
+      "Add a lighter pallet on top.",
+      "Obtain evaluation or another approved storage location.",
+      "Straighten it with the forks.",
+      "Use the stack if the aisle is clear."
+    ],
+    "correct": 1,
+    "explanation": "Stored materials must be stable and secure. Review Module 5."
+  },
+  {
+    "id": "FK-37",
+    "module": 6,
+    "critical": "SC12",
+    "prompt": "A fuel system leak is found after refueling. What should happen?",
+    "choices": [
+      "Drive unloaded to maintenance.",
+      "Keep the truck out of service until corrected.",
+      "Restart to confirm the leak.",
+      "Operate until the next break."
+    ],
+    "correct": 1,
+    "explanation": "Leaking fuel systems must not be operated. Review Module 6 — SC12."
+  },
+  {
+    "id": "FK-38",
+    "module": 6,
+    "critical": "SC13",
+    "prompt": "An installed traction battery cannot be secured by its retention mechanism. What should happen?",
+    "choices": [
+      "Keep the truck out of service until corrected.",
+      "Drive slowly without a load.",
+      "Use an improvised strap.",
+      "Ask someone to steady the battery."
+    ],
+    "correct": 0,
+    "explanation": "Reinstalled batteries must be properly positioned and secured. Review Module 6 — SC13."
+  },
+  {
+    "id": "FK-39",
+    "module": 6,
+    "critical": null,
+    "prompt": "A replacement LPG cylinder has an incompatible connection. What is appropriate?",
+    "choices": [
+      "Force the connection.",
+      "Use an improvised adapter.",
+      "Start the engine to test the connection.",
+      "Obtain an approved compatible cylinder."
+    ],
+    "correct": 3,
+    "explanation": "Cylinder and connection compatibility must be verified. Review Module 6."
+  },
+  {
+    "id": "FK-40",
+    "module": 6,
+    "critical": null,
+    "prompt": "A charger connector fits but battery chemistry and charging specifications are unknown. What should happen?",
+    "choices": [
+      "Charge at the lowest setting.",
+      "Use the previous battery settings.",
+      "Verify approved compatibility before connecting.",
+      "Connect and monitor for smoke."
+    ],
+    "correct": 2,
+    "explanation": "Physical fit does not establish charger compatibility. Review Module 6."
+  }
+]

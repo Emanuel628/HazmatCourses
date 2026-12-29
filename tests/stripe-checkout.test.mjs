@@ -28,3 +28,10 @@ test('Stripe checkout uses bounded HTTPS calls, form encoding, and idempotency h
  assert.equal(checkoutUrl({url:'https://checkout.stripe.com/c/pay/fixture'}),'https://checkout.stripe.com/c/pay/fixture');
  for(const url of ['http://checkout.stripe.com','https://checkout.stripe.com.example.org','https://user@checkout.stripe.com','https://checkout.stripe.com:444'])assert.equal(checkoutUrl({url}),null);
 });
+
+test('forklift checkout is opt-in, separately priced and fails closed',()=>{
+ assert.equal(stripeConfig({...env,STRIPE_FORKLIFT_PRICE_MINOR:'2900'}).forkliftAmount,undefined);
+ assert.equal(stripeConfig({...env,FORKLIFT_CHECKOUT_ENABLED:'true',FORKLIFT_PAID_ACCESS_ENABLED:'true',STRIPE_FORKLIFT_PRICE_MINOR:'2900'}).forkliftAmount,2900);
+ assert.throws(()=>stripeConfig({...env,FORKLIFT_CHECKOUT_ENABLED:'true',STRIPE_FORKLIFT_PRICE_MINOR:'2900'}),/Incomplete forklift/);
+ for(const price of ['', '0','49','29.00','-2900','abc'])assert.throws(()=>stripeConfig({...env,FORKLIFT_CHECKOUT_ENABLED:'true',FORKLIFT_PAID_ACCESS_ENABLED:'true',STRIPE_FORKLIFT_PRICE_MINOR:price}),/Incomplete forklift/);
+});
