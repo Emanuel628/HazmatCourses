@@ -288,7 +288,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
 
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
   // Forklift attempts: authenticated paid assignment, retry idempotency, privacy, and server scoring.
-  const forkliftInvite=await makeStudentInvite(studentTenant.id,sutEmail,'forklift');
+  const forkliftInvite=await makeStudentInvite(otherStudentTenant.id,sutEmail,'forklift');
   const fkKey=[...'ADCBBADCCBADDCBAADCBBADCCBADDCBAADCBBADC'];
   const fkRequest=randomUUID(),fkFail=[...fkKey];fkFail[0]='B';
   const fkSubmit=async(req,answers,session=studentSession,grant=forkliftInvite.grant,version='forklift-final-v1')=>(await client.query('SELECT public.submit_forklift_assessment($1,$2,$3,$4,$5::jsonb) AS result',[session,grant,req,version,JSON.stringify(answers)])).rows[0].result;
