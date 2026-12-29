@@ -39,7 +39,7 @@ export function forkliftPages(template){
     (_,heading,label,copy)=>`<section class="lesson-section ${label==='Key takeaway'?'lesson-takeaway':'lesson-objectives'}">${heading}${copy}</section>`)
    .replace(/<table\b/g,'<div class="scroll-table" role="region" aria-label="Lesson table" tabindex="0"><table')
    .replace(/<\/table>/g,'</table></div>');
-  return template.replace(/<title>[^<]*<\/title>/,()=>'<title>'+title+' | Hazmat Courses</title>')
+  return template.replace(/<title>[^<]*<\/title>/,()=>'<title>'+title+' | 9 Diamonds</title>')
    .replace(/<link rel="canonical"[^>]*>/g,'')
    .replace('data-page="public"','data-page="lesson"')
    .replace('</head>',()=>'<style>'+lessonStyles+forkliftStyles+'</style></head>')

@@ -33,6 +33,10 @@ def check_header(p):
     assert p.locator('body[data-isolated-public]').count()==1
     assert p.locator('#student-dashboard, #ground, #cdl-exams').count()==0
     assert not p.locator('#ground article').count()
+    assert p.locator('header .brand-full').is_visible()
+    assert not p.locator('header .brand-compact').is_visible()
+    assert p.locator('header .brand').get_attribute('aria-label')=='9 Diamonds home'
+    assert p.locator('header .brand-full').evaluate('el=>el.complete && el.naturalWidth===340')
     employer = p.locator('header a[data-portal="employer"]')
     assert employer.inner_text().strip() == 'Employer Sign In'
     for width in (320, 390, 620, 768, 1024, 1350, 1360, 1920):
@@ -50,6 +54,7 @@ def check_header(p):
                 p.click('#siteMenu')
             employer.wait_for(state='visible')
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (width,enlarged)
+            assert p.locator('header .brand-full').evaluate('el=>{const r=el.getBoundingClientRect();return r.width>0 && Math.abs(r.width/r.height-340/110)<.02 && r.right<=innerWidth}'), (width,enlarged)
             assert p.evaluate("""()=>{
                 const rect = s => document.querySelector(s).getBoundingClientRect()
                 const hero = rect('.public-hero .wrap')
@@ -67,6 +72,8 @@ def check_header(p):
     assert p.locator("footer .wrap").first.evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
     p.goto(base+"#ground")
     p.locator("#ground article").wait_for(state="visible")
+    assert p.locator("header .brand-compact").is_visible()
+    assert not p.locator("header .brand-full").is_visible()
     assert p.locator("#ground").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
     p.goto(base)
 

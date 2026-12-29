@@ -47,6 +47,30 @@ before(async()=>{
  throw Error('Server failed to start'+(stderr?': '+stderr:''));
 });
 after(()=>child?.kill());
+test('approved brand masters are embedded in all page shells and the favicon',async()=>{
+ const {fullLogo,compactLogo,brandFavicon}=await import('../src/branding.mjs');
+ const master=name=>readFileSync('docs/branding/9-diamonds-'+name+'.svg','utf8');
+ const decode=uri=>decodeURIComponent(uri.slice('data:image/svg+xml,'.length));
+ assert.equal(decode(fullLogo),master('full'));
+ assert.equal(decode(compactLogo),master('compact'));
+ assert.equal(readFileSync('shared/mark.svg','utf8'),master('compact'));
+ assert.equal(brandFavicon,compactLogo);
+ const home=await (await fetch(base)).text();
+ assert.ok(home.includes('class="brand-full" src="'+fullLogo+'"'));
+ assert.ok(home.includes('class="brand-compact" src="'+compactLogo+'"'));
+ assert.ok(home.includes('class="footer-brand-mark" src="'+compactLogo+'"'));
+ for(const path of ['/','/courses','/app','/verify-email','/reset-password']){
+  const response=await fetch(base+path),html=await response.text();
+  assert.equal(response.status,200,path);
+  assert.ok(html.includes('rel="icon" href="'+compactLogo+'"'),path);
+ }
+ const {studentAccountPage}=await import('../src/student/account-page.mjs');
+ const {studentVerificationPage,studentPasswordResetPage}=await import('../src/auth/employer-verification-page.mjs');
+ for(const html of [studentAccountPage,studentVerificationPage,studentPasswordResetPage]){
+  assert.ok(html.includes('rel="icon" href="'+compactLogo+'"'));
+  assert.ok(html.includes('src="'+compactLogo+'"'));
+ }
+});
 test('hosted shell separates lessons and serves local instructional images',async()=>{
  const html=await (await fetch(base)).text();
  // Public program cards are articles. Lesson articles must load separately.
@@ -179,7 +203,7 @@ test('public routes expose their own visible content and metadata',async()=>{
  for(const [path,id,title,description] of publicRoutes){
   const response=await fetch(base+path);assert.equal(response.status,200,path);
   const html=await response.text();assert.match(html,new RegExp('<div class="wrap(?: page)?" id="'+id+'">'),path);
-  assert.ok(html.includes('<title>'+title+' | Hazmat Courses</title>'),path);
+  assert.ok(html.includes('<title>'+title+' | 9 Diamonds</title>'),path);
   assert.ok(html.includes('content="'+description+'"'),path);
   if(isolatedPublicIds.has(id)){
    assert.match(html,/<body[^>]*data-isolated-public/,path);

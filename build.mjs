@@ -5,6 +5,7 @@ import {home} from './src/components/home.mjs';
 import {catalog,routes,courseDetails} from './src/components/catalog.mjs';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import {fullLogo,compactLogo,brandFavicon} from './src/branding.mjs';
 import { courseGuide } from './src/components/course-guide.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
@@ -65,8 +66,8 @@ if(!offline){mkdirSync('generated/pages',{recursive:true});for(const route of al
 const email = process.env.CONTACT_EMAIL?.trim();
 if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
-const mark=read('shared/mark.svg').trim()
-const brand = `<a class="brand" href="#home">${mark}<span>Hazmat Courses <small>Hazardous Materials Training</small></span></a>`
+const mark=`<img class="footer-brand-mark" src="${compactLogo}" width="100" height="100" alt="">`
+const brand = `<a class="brand" href="#home" aria-label="9 Diamonds home"><img class="brand-full" src="${fullLogo}" width="340" height="110" alt=""><img class="brand-compact" src="${compactLogo}" width="100" height="100" alt=""><span class="brand-name">9 Diamonds</span></a>`
 const symbols={
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
  courses:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -100,7 +101,7 @@ const preparationSources=Object.entries(fragments).filter(([,html])=>html.includ
 const accountPages=buildAccountPages(icon);
 const {onboarding,checkout}=buildEnrollmentPages(icon);
 const dashboard=navIcons(read('src/components/dashboard.html').replace('__DASHBOARD_PHOTO__',()=>asset('warehouse.jpg','image/jpeg')));
-const certificate=read('src/templates/certificate.html').replace('__CERTIFICATE_SEAL_PATH__',()=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32,r=i%2===0?54:49;return (i===0?'M':'L')+(Math.cos(a)*r)+','+(Math.sin(a)*r)}).join(' ')+'Z');
+const certificate=read('src/templates/certificate.html').replace('__CERTIFICATE_BRAND__',()=>compactLogo).replace('__CERTIFICATE_SEAL_PATH__',()=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32,r=i%2===0?54:49;return (i===0?'M':'L')+(Math.cos(a)*r)+','+(Math.sin(a)*r)}).join(' ')+'Z');
 
 const forkliftPhotoCredits=JSON.parse(read('docs/forklift/photo-credits.json'));
 const creditText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -249,10 +250,10 @@ const preparationSources=${JSON.stringify(preparationSources)};
 const shellDocument = `<!doctype html>
 <html lang="en">
 <head>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark)}">
+<link rel="icon" href="${brandFavicon}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hazmat Courses | Online Hazmat, CDL and Forklift Training</title>
+<title>9 Diamonds | Online Hazmat, CDL and Forklift Training</title>
 <meta name="description" content="Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory.">
 <style>
 ${stylesheetParts.join('')}</style>

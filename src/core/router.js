@@ -67,7 +67,7 @@ async function showRoute(event){
  }
  updateCourseNav(activePage?hash:null);
 
- if(!initialLoad||!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | Hazmat Courses'
+ if(!initialLoad||!document.body.dataset.publicRoute)document.title=(heading?.textContent||'Student portal')+' | 9 Diamonds'
  if(hash==='courses'){const catalog=document.getElementById('courses');if(initialLoad)catalog.scrollIntoView();else catalog.focus()}
  else if(hash==='app'){if(!initialLoad)main.focus()}
  else{window.scrollTo(0,0);if(hash&&!initialLoad&&heading&&target.id!=='employer-live')focusReadingTarget(heading)}
