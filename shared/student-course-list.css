@@ -20,3 +20,11 @@
 
 @media screen{body[data-page=lesson] #siteLinks a:not([data-portal="student"]){display:none}.team-band:has(>section:only-child){grid-template-columns:1fr}}
 
+
+@media screen{
+ #student-dashboard .my-courses{margin-block:1.5rem 2rem}
+ #student-dashboard .course-list-row{padding:1.5rem 1rem;gap:1.5rem}
+ #student-dashboard .course-list-actions{gap:.5rem}
+ #student-dashboard .course-list-info p{margin-top:.5rem}
+ @media(max-width:52rem){#student-dashboard .course-list-row{padding:1rem .5rem;gap:1rem}}
+}
