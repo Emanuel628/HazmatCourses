@@ -64,6 +64,9 @@ with sync_playwright() as p:
         page.route("https://student.test/**",route_handler)
         page.goto("https://student.test/student-account")
         page.get_by_role("link",name="Resume course").wait_for()
+        assert page.title()=="My learning | Hazmat Courses"
+        assert page.get_by_role("heading",name="DOT 49 CFR Hazmat Ground Shipper Training").is_visible()
+        assert page.get_by_role("heading",name="Forklift Operator Safety Training — Online Theory").is_visible()
         assert page.get_by_role("link",name="Resume course").get_attribute("href")=="/courses/ground?assignment="+assignment+"#ground-2"
         assert page.get_by_role("link",name="Open forklift theory").get_attribute("href")=="/courses/forklift/learn?assignment="+forklift_assignment
         page.get_by_role("button",name="Assessment results").click()

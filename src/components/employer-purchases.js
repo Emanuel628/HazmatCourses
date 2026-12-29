@@ -4,7 +4,7 @@ const employerPurchaseWorkspace=({get,request,visible,unauthorized})=>{
   previous=get('livePurchasePrevious'),next=get('livePurchaseNext'),detail=get('livePurchaseDetail'),heading=get('livePurchaseDetailHeading'),
   detailStatus=get('livePurchaseDetailStatus'),fields=get('livePurchaseFields'),note=get('livePurchaseNotice'),print=get('livePurchasePrint'),download=get('livePurchaseDownload');
  const element=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
- const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',forklift:'Forklift operator theory'};
+ const courseNames={ground:'DOT / 49 CFR',air:'Air / ICAO & IATA',sea:'Sea / IMDG',forklift:'Forklift safety theory'};
  const courseLabel=course=>Object.hasOwn(courseNames,course)?courseNames[course]:'Other course ('+course+')';
  const stateNames={pending:'Payment pending',paid:'Payment confirmed',refunded:'Full refund recorded',review:'Payment review needed'};
  const formatMoney=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});

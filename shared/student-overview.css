@@ -51,7 +51,7 @@ body[data-page=workspace]:has(#student-dashboard:not([hidden])){background:#f2f5
 #student-dashboard .discover-intro p{margin:.35rem 0}
 
 
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#student-dashboard .discover-options a,#student-dashboard .learning-primary{transition:transform 180ms ease,box-shadow 180ms ease}#student-dashboard .discover-options a:hover,#student-dashboard .learning-primary:hover{transform:translateY(-3px);box-shadow:0 5px 12px #142b4024}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){html:not([data-reduced-motion]) #student-dashboard :is(.discover-options a,.learning-primary){transition:transform 180ms ease,box-shadow 180ms ease}html:not([data-reduced-motion]) #student-dashboard :is(.discover-options a,.learning-primary):hover{transform:translateY(-3px);box-shadow:0 5px 12px #142b4024}}
 html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast] #student-dashboard .dashboard-course-photo{display:none}
 @media(forced-colors:active){#student-dashboard .learning-hero:before,#student-dashboard .dashboard-course-photo{display:none}}
 

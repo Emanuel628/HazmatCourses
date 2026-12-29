@@ -2,7 +2,7 @@ const renderEmployer=(()=>{
  const root=$id('team')
  const programs=trainingCatalog.map(c=>c.name)
  const courseName=id=>trainingCatalog.find(c=>c.id===id)?.name
- const legacyCourseNames={'49 CFR':courseName('ground'),'IATA':courseName('air'),'IATA / ICAO':courseName('air'),'IMDG':courseName('sea')}
+ const legacyCourseNames={'49 CFR':courseName('ground'),'IATA':courseName('air'),'IATA / ICAO':courseName('air'),'IMDG':courseName('sea'),'CDL Hazmat crash course':courseName('cdl-prep'),'CDL Hazmat practice exams':courseName('cdl-practice'),'Forklift operator theory':courseName('forklift')}
  const snapshot='2026-12-21'
  const names=['Michael Rivera','Sarah Miller','James Taylor','Lisa Chen','Amir Patel','Rosa Diaz','Owen Blake','Emma Brooks','Noah Hall','Zoe Young','Eli Davis','Ana Silva','Leo James','Jade Lopez','Ian West','Nina Scott','Sam Bell','Ella Reed','Ravi Rao','Mia Lane','Ava Park','Max Stone','Ada King','Paul Lee']
  const remaining={1:72,2:0,20:45,21:80,22:35,23:62}

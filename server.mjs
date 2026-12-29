@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { questionReports } from './src/question-reports.mjs';
-import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument } from './src/public-routes.mjs';
+import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument, studentAccountLinks } from './src/public-routes.mjs';
 import { forkliftPages } from './src/forklift-pages.mjs';
 import {forkliftRevision} from './src/student/forklift-release.mjs';
 import { invitations } from './src/invitations.mjs';
@@ -24,7 +24,7 @@ const studentEnabled=process.env.STUDENT_BACKEND_ENABLED==='true';
 if(forkliftCommercial&&!studentEnabled)throw Error('Forklift paid access requires the student backend');
 if(studentEnabled&&process.env.EMPLOYER_BACKEND_ENABLED!=='true')throw Error('Student backend requires configured employer database infrastructure');
 if(paymentConfig&&(!studentEnabled||!accountEmailDeliveryConfigured()))throw Error('Payments require student access and transactional email delivery');
-const liveStudentLinks=html=>studentEnabled?html.replaceAll('href="#student-login"','href="/student-account"').replaceAll('href="#student-register"','href="/student-account?view=register"').replaceAll('href="/#student-login"','href="/student-account"').replaceAll('href="/#student-register"','href="/student-account?view=register"').replace(/const curriculum=(.+);/g,(line,json)=>{const curriculum=JSON.parse(json);delete curriculum.finalExam;return 'const curriculum='+JSON.stringify(curriculum)+';';}).replace('<head>','<head><script>window.__HAZMAT_STUDENT_LIVE__=true;'+(paymentConfig?'window.__HAZMAT_PAYMENTS_LIVE__=true;':'')+'</script>'):html;
+const liveStudentLinks=html=>studentEnabled?studentAccountLinks(html).replace(/const curriculum=(.+);/g,(line,json)=>{const curriculum=JSON.parse(json);delete curriculum.finalExam;return 'const curriculum='+JSON.stringify(curriculum)+';';}).replace('<head>','<head><script>window.__HAZMAT_STUDENT_LIVE__=true;'+(paymentConfig?'window.__HAZMAT_PAYMENTS_LIVE__=true;':'')+'</script>'):html;
 const load = (file, type, compress = false) => {
   const body = readFileSync(new URL(file, import.meta.url));
   const variants = { identity: body };

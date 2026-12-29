@@ -156,6 +156,24 @@ test('question reports validate canonical IDs and send to fixed recipient',async
 });
 
 
+test('public homepage and live student links use direct destinations without changing employer links',async()=>{
+ const {homepageDocument,studentAccountLinks,isolatedPublicDocument,publicRoutes}=await import('../src/public-routes.mjs');
+ const shell='<head></head><a href="#home">Home</a><a href="#app">Skip</a><a href="#student-login">Student</a><a href="#student-register">Register</a><a href="#employer-login">Employer</a>';
+ const home=homepageDocument(shell,'https://example.com');
+ assert.match(home,/href="\/">Home/);
+ assert.match(home,/href="#app">Skip/);
+ assert.match(home,/href="\/app#student-login"/);
+ assert.match(home,/href="\/app#employer-login"/);
+ const live=studentAccountLinks(home);
+ assert.match(live,/href="\/student-account">Student/);
+ assert.match(live,/href="\/student-account\?view=register">Register/);
+ assert.match(live,/href="\/app#employer-login"/);
+ assert.match(homepageDocument(shell,null,{application:true}),/href="#home">Home/);
+ const isolated=isolatedPublicDocument(shell,publicRoutes.find(r=>r[1]==='contact'),null);
+ assert.match(studentAccountLinks(isolated),/href="\/student-account">Student/);
+ assert.equal(studentAccountLinks('<a href="/#student-login">Legacy</a>'),'<a href="/student-account">Legacy</a>');
+});
+
 test('public routes expose their own visible content and metadata',async()=>{
  const {publicRoutes,isolatedPublicIds}=await import('../src/public-routes.mjs');
  for(const [path,id,title,description] of publicRoutes){
