@@ -5,9 +5,9 @@ export const publicRoutes = [
  ['/cdl-exams','cdl-exams','Free CDL Hazmat practice exams','Practice original CDL hazardous materials questions with feedback.'],
  ['/courses/air','air','IATA / ICAO air training','Explore dangerous goods air transportation training topics and responsibilities.'],
  ['/courses/sea','sea','IMDG maritime training','Explore packaged dangerous goods transportation by vessel.'],
- ['/courses/cdl-prep','cdl-prep','CDL Hazmat crash course','Study hazardous materials endorsement knowledge topics.'],
- ['/courses/cdl-practice','cdl-practice','CDL Hazmat practice exams','Explore practice questions and feedback for hazardous materials endorsement preparation.'],
- ['/courses/forklift','forklift','Forklift operator theory','Explore forklift safety theory, inspections and load stability.'],
+ ['/courses/cdl-prep','cdl-prep','CDL Hazmat Endorsement Exam Preparation','View planned study topics for the CDL hazardous materials endorsement knowledge test.'],
+ ['/courses/cdl-practice','cdl-practice','CDL Hazmat Endorsement Practice Exams','Practice for the hazmat endorsement knowledge test with original questions and answer explanations.'],
+ ['/courses/forklift','forklift','Forklift Operator Safety Training — Online Theory','Study forklift safety theory, inspections and load stability. Practical training and workplace evaluation are also required.'],
  ['/employers','employers','Training for teams','Explore hazardous materials training options for employers.'],
  ['/accessibility','accessibility','Accessibility','Adjust reading and accessibility preferences.'],
  ['/contact','contact','Contact','Contact Hazmat Courses about training.']

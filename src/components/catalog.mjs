@@ -4,9 +4,9 @@ const items = [
  ['sea','IMDG','Sea transportation','Planned','Teams preparing packaged dangerous goods for transport by sea.','M2 12l10-4 10 4-3 6m-14 0-3-6m4-2V5h12v5M10 5V2h4v3m-2 4v8M2 21q2 1 5-1 3 2 5 0 3 2 5 0 3 2 5 1']
 ];
 items.push(
- ['cdl-prep','CDL Hazmat crash course','Driver education','Coming soon','Study the knowledge needed for the hazardous materials endorsement, including driver responsibilities, shipping papers, placards and emergency awareness.','M3 5h18v14H3zM7 9h10M7 13h7'],
- ['cdl-practice','CDL Hazmat practice exams','Exam preparation','Free practice available','Practice original knowledge questions with explanations and review of weak subject areas.','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'],
- ['forklift','Forklift operator theory','Workplace safety','Theory preview','Learn about inspections, stability, load capacity, pedestrians and safe operating principles. Practical training and workplace evaluation are also required.','M3 17V5h9v12M12 13h5V3m0 14h5M5 19h1m8 0h1']
+ ['cdl-prep','CDL Hazmat Endorsement Exam Preparation','Driver education','Coming soon','Study the knowledge needed for the hazardous materials endorsement, including driver responsibilities, shipping papers, placards and emergency awareness.','M3 5h18v14H3zM7 9h10M7 13h7'],
+ ['cdl-practice','CDL Hazmat Endorsement Practice Exams','Exam preparation','Free practice available','Practice answering hazmat endorsement questions, review explanations and identify subjects that need more study.','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5'],
+ ['forklift','Forklift Operator Safety Training — Online Theory','Workplace safety','Theory preview','Learn about inspections, stability, load capacity, pedestrians and safe operating principles. Practical training and workplace evaluation are also required.','M3 17V5h9v12M12 13h5V3m0 14h5M5 19h1m8 0h1']
 );
 
 const details = {
@@ -31,20 +31,20 @@ const details = {
   "cdl-prep": {
     "image": "driver",
     "alt": "Driver seen through a truck cab window",
-    "action": "View crash course details",
-    "outline": "<p class=\"program-benefit\">Prepare for your hazardous materials endorsement knowledge test with focused driver-specific study.</p><h2>Who should take it?</h2><p>Commercial drivers preparing for the CDL hazardous materials endorsement.</p><h2>What you will study</h2><ul><li>Hazard identification, shipping papers and placard recognition</li><li>Loading, unloading and driver responsibilities</li><li>Driving, parking, routing and railroad crossings</li><li>Emergency response, security awareness and focused knowledge-test review</li></ul><p class=\"program-note\">Study aid only; does not replace required ELDT, state testing or other endorsement requirements.</p>"
+    "action": "View exam preparation details",
+    "outline": "<p class=\"program-benefit\">Study the shipping and driving rules covered by the CDL hazardous materials endorsement knowledge test.</p><h2>Who should take it?</h2><p>Commercial drivers preparing for the CDL hazardous materials endorsement.</p><h2>What you will study</h2><ul><li>Hazard identification, shipping papers and placard recognition</li><li>Loading, unloading and driver responsibilities</li><li>Driving, parking, routing and railroad crossings</li><li>Emergency response, security awareness and focused knowledge-test review</li></ul><p class=\"program-note\">Study aid only; does not replace required ELDT, state testing or other endorsement requirements.</p>"
   },
   "cdl-practice": {
     "image": "study",
     "alt": "Student taking notes beside a laptop",
     "action": "View exam practice details",
-    "outline": "<p class=\"program-benefit\">Build confidence through repeated practice and targeted feedback before your endorsement knowledge test.</p><h2>Who should take it?</h2><p>Commercial drivers who want to test their understanding, identify weak subjects and improve their preparation.</p><h2>What you will study</h2><ul><li>350 original multiple-choice questions across easy, medium and difficult levels</li><li>Free five-question practice exam</li><li>Student practice exams with 5, 15 or 35 questions and a randomized 30-question final practice exam</li><li>Answer explanations, subject-level performance and review of missed questions</li></ul><p class=\"program-note\">Practice questions are study aids, not official examination questions or qualifying ELDT training.</p>"
+    "outline": "<p class=\"program-benefit\">Practice for the hazmat endorsement knowledge test and review explanations for your answers.</p><h2>Who should take it?</h2><p>Commercial drivers preparing for the hazardous materials endorsement knowledge test.</p><h2>What you will study</h2><ul><li>Original multiple-choice questions across three difficulty levels</li><li>Free five-question practice exam</li><li>Student practice exams with 5, 15 or 35 questions and a randomized 30-question final practice exam</li><li>Answer explanations, subject-level performance and review of missed questions</li></ul><p class=\"program-note\">Practice questions are study aids, not official examination questions or qualifying ELDT training.</p>"
   },
   "forklift": {
     "image": "flatbed",
     "alt": "Forklift beside a loaded flatbed trailer",
     "action": "View forklift details",
-    "outline": "<p class=\"program-benefit\">Develop essential knowledge of safe forklift operation and workplace hazard awareness.</p><h2>Who should take it?</h2><p>New operators, warehouse personnel and employers organizing powered industrial truck training.</p><h2>What you will study</h2><ul><li>Pre-use inspections, equipment controls and safe operating principles</li><li>Load capacity, stability and attachments</li><li>Pedestrian awareness, ramps, loading docks and workplace hazards</li><li>Parking, charging and refueling procedures</li></ul><p class=\"program-note\">Online theory complements required practical training and workplace performance evaluation under OSHA 29 CFR 1910.178(l).</p>"
+    "outline": "<p class=\"program-benefit\">Study forklift inspections, safe operating procedures and common workplace hazards.</p><h2>Who should take it?</h2><p>New operators, warehouse personnel and employers organizing powered industrial truck training.</p><h2>What you will study</h2><ul><li>Pre-use inspections, equipment controls and safe operating principles</li><li>Load capacity, stability and attachments</li><li>Pedestrian awareness, ramps, loading docks and workplace hazards</li><li>Parking, charging and refueling procedures</li></ul><p class=\"program-note\">Online theory covers the formal instruction portion of training as applicable. OSHA 29 CFR 1910.178(l) also requires practical training and workplace performance evaluation. Employers must ensure operators are trained and evaluated and certify the required training and evaluation.</p>"
   }
 }
 export const catalog=items.map(([id,name,mode,status,audience,symbol])=>({
@@ -70,7 +70,7 @@ function previewOutline(curriculum,summary){
 export function courseDetails(c,asset,curriculum,summary){
  return `<p class="kicker">${c.mode} · ${c.status}</p>
  ${c.preview?previewOutline(curriculum,summary):''}
- ${c.id==='forklift'?'<a class="action" href="/courses/forklift/learn">Explore theory lessons</a><p>Instructional preview. Course completion records are not currently issued. Online theory alone does not authorize independent operation.</p>':''}
+ ${c.id==='forklift'?'<a class="action" href="/courses/forklift/learn">Explore theory lessons</a><p>Theory preview. Course completion records are not currently issued. Completing online theory alone does not qualify you to operate a forklift independently.</p>':''}
  ${c.id==='cdl-practice'?'<a class="action" href="#cdl-exams">Take a practice exam</a>':''}
  <div class="course-detail"><div>${c.outline}</div>
  <img class="optional-photo" src="${asset(c.image+'.jpg','image/jpeg')}" alt="${c.alt}" width="1000" height="560" loading="lazy"></div>`
