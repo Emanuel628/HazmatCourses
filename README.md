@@ -16,7 +16,7 @@ Run `npm run build:offline` and `python tests/offline.py` to verify embedded ima
 
 Use Node.js 24. Run `npm ci`, `npm run build`, then `npm start` and visit http://localhost:3000. Run `npm test` for build and HTTP regression checks. For browser regression, install Python Playwright and Chromium, start the server, and run `python tests/browser.py`. GitHub Actions runs both suites.
 
-Railway builds with `npm run build`, starts with `npm start` and checks `/health`. Generated Course.html and generated/pages/ are build outputs; edit source files instead. Use `npm run build:offline` for the self-contained preview.
+Railway builds with `npm run build`, starts with `npm start` and checks `/health`. Before releasing database-dependent code, run `npm run migrate` in the controlled migration environment described in [database deployment](docs/standards/database-deployment.md); never place administrator credentials in the public application service. Generated Course.html and generated/pages/ are build outputs; edit source files instead. Use `npm run build:offline` for the self-contained preview.
 
 ## Source organization
 
