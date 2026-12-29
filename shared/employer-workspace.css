@@ -289,3 +289,31 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 
 /* Phase 8B: preserve visible keyboard focus when navigating within the workspace. */
 .live-workspace :is(a[href],button,input,select,textarea,summary,[tabindex]){scroll-margin-block:1rem}
+
+/* Section 5: employer workspace spacing; retain compact tables and existing breakpoints. */
+@media screen{
+ .live-workspace .live-workspace-head{padding-block:1rem 1.5rem}
+ .live-workspace .live-nav{margin-bottom:1.5rem}
+ .live-workspace .ed-box{padding:clamp(1rem,2vw,1.5rem);margin-block:1.25rem}
+ .live-workspace #live-panel-overview,.live-workspace .live-overview-grid{gap:clamp(1rem,2vw,1.5rem)}
+ .live-workspace .live-overview-metrics>div{padding:clamp(1rem,1.8vw,1.5rem)}
+ .live-workspace .live-contact-form{padding:clamp(1rem,2vw,1.5rem)}
+ .live-workspace .live-toolbar{gap:.75rem;margin-block:1.25rem}
+ .live-workspace .ed-fields{gap:1rem 1.25rem;margin-block:1rem}
+ .live-workspace .ed-fields label{gap:.5rem}
+ .live-workspace #liveEmployerRows :is(th,td){padding:.75rem}
+ .live-workspace #liveImportPreview{gap:1rem;margin-block:1.25rem}
+ .live-workspace #liveImportPreview fieldset{padding:clamp(1rem,2vw,1.5rem)}
+ .live-workspace .live-enrollment fieldset{padding:clamp(1rem,2vw,1.5rem);margin-block:1rem}
+ .live-workspace .live-matrix-filters{margin-block:0 1.25rem}
+ .live-workspace .live-matrix-table :is(th,td){padding-block:.75rem}
+ .live-workspace .live-external-list{gap:1rem}
+ .live-workspace .live-external-record,.live-workspace .live-certificate-entry{padding:clamp(1rem,2vw,1.5rem)}
+ .live-workspace .live-notice-preferences label{margin-block:1rem}
+ .live-workspace .live-record-export{padding-block:1rem;margin-block:1rem}
+ .live-workspace .live-record-review form{padding:1rem;margin-block:1.25rem}
+ .live-workspace .live-settings-section,.live-workspace .live-danger-section{margin-block:1.5rem}
+ .live-workspace dialog{box-sizing:border-box;max-width:calc(100% - 2rem);padding:clamp(1rem,3vw,1.5rem)}
+ @media(max-width:62rem){.live-workspace .live-matrix-table tr.live-matrix-row td{padding-block:.5rem}}
+ @media(max-width:30rem){.live-workspace .ed-box{padding:1rem}.live-workspace .live-recent-row{gap:.5rem .75rem}.live-workspace .ed-fields{gap:1rem}}
+}
