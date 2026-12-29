@@ -1,2 +1,4 @@
 @media screen{main>.page .account-shell .account-panel>h1,main>.page .account-shell .account-panel>p{width:100%;max-width:none;margin-inline:auto;text-align:center}}
 
+
+@media screen{main>.page .account-shell .account-panel>h1{margin-block:0 .75rem}main>.page .account-shell .account-panel>p{margin-block:0 1.5rem}}
