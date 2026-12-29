@@ -67,12 +67,12 @@ function renderRenewals(){
  }
  const entries=[...latest.values()].filter(a=>a.due&&renewalDays(a.due)!==null).sort((a,b)=>a.due.localeCompare(b.due))
  box.replaceChildren()
- if(!entries.length){const empty=node('p','No upcoming renewals');empty.className='renewal-empty';box.append(empty,node('p','Recorded renewal dates will appear here.'));return}
+ if(!entries.length){const empty=node('p','No recorded renewal dates');empty.className='renewal-empty';box.append(empty,node('p','You can review renewal dates here when they are recorded.'));return}
  for(const award of entries){
   const days=renewalDays(award.due),[color,status]=renewalStatus(days)
   const row=node('article','');row.className='renewal-row'
   const badge=node('div','');badge.className='renewal-status renewal-'+color
-  badge.append(node('strong',status),node('span',days<0?Math.abs(days)+' days overdue':days===0?'Due today':days+' days remaining'))
+  badge.append(node('strong',status),node('span',days<0?Math.abs(days)+(days===-1?' day overdue':' days overdue'):days===0?'Due today':days+(days===1?' day remaining':' days remaining')))
   const link=routeLink('student-browse','Renew training');link.className='action';link.dataset.renewCourse=award.courseId
   row.append(node('h3',award.course),badge,node('p','Renewal due: '+new Date(award.due+'T00:00:00').toLocaleDateString('en-US',{dateStyle:'medium'})),link)
   box.append(row)

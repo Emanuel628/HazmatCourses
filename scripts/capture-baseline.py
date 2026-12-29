@@ -235,7 +235,7 @@ with sync_playwright() as w:
         assert matrix_calls[-1]["renewal"] == "future" and matrix_calls[-1]["through"] == "2029-12-25"
         filters.locator("[name=through]").fill("2029-12-24")
         filters.get_by_role("button",name="Apply filters").click()
-        p.get_by_text("No matching employee contacts or enrollment requests.",exact=True).wait_for(state="visible")
+        p.get_by_text("No matching employee contacts or enrollment requests. Try changing the filters.",exact=True).wait_for(state="visible")
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=renewal]").select_option("review")
@@ -257,7 +257,7 @@ with sync_playwright() as w:
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         filters.locator("[name=search]").fill("No matching employee")
         filters.get_by_role("button",name="Apply filters").click()
-        p.get_by_text("No matching employee contacts or enrollment requests.",exact=True).wait_for(state="visible")
+        p.get_by_text("No matching employee contacts or enrollment requests. Try changing the filters.",exact=True).wait_for(state="visible")
         assert p.locator("#liveTrainingClear").is_visible()
         p.locator("#liveTrainingClear").click()
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
@@ -357,7 +357,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/external-records?*",external_response)
         p.locator("#liveExternalFilters [name=search]").fill("no matches")
         p.locator("#liveExternalFilters button[type=submit]").click()
-        p.get_by_text("No matching external training records.",exact=True).wait_for(state="visible")
+        p.get_by_text("No matching external training records. Change the filters or record training from another provider.",exact=True).wait_for(state="visible")
         p.get_by_role("link",name="Back to training matrix",exact=True).press("Enter")
         p.wait_for_function("document.querySelector('#liveTrainingStatus').textContent === '1–3 of 3 entries'")
         assert p.locator("#liveExternalRows .live-external-record").count()==0
