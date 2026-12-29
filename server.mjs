@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { createHash } from 'node:crypto';
+import {notFoundDocument} from './src/public-error.mjs';
 import { questionReports } from './src/question-reports.mjs';
 import { publicRoutes, publicDocument, publicOrigin, homepageDocument, isolatedPublicIds, isolatedPublicDocument, studentAccountLinks } from './src/public-routes.mjs';
 import { forkliftPages } from './src/forklift-pages.mjs';
@@ -66,7 +67,7 @@ if(origin){
  const urls=['/',...publicRoutes.map(entry=>entry[0])];
  publicPages.set('/sitemap.xml',documentResource('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>','application/xml; charset=utf-8'));
 }
-publicPages.set('/robots.txt',documentResource('User-agent: *\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''),'text/plain; charset=utf-8'));
+publicPages.set('/robots.txt',documentResource('User-agent: *\nDisallow: /api/\nAllow: /\n'+(origin?'Sitemap: '+origin+'/sitemap.xml\n':''),'text/plain; charset=utf-8'));
 const invite=invitations(JSON.parse(course.variants.identity.toString().match(/const trainingCatalog=(.+);/)[1]));
 const assets = new Map();
 const mediaTypes = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2'};
@@ -146,6 +147,7 @@ const server=createServer({requestTimeout:30000,headersTimeout:10000,connections
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
   const sensitive=path==='/app'||path==='/Course.html'||path.startsWith('/pages/')||path.startsWith('/courses/forklift/learn')||path.startsWith('/api/')||path==='/claim'||path==='/student-account'||path.includes('verify-email')||path.includes('reset-password');
+  if(sensitive||['/question-report','/health','/course-revision'].includes(path)||path==='/api')res.setHeader('X-Robots-Tag','noindex');
   res.setHeader('Referrer-Policy',sensitive?'no-referrer':'strict-origin-when-cross-origin');
   if(origin?.startsWith('https://'))res.setHeader('Strict-Transport-Security','max-age=31536000');
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
@@ -209,7 +211,15 @@ const server=createServer({requestTimeout:30000,headersTimeout:10000,connections
   }
   const assignedFinal=path==='/courses/forklift/learn/7.2-01'&&(forkliftCommercial||new URL(req.url,origin||'http://localhost').searchParams.has('assignment'));
   const resource=assignedFinal?paidForkliftFinal:path==='/Course.html'?(studentEnabled?publicPages.get('/app'):course):publicPages.get(path)||assets.get(path);
-  if(!resource)return res.writeHead(404,{'Content-Type':'text/plain'}).end(req.method==='HEAD'?undefined:'Not found');
+  if(!resource){
+    res.setHeader('X-Robots-Tag','noindex');
+    res.setHeader('Cache-Control','no-store');
+    // Keep missing API and asset responses machine-readable; HTML is for browser navigation.
+    const browserPage=!path.startsWith('/api/')&&path!=='/api'&&!path.startsWith('/pages/')&&!path.startsWith('/media/')&&
+      !/\.[a-z0-9]+$/i.test(path)&&/\btext\/html\b/i.test(req.headers.accept||'');
+    if(browserPage)return res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Content-Length':notFoundDocument.length,'Vary':'Accept'}).end(req.method==='HEAD'?undefined:notFoundDocument);
+    return res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8','Vary':'Accept'}).end(req.method==='HEAD'?undefined:'Not found');
+  }
   const selected=encoding(req.headers['accept-encoding'],resource.variants);
   res.setHeader('Vary','Accept-Encoding');
   if(!selected)return res.writeHead(406).end();

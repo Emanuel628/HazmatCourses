@@ -10,6 +10,8 @@ export const publicRoutes = [
  ['/courses/forklift','forklift','Forklift Operator Safety Training — Online Theory','Study forklift safety theory, inspections and load stability. Practical training and workplace evaluation are also required.'],
  ['/employers','employers','Training for teams','Explore hazardous materials training options for employers.'],
  ['/accessibility','accessibility','Accessibility','Adjust reading and accessibility preferences.'],
+ ['/faq','faq','Frequently asked questions','Answers about course availability, training access, certificates and employer training.'],
+ ['/image-credits','image-credits','Image credits','Photography sources and licensing credits for 9 Diamonds.'],
  ['/contact','contact','Contact','Contact 9 Diamonds about training.']
 ];
 const escape = value => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,7 +58,7 @@ export function studentAccountLinks(html){
  return html.replace(/href="(?:\/app|\/)?#student-(login|register)"/g,(_,view)=>'href="/student-account'+(view==='register'?'?view=register':'')+'"');
 }
 
-export const isolatedPublicIds=new Set(['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);
+export const isolatedPublicIds=new Set(['cdl-exams','course-guide','contact','employers','accessibility','faq','image-credits','air','sea','cdl-prep','cdl-practice','forklift']);
 export function isolatedPublicDocument(document,entry,origin){
  const [path,id,title,description]=entry;
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));

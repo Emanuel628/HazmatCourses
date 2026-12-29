@@ -230,6 +230,57 @@ test('public routes expose their own visible content and metadata',async()=>{
  assert.equal((await fetch(base+'/robots.txt')).status,200);
 });
 
+test('commercial help pages are discoverable, use the existing credits and keep legal drafts private',async()=>{
+ const home=await(await fetch(base)).text(),faq=await(await fetch(base+'/faq')).text(),contact=await(await fetch(base+'/contact')).text();
+ const questions=html=>[...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m=>m[1]);
+ const homeFaq=home.match(/<section class="wrap public-faq">[\s\S]*?<\/section>/)[0];
+ const standaloneFaq=faq.match(/<div class="wrap page" id="faq">[\s\S]*?<\/main>/)[0];
+ assert.deepEqual(questions(standaloneFaq),questions(homeFaq));
+ assert.equal(questions(standaloneFaq).length,11);
+ assert.match(home,/href="\/faq"/);
+ assert.match(contact,/href="\/faq"/);
+ assert.match(contact,/href="\/courses"/);
+ assert.match(await(await fetch(base+'/image-credits')).text(),/Forklift instructional photography/);
+ for(const path of ['/faq','/image-credits','/contact']){
+  const html=await(await fetch(base+path)).text();
+  assert.ok(html.includes('<link rel="canonical" href="https://example.com'+path+'">'),path);
+ }
+ const sitemap=await(await fetch(base+'/sitemap.xml')).text();
+ for(const path of ['/faq','/image-credits','/contact'])assert.ok(sitemap.includes('<loc>https://example.com'+path+'</loc>'),path);
+ for(const path of ['/app','/student-account','/verify-email','/reset-password','/api/student','/terms','/privacy','/refund-policy'])assert.ok(!sitemap.includes('https://example.com'+path+'</loc>'),path);
+ for(const path of ['/terms','/privacy','/refund-policy','/docs/standards/privacy-notice-draft.md','/docs/standards/terms-of-service-draft.md','/docs/standards/refund-policy-draft.md'])assert.equal((await fetch(base+path)).status,404,path);
+ const robots=await(await fetch(base+'/robots.txt')).text();
+ assert.match(robots,/Disallow: \/api\//);
+ assert.ok(robots.includes('Sitemap: https://example.com/sitemap.xml'));
+ for(const path of ['/app','/Course.html','/verify-email','/reset-password','/health','/course-revision','/api/student']){
+  const response=await fetch(base+path);assert.equal(response.headers.get('x-robots-tag'),'noindex',path);
+ }
+ assert.equal((await fetch(base+'/faq')).headers.get('x-robots-tag'),null);
+});
+test('branded browser 404 preserves status, HEAD semantics and machine-oriented errors',async()=>{
+ const path='/missing-page-%3Cscript%3E';
+ const response=await fetch(base+path,{headers:{Accept:'text/html'}});
+ assert.equal(response.status,404);
+ assert.match(response.headers.get('content-type'),/^text\/html/);
+ assert.equal(response.headers.get('x-robots-tag'),'noindex');
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ const html=await response.text();
+ assert.match(html,/<h1>Page not found<\/h1>/);
+ assert.match(html,/href="\/courses"/);assert.match(html,/href="\/contact"/);
+ assert.ok(!html.includes(path));
+ assert.doesNotMatch(html,/<script[ >]/i);
+ const head=await fetch(base+path,{method:'HEAD',headers:{Accept:'text/html'}});
+ assert.equal(head.status,404);
+ assert.equal(head.headers.get('content-length'),String(Buffer.byteLength(html)));
+ assert.equal(await head.text(),'');
+ for(const missing of ['/api/unknown','/media/missing.jpg','/pages/not-found.html']){
+  const result=await fetch(base+missing,{headers:{Accept:'text/html'}});
+  assert.equal(result.status,404,missing);
+  assert.match(result.headers.get('content-type'),/^text\/plain/,missing);
+ }
+ const generic=await fetch(base+'/missing-page');
+ assert.equal(generic.status,404);assert.equal(await generic.text(),'Not found');
+});
 test('standalone CSS excludes unrelated component bundles and retains required styles',async()=>{
  const normalize=value=>value.replace(/\r\n/g,'\n');
  const css=html=>{const match=html.match(/<style>([\s\S]*?)<\/style>/);assert.ok(match,'Missing stylesheet');return normalize(match[1])};

@@ -47,6 +47,8 @@ Public links open available content or planned course details. They never includ
 
 Set Railway `CONTACT_EMAIL` to the actual public business contact address before advertising contact availability. Do not commit secrets or invent an address.
 
+For public website and policy release decisions, see [commercial readiness](docs/standards/commercial-readiness.md). The internal legal-policy drafts are intentionally not published. Set the existing `PUBLIC_ORIGIN` to the verified site origin for canonical metadata and sitemap generation.
+
 ## Renewal notices
 Keep `RENEWAL_NOTICES_ENABLED` unset or false until the employer release gates are satisfied. Apply all numbered migrations (including 011–013 for renewal notices and 014 for reviewed contact imports) and reconcile runtime grants before deploying. Delivery requires the employer backend, mandatory email verification, `ACCOUNT_EMAIL_KEY`, `RESEND_API_KEY` and `ACCOUNT_EMAIL_FROM`. A deployment flag only makes delivery available: each verified employer must separately enable renewal emails under Renewal emails, and separately opt into planning dates already passed before enabling. Temporary verification-bypass accounts cannot authorize delivery. Only matching current contacts with dated evidence are eligible; opted-out, withdrawn, revoked or changed records do not start new sends. A stopped notice is not automatically replayed. Acceptance by the provider does not prove delivery.
 
