@@ -10,3 +10,25 @@
 #courseSidebar a[aria-current=page]{background:var(--pale);outline:2px solid var(--ink);outline-offset:-2px}
 @media(max-width:63.999rem){:is(#ground,#forkliftCourse)>.course-rail:has(#courseSidebar:not([hidden])){width:100%}#courseSidebar{position:static;width:100%;box-shadow:none;max-height:55vh}}
 }
+
+/* Section 6A/B: shared lesson rhythm for ground and forklift. */
+@media screen{
+ :is(#ground,#forkliftCourse) article>.copy>p{margin-block:1rem}
+ :is(#ground,#forkliftCourse) article>.copy>h2{margin-block:1.5rem .75rem}
+ :is(#ground,#forkliftCourse) article>.copy>h3{margin-block:1.25rem .75rem}
+ :is(#ground,#forkliftCourse) .copy>section{margin-block:1.5rem;padding:clamp(1rem,2vw,1.5rem)}
+ :is(#ground,#forkliftCourse) .copy>.lesson-section{margin-block:1.5rem}
+ :is(#ground,#forkliftCourse) .copy figure:not(.forms figure){margin-block:1.5rem}
+ :is(#ground,#forkliftCourse) .copy .photos{gap:clamp(.75rem,2vw,1.5rem)}
+ :is(#ground,#forkliftCourse) .copy>nav{margin-top:2rem;padding-top:1.5rem;gap:.75rem}
+ #courseSidebar{padding:.75rem}
+ #courseSidebar .course-module{margin-block:.5rem;padding-bottom:.75rem}
+ #courseSidebar a{padding-block:.5rem}
+ :is(#ground,#forkliftCourse) :is(.knowledge-assessment,#module1assessment,.ft-quiz) fieldset{margin-block:1.5rem;padding-block:1rem 1.5rem}
+ :is(#ground,#forkliftCourse) :is(.knowledge-assessment,#module1assessment,.ft-quiz) label{margin-block:.5rem;padding:.75rem 1rem;overflow-wrap:anywhere}
+ @media(max-width:34rem){
+  :is(#ground,#forkliftCourse) .copy>section{padding:1rem}
+  :is(#ground,#forkliftCourse) .copy>nav{margin-top:1.5rem;padding-top:1rem}
+  :is(#ground,#forkliftCourse) :is(.knowledge-assessment,#module1assessment,.ft-quiz) label{padding:.75rem;flex-wrap:wrap}
+ }
+}
