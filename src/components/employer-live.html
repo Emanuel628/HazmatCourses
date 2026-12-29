@@ -47,7 +47,7 @@
    </section>
    <section class="ed-box live-overview-records" aria-labelledby="liveForkliftHeading">
 <h3 id="liveForkliftHeading">Forklift training records</h3><p>Review equipment and workplace scopes separately from hazmat records. Evidence history does not establish current authorization.</p>
-<button type="button" id="liveForkliftLoad">View forklift records</button><p id="liveForkliftStatus" role="status" tabindex="-1"></p><div id="liveForkliftRows"></div><div class="ed-line" id="liveForkliftPager" hidden><button type="button" id="liveForkliftPrevious">Previous</button><button type="button" id="liveForkliftNext">Next</button></div><p id="liveForkliftHistoryStatus" role="status" tabindex="-1"></p><div id="liveForkliftHistory"></div>
+<button type="button" id="liveForkliftLoad">View forklift records</button><button type="button" id="liveForkliftCreate" hidden>Start practical evaluation</button><div id="liveForkliftEditor"></div><p id="liveForkliftStatus" role="status" tabindex="-1"></p><div id="liveForkliftRows"></div><div class="ed-line" id="liveForkliftPager" hidden><button type="button" id="liveForkliftPrevious">Previous</button><button type="button" id="liveForkliftNext">Next</button></div><p id="liveForkliftHistoryStatus" role="status" tabindex="-1"></p><div id="liveForkliftHistory"></div>
 </section><div class="live-overview-grid">
     <section class="ed-box live-overview-card" aria-labelledby="liveOverviewCoursesHeading">
      <div class="live-overview-section-head"><h3 id="liveOverviewCoursesHeading">Training by course</h3><a class="live-matrix-link" href="#employer-live-training">View training matrix</a></div>
@@ -174,7 +174,7 @@
      <label>Email<input name="email" type="email" required maxlength="254"></label>
      <label>Department (optional)<input name="department" list="liveEnrollmentDepartments" maxlength="80" autocomplete="off"><datalist id="liveEnrollmentDepartments"></datalist></label>
     </div></fieldset>
-    <fieldset class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label></div></fieldset>
+    <fieldset class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift operator theory</option></select></label></div></fieldset>
     <button class="ed-primary" type="submit">Review enrollment</button>
    </form>
    <section id="liveEnrollmentReview" class="ed-box" aria-labelledby="liveReviewHeading" hidden>
@@ -195,7 +195,7 @@
       <p>Review the selected contacts. Enter a delivery email for any employee without one. Saving a missing email to the directory is optional.</p>
       <div id="liveBulkRows" class="live-bulk-rows"></div>
      </fieldset>
-     <fieldset id="liveBulkCourse" class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option></select></label></div></fieldset>
+     <fieldset id="liveBulkCourse" class="ed-box"><legend>2. Course selection</legend><div class="ed-fields"><label>Course<select name="course"><option value="ground">DOT / 49 CFR</option><option value="forklift">Forklift operator theory</option></select></label></div></fieldset>
      <button id="liveBulkReviewButton" class="ed-primary" type="submit">Review enrollments</button>
     </form>
     <section id="liveBulkReview" class="ed-box" aria-labelledby="liveBulkReviewHeading" hidden>

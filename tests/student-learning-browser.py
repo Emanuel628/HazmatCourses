@@ -17,6 +17,8 @@ with sync_playwright() as p:
         errors=[]
         page.on("pageerror",lambda error: errors.append(str(error)))
         attempts=[]
+        forklift_attempts=[]
+        fk_questions=[{"id":i,"prompt":f"Forklift fixture question {i+1}","choices":["A","B","C","D"]} for i in range(40)]
         def route_handler(route):
             url=route.request.url
             if "/api/student/" not in url:
@@ -25,6 +27,19 @@ with sync_playwright() as p:
             action=url.split("/")[-1]
             if action=="learning":
                 route.fulfill(status=200,json={"assignments":[{"assignment":assignment,"course":"ground","company":"Fixture employer","active":True,"visited":2,"lastRoute":"ground-2","certificates":[]},{"assignment":forklift_assignment,"course":"forklift","company":"Fixture employer","active":True,"visited":0,"certificates":[]}]})
+            elif action=="forklift-final-open":
+                assert route.request.post_data_json=={"assignment":forklift_assignment,"retry":False}
+                route.fulfill(status=200,json={"state":"ready","examId":"00000000-0000-4000-8000-000000000003","questions":fk_questions})
+            elif action=="forklift-final-submit":
+                data=route.request.post_data_json
+                assert data=={"assignment":forklift_assignment,"examId":"00000000-0000-4000-8000-000000000003","answers":[0]*40}
+                forklift_attempts.append(data)
+                if len(forklift_attempts)==1:
+                    route.fulfill(status=503,json={"error":"UNAVAILABLE"})
+                else:
+                    assert forklift_attempts[0]==data
+                    review=[dict(q,selected=0,correct=0,explanation="Fixture explanation") for q in fk_questions]
+                    route.fulfill(status=200,json={"state":"passed","examId":data["examId"],"correct":40,"total":40,"criticalMissed":[],"review":review})
             elif action=="forklift-assessment-history":
                 assert route.request.post_data_json=={"assignment":forklift_assignment}
                 route.fulfill(status=200,json={"active":True,"attempts":[{"id":"fixture","assessmentVersion":"forklift-module-1-v1","correct":10,"total":10,"passed":True,"criticalMissed":[],"submittedAt":"2026-01-01T00:00:00Z"}]})
@@ -56,6 +71,15 @@ with sync_playwright() as p:
         page.reload()
         page.get_by_role("button",name="Assessment results").click()
         page.get_by_text("Module 1 — 10/10 · Passed",exact=False).wait_for()
+        page.get_by_role("button",name="Start / resume forklift final").click()
+        page.get_by_role("button",name="Submit forklift final").wait_for()
+        for i in range(40):
+            page.locator(f'input[name=fk{i}][value="0"]').check()
+        page.get_by_role("button",name="Submit forklift final").click()
+        page.get_by_text("Could not confirm the saved result.",exact=False).wait_for()
+        page.get_by_role("button",name="Submit forklift final").click()
+        page.get_by_text("40 of 40 correct — Passed",exact=True).wait_for()
+        assert len(forklift_attempts)==2
         page.get_by_role("button",name="Final assessment",exact=True).click()
         page.get_by_role("button",name="Submit final assessment").wait_for()
         for i in range(5):

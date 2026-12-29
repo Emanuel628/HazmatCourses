@@ -8,6 +8,7 @@ import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimite
 import {accountTokenDigest} from '../auth/account-tokens.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
+import {forkliftPracticalService} from './forklift-practical.mjs';
 import {renewalDeliveryConfigured} from './notice-preferences.mjs';
 const send=(res,status,data)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}).end(JSON.stringify(data));
 async function body(req){
@@ -18,7 +19,7 @@ async function body(req){
  return value;
 }
 export async function employerApi(pool,origin,payments=null,env=process.env){
- const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool);
+ const accounts=await accountService(pool),sessions=sessionService(pool),contacts=contactService(pool),practical=forkliftPracticalService(pool);
  const key=env.ACCOUNT_EMAIL_KEY;
  const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(key,'hex')):null;
  // Mirrors the server.mjs condition for starting the renewal notice worker.
@@ -124,13 +125,39 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    // Shared account-keyed mutation budget survives session rotation and multiple replicas.
    if(req.method==='POST')await claim('workspace',String(session.account_id));
    if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
+   const practicalEnabled=env.FORKLIFT_EMPLOYER_READ_ENABLED==='true'&&env.FORKLIFT_EMPLOYER_PRACTICAL_ENABLED==='true';
+   const certificationEnabled=practicalEnabled&&env.FORKLIFT_EMPLOYER_CERTIFICATION_ENABLED==='true';
+   if(path.startsWith('/api/employer/forklift-certification/')){
+    if(!certificationEnabled)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+    if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await practical.certificationWrite(token,path.split('/').pop(),await body(req)));
+   }
+   if(path==='/api/employer/forklift-candidates'){
+    if(!practicalEnabled)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(req.method!=='GET')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+    const p=url.searchParams;
+    if([...p.keys()].some(k=>!['search','offset'].includes(k)||p.getAll(k).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await practical.candidates(token,p.get('search')??'',Number(p.get('offset')??0)));
+   }
+   if(path.startsWith('/api/employer/forklift-practical/')){
+    if(!practicalEnabled)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(req.method!=='POST')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
+    if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
+    return send(res,200,await practical.write(token,path.split('/').pop(),await body(req)));
+   }
    if(path==='/api/employer/forklift-scopes'||path==='/api/employer/forklift-history'){
     if(env.FORKLIFT_EMPLOYER_READ_ENABLED!=='true')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(req.method!=='GET')return send(res,405,{error:'METHOD_NOT_ALLOWED'});
     const p=url.searchParams,history=path.endsWith('history'),keys=history?['id','limit','offset']:['limit','offset'];
     if([...p.keys()].some(k=>!keys.includes(k)||p.getAll(k).length!==1))return send(res,400,{error:'INVALID_REQUEST'});
     const limit=Number(p.get('limit')??25),offset=Number(p.get('offset')??0);
-    return send(res,200,history?await contacts.forkliftHistory(token,p.get('id'),limit,offset):await contacts.forkliftScopes(token,limit,offset));
+    const page=history?await contacts.forkliftHistory(token,p.get('id'),limit,offset):await contacts.forkliftScopes(token,limit,offset);
+    if(certificationEnabled&&!history){
+     const states=await practical.certificationStatus(token,page.records.map(r=>r.id));
+     page.records=page.records.map(r=>({...r,certificationState:states[r.id]??{status:'unavailable'}}));
+    }
+    return send(res,200,{...page,practicalEnabled,certificationEnabled});
    }
    if(path==='/api/employer/profile'&&req.method==='GET'){
     if(url.searchParams.size)return send(res,400,{error:'INVALID_REQUEST'});
@@ -240,7 +267,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    if(code==='REAUTH_REQUIRED')return send(res,403,{error:code});
    if(code==='AUTH_PROTECTION_UNAVAILABLE')return send(res,503,{error:'SERVICE_UNAVAILABLE'});
    if(code==='RATE_LIMIT'||code==='AUTH_BUSY'){res.setHeader('Retry-After',String(error.retryAfter||1));return send(res,429,{error:'TRY_LATER'});}
-   if(code==='23505'||['PROFILE_CONFLICT','NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
+   if(code==='23505'||['PROFILE_CONFLICT','NOTICE_PREFERENCE_CONFLICT','EXTERNAL_RECORD_CONFLICT','TRAINING_REVIEW_CONFLICT','CONTACT_CONFLICT','REQUEST_CONFLICT','FORKLIFT_RETRAINING_REQUIRED','ENROLLMENT_CONFLICT','DEPARTMENT_CONFLICT','SAME_NAME_CONFIRMATION_REQUIRED','DEPARTMENT_CONFIRMATION_REQUIRED','IMPORT_REVIEW_EXPIRED','IMPORT_REVIEW_CONFLICT'].includes(code))return send(res,409,{error:code==='23505'?'CONFLICT':code});
    if(error instanceof SyntaxError||error instanceof TypeError||code?.startsWith('INVALID_'))return send(res,400,{error:'INVALID_REQUEST'});
    if(code==='BODY_LIMIT')return send(res,413,{error:code});
    if(signIn)authDiagnostic('Sign-in database or session service failed; check deployed migrations and runtime grants',code);
