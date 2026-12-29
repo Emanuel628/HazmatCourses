@@ -9,8 +9,15 @@ const tokenValid=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const digest=v=>createHash('sha256').update(v).digest();
 const checkoutEvent=type=>['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(type);
 const validId=(v,prefix)=>typeof v==='string'&&v.length<=255&&v.startsWith(prefix)&&/^[A-Za-z0-9_]+$/.test(v);
-export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
+export function paymentService({pool,stripe,config,origin,revision,forkliftRevision,sendEmail}){
  if(!pool||!stripe||!config||!/^https:\/\/[^/]+$/.test(origin)||!/^[a-f0-9]{16}$/.test(revision)||typeof sendEmail!=='function')throw Error('Invalid payment service');
+ const courses={ground:{revision,amount:config.amount,title:'DOT / 49 CFR hazardous materials training'}};
+ if(config.forkliftAmount!==undefined){
+  if(!/^[a-f0-9]{16}$/.test(forkliftRevision)||!Number.isSafeInteger(config.forkliftAmount)||config.forkliftAmount<50)throw Error('Invalid forklift checkout configuration');
+  courses.forklift={revision:forkliftRevision,amount:config.forkliftAmount,title:'Forklift operator theory'};
+ }
+ const offer=course=>Object.hasOwn(courses,course)?courses[course]:null;
+ const enabled=Object.entries(courses).map(([course,v])=>({course,revision:v.revision,amount:v.amount}));
  async function transaction(work){
   const client=await pool.connect();let broken=false;
   try{await client.query('BEGIN');const result=await work(client);await client.query('COMMIT');return result;}
@@ -28,12 +35,12 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
   });
  }
  async function tenantTransaction(tenant,work){return transaction(async c=>{await scope(c,tenant);return work(c);});}
- async function released(client,rev=revision){return (await client.query("SELECT 1 FROM approved_learning_releases WHERE course_key='ground' AND curriculum_revision=$1",[rev])).rowCount===1;}
+ async function released(client,course,rev){return !!offer(course)&&offer(course).revision===rev&&(await client.query("SELECT 1 FROM approved_learning_releases WHERE course_key=$1 AND curriculum_revision=$2",[course,rev])).rowCount===1;}
  async function list(token,{offset=0}={}){
   if(!Number.isSafeInteger(offset)||offset<0||offset>100000)throw fail('INVALID_CHECKOUT');
   return employer(token,async(c,e)=>{
-   if(!await released(c))return {configured:true,available:false,requests:[],total:0};
-   const {rows:[data]}=await c.query("WITH pending AS (SELECT r.id,r.learner_first||' '||r.learner_last AS employee,r.course_key,coalesce(p.amount_minor,$2::integer) AS amount, CASE WHEN p.id IS NULL THEN 'ready' ELSE 'pending' END AS state FROM enrollment_requests r LEFT JOIN payment_orders p ON p.employer_id=r.employer_id AND p.request_id=r.id WHERE r.employer_id=$1 AND r.course_key='ground' AND (p.id IS NULL OR (p.status='pending' AND p.checkout_revision=$3 AND p.processor_live=$4))) SELECT (SELECT count(*) FROM pending)::integer AS total,coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY employee,id) FROM (SELECT * FROM pending ORDER BY employee,id LIMIT 25 OFFSET $5) page),'[]'::jsonb) AS requests",[e,config.amount,revision,config.live,offset]);
+   const {rows:[data]}=await c.query("WITH offers AS (SELECT o.* FROM jsonb_to_recordset($2::jsonb) AS o(course text,revision text,amount integer) JOIN approved_learning_releases l ON l.course_key=o.course AND l.curriculum_revision=o.revision), pending AS (SELECT r.id,r.learner_first||' '||r.learner_last AS employee,r.course_key,coalesce(p.amount_minor,o.amount) AS amount, CASE WHEN p.id IS NULL THEN 'ready' ELSE 'pending' END AS state FROM enrollment_requests r JOIN offers o ON o.course=r.course_key LEFT JOIN payment_orders p ON p.employer_id=r.employer_id AND p.request_id=r.id WHERE r.employer_id=$1 AND (p.id IS NULL OR (p.status='pending' AND p.checkout_revision=o.revision AND p.processor_live=$3))) SELECT EXISTS(SELECT 1 FROM offers) AS available,(SELECT count(*) FROM pending)::integer AS total,coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY employee,id) FROM (SELECT * FROM pending ORDER BY employee,id LIMIT 25 OFFSET $4) page),'[]'::jsonb) AS requests",[e,JSON.stringify(enabled),config.live,offset]);
+   if(!data.available)return {configured:true,available:false,requests:[],total:0};
    return {configured:true,available:true,requests:data.requests,total:data.total,live:config.live};
   });
  }
@@ -41,26 +48,27 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
   return employer(token,async(c,e)=>{
    // Serialize preparation per employer, shared by all API replicas.
    await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))',[e]);
-   if(!await released(c))throw fail('CHECKOUT_UNAVAILABLE');
-   const {rows:[request]}=await c.query("SELECT id FROM enrollment_requests WHERE employer_id=$1 AND id=$2 AND course_key='ground'",[e,requestId]);
-   if(!request)throw fail('CHECKOUT_NOT_FOUND');
+   const {rows:[request]}=await c.query("SELECT id,course_key FROM enrollment_requests WHERE employer_id=$1 AND id=$2",[e,requestId]);
+   if(!request||!offer(request.course_key))throw fail('CHECKOUT_NOT_FOUND');
+   const selected=offer(request.course_key);
+   if(!await released(c,request.course_key,selected.revision))throw fail('CHECKOUT_UNAVAILABLE');
    let {rows:[order]}=await c.query('SELECT * FROM payment_orders WHERE employer_id=$1 AND request_id=$2 FOR UPDATE',[e,requestId]);
    if(!order){
-    if(expectedAmount!==config.amount)throw fail('CHECKOUT_CONFLICT');
-    ({rows:[order]}=await c.query("INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,checkout_revision,processor_live) VALUES($1,$2,$3,'usd',$4,$5) RETURNING *",[e,requestId,config.amount,revision,config.live]));
+    if(expectedAmount!==selected.amount)throw fail('CHECKOUT_CONFLICT');
+    ({rows:[order]}=await c.query("INSERT INTO payment_orders(employer_id,request_id,amount_minor,currency,checkout_revision,processor_live) VALUES($1,$2,$3,'usd',$4,$5) RETURNING *",[e,requestId,selected.amount,selected.revision,config.live]));
    }
-   if(order.status!=='pending'||order.checkout_revision!==revision||order.processor_live!==config.live||order.amount_minor!==expectedAmount||order.currency!=='usd')throw fail('CHECKOUT_CONFLICT');
+   if(order.status!=='pending'||order.checkout_revision!==selected.revision||order.processor_live!==config.live||order.amount_minor!==expectedAmount||order.currency!=='usd')throw fail('CHECKOUT_CONFLICT');
    let {rows:[attempt]}=await c.query('SELECT * FROM payment_checkout_attempts WHERE employer_id=$1 AND order_id=$2 AND expired_at IS NULL FOR UPDATE',[e,order.id]);
    if(!attempt)({rows:[attempt]}=await c.query('INSERT INTO payment_checkout_attempts(employer_id,order_id) VALUES($1,$2) RETURNING *',[e,order.id]));
    if(order.stripe_session_id!==attempt.session_id)throw fail('CHECKOUT_CONFLICT');
-   return {order,attempt};
+   return {order,attempt,selected};
   });
  }
  function sessionMatches(session,order,attempt){
   return validId(session?.id,config.live?'cs_live_':'cs_test_')&&session.livemode===config.live&&session.mode==='payment'&&session.client_reference_id===order.id&&session.metadata?.order_id===order.id&&session.metadata?.attempt_id===attempt.id&&session.amount_total===order.amount_minor&&session.currency===order.currency&&(!attempt.session_id||session.id===attempt.session_id);
  }
  async function current(client,tenant,orderId,attemptId){
-  const {rows:[order]}=await client.query('SELECT * FROM payment_orders WHERE employer_id=$1 AND id=$2 FOR UPDATE',[tenant,orderId]);
+  const {rows:[order]}=await client.query('SELECT p.*,r.course_key FROM payment_orders p JOIN enrollment_requests r ON r.employer_id=p.employer_id AND r.id=p.request_id WHERE p.employer_id=$1 AND p.id=$2 FOR UPDATE OF p',[tenant,orderId]);
   const {rows:[attempt]}=await client.query('SELECT * FROM payment_checkout_attempts WHERE employer_id=$1 AND order_id=$2 AND id=$3 FOR UPDATE',[tenant,orderId,attemptId]);
   if(!order||!attempt||order.processor_live!==config.live||attempt.expired_at)throw fail('CHECKOUT_CONFLICT');
   return {order,attempt};
@@ -76,7 +84,7 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
  async function start(token,input){
   if(!input||Object.keys(input).length!==2||!uuid(input.requestId)||!Number.isSafeInteger(input.expectedAmount)||input.expectedAmount<50)throw fail('INVALID_CHECKOUT');
   for(let round=0;round<2;round++){
-   const {order,attempt}=await reserve(token,input.requestId,input.expectedAmount);
+   const {order,attempt,selected}=await reserve(token,input.requestId,input.expectedAmount);
    let session;
    if(attempt.session_id)session=await stripe.checkout.sessions.retrieve(attempt.session_id);
    else{
@@ -84,7 +92,7 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
     // older create is never retried automatically, because it could charge twice.
     if(Date.now()-new Date(attempt.created_at).getTime()>=23*60*60*1000)throw fail('CHECKOUT_RECONCILE');
     session=await stripe.checkout.sessions.create({mode:'payment',payment_method_types:['card'],adaptive_pricing:{enabled:false},
-     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:order.amount_minor,product_data:{name:'DOT / 49 CFR hazardous materials training'}}}],
+     line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:order.amount_minor,product_data:{name:selected.title}}}],
      client_reference_id:order.id,metadata:{order_id:order.id,attempt_id:attempt.id},
      payment_intent_data:{metadata:{order_id:order.id,attempt_id:attempt.id}},
      success_url:origin+'/app#employer-live-purchases',cancel_url:origin+'/app#employer-live-purchases'},
@@ -147,7 +155,7 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
     if(!sessionMatches(session,order,attempt))throw Error('Payment order mismatch');
     await bind(c,mapping.tenant,order,attempt,session);
     if(order.stripe_charge_id&&order.stripe_charge_id!==charge.id)throw Error('Charge conflict');
-    const hold=charge.amount_refunded>0||charge.disputed===true||order.checkout_revision!==revision||!await released(c,order.checkout_revision);
+    const hold=charge.amount_refunded>0||charge.disputed===true||!await released(c,order.course_key,order.checkout_revision);
     const result=await fulfillCheckout(c,order,event,session,config.invitationKey,{liveMode:config.live,hold});
     await c.query('UPDATE payment_orders SET stripe_charge_id=$3 WHERE employer_id=$1 AND id=$2',[mapping.tenant,order.id,charge.id]);
     // Payment and refund notifications can arrive out of order. If current
@@ -217,7 +225,7 @@ export function paymentService({pool,stripe,config,origin,revision,sendEmail}){
    const tenant=next.tenant,job=await tenantTransaction(tenant,c=>leaseDelivery(c,tenant));
    if(!job)return 'empty';
    const active=await tenantTransaction(tenant,async c=>{
-    const {rowCount}=await c.query("SELECT 1 FROM delivery_outbox d JOIN course_entitlements e ON e.employer_id=d.employer_id AND e.id=d.entitlement_id JOIN payment_orders p ON p.employer_id=e.employer_id AND p.request_id=e.request_id WHERE d.employer_id=$1 AND d.id=$2 AND d.lease_id=$3 AND d.lease_until>now() AND d.sent_at IS NULL AND d.failed_at IS NULL AND e.revoked_at IS NULL AND e.claimed_account_id IS NULL AND p.status='paid' AND p.stripe_payment_intent_id=e.payment_reference AND p.processor_live=$4 AND p.checkout_revision=$5 AND EXISTS(SELECT 1 FROM approved_learning_releases l WHERE l.course_key='ground' AND l.curriculum_revision=p.checkout_revision) AND EXISTS(SELECT 1 FROM course_access_tokens t WHERE t.employer_id=e.employer_id AND t.entitlement_id=e.id AND t.expires_at>now() AND t.consumed_at IS NULL)",[tenant,job.id,job.lease_id,config.live,revision]);
+    const {rowCount}=await c.query("SELECT 1 FROM delivery_outbox d JOIN course_entitlements e ON e.employer_id=d.employer_id AND e.id=d.entitlement_id JOIN payment_orders p ON p.employer_id=e.employer_id AND p.request_id=e.request_id JOIN enrollment_requests r ON r.employer_id=e.employer_id AND r.id=e.request_id WHERE d.employer_id=$1 AND d.id=$2 AND d.lease_id=$3 AND d.lease_until>now() AND d.sent_at IS NULL AND d.failed_at IS NULL AND e.revoked_at IS NULL AND e.claimed_account_id IS NULL AND p.status='paid' AND p.stripe_payment_intent_id=e.payment_reference AND p.processor_live=$4 AND EXISTS(SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS o(course text,revision text,amount integer) JOIN approved_learning_releases l ON l.course_key=o.course AND l.curriculum_revision=o.revision WHERE o.course=r.course_key AND o.revision=p.checkout_revision) AND EXISTS(SELECT 1 FROM course_access_tokens t WHERE t.employer_id=e.employer_id AND t.entitlement_id=e.id AND t.expires_at>now() AND t.consumed_at IS NULL)",[tenant,job.id,job.lease_id,config.live,JSON.stringify(enabled)]);
     return rowCount===1;
    });
    let accepted=false;

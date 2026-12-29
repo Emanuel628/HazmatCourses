@@ -261,7 +261,7 @@ export function contactService(pool){
   });
  }
  async function requestEnrollment(token,input){
-  if(!input||Object.keys(input).some(k=>!['first','last','email','department','course','requestKey','resolution'].includes(k))||!uuid(input.requestKey)||input.course!=='ground')throw fail('INVALID_ENROLLMENT');
+  if(!input||Object.keys(input).some(k=>!['first','last','email','department','course','requestKey','resolution'].includes(k))||!uuid(input.requestKey)||!['ground','forklift'].includes(input.course))throw fail('INVALID_ENROLLMENT');
   const [first,last,email,department]=contactInput({first:input.first,last:input.last,email:input.email,department:input.department});
   if(!email)throw fail('INVALID_ENROLLMENT');
   const resolution=input.resolution;

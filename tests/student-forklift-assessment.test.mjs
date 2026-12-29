@@ -79,3 +79,19 @@ test('generated forklift assessment script parses and assigned flow saves before
  assert.match(script,/Practice only; not saved to a training record/);
  assert.match(script,/\/api\/student\/forklift-assessment-submit/);
 });
+
+test('commercial learner access binds verified student token, assignment and exact forklift revision',async()=>{
+ const {studentAccess}=await import('../src/student/api.mjs');
+ const {forkliftRevision}=await import('../src/student/forklift-release.mjs');
+ const revision=forkliftRevision(),token='a'.repeat(64),assignment=randomUUID(),calls=[];
+ assert.match(revision,/^[a-f0-9]{16}$/);
+ assert.equal(forkliftRevision(),revision);
+ const service=studentAccess({query:async(sql,args)=>{calls.push({sql,args});return {rows:[{ok:true}]};}});
+ assert.equal(await service.forklift('bad',assignment,revision),false);
+ assert.equal(await service.forklift(token,'bad',revision),false);
+ assert.equal(await service.forklift(token,assignment,'bad'),false);
+ assert.equal(calls.length,0);
+ assert.equal(await service.forklift(token,assignment,revision),true);
+ assert.deepEqual(calls[0].args,[createHash('sha256').update(token).digest(),assignment,revision]);
+ assert.match(calls[0].sql,/public\.forklift_course_access/);
+});

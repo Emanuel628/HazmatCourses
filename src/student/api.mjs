@@ -32,6 +32,11 @@ export function studentAccess(pool){
    if(!rows.some(r=>r.authenticated===true))return null;
    return [...new Set(rows.filter(r=>r.authenticated&&['ground','air','sea','forklift'].includes(r.course_key)).map(r=>r.course_key))].sort();
   },
+  async forklift(token,assignment,revision){
+   if(!valid(token)||!validAssignment(assignment)||!/^([a-f0-9]{16})$/.test(revision))return false;
+   const {rows:[result]}=await pool.query('SELECT public.forklift_course_access($1,$2,$3) AS ok',[digest(token),assignment,revision]);
+   return result?.ok===true;
+  },
   async claim(token,invite){
    if(!valid(token)||!valid(invite))return false;
    const {rows:[result]}=await pool.query('SELECT public.claim_student_entitlement($1,$2) AS ok',[digest(token),digest(invite)]);
@@ -48,7 +53,7 @@ async function body(req){
  return input;
 }
 const exact=(input,keys)=>Object.keys(input).length===keys.length&&keys.every(key=>Object.hasOwn(input,key));
-export async function studentApi(pool,origin,env=process.env,learning=null){
+export async function studentApi(pool,origin,env=process.env,learning=null,{forkliftRevision}={}){
  const accounts=await accountService(pool),access=studentAccess(pool),forklift=studentForkliftAssessment(pool);
  const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(env.ACCOUNT_EMAIL_KEY,'hex')):null;
  const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
@@ -125,6 +130,7 @@ export async function studentApi(pool,origin,env=process.env,learning=null){
      return result===null?send(res,403,{error:'UNAVAILABLE'}):send(res,200,result);
     }
     if(!exact(input,['assignment','requestId','version','answers'])||!validAssignment(input.assignment)||!validAssignment(input.requestId)||!validForkliftAnswers(input.version,input.answers))return send(res,400,{error:'INVALID_REQUEST'});
+    if(forkliftRevision&&!await access.forklift(token,input.assignment,forkliftRevision))return send(res,403,{error:'UNAVAILABLE'});
     const result=await forklift.submit(token,input.assignment,input.requestId,input.version,input.answers);
     return result.error?send(res,result.error==='UNAVAILABLE'?403:result.error==='INVALID_ANSWERS'?400:409,result):send(res,200,result);
    }

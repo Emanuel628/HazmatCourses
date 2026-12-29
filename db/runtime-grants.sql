@@ -78,6 +78,7 @@ DO $$ BEGIN
 END $$;
 REVOKE ALL ON public.forklift_assessment_attempts FROM hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.submit_forklift_assessment(bytea,uuid,uuid,text,jsonb), public.forklift_assessment_history(bytea,uuid) TO hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.forklift_course_access(bytea,uuid,text) TO hazmat_runtime;
 -- Read-only until trusted forklift write services and validation are implemented.
 REVOKE ALL ON forklift_training_scopes,forklift_training_events FROM hazmat_runtime;
 GRANT SELECT ON forklift_training_scopes,forklift_training_events TO hazmat_runtime;

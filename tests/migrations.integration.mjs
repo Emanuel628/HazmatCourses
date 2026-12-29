@@ -53,7 +53,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const {rows:[legacyStudent]}=await client.query("UPDATE accounts SET verified_at=now() WHERE email='existing-student@example.invalid' RETURNING id");
   const legacyStudentSession=randomBytes(32);
   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
-  assert.equal(await migrate(client),2);
+  assert.equal(await migrate(client),3);
   assert.deepEqual((await client.query('SELECT id,account_role,password_hash FROM accounts WHERE id=$1',[legacyStudent.id])).rows[0],{id:legacyStudent.id,account_role:'student',password_hash:legacyStudentHash});
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[legacyStudentSession])).rows,[{authenticated:true,course_key:null}]);
   assert.equal(await migrate(client),0);
@@ -63,7 +63,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,27);
+  assert.equal(rows.length,28);
+  assert.ok(rows.some(r=>r.name.startsWith('028_forklift_commercial_access')));
   assert.ok(rows.some(r=>r.name.startsWith('027_forklift_assessment_persistence')));
   assert.ok(rows.some(r=>r.name.startsWith('026_separate_portal_accounts')));
   assert.ok(rows.some(r=>r.name.startsWith('025_release_safeguards')));
@@ -289,6 +290,12 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
   // Forklift attempts: authenticated paid assignment, retry idempotency, privacy, and server scoring.
   const forkliftInvite=await makeStudentInvite(otherStudentTenant.id,sutEmail,'forklift');
+  const forkliftRelease='f'.repeat(16),forkliftQuestions=Array.from({length:200},(_,i)=>({prompt:'Synthetic forklift question '+i,choices:['correct','incorrect'],correct:0,explanation:'Synthetic explanation'}));
+  const insertForkliftRelease=questions=>client.query("INSERT INTO approved_learning_releases(course_key,curriculum_revision,assessment_revision,required_routes,questions,course_title,provider_name,provider_address,materials_reference,approval_reference) VALUES('forklift',$1,$2,$3,$4::jsonb,'Synthetic forklift theory','Synthetic provider','Synthetic address','Synthetic materials','Disposable approval fixture')",[forkliftRelease,'b'.repeat(64),['forklift-1'],JSON.stringify(questions)]);
+  await assert.rejects(insertForkliftRelease(forkliftQuestions.slice(0,199)),{code:'23514'});
+  await insertForkliftRelease(forkliftQuestions);
+  await client.query('UPDATE payment_orders SET checkout_revision=$2 WHERE id=$1',[forkliftInvite.order,forkliftRelease]);
+  const forkliftAccess=(session,grant,rev=forkliftRelease)=>dbCall('SELECT public.forklift_course_access($1,$2,$3) AS ok',[session,grant,rev]);
   const fkKey=[...'ADCBBADCCBADDCBAADCBBADCCBADDCBAADCBBADC'];
   const fkRequest=randomUUID(),fkFail=[...fkKey];fkFail[0]='B';
   const fkSubmit=async(req,answers,session=studentSession,grant=forkliftInvite.grant,version='forklift-final-v1')=>(await client.query('SELECT public.submit_forklift_assessment($1,$2,$3,$4,$5::jsonb) AS result',[session,grant,req,version,JSON.stringify(answers)])).rows[0].result;
@@ -297,6 +304,11 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   try{
    assert.equal(await dbCall('SELECT public.claim_student_entitlement($1,$2) AS ok',[studentSession,forkliftInvite.token]),true);
    assert.deepEqual(await fkHistory(),{active:true,attempts:[]});
+   assert.equal(await forkliftAccess(studentSession,forkliftInvite.grant),true);
+   assert.equal(await forkliftAccess(studentSession,forkliftInvite.grant,'e'.repeat(16)),false);
+   assert.equal(await forkliftAccess(otherStudentSession,forkliftInvite.grant),false);
+   assert.equal(await forkliftAccess(studentSession,validInvite.grant),false);
+   assert.equal(await forkliftAccess(studentSession,unconfirmedInvite.grant),false);
    assert.equal(await fkHistory(otherStudentSession),null);
    assert.deepEqual(await fkSubmit(randomUUID(),fkKey,otherStudentSession),{error:'UNAVAILABLE'});
    assert.deepEqual(await fkSubmit(randomUUID(),fkKey,studentSession,validInvite.grant),{error:'UNAVAILABLE'});
@@ -316,6 +328,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   }finally{await client.query('RESET ROLE');}
   await client.query('UPDATE course_entitlements SET revoked_at=now() WHERE id=$1',[forkliftInvite.grant]);
   assert.equal((await fkHistory()).active,false);
+  assert.equal(await forkliftAccess(studentSession,forkliftInvite.grant),false);
   assert.deepEqual(await fkSubmit(randomUUID(),fkKey),{error:'UNAVAILABLE'});
   assert.equal((await fkHistory()).attempts.length,3);
 
@@ -1217,6 +1230,39 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
    assert.deepEqual(await processor.processEvent(refundEvent),{changed:true,status:'refunded'});
    assert.deepEqual(await processor.processEvent(refundEvent),{changed:false});
   }finally{await client.query('ROLLBACK');await client.query('RESET ROLE');}
+  const forkliftBuyer=await createBillingTenant('forklift-checkout');
+  const forkliftRequest=await billRequest(forkliftBuyer,'ForkliftOperator','forklift');
+  const fkProcessorId=randomUUID().replaceAll('-',''),fkSession='cs_test_'+fkProcessorId,fkIntent='pi_'+fkProcessorId,fkCharge='ch_'+fkProcessorId;
+  let fkSessionData,fkCreates=0;const fkEmails=[];
+  const fkChargeData={id:fkCharge,livemode:false,payment_intent:fkIntent,currency:'usd',amount:2900,amount_captured:2900,paid:true,captured:true,status:'succeeded',amount_refunded:0,refunded:false,disputed:false};
+  const fkStripe={checkout:{sessions:{
+   create:async body=>{fkCreates++;assert.equal(body.line_items[0].price_data.unit_amount,2900);assert.equal(body.line_items[0].price_data.product_data.name,'Forklift operator theory');return fkSessionData={id:fkSession,livemode:false,mode:'payment',status:'open',payment_status:'unpaid',client_reference_id:body.client_reference_id,metadata:body.metadata,amount_total:2900,currency:'usd',payment_intent:null,url:'https://checkout.stripe.com/c/pay/'+fkProcessorId};},
+   retrieve:async()=>fkSessionData}},paymentIntents:{retrieve:async()=>({id:fkIntent,livemode:false,status:'succeeded',amount:2900,amount_received:2900,currency:'usd',latest_charge:fkCharge,metadata:fkSessionData.metadata})},charges:{retrieve:async()=>fkChargeData}};
+  const forkliftPaymentOptions={...paymentOptions,stripe:fkStripe,config:{...paymentOptions.config,forkliftAmount:2900},forkliftRevision:forkliftRelease,sendEmail:async message=>fkEmails.push(message)};
+  const forkliftProcessor=paymentService(forkliftPaymentOptions);
+  await client.query('SET ROLE hazmat_payments');
+  try{
+   assert.equal((await processor.list(forkliftBuyer.token)).total,0);
+   const stale=paymentService({...forkliftPaymentOptions,forkliftRevision:'e'.repeat(16)});
+   assert.equal((await stale.list(forkliftBuyer.token)).total,0);
+   await assert.rejects(stale.start(forkliftBuyer.token,{requestId:forkliftRequest,expectedAmount:2900}),{code:'CHECKOUT_UNAVAILABLE'});
+   const list=await forkliftProcessor.list(forkliftBuyer.token);
+   assert.equal(list.requests[0].course_key,'forklift');assert.equal(list.requests[0].amount,2900);
+   await assert.rejects(forkliftProcessor.start(forkliftBuyer.token,{requestId:forkliftRequest,expectedAmount:25000}),{code:'CHECKOUT_CONFLICT'});
+   const started=await forkliftProcessor.start(forkliftBuyer.token,{requestId:forkliftRequest,expectedAmount:2900});
+   assert.equal(started.amountMinor,2900);assert.equal(fkCreates,1);
+   const fkEvent={id:'evt_'+fkProcessorId,type:'checkout.session.completed',livemode:false,data:{object:{id:fkSession}}};
+   assert.deepEqual(await forkliftProcessor.processEvent(fkEvent),{ignored:true});
+   fkSessionData={...fkSessionData,status:'complete',payment_status:'paid',payment_intent:fkIntent};
+   assert.deepEqual(await forkliftProcessor.processEvent(fkEvent),{fulfilled:true});
+   assert.deepEqual(await forkliftProcessor.processEvent(fkEvent),{fulfilled:false});
+   assert.equal(await forkliftProcessor.deliverOnce(),'sent');assert.equal(fkEmails.length,1);
+   assert.match(fkEmails[0].text,/https:\/\/example\.invalid\/claim#/);
+   fkChargeData.amount_refunded=2900;fkChargeData.refunded=true;
+   assert.deepEqual(await forkliftProcessor.processEvent({id:'evt_refund_'+fkProcessorId,type:'charge.refunded',livemode:false,data:{object:{id:fkCharge}}}),{changed:true,status:'refunded'});
+  }finally{await client.query('RESET ROLE');}
+  const {rows:[fkEvidence]}=await client.query("SELECT p.status,e.revoked_at,p.checkout_revision FROM payment_orders p JOIN course_entitlements e USING(employer_id,request_id) WHERE p.request_id=$1",[forkliftRequest]);
+  assert.equal(fkEvidence.status,'refunded');assert.ok(fkEvidence.revoked_at);assert.equal(fkEvidence.checkout_revision,forkliftRelease);
   const checkoutEvidence=(await client.query("SELECT p.status,e.revoked_at,d.sent_at,octet_length(d.encrypted_payload) AS payload_bytes FROM payment_orders p JOIN course_entitlements e USING(employer_id,request_id) JOIN delivery_outbox d ON d.employer_id=e.employer_id AND d.entitlement_id=e.id WHERE p.request_id=$1",[checkoutRequest])).rows;
   assert.equal(checkoutEvidence.length,1);assert.equal(checkoutEvidence[0].status,'refunded');assert.ok(checkoutEvidence[0].revoked_at);assert.ok(checkoutEvidence[0].sent_at);assert.equal(checkoutEvidence[0].payload_bytes,0);
   assert.equal((await client.query('SELECT count(*)::int AS n FROM payment_events WHERE employer_id=$1',[checkoutTenant.id])).rows[0].n,4);

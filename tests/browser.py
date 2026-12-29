@@ -493,7 +493,13 @@ def check_forklift_assessment_persistence(p):
             route.fulfill(status=200,json={'id':'fixture','assessmentVersion':'forklift-final-v1','correct':39,'total':40,'passed':False,'criticalMissed':['SC01'],'submittedAt':'2026-01-01T00:00:00Z'})
     p.route('**/api/student/forklift-assessment-submit',submit)
     p.set_viewport_size({'width':390,'height':844})
-    p.goto(course+'/7.2-01?assignment='+assignment)
+    assigned_url=course+'/7.2-01?assignment='+assignment
+    assert p.request.get(assigned_url).status==401
+    assert p.request.get(course+'/7.2-01?assignment=invalid').status==400
+    preview=p.request.get(course+'/7.2-01')
+    assert preview.ok
+    p.route(assigned_url,lambda route: route.fulfill(status=200,content_type='text/html',body=preview.text()))
+    p.goto(assigned_url)
     form=p.locator('form[data-final-assessment]')
     score=form.locator('[data-score]')
     assert form.locator('fieldset').count()==40
