@@ -9,3 +9,11 @@
 /* Keep the employer page heading clear of the hero card. */
 #employers.page>h1{margin-bottom:1.5rem}
 
+
+/* Public employer landing spacing. */
+.business-landing{gap:clamp(1.5rem,3vw,2.5rem)}
+.business-section{padding:clamp(1rem,3vw,2rem)}
+.business-grid,.business-features{gap:clamp(1rem,2vw,1.5rem)}
+.business-grid article,.business-features article{padding:clamp(1rem,2vw,1.5rem)}
+.business-landing article h3{margin-bottom:.75rem}
+.business-preview{margin-block:1.5rem}

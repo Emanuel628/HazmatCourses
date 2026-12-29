@@ -84,3 +84,13 @@ a.path-card:hover{border-color:var(--blue);background:var(--tint)}
 @media(max-width:42rem){.path-roles>div{grid-template-columns:1fr;gap:.5rem}}
 html[data-contrast] .path-filters button[aria-pressed=true]{outline:2px solid black;text-decoration-color:black}
 html[data-contrast] .path-card{border-color:black}
+
+/* Public catalog and program spacing. */
+.course-detail{margin-top:clamp(1.5rem,3vw,2rem);gap:clamp(1rem,3vw,2rem)}
+.course-detail h2{margin-block:1.5rem .75rem}
+.course-detail p,.course-detail li{margin-bottom:1rem}
+.pathway section{padding-block:clamp(1.5rem,3vw,2.5rem)}
+.path-grid{gap:clamp(1rem,2vw,1.5rem);margin-top:1.5rem}
+.path-card{padding:clamp(1rem,2vw,1.5rem);gap:.75rem;min-width:0}
+.path-filters,.path-top{gap:.75rem}
+.path-callout{gap:1.5rem}
