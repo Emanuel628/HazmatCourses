@@ -35,3 +35,13 @@ main>:is(#ground,#forkliftCourse){max-width:none}
 }
 
 @media screen and (max-width:36rem){.records-table th,.records-table td{padding:var(--space-2) var(--space-3)}}
+
+/* Final spacing safeguards: preserve local scroll regions and avoid grid overflow. */
+@media screen{
+ main{min-width:0}
+ main>.page:not(#home),main>:is(#ground,#forkliftCourse){min-width:0}
+ .path-card,.learning-card,.learning-hero,.ed-box{min-width:0}
+ .path-card>*:not(.path-photo){min-width:0;overflow-wrap:anywhere}
+ :is(.learning-card,.ed-box) :is(input,select,textarea){max-width:100%;min-width:0}
+ @media(max-width:36rem){.learning-metrics{gap:var(--content-gap)}.learning-sidebar{row-gap:var(--space-2)}}
+}

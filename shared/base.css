@@ -105,4 +105,4 @@ html[data-size=double]{font-size:200%}
 
 /* Responsive spacing foundation; component-specific layouts retain precedence. */
 @media screen and (max-width:62rem){:root{--page-gutter:var(--space-6);--section-space:var(--space-12);--card-space:var(--space-5);--content-gap:var(--space-5);--field-gap:var(--space-4)}}
-@media screen and (max-width:36rem){:root{--page-gutter:var(--space-4);--section-space:var(--space-8);--card-space:var(--space-4);--content-gap:var(--space-4)}body>header .bar,footer .bar{padding-block:var(--space-4)}}
+@media screen and (max-width:36rem){:root{--page-gutter:min(var(--space-4),5vw);--section-space:var(--space-8);--card-space:var(--space-4);--content-gap:var(--space-4)}body>header .bar,footer .bar{padding-block:var(--space-4)}}
