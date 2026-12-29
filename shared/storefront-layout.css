@@ -33,7 +33,7 @@
 .offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.8rem,1.25vw,1.5rem)}
 .offer a{display:flex;flex-direction:column;height:100%;background:white;border:1px solid var(--line);border-radius:.55rem;box-shadow:0 2px 4px #142b4024;text-decoration:none}
 .offer a:hover h3{text-decoration:underline}
-.offer img{width:100%;height:auto;aspect-ratio:2.91;object-fit:cover;border-radius:.5rem .5rem 0 0;flex:none}
+.offer img{display:block;width:100%;height:auto;aspect-ratio: 43/15;object-fit:cover;border-radius:.5rem .5rem 0 0;flex:none}
 .subject{padding:.95rem 1rem;gap:.85rem;line-height:1.4;font-size:clamp(.9rem,1vw,1.1rem)}
 .subject h3{margin:0;font-size:clamp(1.1rem,1.3vw,1.45rem);letter-spacing:-.02em;font-weight:820}
 .subject svg{color:#134f8b;stroke-width:1.9;width:2.375rem;height:2.375rem;display:block;flex:none}
@@ -99,7 +99,7 @@
  }
  .offers{grid-template-columns:1fr}
  .catalog-title{gap:.35rem}
- .offer img{aspect-ratio:3.15}
+ .offer img{aspect-ratio:43/15}
  .team-band section>div{width:88%;padding:1.25rem}
  .team-band section:first-child:before{background:linear-gradient(90deg,#142b40 45%,#142b40f5 72%,#142b40b3 100%)}
  #home .team-band .action{padding:.6rem .85rem}
