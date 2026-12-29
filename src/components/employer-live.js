@@ -208,7 +208,7 @@ const liveEmployer=(()=>{
    if(employee.otherRequests)content.append(overviewElement('p','live-muted',overviewNumber.format(employee.otherRequests)+' additional course request(s) outside the three displayed modes.'));
    content.append(overviewElement('p','live-muted','Platform course evidence and planning dates do not establish employer certification or compliance. External records and repeated renewal enrollment are not yet connected.'));
   });
-  get('liveTrainingRows').replaceChildren(result.employees.length?table:overviewElement('p','live-muted','No matching employee contacts or enrollment requests.'));
+  get('liveTrainingRows').replaceChildren(result.employees.length?table:overviewElement('p','live-muted','No matching employee contacts or enrollment requests. Try changing the filters.'));
   trainingTotal=result.total;
   const count=result.employees.length?overviewNumber.format(trainingOffset+1)+'–'+overviewNumber.format(trainingOffset+result.employees.length)+' of '+overviewNumber.format(result.total)+' entries':overviewNumber.format(result.total)+' entries';
   get('liveTrainingStatus').textContent=count;get('liveTrainingCount').textContent=count;
@@ -309,7 +309,7 @@ const liveEmployer=(()=>{
    }
    item.append(details);list.append(item);
   }
-  get('liveExternalRows').replaceChildren(result.records.length?list:overviewElement('p','live-muted','No matching external training records.'));
+  get('liveExternalRows').replaceChildren(result.records.length?list:overviewElement('p','live-muted','No matching external training records. Change the filters or record training from another provider.'));
   get('liveExternalStatus').textContent=result.total?overviewNumber.format(externalOffset+1)+'–'+overviewNumber.format(externalOffset+result.records.length)+' of '+overviewNumber.format(result.total)+' records':'No matching records.';
   get('liveExternalPagination').hidden=result.total<=25;get('liveExternalPrevious').disabled=externalOffset===0;get('liveExternalNext').disabled=externalOffset+25>=result.total;
  }
@@ -408,7 +408,7 @@ const liveEmployer=(()=>{
    else state.append(overviewElement('p','live-muted',notice.attempts?'Attempts so far: '+notice.attempts+'. Another attempt is scheduled.':'Not attempted yet.'));
    head.append(identity,state);item.append(head);list.append(item);
   }
-  get('liveNoticeRows').replaceChildren(result.notices.length?list:overviewElement('p','live-muted',noticeStatus?'No renewal emails with this status.':'No renewal emails yet.'));
+  get('liveNoticeRows').replaceChildren(result.notices.length?list:overviewElement('p','live-muted',noticeStatus?'No renewal emails with this status. Choose another status to view more results.':'No renewal emails yet.'));
   get('liveNoticeStatus').textContent=result.total?overviewNumber.format(noticeOffset+1)+'–'+overviewNumber.format(noticeOffset+result.notices.length)+' of '+overviewNumber.format(result.total)+' emails':'No matching emails.';
   get('liveNoticePagination').hidden=result.total<=25;get('liveNoticePrevious').disabled=noticeOffset===0;get('liveNoticeNext').disabled=noticeOffset+25>=result.total;
  }
