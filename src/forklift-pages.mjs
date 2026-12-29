@@ -96,9 +96,20 @@ const interaction=String.raw`
  });
 }
 
+const assignment=new URLSearchParams(location.search).get('assignment');
+const assigned=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(assignment||'');
+if(assigned){
+ for(const link of document.querySelectorAll('#forkliftCourse a')){
+  const to=new URL(link.href,location.href);
+  if(to.origin===location.origin&&(to.pathname==='/courses/forklift/learn'||to.pathname.startsWith('/courses/forklift/learn/'))){
+   to.searchParams.set('assignment',assignment);link.href=to.href;
+  }
+ }
+}
 for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
  const feedback=new Map([...form.querySelectorAll('.answer')].map(p=>[p,p.textContent]));
- form.addEventListener('submit',e=>{
+ let submission=null,saving=false;
+ form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(form.matches('.pick')){
    const selected=form.querySelector('input:checked');if(!selected)return;
@@ -112,6 +123,22 @@ for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
   const choices=fields.map(f=>[...f.querySelectorAll('input:checked')].map(x=>x.value).sort().join(''));
   const status=form.querySelector('[data-score]')||form.querySelector(':scope > [role=status]');
   if(choices.some(c=>!c)){status.textContent='Please answer every question.';fields[choices.findIndex(c=>!c)]?.querySelector('input')?.focus();return;}
+  const version=form.dataset.finalAssessment==='true'?'forklift-final-v1':/^[1-6]$/.test(form.dataset.moduleAssessment||'')?'forklift-module-'+form.dataset.moduleAssessment+'-v1':null;
+  if(assigned&&version){
+   if(saving)return;
+   const button=form.querySelector('button[type=submit],button:not([type]),input[type=submit]');
+   if(!submission||JSON.stringify(submission.answers)!==JSON.stringify(choices))submission={assignment,requestId:crypto.randomUUID(),version,answers:choices};
+   saving=true;if(button)button.disabled=true;status.textContent='Saving assessment result…';
+   try{
+    const response=await fetch('/api/student/forklift-assessment-submit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)});
+    if(!response.ok){status.textContent=response.status===401||response.status===403?'Sign in with an active forklift training assignment to save your result.':'Result could not be confirmed. Submit again to retry without duplicating the attempt.';return;}
+    const result=await response.json();
+    status.textContent=result.correct+' of '+result.total+' correct — '+(result.passed?'Passed':'Not passed')+'. Result saved.'+(result.criticalMissed.length?' Missed critical objectives: '+result.criticalMissed.join(', ')+'.':'')+(version==='forklift-final-v1'?' Practical training and workplace evaluation remain required.':'');
+    submission=null;
+   }catch{status.textContent='Result could not be confirmed. Submit again to retry without duplicating the attempt.';}
+   finally{saving=false;if(button)button.disabled=false;}
+   return;
+  }
   let score=0;fields.forEach((f,i)=>{const ok=choices[i]===f.dataset.answer;score+=Number(ok);const p=f.querySelector('.answer,[role=status]');p.hidden=false;p.textContent=(ok?'Correct. ':'Incorrect. Correct answer: '+f.dataset.answer.split('').join(', ')+'. ')+(feedback.get(p)||'');});
   status.textContent=score+' of '+fields.length+' correct';
   if(form.dataset.finalAssessment==='true'){
@@ -119,17 +146,17 @@ for(const form of document.querySelectorAll('form.pick,form.ft-quiz')){
    const critical=fields.filter(f=>f.hasAttribute('data-critical'));
    const valid=fields.length===40&&critical.length===13&&required.every(k=>critical.filter(f=>f.dataset.critical===k).length===1);
    const missed=fields.filter((f,i)=>f.hasAttribute('data-critical')&&choices[i]!==f.dataset.answer).map(f=>f.dataset.critical);
-   status.textContent+=' — '+(!valid?'Assessment configuration error.':score>=32&&!missed.length?'Passed final theory assessment. Practical training and workplace evaluation remain required.':'Review and retry. Minimum 32 of 40 and all 13 safety-critical objectives correct.')+(missed.length?' Missed critical objectives: '+missed.join(', '):'');
+   status.textContent+=' — Practice only; not saved to a training record. '+(!valid?'Assessment configuration error.':score>=32&&!missed.length?'Passed final theory assessment. Practical training and workplace evaluation remain required.':'Review and retry. Minimum 32 of 40 and all 13 safety-critical objectives correct.')+(missed.length?' Missed critical objectives: '+missed.join(', '):'');
   }
   if(['1','2','3','4','5','6'].includes(form.dataset.moduleAssessment)){
    const expected={'1':['SC01'],'2':['SC02'],'3':['SC03'],'4':['SC04','SC05','SC06'],'5':['SC07','SC08','SC09','SC10','SC11'],'6':['SC12','SC13']}[form.dataset.moduleAssessment];
    const marked=fields.filter(f=>f.hasAttribute('data-critical'));
    const valid=fields.length===10&&marked.length===expected.length&&expected.every(k=>marked.filter(f=>f.dataset.critical===k).length===1);
    const critical=fields.every((f,i)=>!f.hasAttribute('data-critical')||choices[i]===f.dataset.answer);
-   status.textContent+=' — '+(!valid?'Assessment configuration error.':score>=8&&critical?'Passed this module knowledge assessment.':'Review and retry. At least 8 of 10 and '+(form.dataset.moduleAssessment==='1'?'the training safety question (1) must be correct.':form.dataset.moduleAssessment==='6'?'both safety-critical questions (1 and 6) must be correct.':form.dataset.moduleAssessment==='5'?'all five safety-critical questions (1–5) must be correct.':form.dataset.moduleAssessment==='4'?'all three safety-critical questions (3, 6 and 9) must be correct.':'the '+(form.dataset.moduleAssessment==='3'?'unsafe equipment':'capacity')+' safety question must be correct.'));
+   status.textContent+=' — Practice only; not saved to a training record. '+(!valid?'Assessment configuration error.':score>=8&&critical?'Passed this module knowledge assessment.':'Review and retry. At least 8 of 10 and '+(form.dataset.moduleAssessment==='1'?'the training safety question (1) must be correct.':form.dataset.moduleAssessment==='6'?'both safety-critical questions (1 and 6) must be correct.':form.dataset.moduleAssessment==='5'?'all five safety-critical questions (1–5) must be correct.':form.dataset.moduleAssessment==='4'?'all three safety-critical questions (3, 6 and 9) must be correct.':'the '+(form.dataset.moduleAssessment==='3'?'unsafe equipment':'capacity')+' safety question must be correct.'));
   }
  });
- form.addEventListener('reset',()=>{for(const p of form.querySelectorAll('.answer,[role=status]')){if(feedback.has(p)){p.hidden=true;p.textContent=feedback.get(p);}else if(!p.contains(form.querySelector('.answer')))p.textContent='';}});
+ form.addEventListener('reset',event=>{if(saving){event.preventDefault();return;}submission=null;for(const p of form.querySelectorAll('.answer,[role=status]')){if(feedback.has(p)){p.hidden=true;p.textContent=feedback.get(p);}else if(!p.contains(form.querySelector('.answer')))p.textContent='';}});
 }
 for(const el of document.querySelectorAll('[data-timeline]')){
  const descriptions=[el.querySelector('[data-description]').textContent,'Michael continues to operate safely.','Michael continues to operate safely.','The next performance evaluation is due by this date, assuming no intervening qualifying evaluation.'];

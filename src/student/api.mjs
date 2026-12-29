@@ -7,6 +7,7 @@ import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimite
 import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {validAssignment,validFinalAnswers} from './learning.mjs';
+import {studentForkliftAssessment,validForkliftAnswers} from './forklift-assessment.mjs';
 
 export const STUDENT_COOKIE='__Host-hazmat_student';
 const valid=token=>typeof token==='string'&&/^[a-f0-9]{64}$/.test(token);
@@ -48,7 +49,7 @@ async function body(req){
 }
 const exact=(input,keys)=>Object.keys(input).length===keys.length&&keys.every(key=>Object.hasOwn(input,key));
 export async function studentApi(pool,origin,env=process.env,learning=null){
- const accounts=await accountService(pool),access=studentAccess(pool);
+ const accounts=await accountService(pool),access=studentAccess(pool),forklift=studentForkliftAssessment(pool);
  const queue=accountEmailDeliveryConfigured(env)?accountEmailQueue(pool,Buffer.from(env.ACCOUNT_EMAIL_KEY,'hex')):null;
  const shared=sharedAttemptLimiter(pool,rateLimitSecret(env)),proxies=trustedProxyAddresses(env.EMPLOYER_TRUSTED_PROXY_IPS);
  const local=attemptLimiter({limit:180,windowMs:60000});
@@ -115,6 +116,17 @@ export async function studentApi(pool,origin,env=process.env,learning=null){
     if(!exact(input,[]))return send(res,400,{error:'INVALID_REQUEST'});
     await access.revoke(token);res.setHeader('Set-Cookie',studentCookie(''));
     return send(res,200,{authenticated:false});
+   }
+   if(path==='forklift-assessment-history'||path==='forklift-assessment-submit'){
+    if(!valid(token))return send(res,401,{error:'UNAUTHENTICATED'});
+    if(path==='forklift-assessment-history'){
+     if(!exact(input,['assignment'])||!validAssignment(input.assignment))return send(res,400,{error:'INVALID_REQUEST'});
+     const result=await forklift.history(token,input.assignment);
+     return result===null?send(res,403,{error:'UNAVAILABLE'}):send(res,200,result);
+    }
+    if(!exact(input,['assignment','requestId','version','answers'])||!validAssignment(input.assignment)||!validAssignment(input.requestId)||!validForkliftAnswers(input.version,input.answers))return send(res,400,{error:'INVALID_REQUEST'});
+    const result=await forklift.submit(token,input.assignment,input.requestId,input.version,input.answers);
+    return result.error?send(res,result.error==='UNAVAILABLE'?403:result.error==='INVALID_ANSWERS'?400:409,result):send(res,200,result);
    }
    if(path==='final-state'||path==='final-submit'){
     if(!learning)return send(res,503,{error:'SERVICE_UNAVAILABLE'});

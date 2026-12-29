@@ -475,6 +475,49 @@ def check_forklift_layout(p):
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
 
+def check_forklift_assessment_persistence(p):
+    course=base.rstrip('/')+'/courses/forklift/learn'
+    assignment='00000000-0000-4000-8000-000000000002'
+    requests=[]
+    def submit(route):
+        data=route.request.post_data_json
+        requests.append(data)
+        assert set(data)=={'assignment','requestId','version','answers'}
+        assert data['assignment']==assignment
+        assert data['version']=='forklift-final-v1'
+        assert len(data['answers'])==40
+        if len(requests)==1:
+            route.fulfill(status=503,json={'error':'UNAVAILABLE'})
+        else:
+            assert data==requests[0], 'Retry must reuse the same request ID and answers'
+            route.fulfill(status=200,json={'id':'fixture','assessmentVersion':'forklift-final-v1','correct':39,'total':40,'passed':False,'criticalMissed':['SC01'],'submittedAt':'2026-01-01T00:00:00Z'})
+    p.route('**/api/student/forklift-assessment-submit',submit)
+    p.set_viewport_size({'width':390,'height':844})
+    p.goto(course+'/7.2-01?assignment='+assignment)
+    form=p.locator('form[data-final-assessment]')
+    score=form.locator('[data-score]')
+    assert form.locator('fieldset').count()==40
+    assert p.locator('#courseSidebar a[aria-current="page"]').get_attribute('href').endswith('?assignment='+assignment)
+    # Deliberately choose first radio for every question; the result must come
+    # from the server response, not the browser's public practice answer key.
+    for field in form.locator('fieldset').all():
+        field.locator('input[type=radio]').first.check()
+    button=form.locator('button[type=submit],button:not([type]),input[type=submit]').first
+    button.click()
+    p.wait_for_function("document.querySelector('form[data-final-assessment] [data-score]').textContent.includes('Result could not be confirmed')")
+    button.click()
+    p.wait_for_function("document.querySelector('form[data-final-assessment] [data-score]').textContent.includes('39 of 40 correct')")
+    assert 'Not passed' in score.inner_text() and 'SC01' in score.inner_text()
+    assert len(requests)==2
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    p.goto(course+'/7.2-01')
+    form=p.locator('form[data-final-assessment]')
+    for field in form.locator('fieldset').all():
+        field.locator('input[type=radio]').first.check()
+    form.locator('button[type=submit],button:not([type]),input[type=submit]').first.click()
+    assert 'Practice only; not saved to a training record' in form.locator('[data-score]').inner_text()
+    assert len(requests)==2
+
 def check_employer_email_activation(p):
     token='a'*64
     password='fixture activation password'
@@ -530,7 +573,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation]:
+        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]
