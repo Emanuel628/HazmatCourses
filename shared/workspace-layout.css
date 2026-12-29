@@ -269,6 +269,7 @@ html[data-size=double] .onboarding-actions:has(#onboarding-next){display:flex;fl
 .onboarding-checkout .action{width:100%;white-space:normal}
 @media(max-width:55rem){.onboarding-checkout{grid-template-columns:minmax(0,1fr)}.onboarding-checkout .onboarding-box:has(#onboarding-order){grid-row:1}.onboarding-order-row{grid-template-columns:minmax(0,1fr) max-content}.onboarding-order-row>strong{grid-column:1/-1}.onboarding-order-row>span{justify-self:start}.onboarding-order-row>button{justify-self:end}}
 html[data-size=double] .onboarding-order-row{grid-template-columns:minmax(0,1fr) max-content}
+@media(max-width:25rem){.onboarding-order-row,html[data-size=double] .onboarding-order-row{grid-template-columns:minmax(0,1fr)}.onboarding-order-row>span,.onboarding-order-row>button{justify-self:start;max-width:100%;white-space:normal;overflow-wrap:anywhere}#onboarding-discount-amount,#onboarding-total{white-space:normal;overflow-wrap:anywhere}}
 html[data-size=double] .onboarding-order-row>strong{grid-column:1/-1}
 @media(max-width:340px){.onboarding-order-row{padding-inline:0;gap:.5rem}.onboarding-order-row>button{padding-inline:.5rem}}
 
