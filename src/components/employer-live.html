@@ -93,7 +93,7 @@
   </section>
   <section data-live-panel="external" id="live-panel-external" aria-labelledby="live-heading-external" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-external" tabindex="-1">External training records</h2><a class="live-matrix-link" href="#employer-live-training">Back to training matrix</a></div>
-   <p class="live-muted">Record training completed with another provider after reviewing the original evidence. Keep that evidence with your employer records; this portal does not issue a certificate for external training or establish compliance.</p>
+   <p class="live-muted">After reviewing the original evidence, record training completed with another provider. Keep the evidence with your employer records. This portal does not issue certificates for external training or establish compliance.</p>
    <div class="ed-line"><button id="liveExternalAdd" class="ed-primary" type="button" aria-controls="liveExternalEntry" aria-expanded="false">Add external record</button></div>
    <section id="liveExternalEntry" class="ed-box live-external-entry" aria-labelledby="liveExternalEntryHeading" hidden>
     <h3 id="liveExternalEntryHeading">Add external training record</h3>
@@ -141,7 +141,7 @@
    <p id="liveNoticeEnabled"></p>
    <form id="liveNoticePreferences" class="ed-box live-notice-preferences" hidden>
     <h3>Automatic renewal email preferences</h3>
-    <p>Send only fixed-wording reminders to current employee contacts whose recorded training identity matches. Reminders are planning notices, not expiration or certification decisions.</p>
+    <p>Automatic reminders use standard wording and go only to current employee contacts whose identity matches the training record. Reminders help you plan renewals; they do not determine expiration or certification.</p>
     <label><input type="checkbox" name="enabled"> Enable automatic renewal emails for this company</label>
     <label><input type="checkbox" name="includeOverdue"> Include planning dates that already passed before enabling reminders</label>
     <button type="submit">Save preferences</button>
@@ -243,7 +243,7 @@
   </details>
   </section><section data-live-panel="certs" id="live-panel-certs" aria-labelledby="live-heading-certs" hidden>
    <div class="live-overview-heading"><h2 id="live-heading-certs" tabindex="-1">Certificates &amp; training records</h2></div>
-   <p>Find verified platform completions and employer-reviewed external training evidence. These records are supporting evidence, not issued certificates or employer certification.</p>
+   <p>Find verified course completions and external training evidence reviewed by your company. These records support training documentation but are not issued certificates or employer certification.</p>
    <div class="ed-box">
     <form id="liveRecordsFilters" class="ed-fields live-matrix-filters">
      <label>Search employee<input name="search" type="search" maxlength="160" placeholder="Name or recorded email"></label>
@@ -254,7 +254,7 @@
     </form>
     <div class="live-record-export">
      <div><button id="liveRecordsExport" type="button" disabled>Prepare filtered CSV</button><a id="liveRecordsExportDownload" class="live-matrix-link" download="training-evidence.csv" hidden>Download CSV</a></div>
-     <p class="live-muted">Exports all matching records, not just this page (up to 1,000). Includes employee names and evidence; omits the recorded email column. Store securely; this is not certification or an inspection-complete record.</p>
+     <p class="live-muted">Export up to 1,000 matching records, including those on other pages. The file includes employee names and evidence but excludes recorded email addresses. Store it securely. It is not certification or a complete inspection record.</p>
      <p id="liveRecordsExportStatus" role="status"></p>
     </div>
     <p id="liveRecordsStatus" role="status" tabindex="-1"></p>
@@ -322,7 +322,7 @@
   </section>
   <section data-live-panel="purchases" id="live-panel-purchases" aria-labelledby="live-heading-purchases" class="ed-box" hidden>
    <div class="live-overview-section-head"><h2 id="live-heading-purchases" tabindex="-1">Purchase history</h2><a class="live-matrix-link" href="#employer-live-settings">Back to settings</a></div>
-   <p>Review stored training orders, confirmed payments and recorded refunds. Pending orders and enrollment requests do not establish payment.</p>
+   <p>Review training orders, confirmed payments and recorded refunds. Pending orders and enrollment requests are not proof of payment.</p>
    <section id="liveCheckout" class="ed-box" aria-labelledby="liveCheckoutHeading" hidden>
     <div class="live-overview-section-head"><h3 id="liveCheckoutHeading">Training awaiting payment</h3><button id="liveCheckoutRefresh" type="button">Refresh</button></div>
     <p id="liveCheckoutMode" class="live-checkout-mode" hidden>Stripe test mode — no real money will be charged.</p>
@@ -357,7 +357,7 @@
   <section class="ed-box live-settings-section" aria-labelledby="liveBillingHeading"><h3 id="liveBillingHeading">Purchase history</h3><p>Review training orders, payment records and refunds.</p><a class="live-matrix-link" href="#employer-live-purchases">View purchase history</a></section>
   <section class="ed-box live-settings-section" aria-labelledby="liveCompanyHeading">
    <div class="live-overview-section-head"><h3 id="liveCompanyHeading">Company profile</h3><button id="liveCompanyRefresh" type="button">Refresh profile</button></div>
-   <p>Update the company display name used in the employer workspace. This does not change billing identity or existing training records.</p>
+   <p>Change the company name displayed in your workspace. Your billing identity and existing training records will stay the same.</p>
    <p id="liveCompanyProfileStatus" role="status"></p>
    <form id="liveCompanyProfile" class="ed-fields" hidden>
     <label>Company name<input name="company" maxlength="120" autocomplete="organization" required></label>
@@ -366,7 +366,7 @@
     <label>Current password<input name="password" type="password" autocomplete="current-password" required></label>
     <div class="ed-line"><button id="liveCompanySave" class="ed-primary" type="submit" disabled>Save company profile</button></div>
    </form>
-  </section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename an existing department or remove it from its employee contacts. Employees will not be deleted.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
+  </section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename a department or remove it from employee contacts. This does not delete employees.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New name (blank removes department)<input name="next" maxlength="80"></label><button class="ed-primary">Change department</button></form></div>
   <section class="ed-box live-settings-section" aria-labelledby="liveDataManagementHeading">
    <h3 id="liveDataManagementHeading">Data management</h3>
    <details id="liveDataManagement" class="ed-box live-danger-section"><summary>Delete all employee contacts</summary>
