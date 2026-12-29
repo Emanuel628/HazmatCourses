@@ -27,11 +27,11 @@ const runtimeFunctions=[
  'register_student(text,text,text,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
  'revoke_student_session(bytea)','claim_student_entitlement(bytea,bytea)','student_course_access(bytea,boolean)',
  'record_student_lesson(bytea,uuid,text,text,boolean)','student_learning_overview(bytea,text)','student_final_state(bytea,uuid,text)',
- 'submit_student_final(bytea,uuid,text,uuid,jsonb)','submit_forklift_assessment(bytea,uuid,uuid,text,jsonb)','forklift_assessment_history(bytea,uuid)','forklift_course_access(bytea,uuid,text)','open_forklift_final(bytea,uuid,text,boolean)','submit_forklift_final(bytea,uuid,text,uuid,jsonb)','purge_expired_operational_data()'
+ 'submit_student_final(bytea,uuid,text,uuid,jsonb)','submit_forklift_assessment(bytea,uuid,uuid,text,jsonb)','forklift_assessment_history(bytea,uuid)','forklift_course_access(bytea,uuid,text)','open_forklift_final(bytea,uuid,text,boolean)','submit_forklift_final(bytea,uuid,text,uuid,jsonb)','purge_expired_operational_data()','forklift_practical_candidates(bytea,text,integer)','forklift_practical_write(bytea,text,uuid,jsonb)'
 ];
 const processorFunctions=['lookup_checkout_attempt(uuid)','lookup_payment_intent(text)','next_invitation_tenant()'];
-const internalFunctions=['student_session_account(bytea,boolean)','student_learning_assignment(bytea,uuid,boolean,boolean)','student_certificate_snapshot(uuid,uuid)','student_evidence_hash(uuid,uuid)'];
-const bypassFunctions=new Set([...processorFunctions,...runtimeFunctions.filter(s=>/^(claim_student_entitlement|student_course_access|record_student_lesson|student_learning_overview|student_final_state|submit_student_final|submit_forklift_assessment|forklift_assessment_history|forklift_course_access|open_forklift_final|submit_forklift_final|purge_expired_operational_data)\(/.test(s)),...internalFunctions.filter(s=>!s.startsWith('student_session_account('))]);
+const internalFunctions=['student_session_account(bytea,boolean)','student_learning_assignment(bytea,uuid,boolean,boolean)','student_certificate_snapshot(uuid,uuid)','student_evidence_hash(uuid,uuid)','forklift_practical_owner(bytea)','forklift_practical_candidates_internal(uuid)'];
+const bypassFunctions=new Set([...processorFunctions,...runtimeFunctions.filter(s=>/^(claim_student_entitlement|student_course_access|record_student_lesson|student_learning_overview|student_final_state|submit_student_final|submit_forklift_assessment|forklift_assessment_history|forklift_course_access|open_forklift_final|submit_forklift_final|purge_expired_operational_data|forklift_practical_candidates|forklift_practical_write)\(/.test(s)),...internalFunctions.filter(s=>!s.startsWith('student_session_account('))]);
 const fail=()=>{throw Error('Commercial database preflight failed');};
 // Runs with the exact restricted login; no administrator credentials, row
 // content, changes, or logs of connection strings.

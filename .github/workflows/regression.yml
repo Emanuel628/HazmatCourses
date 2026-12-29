@@ -34,3 +34,4 @@ jobs:
           python tests/workspace.py
           python tests/notices.py
           python tests/student-learning-browser.py
+          python tests/forklift-practical-browser.py
