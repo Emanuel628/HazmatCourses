@@ -90,6 +90,7 @@ html[data-contrast] .live-workspace .live-course-track progress{appearance:auto}
 .live-workspace #liveTrainingRows:focus-visible{outline:3px solid #185898;outline-offset:2px}
 .live-workspace .live-matrix-table{margin:.5rem 0;width:100%;max-width:none;border-collapse:collapse;table-layout:fixed;overflow-wrap:anywhere}
 .live-workspace .live-matrix-table thead th:first-child{width:24%}
+.live-workspace .live-matrix-table{font-variant-numeric:tabular-nums}
 .live-workspace .live-matrix-table th,.live-workspace .live-matrix-table td{padding:.75rem .55rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
 .live-workspace .live-matrix-table tbody th{background:transparent;color:var(--ink);font-weight:400}
 .live-workspace .live-matrix-table tbody th strong,.live-workspace .live-matrix-table tbody th span,.live-workspace .live-matrix-table tbody td small{display:block;margin-top:.2rem}

@@ -87,7 +87,7 @@ for(const assignment of result.assignments){const key=assignment.course;if(!Obje
   history.onclick=async()=>{if(busy)return;busy=true;history.disabled=true;panel.textContent='Loading results…';
    try{const result=await request('forklift-assessment-history',{assignment:assignment.assignment});panel.replaceChildren();
     if(!result.attempts.length)panel.append(element('p','No saved assessments yet.'));
-    for(const attempt of result.attempts){const label=attempt.assessmentVersion==='forklift-final-v1'?'Final knowledge assessment':'Module '+attempt.assessmentVersion.split('-')[2];panel.append(element('p',label+' — '+attempt.correct+'/'+attempt.total+' · '+(attempt.passed?'Passed':'Not passed')+' · '+new Date(attempt.submittedAt).toLocaleString()));}
+    for(const attempt of result.attempts){const label=attempt.assessmentVersion==='forklift-final-v1'?'Final knowledge assessment':'Module '+attempt.assessmentVersion.split('-')[2];panel.append(element('p',label+' — '+attempt.correct+'/'+attempt.total+' · '+(attempt.passed?'Passed':'Not passed')+' · '+new Date(attempt.submittedAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})));}
    }catch(e){panel.textContent=error(e);}finally{busy=false;history.disabled=false;}
   };section.append(history,panel);
  }else if(assignment.active)section.append(element('p','This course is not yet available through the live learner course interface.'));
