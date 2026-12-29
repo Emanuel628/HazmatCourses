@@ -414,7 +414,7 @@ def check_resume(p):
     assert 'could not save' in p.inner_text('#displayStatus')
     assert not p.evaluate("document.documentElement.hasAttribute('data-contrast')")
 
-expected={'ground':'DOT / 49 CFR training','air':'IATA / ICAO','sea':'IMDG',
+expected={'ground':'DOT / 49 CFR training','air':'IATA/ICAO Dangerous Goods Air Shipper Training','sea':'IMDG Dangerous Goods Vessel Shipper Training',
           'cdl-prep':'CDL Hazmat Endorsement Exam Preparation','cdl-practice':'CDL Hazmat Endorsement Practice Exams','forklift':'Forklift Operator Safety Training — Online Theory'}
 
 def check_cards(p,selector,targets):
