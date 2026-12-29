@@ -73,3 +73,15 @@ html[data-contrast] #student-dashboard .learning-hero:before,html[data-contrast]
  #student-dashboard .certificates-card{flex-wrap:wrap}
 }
 
+
+/* Section 4A: student overview spacing. */
+#student-dashboard .learning-heading{margin-bottom:1.5rem}
+#student-dashboard [data-dash-panel=overview]:not([hidden]){gap:clamp(1rem,2vw,1.5rem)}
+#student-dashboard .learning-hero{padding:clamp(1rem,2vw,2rem)}
+#student-dashboard .learning-course-label{margin-bottom:.75rem}
+#student-dashboard .learning-hero .learning-primary{margin-block:.5rem}
+#student-dashboard .renewal-card h2{margin-block:1rem .5rem}
+#student-dashboard #student-renewals{margin-top:1rem;padding-top:.75rem}
+#student-dashboard .discover-options{gap:clamp(1rem,2vw,1.5rem);margin-top:1rem}
+#student-dashboard .discover-options a{padding:clamp(1rem,2vw,1.5rem)}
+#student-dashboard [data-dash-panel=overview]:not([hidden])>.certificates-card{padding:clamp(1rem,2vw,1.5rem)}
