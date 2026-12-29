@@ -13,6 +13,15 @@ export const publicRoutes = [
  ['/contact','contact','Contact','Contact Hazmat Courses about training.']
 ];
 const escape = value => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Social metadata is generated only for public documents.
+function socialMetadata(title,description,path,origin){
+ const tags=[['og:type','website'],['og:site_name','Hazmat Courses'],['og:title',title],['og:description',description]];
+ if(origin)tags.push(['og:url',origin+path],['og:image',origin+'/media/warehouse.jpg'],['og:image:alt','Warehouse storage and shipping operations']);
+ return tags.map(([key,value])=>'<meta property="'+key+'" content="'+escape(value)+'">').join('')+
+ '<meta name="twitter:card" content="'+(origin?'summary_large_image':'summary')+'">'+
+ '<meta name="twitter:title" content="'+escape(title)+'">'+
+ '<meta name="twitter:description" content="'+escape(description)+'">';
+}
 export function publicOrigin(value){
  if(!value)return null;
  const url=new URL(value);
@@ -28,7 +37,7 @@ export function publicDocument(shell,entry,origin,content=''){
  return shell.replace('<div id="home">','<div id="home" hidden>')
  .replace(marker,()=>marker.replace(' hidden','')+content)
  .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
- .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | Hazmat Courses',description,path,origin))
  .replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body>','<body data-public-route="'+id+'">');
@@ -39,7 +48,7 @@ export function homepageDocument(shell,origin){
  const links=new Map(publicRoutes.map(([url,route])=>[route,url]));
  return shell.replace(/href="#([a-z-]+)"/g,(all,route)=>links.has(route)?'href="'+links.get(route)+'"':all)
  .replace(/(src="|url\()media\//g,'$1/media/')
- .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+'</head>');
+ .replace(/<\/head>/,(origin?'<link rel="canonical" href="'+escape(origin+'/')+'">':'')+socialMetadata('Hazmat Courses | Online Hazmat, CDL and Forklift Training','Explore DOT 49 CFR hazardous materials education, planned IATA and IMDG training, CDL hazmat exam preparation and forklift operator theory.','/',origin)+'</head>');
 }
 
 export const isolatedPublicIds=new Set(['cdl-exams','course-guide','contact','employers','accessibility','air','sea','cdl-prep','cdl-practice','forklift']);
@@ -49,7 +58,7 @@ export function isolatedPublicDocument(document,entry,origin){
  links.set('home','/');
  return document
  .replace(/<title>[^<]*<\/title>/,'<title>'+escape(title)+' | Hazmat Courses</title>')
- .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':''))
+ .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">'+(origin?'<link rel="canonical" href="'+escape(origin+path)+'">':'')+socialMetadata(title+' | Hazmat Courses',description,path,origin))
  .replace(/href="#([a-z-]+)"/g,(all,route)=>route==='app'?all:'href="'+(links.get(route)||'/#'+route)+'"')
  .replace(/(src="|url\()media\//g,'$1/media/')
  .replace('<body data-isolated-public','<body data-public-route="'+id+'" data-isolated-public');
