@@ -1,10 +1,10 @@
 // Public route manifest. The legacy root shell remains compatible with existing links.
 export const publicRoutes = [
  ['/courses','course-guide','Find my course','Explore hazardous materials, CDL hazmat and forklift training options.'],
- ['/courses/ground','ground','DOT / 49 CFR hazmat training','Read lessons on U.S. DOT hazardous materials shipping rules under 49 CFR.'],
+ ['/courses/ground','ground','DOT 49 CFR Hazmat Ground Shipper Training','Study classification, packaging, marking, labeling and shipping papers under U.S. DOT hazardous materials regulations.'],
  ['/cdl-exams','cdl-exams','Free CDL Hazmat practice exams','Practice original CDL hazardous materials questions with feedback.'],
- ['/courses/air','air','IATA / ICAO air training','Explore dangerous goods air transportation training topics and responsibilities.'],
- ['/courses/sea','sea','IMDG maritime training','Explore packaged dangerous goods transportation by vessel.'],
+ ['/courses/air','air','IATA/ICAO Dangerous Goods Air Shipper Training','View planned air shipment training topics, including packing instructions, quantity limits and dangerous goods documentation.'],
+ ['/courses/sea','sea','IMDG Dangerous Goods Vessel Shipper Training','View planned vessel shipment training topics, including marine pollutants, packaging, stowage and segregation.'],
  ['/courses/cdl-prep','cdl-prep','CDL Hazmat crash course','Study hazardous materials endorsement knowledge topics.'],
  ['/courses/cdl-practice','cdl-practice','CDL Hazmat practice exams','Explore practice questions and feedback for hazardous materials endorsement preparation.'],
  ['/courses/forklift','forklift','Forklift operator theory','Explore forklift safety theory, inspections and load stability.'],
