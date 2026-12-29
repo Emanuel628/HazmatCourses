@@ -117,10 +117,8 @@ if(process.env.EMPLOYER_BACKEND_ENABLED==='true'){
     const key=process.env.ACCOUNT_EMAIL_KEY, apiKey=process.env.RESEND_API_KEY, from=process.env.ACCOUNT_EMAIL_FROM;
     if(accountEmailDeliveryConfigured()){
       const {accountEmailWorker}=await import('./src/auth/account-email-worker.mjs');
-      const sendEmail=async(message,{idempotencyKey,signal})=>{
-        const response=await fetch('https://api.resend.com/emails',{method:'POST',signal,headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from,to:[message.to],subject:message.subject,text:message.text})});
-        if(!response.ok)throw Error('Email delivery failed');
-      };
+      const {resendSender}=await import('./src/email/resend.mjs');
+      const sendEmail=resendSender({apiKey,from,replyTo:process.env.CONTACT_EMAIL});
       if(paymentConfig){
         paymentPool=await createRuntimePool(Pool,{...process.env,DATABASE_URL:process.env.PAYMENTS_DATABASE_URL},'hazmat_payments');
         if(commercialRelease)await verifyReleaseDatabase(paymentPool,'hazmat_payments',revision);

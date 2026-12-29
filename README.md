@@ -47,6 +47,18 @@ Public links open available content or planned course details. They never includ
 
 Set Railway `CONTACT_EMAIL` to the actual public business contact address before advertising contact availability. Do not commit secrets or invent an address.
 
+### Transactional email (Nine Diamonds)
+
+Student and employer verification and password recovery, paid training invitations and opted-in renewal reminders use branded HTML and plain-text messages. Existing token lifetimes, account routes, queue encryption, idempotency keys and authorization gates are unchanged. The live workers use `ACCOUNT_EMAIL_FROM`; the legacy preview invitation and internal question-report handler use `INVITE_FROM`. Both must be authorized Resend senders. `CONTACT_EMAIL` is also the reply-to address for outward-facing training and account emails; use a real monitored inbox. `REPORT_TO` is the fixed destination for CDL question reports. No new environment variables are required for the templates. Keep the existing API and encryption keys; never commit or disclose their values.
+
+Production mailbox test (after deployment):
+1. Confirm `PUBLIC_ORIGIN=https://ninediamondstraining.com` and `CONTACT_EMAIL=support@ninediamondstraining.com`. Set `REPORT_TO` to the monitored inbox if question reporting is desired.
+2. In Resend, ensure the sending domain is verified and turn off link/open tracking for transactional mail, particularly verification and recovery links. Do not use a tracking redirect on token-bearing links.
+3. Using separate test student and employer accounts, confirm verification and password recovery arrive, display the expected account type, open the correct HTTPS account page, and reject expired/used links. Reply to a received message and confirm it arrives in the support inbox.
+4. When the corresponding paid feature is enabled, verify a test training invitation and an explicitly authorized renewal reminder; a provider acceptance is not proof of delivery. Review Resend delivery status without exposing email bodies or secrets.
+
+Deploy during a quiet email period if possible: a previously attempted queued message may keep its original provider idempotency key while the email body changes with this release. If a provider rejects a changed retry, retain the existing retry/stop protection and use the normal fresh account action or authorized invitation recovery flow; do not force duplicate sends.
+
 For public website and policy release decisions, see [commercial readiness](docs/standards/commercial-readiness.md). The internal legal-policy drafts are intentionally not published. Set the existing `PUBLIC_ORIGIN` to the verified site origin for canonical metadata and sitemap generation.
 
 ## Renewal notices
