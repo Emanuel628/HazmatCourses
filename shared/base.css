@@ -66,7 +66,7 @@ button,select{font:inherit;border:1px solid currentColor;color:var(--ink);backgr
  :where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]:not([aria-disabled=true])):hover{box-shadow:inset 0 0 0 1px currentColor}
 }
 :where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]:not([aria-disabled=true])):active{box-shadow:inset 0 2px 4px #0003}
-:where(button,input[type=submit],input[type=button]):disabled{cursor:not-allowed;opacity:.65}
+:where(button,input[type=submit],input[type=button]):disabled{cursor:not-allowed}
 @media(forced-colors:active){
  :where(button,input[type=submit],input[type=button]):disabled{color:GrayText;border-color:GrayText;opacity:1}
  :where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]):active{outline:2px solid ButtonText;outline-offset:2px}
