@@ -51,8 +51,8 @@ function renderFinal(showReview=false){
   group.append(node('dt',label),node('dd',value))
   stats.append(group)
  }
- $id('finalState').textContent=!ready?'In development':result.passed?'Passed':scores.length?'Retry available':'Ready'
- $id('finalHint').textContent=!ready?'The full course and final exam are in development. Module assessments are available now.':
+ $id('finalState').textContent=!ready?'Not yet available':result.passed?'Passed':scores.length?'Retry available':'Ready'
+ $id('finalHint').textContent=!ready?'The final exam is not yet available. You can still complete the module assessments.':
   result.passed?'You passed the final exam.':scores.length?'Answer the questions you missed. Your previous correct answers still count toward the 80% passing score.':'Score 80% or higher to pass.'
  start.closest('.final-card').hidden=!ready
  $id('examNotice').hidden=ready
