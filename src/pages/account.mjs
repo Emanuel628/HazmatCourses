@@ -9,7 +9,7 @@ const accountPages=['student','employer'].flatMap(role=>{
  return [
  [role+'-login',title+' sign in',shell(title+' sign in','',form(field(role+'-login-id','Email','email','username').replace(/<\/div>$/,`<a class="field-help" href="#${role}-forgot-username">Forgot email?</a></div>`)+password(role+'-login-pw','Password').replace(/<\/div>$/,`<a class="field-help" href="#${role}-forgot-password">Forgot password?</a></div>`),'Sign in'),`<p>New here? <a href="#${role}-register">Create an account</a></p>`)],
  [role+'-register','Create '+role+' account',shell('Create your account','',form(field(role+'-first','First name','text','given-name')+field(role+'-last','Last name','text','family-name')+(role==='employer'?field(role+'-company','Company name','text','organization'):'')+field(role+'-email','Email address','email','email')+password(role+'-new-pw','Password',true)+password(role+'-confirm-pw','Confirm password',true),'Create account'),`<p>Already registered? <a href="#${role}-login">Sign in</a></p>`)],
- [role+'-forgot-password','Reset password',shell('Forgot your password?','Enter your account email to request a password reset link.',form(field(role+'-reset-id','Email address','email','email'),'Request reset link'),`<a href="#${role}-login">Back to sign in</a>`)],
+ [role+'-forgot-password','Reset password',shell('Forgot your password?','Enter the email address you use to sign in.',form(field(role+'-reset-id','Email address','email','email'),'Request reset link'),`<a href="#${role}-login">Back to sign in</a>`)],
  [role+'-forgot-username','Recover account',shell('Find your account','Enter your recovery email or contact support if you no longer have access.',form(field(role+'-recovery-email','Recovery email','email','email'),'Request account recovery'),`<a href="#contact">Contact support</a><a href="#${role}-login">Back to sign in</a>`)]
  ];
 });
@@ -17,7 +17,7 @@ return accountPages;
 }
 
 export function accountChoice(icon,symbols){
-return `<p class="account-choice-intro">Choose a student account to manage your own training, or an employer account to manage training for your team.</p>
+return `<p class="account-choice-intro">Create a student account for your own training or an employer account for your team.</p>
  <div class="account-choice">
  <section class="account-option" aria-labelledby="student-choice-title">
  ${icon(symbols['student-dashboard'],42)}
