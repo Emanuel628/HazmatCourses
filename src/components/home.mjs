@@ -1,10 +1,10 @@
 import {catalog} from './catalog.mjs'
 
 const featured = [
- ['ground','road-freight','DOT / 49 CFR','Hazardous materials training'],
- ['air','air','IATA / ICAO','Air dangerous goods training'],
- ['sea','sea','IMDG Code','Maritime hazmat training'],
- ['forklift','forklift','Forklift Operator','Workplace safety theory']
+ ['ground','road-freight','DOT / 49 CFR','Ground shipper training'],
+ ['air','air','IATA / ICAO','Air shipper training'],
+ ['sea','sea','IMDG Code','Vessel shipper training'],
+ ['forklift','forklift','Forklift Operator','Online forklift safety theory']
 ]
 const person='M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M3 22v-2q0-5 9-5t9 5v2Z'
 const group='M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21v-2q0-6 7-6t7 6v2ZM6 6a3 3 0 1 0 0 6M18 6a3 3 0 1 1 0 6M6 14q-5 0-5 5h4M18 14q5 0 5 5h-4'
@@ -28,21 +28,21 @@ export function home(icon,asset,groundRoute){
  return `<section class="public-hero">
   <img class="hero-photo" src="${photo('warehouse')}" alt="" fetchpriority="high">
   <div class="wrap"><div class="hero-copy">
-   <h1>Professional Training for <span>Hazardous Materials</span></h1>
-   <p class="modes">DOT / 49 CFR <span>IATA / ICAO</span> IMDG <span>And More</span></p>
-   <p class="intro">Learn to recognize hazardous materials and read federal shipping rules with warehouse examples.</p>
+   <h1>Hazardous Materials <span>Transportation Training</span></h1>
+   <p class="modes">DOT / 49 CFR <span>IATA / ICAO</span> IMDG <span>Forklift Safety</span></p>
+   <p class="intro">Online training for shipping, receiving and warehouse personnel. Study hazard classification, packaging, marking, labeling and shipping papers under DOT 49 CFR.</p>
    <div class="hero-actions">
     <a class="action" href="#course-guide">${icon('M2 3h20v18H2ZM10 8v8l6-4Z',22)}Browse Courses</a>
     <a class="action outline" href="#account">Create Account</a>
    </div>
    <ul class="benefits">
     <li>${icon(graduate,40)}Hazmat<br>regulations</li>
-    <li>${icon(screen,40)}Self-paced<br>lessons</li>
+    <li>${icon(screen,40)}Self-paced<br>training</li>
     <li>${icon(book,40)}Practice<br>questions</li>
    </ul>
   </div></div>
  </section>
- <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Start with a five-question knowledge check without an account.</p><p>The student practice area offers a choice of difficulty and exam length.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
+ <section class="wrap cdl-home" aria-labelledby="cdl-home-title"><div><p class="cdl-kicker">CDL endorsement preparation</p><h2 id="cdl-home-title">Free CDL Hazmat Practice Exams</h2><p>Prepare for the hazardous materials endorsement knowledge test with original practice questions and clear explanations of the regulations behind each answer.</p><a class="action" href="#cdl-exams">Take a Practice Exam <span aria-hidden="true">→</span></a></div><div class="cdl-home-facts"><h3>Practice at your own pace</h3><p>Try five practice questions without creating an account.</p><p>Create a free account to choose the difficulty and number of questions.</p><p><strong>80% passing target</strong> · Free practice</p></div></section>
  <section id="courses" class="wrap" tabindex="-1">
   <div class="catalog-title"><h2>Our Training Courses</h2><a href="#course-guide">View All Courses <span aria-hidden="true">→</span></a></div>
   <div class="offers">${featured.map(card).join('')}</div>
@@ -52,7 +52,7 @@ export function home(icon,asset,groundRoute){
   
   <section><img src="${photo('reports')}" alt=""><div>
    <h2>${icon(group,42)}For Employers</h2>
-   <p>Organize employee contacts, prepare DOT training requests and manage training records. Progress from the free training preview is saved in each learner’s browser.</p>
+   <p>Keep employee contacts and training requests organized, and review available training records. Progress in the free training preview is saved in each learner’s browser.</p>
    <a class="action" href="#employers">Training for Employers <span aria-hidden="true">→</span></a>
   </div></section>
  </div>`
