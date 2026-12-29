@@ -79,6 +79,17 @@ for(const assignment of result.assignments){const key=assignment.course;if(!Obje
   const exam=element('button','Final assessment');exam.type='button';const panel=element('div');
   exam.onclick=async()=>{if(busy)return;busy=true;exam.disabled=true;try{renderFinal(panel,assignment.assignment,await request('final-state',{assignment:assignment.assignment}));}catch(e){status.textContent=error(e);}finally{busy=false;exam.disabled=false;}};
   section.append(exam,panel);
+ }else if(key==='forklift'){
+  if(assignment.active){
+   const link=element('a','Open forklift theory');link.className='action';link.href='/courses/forklift/learn?assignment='+encodeURIComponent(assignment.assignment);section.append(link);
+  }
+  const history=element('button','Assessment results');history.type='button';const panel=element('div');panel.setAttribute('role','status');
+  history.onclick=async()=>{if(busy)return;busy=true;history.disabled=true;panel.textContent='Loading results…';
+   try{const result=await request('forklift-assessment-history',{assignment:assignment.assignment});panel.replaceChildren();
+    if(!result.attempts.length)panel.append(element('p','No saved assessments yet.'));
+    for(const attempt of result.attempts){const label=attempt.assessmentVersion==='forklift-final-v1'?'Final knowledge assessment':'Module '+attempt.assessmentVersion.split('-')[2];panel.append(element('p',label+' — '+attempt.correct+'/'+attempt.total+' · '+(attempt.passed?'Passed':'Not passed')+' · '+new Date(attempt.submittedAt).toLocaleString()));}
+   }catch(e){panel.textContent=error(e);}finally{busy=false;history.disabled=false;}
+  };section.append(history,panel);
  }else if(assignment.active)section.append(element('p','This course is not yet available through the live learner course interface.'));
  appendCertificates(section,assignment.certificates);
  $('courses').append(section);

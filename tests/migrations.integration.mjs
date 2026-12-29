@@ -44,7 +44,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const preSeparation=await mkdtemp(join(tmpdir(),'hazmat-pre-026-'));
   try{
    const migrationDir=new URL('../db/migrations/',import.meta.url);
-   for(const name of (await readdir(migrationDir)).filter(n=>/^\d{3}_[a-z_]+\.sql$/.test(n)&&!n.startsWith('026_')))await copyFile(new URL(name,migrationDir),join(preSeparation,name));
+   for(const name of (await readdir(migrationDir)).filter(n=>/^\d{3}_[a-z_]+\.sql$/.test(n)&&Number(n.slice(0,3))<26))await copyFile(new URL(name,migrationDir),join(preSeparation,name));
    assert.equal(await migrate(client,pathToFileURL(preSeparation+'/')),6);
   }finally{await rm(preSeparation,{recursive:true,force:true});}
   const legacyStudentPassword='Existing student fixture password!';
@@ -53,7 +53,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const {rows:[legacyStudent]}=await client.query("UPDATE accounts SET verified_at=now() WHERE email='existing-student@example.invalid' RETURNING id");
   const legacyStudentSession=randomBytes(32);
   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
-  assert.equal(await migrate(client),1);
+  assert.equal(await migrate(client),2);
   assert.deepEqual((await client.query('SELECT id,account_role,password_hash FROM accounts WHERE id=$1',[legacyStudent.id])).rows[0],{id:legacyStudent.id,account_role:'student',password_hash:legacyStudentHash});
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[legacyStudentSession])).rows,[{authenticated:true,course_key:null}]);
   assert.equal(await migrate(client),0);
@@ -63,7 +63,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,26);
+  assert.equal(rows.length,27);
+  assert.ok(rows.some(r=>r.name.startsWith('027_forklift_assessment_persistence')));
   assert.ok(rows.some(r=>r.name.startsWith('026_separate_portal_accounts')));
   assert.ok(rows.some(r=>r.name.startsWith('025_release_safeguards')));
   assert.ok(rows.some(r=>r.name.startsWith('024_stripe_checkout_delivery')));
@@ -286,6 +287,38 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.equal((await studentOverview())[0].certificates[0].reference,issuedCertificate.reference);
 
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[studentSession])).rows,[{authenticated:true,course_key:null}]);
+  // Forklift attempts: authenticated paid assignment, retry idempotency, privacy, and server scoring.
+  const forkliftInvite=await makeStudentInvite(otherStudentTenant.id,sutEmail,'forklift');
+  const fkKey=[...'ADCBBADCCBADDCBAADCBBADCCBADDCBAADCBBADC'];
+  const fkRequest=randomUUID(),fkFail=[...fkKey];fkFail[0]='B';
+  const fkSubmit=async(req,answers,session=studentSession,grant=forkliftInvite.grant,version='forklift-final-v1')=>(await client.query('SELECT public.submit_forklift_assessment($1,$2,$3,$4,$5::jsonb) AS result',[session,grant,req,version,JSON.stringify(answers)])).rows[0].result;
+  const fkHistory=async(session=studentSession,grant=forkliftInvite.grant)=>(await client.query('SELECT public.forklift_assessment_history($1,$2) AS result',[session,grant])).rows[0].result;
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   assert.equal(await dbCall('SELECT public.claim_student_entitlement($1,$2) AS ok',[studentSession,forkliftInvite.token]),true);
+   assert.deepEqual(await fkHistory(),{active:true,attempts:[]});
+   assert.equal(await fkHistory(otherStudentSession),null);
+   assert.deepEqual(await fkSubmit(randomUUID(),fkKey,otherStudentSession),{error:'UNAVAILABLE'});
+   assert.deepEqual(await fkSubmit(randomUUID(),fkKey,studentSession,validInvite.grant),{error:'UNAVAILABLE'});
+   assert.deepEqual(await fkSubmit(randomUUID(),fkKey,studentSession,unconfirmedInvite.grant),{error:'UNAVAILABLE'});
+   assert.deepEqual(await fkSubmit(randomUUID(),[]),{error:'INVALID_ANSWERS'});
+   const fail=await fkSubmit(fkRequest,fkFail);
+   assert.equal(fail.correct,39);assert.equal(fail.passed,false);assert.deepEqual(fail.criticalMissed,['SC01']);
+   assert.deepEqual(await fkSubmit(fkRequest,fkFail),fail);
+   assert.deepEqual(await fkSubmit(fkRequest,fkKey),{error:'REQUEST_CONFLICT'});
+   const pass=await fkSubmit(randomUUID(),fkKey);
+   assert.equal(pass.correct,40);assert.equal(pass.passed,true);
+   const mod=await fkSubmit(randomUUID(),[...'BACDABCDAB'],studentSession,forkliftInvite.grant,'forklift-module-1-v1');
+   assert.equal(mod.total,10);assert.equal(mod.passed,true);
+   assert.equal((await fkHistory()).attempts.length,3);
+   await assert.rejects(client.query('SELECT * FROM forklift_assessment_attempts'),{code:'42501'});
+   await assert.rejects(client.query('UPDATE forklift_assessment_attempts SET passed=true'),{code:'42501'});
+  }finally{await client.query('RESET ROLE');}
+  await client.query('UPDATE course_entitlements SET revoked_at=now() WHERE id=$1',[forkliftInvite.grant]);
+  assert.equal((await fkHistory()).active,false);
+  assert.deepEqual(await fkSubmit(randomUUID(),fkKey),{error:'UNAVAILABLE'});
+  assert.equal((await fkHistory()).attempts.length,3);
+
   await client.query("UPDATE student_sessions SET last_seen_at=now()-interval '16 minutes' WHERE token_hash=$1",[otherStudentSession]);
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,true)',[otherStudentSession])).rows,[{authenticated:false,course_key:null}]);
   const studentReset=randomBytes(32);
@@ -1357,6 +1390,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const cleared=(await client.query('SELECT failed_at,octet_length(encrypted_payload) AS bytes FROM delivery_outbox WHERE id=$1',[inactiveJob])).rows[0];
   assert.ok(cleared.failed_at);assert.equal(cleared.bytes,0);
   assert.deepEqual((await client.query("SELECT (SELECT count(*) FROM course_entitlements)::int AS grants,(SELECT count(*) FROM payment_orders)::int AS orders,(SELECT count(*) FROM platform_training_records)::int AS progress,(SELECT count(*) FROM course_completion_certificates)::int AS certificates,(SELECT count(*) FROM employee_contacts)::int AS contacts")).rows[0],beforeCounts);
+
  }finally{await client.end();}
 });
 

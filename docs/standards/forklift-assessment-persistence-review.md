@@ -1,0 +1,8 @@
+# Forklift assessment persistence — task 1
+The existing 019 table was not wired to a learner session, and the public quiz score was browser-only. Migration 027 adds entitlement-bound, idempotent attempts and two narrow security-definer functions; existing attempts are preserved but are not attributed to a learner assignment. The six module assessments and 40-question final use versioned server-side keys checked against current lesson markup. A passing module requires 8/10 and its safety-critical objectives; the final requires 32/40 and all 13 critical objectives.
+
+The authenticated student dashboard links an existing paid forklift assignment to its assessments and history. Unassigned forms remain practice and explicitly do not save. The runtime role may execute only the assessment functions, not write/read the evidence table directly. Results are theory evidence only, not employer certification or independent-operation authorization.
+
+**Release dependencies:** the existing public practice questions/keys are still visible, and the randomized 200-question bank, commercial forklift checkout/access release, OSHA review, practical evaluation, employer certification and final production acceptance are separate tasks. Do not represent current fixed forms as a secure released certification exam.
+
+**Deployment:** apply numbered migrations with the existing administrative migration procedure, then reapply `db/runtime-grants.sql` using the authorized migration/database administrator, before deploying the application with the updated runtime preflight. No additional environment variables are required. Do not modify historical 019 or grant direct access to evidence tables. No production data was modified by this change.

@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 html=check_output(["node","--input-type=module","-e","import {studentAccountPage} from './src/student/account-page.mjs'; process.stdout.write(studentAccountPage)"],text=True)
 assignment="00000000-0000-4000-8000-000000000001"
+forklift_assignment="00000000-0000-4000-8000-000000000002"
 cert={"reference":"fixture-reference","employeeName":"Synthetic Student","title":"Synthetic course","provider":"Synthetic provider","providerAddress":"Fixture address","materials":"Fixture materials","revision":"fixture","assessmentRevision":"fixture","evidence":"fixture","completedAt":"2026-01-01T00:00:00Z","correct":4,"total":5,"issuedAt":"2026-01-01T00:00:00Z","withdrawnAt":None}
 questions=[{"id":i,"prompt":f"Fixture question {i+1}","choices":["A","B"]} for i in range(5)]
 with sync_playwright() as p:
@@ -23,7 +24,10 @@ with sync_playwright() as p:
                 return
             action=url.split("/")[-1]
             if action=="learning":
-                route.fulfill(status=200,json={"assignments":[{"assignment":assignment,"course":"ground","company":"Fixture employer","active":True,"visited":2,"lastRoute":"ground-2","certificates":[]}]})
+                route.fulfill(status=200,json={"assignments":[{"assignment":assignment,"course":"ground","company":"Fixture employer","active":True,"visited":2,"lastRoute":"ground-2","certificates":[]},{"assignment":forklift_assignment,"course":"forklift","company":"Fixture employer","active":True,"visited":0,"certificates":[]}]})
+            elif action=="forklift-assessment-history":
+                assert route.request.post_data_json=={"assignment":forklift_assignment}
+                route.fulfill(status=200,json={"active":True,"attempts":[{"id":"fixture","assessmentVersion":"forklift-module-1-v1","correct":10,"total":10,"passed":True,"criticalMissed":[],"submittedAt":"2026-01-01T00:00:00Z"}]})
             elif action=="final-state":
                 assert route.request.post_data_json=={"assignment":assignment}
                 route.fulfill(status=200,json={"state":"ready","attempts":0,"correct":0,"total":5,"questions":questions,"review":[],"certificates":[]})
@@ -46,6 +50,12 @@ with sync_playwright() as p:
         page.goto("https://student.test/student-account")
         page.get_by_role("link",name="Resume course").wait_for()
         assert page.get_by_role("link",name="Resume course").get_attribute("href")=="/courses/ground?assignment="+assignment+"#ground-2"
+        assert page.get_by_role("link",name="Open forklift theory").get_attribute("href")=="/courses/forklift/learn?assignment="+forklift_assignment
+        page.get_by_role("button",name="Assessment results").click()
+        page.get_by_text("Module 1 — 10/10 · Passed",exact=False).wait_for()
+        page.reload()
+        page.get_by_role("button",name="Assessment results").click()
+        page.get_by_text("Module 1 — 10/10 · Passed",exact=False).wait_for()
         page.get_by_role("button",name="Final assessment",exact=True).click()
         page.get_by_role("button",name="Submit final assessment").wait_for()
         for i in range(5):
