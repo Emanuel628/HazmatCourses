@@ -61,6 +61,17 @@ summary{color:var(--ink);font-weight:bold}
 .settings label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 input:is([type=checkbox],[type=radio]){width:1.4rem;height:1.4rem;accent-color:var(--ink)}
 button,select{font:inherit;border:1px solid currentColor;color:var(--ink);background:white;border-radius:.4rem;max-width:100%;padding:.6rem}
+/* Shared button feedback; component-specific colors and focus rings remain intact. */
+@media(hover:hover) and (pointer:fine){
+ :where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]:not([aria-disabled=true])):hover{box-shadow:inset 0 0 0 1px currentColor}
+}
+:where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]:not([aria-disabled=true])):active{box-shadow:inset 0 2px 4px #0003}
+:where(button,input[type=submit],input[type=button]):disabled{cursor:not-allowed}
+@media(forced-colors:active){
+ :where(button,input[type=submit],input[type=button]):disabled{color:GrayText;border-color:GrayText;opacity:1}
+ :where(button:enabled,input[type=submit]:enabled,input[type=button]:enabled,a.action[href]):active{outline:2px solid ButtonText;outline-offset:2px}
+}
+
 @media(max-width:51rem){
  .split{grid-template-columns:1fr}
  .split>svg{max-width:26rem;margin:auto}
