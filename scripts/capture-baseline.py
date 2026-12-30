@@ -304,6 +304,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/external-records?*",external_response)
         p.route("**/api/employer/external-records",external_save)
         p.route("**/api/employer/external-records/withdraw",external_withdraw)
+        p.get_by_role("button",name="Actions for Alex Sample",exact=True).press("Enter")
         p.get_by_role("button",name="External records for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
         p.wait_for_selector("#live-panel-external:visible")
         p.wait_for_function("document.querySelector('#liveExternalStatus').textContent === '1–1 of 1 records'")
@@ -754,11 +755,16 @@ with sync_playwright() as w:
             edits.append(route.request.post_data_json)
             route.fulfill(json={"ok": True})
         p.route("**/api/employer/contacts/update", update_contact)
+        action_button=p.get_by_role("button", name="Actions for Alex Sample",exact=True)
         edit_button=p.get_by_role("button", name="Edit Alex Sample",exact=True)
+        action_button.press("Enter")
+        expect(edit_button).to_be_visible()
         edit_button.press("Enter")
         expect(p.locator("#liveEmployerContact input[name=first]")).to_be_focused()
         p.locator("#liveEmployerCancel").press("Enter")
-        expect(edit_button).to_be_focused()
+        expect(action_button).to_be_focused()
+        action_button.press("Enter")
+        expect(edit_button).to_be_visible()
         edit_button.press("Enter")
         assert p.locator("#liveAddContact").get_attribute("aria-expanded") == "true"
         assert p.locator("#liveContactHeading").inner_text() == "Edit employee"
@@ -776,15 +782,15 @@ with sync_playwright() as w:
         assert edits[-1]["version"] == "1"
         assert edits[-1]["contact"]["department"] == "Safety"
         p.wait_for_selector("#liveEmployerRows table", state="visible")
-        expect(edit_button).to_be_focused()
+        expect(action_button).to_be_focused()
         p.locator("#liveEmployerSelectAll").check()
         assert p.locator("#liveEmployerDeleteSelected").is_enabled()
         assert p.locator("#liveEmployerClearSelection").is_visible()
         p.locator("#liveEmployerClearSelection").click()
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.locator("#liveEmployerDeleteSelected").is_disabled()
-        assert not p.locator("#liveEmployerDeleteSelected").is_visible()
-        assert not p.locator("#liveEmployerClearSelection").is_visible()
+        expect(p.locator("#liveEmployerDeleteSelected")).to_be_disabled()
+        expect(p.locator("#liveEmployerClearSelection")).to_be_disabled()
         assert p.locator("#liveEmployerSearch select[name=department] option").all_text_contents() == ["All departments", "Safety", "Warehouse"]
         p.locator("#liveEmployerSearch select[name=department]").select_option("Warehouse")
         p.locator("#liveEmployerSearch select[name=location]").select_option("Training site")
@@ -807,15 +813,15 @@ with sync_playwright() as w:
         p.locator("#liveEmployerSelectAll").check()
         p.locator("#liveEmployerSearch input[name=search]").fill("No matching employee")
         p.locator("#liveEmployerSearch button").first.click()
-        p.get_by_text("No employee contacts found.", exact=True).wait_for(state="visible")
+        p.get_by_text("No employees match these filters.", exact=True).wait_for(state="visible")
         assert p.locator("#liveEmployerSearch").is_visible()
         assert p.locator("#liveDirectoryResults").is_visible()
-        assert not p.locator("#liveEmployerDeleteSelected").is_visible()
+        expect(p.locator("#liveEmployerDeleteSelected")).to_be_disabled()
         assert p.locator("#liveEmployerSelectAll").is_disabled()
         assert not p.locator("#liveDirectoryEmpty").is_visible()
         capture("employer-filtered-empty")
         p.locator("#liveEmployerClearFilters").click()
-        p.get_by_role("button", name="Edit Alex Sample").wait_for(state="visible")
+        p.get_by_role("button", name="Actions for Alex Sample").wait_for(state="visible")
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         # Phase 8B: same-name contacts must have distinguishable actions and paging must retain focus.
@@ -830,12 +836,17 @@ with sync_playwright() as w:
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",a11y_directory)
         p.locator("#liveEmployerClearFilters").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("51 contacts")
-        for role,action in (("checkbox","Select"),("button","Edit"),("button","Delete"),("button","External records for")):
-            for mail in ("alex@example.invalid","other-alex@example.invalid"):
-                name=f"{action} Alex Sample ({mail} — Warehouse — Training site; contact "
-                matches=p.get_by_role(role,name=name)
-                expect(matches).to_have_count(1)
+        expect(p.locator("#liveEmployerCount")).to_have_text("51 employees")
+        for mail in ("alex@example.invalid","other-alex@example.invalid"):
+            identity=f"Alex Sample ({mail} — Warehouse — Training site; contact "
+            expect(p.get_by_role("checkbox",name="Select "+identity)).to_have_count(1)
+            trigger=p.get_by_role("button",name="Actions for "+identity)
+            expect(trigger).to_have_count(1)
+            trigger.press("Enter")
+            for action in ("Edit","Delete","External records for"):
+                expect(p.get_by_role("button",name=action+" "+identity)).to_be_visible()
+            p.keyboard.press("Escape")
+            expect(trigger).to_be_focused()
         p.locator("#liveEmployerNext").press("Enter")
         expect(p.locator("#liveEmployerRows tbody tr")).to_have_count(1)
         expect(p.locator("#liveEmployerRows")).to_be_focused()
@@ -846,7 +857,7 @@ with sync_playwright() as w:
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",filtered_contacts)
         p.locator("#liveEmployerClearFilters").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
         p.add_script_tag(path="node_modules/axe-core/axe.min.js")
         issues=p.evaluate("async()=> (await axe.run('#live-panel-people')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
@@ -861,7 +872,7 @@ with sync_playwright() as w:
         p.locator("#liveEmployerSelectAll").check()
         p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
         p.locator("#liveEmployerSearch button").first.click()
-        expect(p.locator("#liveDirectoryStatus")).to_have_text("Loading employee contacts…")
+        expect(p.locator("#liveDirectoryStatus")).to_have_text("Loading employees…")
         # The first request is deliberately held: sequential reads cannot pass.
         for _ in range(200):
             if set(pending_directory_reads)=={"1","50"}: break
@@ -875,19 +886,19 @@ with sync_playwright() as w:
         pending_directory_reads["50"].fulfill(json={"contacts":[fixture_contact],"total":1})
         pending_directory_reads["1"].fulfill(status=503,json={"error":"SERVICE_UNAVAILABLE"})
         expect(p.locator("#liveDirectoryRetry")).to_be_visible()
-        expect(p.locator("#liveDirectoryStatus")).to_have_text("Employee contacts unavailable. Retry to refresh the directory.")
+        expect(p.locator("#liveDirectoryStatus")).to_have_text("Employees unavailable. Retry to refresh the directory.")
         expect(p.locator("#liveEmployerRows table")).to_have_count(0)
         expect(p.locator("#liveEmployerExport")).to_be_disabled()
         expect(p.locator("#liveEmployerNext")).to_be_disabled()
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",filtered_contacts)
         p.locator("#liveDirectoryRetry").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
         expect(p.locator("#liveEmployerExport")).to_be_enabled()
         expect(p.locator("#liveDirectoryRetry")).to_be_hidden()
         expect(p.locator("#live-heading-people")).to_be_focused()
         p.locator("#liveEmployerClearFilters").click()
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 contacts")
+        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
         # Phase 4A: local parsing, file integrity and draft lifecycle (fictional data only).
         import_posts = []
         def unexpected_import(route):
@@ -1143,7 +1154,7 @@ with sync_playwright() as w:
         ],"total":2}))
         p.get_by_role("button",name="Retry import").click()
         expect(p.locator("#liveEmployerStatus")).to_contain_text("1 added; 1 duplicate or existing contact skipped.")
-        expect(p.get_by_role("button",name="Edit Luis García")).to_be_visible()
+        expect(p.get_by_role("button",name="Actions for Luis García")).to_be_visible()
         assert len(import_posts)==4
         expected_fields={"items":[{"first":"Luis","last":"García","email":"","department":"Safety"}],"options":{"allowSameNames":True,"allowNewDepartments":True}}
         assert import_posts[0] == {"reviewId":"00000000-0000-4000-8000-000000000002",**expected_fields}
@@ -1270,7 +1281,7 @@ with sync_playwright() as w:
         p.locator("#liveEmployerSelectAll").check()
         assert p.locator("#liveEmployerAssignSelected").is_visible()
         p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
-        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        expect(p.locator("#liveEmployerAssignSelected")).to_be_disabled()
         p.locator("#liveEmployerSearch input[name=search]").fill("")
         p.locator("#liveEmployerSelectAll").check()
         p.locator("#liveEmployerAssignSelected").press("Enter")
@@ -1319,7 +1330,7 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveEmployerRows table",state="attached")
         p.locator("#liveBulkResult a[href='#employer-live-people']").press("Enter")
         p.wait_for_selector("#liveEmployerRows table",state="visible")
-        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        expect(p.locator("#liveEmployerAssignSelected")).to_be_disabled()
         p.locator("#liveEmployerRows tbody input[type=checkbox]").first.check()
         p.locator("#liveEmployerAssignSelected").click()
         p.wait_for_selector("#liveBulkEnrollment:visible")
@@ -1335,7 +1346,7 @@ with sync_playwright() as w:
         # Leaving or refreshing never persists the selected employee data.
         p.locator("#liveBulkEnrollment a[href='#employer-live-people']").first.press("Enter")
         p.wait_for_selector("#liveEmployerRows table",state="visible")
-        assert not p.locator("#liveEmployerAssignSelected").is_visible()
+        expect(p.locator("#liveEmployerAssignSelected")).to_be_disabled()
         # Cancelling bulk mode must preserve the normal single-assignment
         # department suggestions even without refreshing the directory.
         p.locator(".live-workspace-head [data-live-view=assign]").click()
@@ -1815,7 +1826,7 @@ with sync_playwright() as w:
         deletion_status=p.locator("#liveDeleteStatus")
         deletion_confirm=p.locator("#liveDeleteConfirm")
         p.locator("#liveDataManagement summary").click()
-        expect(p.locator("#liveDeleteCount")).to_have_text("2 reusable employee contacts will be deleted.")
+        expect(p.locator("#liveDeleteCount")).to_have_text("2 employee entries will be removed from the directory.")
         expect(deletion_form).to_be_visible()
         expect(deletion_confirm).to_be_disabled()
         deletion_form.locator("[name=confirmation]").fill("delete")
@@ -1832,7 +1843,7 @@ with sync_playwright() as w:
         deletion_confirm.click()
         expect(deletion_status).to_contain_text("Password verification failed")
         assert not deletion_posts
-        expect(p.locator("#liveDeleteCount")).to_have_text("2 reusable employee contacts will be deleted.")
+        expect(p.locator("#liveDeleteCount")).to_have_text("2 employee entries will be removed from the directory.")
         capture("employer-data-management")
         issues=p.evaluate("async()=> (await axe.run('#liveDataManagement')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
@@ -1842,7 +1853,7 @@ with sync_playwright() as w:
         p.once("dialog",lambda dialog:dialog.accept())
         deletion_confirm.click()
         expect(deletion_status).to_contain_text("contact count changed")
-        expect(p.locator("#liveDeleteCount")).to_have_text("3 reusable employee contacts will be deleted.")
+        expect(p.locator("#liveDeleteCount")).to_have_text("3 employee entries will be removed from the directory.")
         assert deletion_posts==[{"confirmation":"DELETE","expectedCount":2}]
         expect(deletion_form.locator("[name=password]")).to_have_value("")
         expect(deletion_confirm).to_be_disabled()
@@ -1852,8 +1863,8 @@ with sync_playwright() as w:
         deletion_form.locator("[name=password]").fill("fixture-current-password")
         p.once("dialog",lambda dialog:dialog.accept())
         deletion_confirm.click()
-        expect(deletion_status).to_contain_text("3 reusable employee contacts deleted.")
-        expect(p.locator("#liveDeleteCount")).to_have_text("No reusable employee contacts to delete.")
+        expect(deletion_status).to_contain_text("3 employee entries removed.")
+        expect(p.locator("#liveDeleteCount")).to_have_text("No employees to remove from the directory.")
         expect(deletion_form).to_be_hidden()
         assert deletion_posts[-1]=={"confirmation":"DELETE","expectedCount":3}
         assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
