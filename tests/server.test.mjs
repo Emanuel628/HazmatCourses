@@ -220,8 +220,21 @@ test('employer landing example matches the live workspace without implying compl
  const page=await(await fetch(base+'/employers')).text();
  const example=page.match(/<div class="business-preview business-real-preview">[\s\S]*?Illustrative data, not actual employee records\./)?.[0];
  assert.ok(example);
- for(const label of ['Employee contacts','Enrollment requests','Active access grants','Access not issued','Certificates &amp; records'])assert.ok(example.includes(label),label);
+ for(const label of ['Employees','Enrollment requests','Active access grants','Access not issued','Certificates &amp; records','Access granted','Not course completions'])assert.ok(example.includes(label),label);
  assert.doesNotMatch(example,/Completed training|Renewal due January|Upcoming renewals|Purchase history/);
+});
+test('employer landing has one hero heading, free account CTAs and accurate feature claims',async()=>{
+ const page=await(await fetch(base+'/employers')).text();
+ const main=page.match(/<main[^>]*>[\s\S]*?<\/main>/)?.[0];
+ assert.ok(main);
+ assert.equal((main.match(/<h1(?:\s|>)/g)||[]).length,1);
+ assert.match(main,/<h1>Manage employee training without monthly fees<\/h1>/);
+ assert.doesNotMatch(main,/Training for teams|Employee contacts|employee contacts/);
+ assert.match(main,/No monthly subscription fees/);
+ assert.equal((main.match(/href="\/app#employer-register">Create a free employer account<\/a>/g)||[]).length,2);
+ assert.match(main,/https:\/\/images\.pexels\.com\/photos\/36122947\/pexels-photo-36122947\.jpeg/);
+ for(const label of ['Keep your existing training records','Stay ahead of renewals','Prepare for inspections','export filtered records as a CSV'])assert.ok(main.includes(label),label);
+ assert.doesNotMatch(main,/upload certificates|audit packet|90 \/ 60 \/ 30|automated renewal reminders/i);
 });
 test('public routes expose their own visible content and metadata',async()=>{
  const {publicRoutes,isolatedPublicIds}=await import('../src/public-routes.mjs');

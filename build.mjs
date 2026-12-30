@@ -126,7 +126,7 @@ const pages = [
  ['student-certificate','Training record',certificate],
  ['contact','Contact',contactBody],
  ['account','Create account',accountChoice(icon,symbols)],
- ['employers','Training for teams',read('src/components/employers.html')],
+ ['employers','Manage employee training without monthly fees',read('src/components/employers.html')],
  ...catalog.filter(c=>c.id!=='ground').map(c=>[c.target,c.name,courseDetails(c,asset,curriculum,previewSummary)])
 ];
 const stylesheetParts=[
@@ -277,7 +277,7 @@ ${home(icon,asset,curriculum.groups[0].pages[0])}
 ${read('src/templates/references.html')}
 ${faq}
 </div>
-${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout','employer-live'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
+${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout','employer-live','employers'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
 <div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
 </main>
 ${read('src/templates/footer.html')}
@@ -321,7 +321,7 @@ if(!offline){
   const [,name,body]=pages.find(page=>page[0]===id);
   const guestScript=id==='cdl-exams'?[read('src/components/cdl-engine.js'),read('src/components/cdl-exams.js').replace('/* EASY_BANK */ []',()=>read('courses/cdl/easy.json')),'window.startGuestCdlExam();'].join('\n'):'';
   const document=shellDocument
-   .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'"><h1>'+name+'</h1>'+body+'</div>'+close)
+   .replace(/(<main id="app" tabindex="-1">)[\s\S]*?(<\/main>)/,(_,open,close)=>open+'<div class="wrap page" id="'+id+'">'+(id==='employers'?'':'<h1>'+name+'</h1>')+body+'</div>'+close)
    .replace(/<script>[\s\S]*?<\/script>/,()=>'<script>\n'+publicScript+'\n'+(id==='course-guide'?read('src/components/course-filter.js'):'')+'\n'+guestScript+'\n</script>')
    .replace('<body>','<body data-isolated-public data-page="public">');
   writeFileSync('generated/public/'+id+'.html',publicStyles(document,id));

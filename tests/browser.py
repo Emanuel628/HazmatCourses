@@ -182,7 +182,7 @@ def check_navigation(p):
     p.wait_for_selector('#employers:visible')
     assert p.locator('body[data-isolated-public]').count()==1
     assert p.locator('#home, #student-dashboard, #ground').count()==0
-    p.click('#employers a[href="/app#employer-register"]')
+    p.locator('#employers a[href="/app#employer-register"]').first.click()
     p.wait_for_selector('#employer-register:visible')
     employer.click()
     assert p.locator('#employer-login [data-employer-resend]').count()==0
@@ -197,6 +197,35 @@ def check_navigation(p):
     p.wait_for_selector('#team:visible')
     p.click('footer .footer-wordmark')
     p.wait_for_selector('#home:visible')
+
+def check_employer_landing(p):
+    for path in ('/employers', '/app#employers'):
+        p.goto(base+path, wait_until='domcontentloaded')
+        landing=p.locator('#employers')
+        landing.wait_for(state='visible')
+        assert landing.locator('h1').count()==1
+        assert landing.locator('h1').inner_text()=='Manage employee training without monthly fees'
+        assert 'No monthly subscription fees' in landing.locator('.business-hero').inner_text()
+        assert landing.locator('.business-hero img').get_attribute('src').startswith('https://images.pexels.com/photos/36122947/')
+        assert landing.locator('.business-features article').count()==6
+        assert landing.locator('.business-cta').count()==2
+        assert landing.locator('.business-cta').evaluate_all("els=>els.every(a=>a.hash==='#employer-register' && a.textContent==='Create a free employer account')")
+        p.add_script_tag(path="node_modules/axe-core/axe.min.js")
+        for width in (320,390,768,1280):
+            p.set_viewport_size({"width":width,"height":850})
+            if p.locator('#siteMenu').is_visible() and not p.locator('#siteLinks').is_visible():
+                p.locator('#siteMenu').click()
+            student=p.locator('header .student-link')
+            assert student.is_visible()
+            assert student.evaluate("el=>getComputedStyle(el).backgroundColor!==getComputedStyle(document.querySelector('#employers .business-cta')).backgroundColor && getComputedStyle(el).color!=='rgb(255, 255, 255)'")
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
+            assert landing.locator('.business-cta').evaluate_all("els=>els.every(el=>{let r=el.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1})"),(path,width)
+            if p.locator('#siteMenu').is_visible() and p.locator('#siteLinks').is_visible():
+                p.locator('#siteMenu').click()
+            issues=p.evaluate("async()=> (await axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
+            assert not issues,(path,width,issues)
+        landing.locator('.business-cta').last.click()
+        p.wait_for_selector('#employer-register:visible')
 
 def check_guest_exam(p):
     p.set_viewport_size(dict(width=320,height=800))
@@ -663,7 +692,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_shared_footer,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions,check_commercial_help]:
+        for check in [check_header,check_shared_footer,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_employer_landing,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions,check_commercial_help]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]

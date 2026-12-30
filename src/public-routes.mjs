@@ -8,7 +8,7 @@ export const publicRoutes = [
  ['/courses/cdl-prep','cdl-prep','CDL Hazmat Endorsement Exam Preparation','View planned study topics for the CDL hazardous materials endorsement knowledge test.'],
  ['/courses/cdl-practice','cdl-practice','CDL Hazmat Endorsement Practice Exams','Practice for the hazmat endorsement knowledge test with original questions and answer explanations.'],
  ['/courses/forklift','forklift','Forklift Operator Safety Training — Online Theory','Study forklift safety theory, inspections and load stability. Practical training and workplace evaluation are also required.'],
- ['/employers','employers','Training for teams','Explore hazardous materials training options for employers.'],
+ ['/employers','employers','Manage employee training without monthly fees','Free employer accounts for hazmat training assignments, records and renewal planning. No monthly subscription fees.'],
  ['/accessibility','accessibility','Accessibility','Adjust reading and accessibility preferences.'],
  ['/faq','faq','Frequently asked questions','Answers about course availability, training access, certificates and employer training.'],
  ['/image-credits','image-credits','Image credits','Photography sources and licensing credits for 9 Diamonds.'],
