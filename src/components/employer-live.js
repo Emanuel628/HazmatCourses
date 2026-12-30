@@ -9,8 +9,9 @@ const liveEmployer=(()=>{
  let openRowMenu=null,filterTimer=null,filterPending=false;
  function closeRowMenu(restore=false){if(!openRowMenu)return;const {menu,trigger}=openRowMenu;openRowMenu=null;if(menu.matches(':popover-open'))menu.hidePopover();trigger.setAttribute('aria-expanded','false');if(restore&&trigger.isConnected)trigger.focus();}
  function positionRowMenu(menu,trigger){const r=trigger.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(innerWidth-width-8,r.right-width))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-height-8,r.bottom+height+8<=innerHeight?r.bottom+4:r.top-height-4))+'px';}
- window.addEventListener('resize',()=>closeRowMenu());
- document.addEventListener('scroll',event=>{if(openRowMenu&&!openRowMenu.menu.contains(event.target))closeRowMenu();},true);
+ function repositionOpenRowMenu(){if(!openRowMenu)return;const {menu,trigger}=openRowMenu;if(!trigger.isConnected||!menu.matches(':popover-open'))return;positionRowMenu(menu,trigger);}
+ window.addEventListener('resize',repositionOpenRowMenu);
+ document.addEventListener('scroll',event=>{if(openRowMenu&&!openRowMenu.menu.contains(event.target))repositionOpenRowMenu();},true);
  function rowMenu(trigger,menu){trigger.type='button';trigger.className='live-row-trigger';trigger.textContent='…';trigger.setAttribute('aria-expanded','false');menu.className='live-row-menu';menu.setAttribute('popover','auto');
   trigger.onclick=()=>{if(openRowMenu?.menu===menu){closeRowMenu(true);return;}closeRowMenu();menu.querySelector('button').setAttribute('autofocus','');menu.showPopover();positionRowMenu(menu,trigger);menu.querySelector('button').focus({preventScroll:true});openRowMenu={menu,trigger};trigger.setAttribute('aria-expanded','true');};
   menu.addEventListener('toggle',()=>{if(!menu.matches(':popover-open')){trigger.setAttribute('aria-expanded','false');if(openRowMenu?.menu===menu)openRowMenu=null;}});
