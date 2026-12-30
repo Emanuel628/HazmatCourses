@@ -67,12 +67,12 @@ const employerAccountSettings=({get,request,visible,unauthorized,onCompany,onDir
  async function loadDeletionPreview(message=''){
   if(!visible()||!data.open||deleteInFlight)return;
   clearDeletion();const current=deleteEpoch;
-  deleteBusy=true;syncDeletion();deleteStatus.textContent='Counting reusable employee contacts…';
+  deleteBusy=true;syncDeletion();deleteStatus.textContent='Counting employee directory entries…';
   try{
    const result=await request('contact-deletion-preview');if(!visible()||!data.open||current!==deleteEpoch)return;
    if(!result||!Number.isSafeInteger(result.count)||result.count<0)throw Error('Invalid contact count');
    expectedCount=result.count;
-   const countText=result.count===0?'No reusable employee contacts to delete.':new Intl.NumberFormat().format(result.count)+' reusable employee '+(result.count===1?'contact':'contacts')+' will be deleted.';
+   const countText=result.count===0?'No employees to remove from the directory.':new Intl.NumberFormat().format(result.count)+' '+(result.count===1?'employee entry':'employee entries')+' will be removed from the directory.';
    countLine.textContent=countText;deleteStatus.textContent=message;
   }catch(error){
    if(!visible()||!data.open||current!==deleteEpoch)return;
@@ -90,16 +90,16 @@ const employerAccountSettings=({get,request,visible,unauthorized,onCompany,onDir
   event.preventDefault();if(!visible()||!data.open||deleteButton.disabled)return;
   const current=deleteEpoch,session=sessionEpoch(),count=expectedCount,password=deletePassword.value;
   deleteForm.reset();
-  if(!confirm('Permanently delete all '+count+' reusable employee contacts? Training and purchase records will remain.')){syncDeletion();return;}
+  if(!confirm('Permanently delete all '+count+' employees from the directory? Training and purchase records will remain.')){syncDeletion();return;}
   deleteBusy=true;deleteInFlight=true;syncDeletion();deleteStatus.textContent='Verifying password…';
   const live=()=>visible()&&data.open&&current===deleteEpoch&&session===sessionEpoch();let sent=false,message='';
   try{
    const auth=await request('reauthenticate',{password});if(!live())return;
    if(auth?.authenticated!==true){deleteStatus.textContent='Password verification failed. No deletion was requested.';return;}
-   sent=true;deleteStatus.textContent='Deleting reusable employee contacts…';
+   sent=true;deleteStatus.textContent='Removing employees from the directory…';
    const result=await request('contacts/delete-all',{confirmation:'DELETE',expectedCount:count});
    if(!result||result.deleted!==count)throw Error('Invalid deletion receipt');
-   message=new Intl.NumberFormat().format(count)+' reusable employee '+(count===1?'contact deleted.':'contacts deleted.')+' Training and purchase records were retained.';
+   message=new Intl.NumberFormat().format(count)+' '+(count===1?'employee entry removed.':'employee entries removed.')+' Training and purchase records were retained.';
   }catch(error){
    if(error.status===401){if(session===sessionEpoch()&&visible())unauthorized(error);return;}
    if(!sent){if(live())deleteStatus.textContent='Password verification not confirmed. No deletion was requested.';return;}

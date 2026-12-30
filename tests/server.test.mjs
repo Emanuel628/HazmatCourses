@@ -343,3 +343,18 @@ test('employer password reset page is no-store and requires explicit confirmatio
  assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
  const page=await response.text();assert.match(page,/id="activation-confirm"/);assert.match(page,/history\.replaceState/);assert.match(page,/\/api\/employer\/reset-password/);
 });
+
+test('employer dashboard ships shared refinement controls and retains deletion safeguards',async()=>{
+ const html=await (await fetch(base+'/app')).text();
+ for(const id of ['liveAccountMenu','liveEmployerPagination','liveRemoveDepartment','liveOverviewAttention','liveDeleteConfirm'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/Search employees<input name="search"/);
+ assert.match(html,/Methodology &amp; compliance notes/);
+ assert.match(html,/Delete all employees<\/summary>/);
+ assert.match(html,/Type DELETE to confirm/);
+ assert.match(html,/Training, enrollment, certificate and purchase records remain/);
+ assert.match(html,/live-row-menu:popover-open/);
+ assert.match(html,/contacts\/delete-all/);
+ assert.match(html,/confirmation:'DELETE',expectedCount:count/);
+ assert.match(html,/contacts\/department',\{previous,next:''\}/);
+ assert.doesNotMatch(html,/New name \(blank removes department\)/);
+});
