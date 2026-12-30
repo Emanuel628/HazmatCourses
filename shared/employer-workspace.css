@@ -343,7 +343,8 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-secondary:not(:disabled){background:#173b5b;color:white;border-color:#173b5b}
 .live-workspace .live-destructive{color:#922b2b;border-color:#d5a2a2}
 .live-workspace .live-destructive:not(:disabled):hover{background:#fff2f2}
-.live-workspace button:disabled{opacity:.52;cursor:not-allowed}
+.live-workspace button:disabled{opacity:1;color:#465c70;background:#edf2f7;border-color:#b9c9d9;cursor:not-allowed}
+@media(forced-colors:active){.live-workspace button:disabled{color:GrayText;background:ButtonFace;border-color:GrayText}}
 .live-workspace .live-head-actions{justify-content:flex-end}
 .live-workspace .live-account-menu{position:relative;min-width:7rem}
 .live-workspace .live-account-menu summary{border:1px solid #b9c9d9;background:white;padding:.45rem .75rem;border-radius:7px;font-weight:650}
