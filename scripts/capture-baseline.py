@@ -1356,7 +1356,7 @@ with sync_playwright() as w:
         expect(p.locator("#liveEmployerAssignSelected")).to_be_disabled()
         # Cancelling bulk mode must preserve the normal single-assignment
         # department suggestions even without refreshing the directory.
-        p.evaluate("location.hash='employer-live-assign'")
+        p.locator("#live-panel-people .live-head-actions [data-live-view=assign]").click()
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollmentDepartments option").all_text_contents()==["Safety","Warehouse"]
         p.locator("#liveAccountMenu summary").click()
@@ -1377,7 +1377,7 @@ with sync_playwright() as w:
         p.locator("#liveEmployerClearFilters").click()
         p.wait_for_function("document.querySelectorAll('#liveEmployerRows tbody input[type=checkbox]').length===1")
         # Verify the remaining live views, direct routes and responsive containment.
-        p.evaluate("location.hash='employer-live-assign'")
+        p.locator("#live-panel-people .live-head-actions [data-live-view=assign]").click()
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollment").is_visible()
         # Both prefixes drive an accessible editable combobox, with DOM focus
