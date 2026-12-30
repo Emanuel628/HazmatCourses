@@ -145,7 +145,7 @@ const employerRecordWorkspace=({get,request,visible,unauthorized})=>{
     button.onclick=()=>showRecord(r,button);item.append(identity,source,dates,button);list.append(item);
    }
    if(result.records.length)rows.replaceChildren(list);else{const empty=element('div','','live-record-empty');empty.append(element('h3','No matching training records'),element('p','Try adjusting your filters or clearing them to see all available records.','live-muted'));const clear=element('button','Clear filters');clear.type='button';clear.onclick=()=>get('liveRecordsClear').click();empty.append(clear);rows.replaceChildren(empty);}
-   get('liveRecordsStatus').textContent=total?new Intl.NumberFormat().format(offset+1)+'–'+new Intl.NumberFormat().format(offset+result.records.length)+' of '+new Intl.NumberFormat().format(total)+' records':'0 records';
+   get('liveRecordsStatus').textContent=total?new Intl.NumberFormat().format(offset+1)+'–'+new Intl.NumberFormat().format(offset+result.records.length)+' of '+new Intl.NumberFormat().format(total)+' records':'No matching records.';
    get('liveRecordsPagination').hidden=total<=limit;get('liveRecordsPrevious').disabled=offset===0;get('liveRecordsNext').disabled=offset+limit>=total;
    listReady=true;exportAvailability();
   }catch(error){if(!stillCurrent())return;if(error.status===401){unauthorized(error);return;}clearResults();get('liveRecordsStatus').textContent='Training records unavailable. Apply filters to retry.';}
