@@ -334,3 +334,57 @@ html[data-contrast] .live-workspace .live-renewal-status{color:var(--ink);backgr
 .live-workspace .live-nav a{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .live-workspace .live-head-actions{min-width:0;max-width:100%}
 @media(max-width:30rem){.live-workspace .live-head-actions button{flex:1 1 8rem}}
+
+/* Employer dashboard refinement: shared headings, compact actions, and stable selection. */
+.live-workspace .live-overview-heading{min-height:44px;align-items:center;margin:0 0 .75rem}
+.live-workspace #live-panel-overview>.live-overview-heading{margin:0}
+.live-workspace .live-overview-heading h2{font-size:clamp(1.45rem,2.4vw,1.85rem);line-height:1.25}
+.live-workspace #live-panel-people>.live-people-card,.live-workspace #live-panel-settings>.ed-box,.live-workspace #live-panel-certs>.ed-box{margin:1rem 0;max-width:none}
+.live-workspace .live-secondary:not(:disabled){background:#173b5b;color:white;border-color:#173b5b}
+.live-workspace .live-destructive{color:#922b2b;border-color:#d5a2a2}
+.live-workspace .live-destructive:not(:disabled):hover{background:#fff2f2}
+.live-workspace button:disabled{opacity:1;color:#465c70;background:#edf2f7;border-color:#b9c9d9;cursor:not-allowed}
+@media(forced-colors:active){.live-workspace button:disabled{color:GrayText;background:ButtonFace;border-color:GrayText}}
+.live-workspace .live-head-actions{justify-content:flex-end}
+.live-workspace .live-account-menu{position:relative;min-width:7rem}
+.live-workspace .live-account-menu summary{border:1px solid #b9c9d9;background:white;padding:.45rem .75rem;border-radius:7px;font-weight:650}
+.live-workspace .live-account-menu button{position:absolute;z-index:5;right:0;top:calc(100% + .35rem);min-width:8rem;background:white;box-shadow:0 4px 16px #142b4026}
+body[data-page=workspace]:has(#employer-live:not([hidden]))>header .student-link{background:transparent;color:var(--ink);border-color:transparent}
+.live-workspace #liveEmployerStatus.live-success-toast{position:fixed;z-index:30;top:1rem;right:1rem;max-width:min(24rem,calc(100vw - 2rem));margin:0;padding:.9rem 1.15rem;background:#e9f6ed;color:#205d34;border:1px solid #a3cbb0;border-radius:.65rem;box-shadow:0 3px 12px #142b4022;pointer-events:none}
+.live-workspace #liveEmployerSearch{grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr))}
+.live-workspace .live-filter-actions,.live-workspace #liveRecordsFilters .live-matrix-filter-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6rem}
+.live-workspace .live-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.live-workspace .live-selection-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.5rem .7rem;background:#edf4fa;border:1px solid #dce5ef;border-radius:.5rem;min-width:0}
+.live-workspace #liveEmployerSelection{min-width:7ch;font-weight:650;white-space:nowrap}
+.live-workspace #liveEmployerRows table{table-layout:fixed;min-width:44rem}
+.live-workspace #liveEmployerRows :is(th,td){overflow-wrap:normal;word-break:normal}
+.live-workspace #liveEmployerRows th{white-space:nowrap}
+.live-workspace #liveEmployerRows :is(th,td):nth-child(1){width:3rem}
+.live-workspace #liveEmployerRows :is(th,td):nth-child(2),.live-workspace #liveEmployerRows :is(th,td):nth-child(3){width:14%;overflow-wrap:break-word}
+.live-workspace #liveEmployerRows :is(th,td):nth-child(4){width:26%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-workspace #liveEmployerRows :is(th,td):nth-child(5){width:16%;overflow-wrap:break-word}
+.live-workspace #liveEmployerRows :is(th,td):nth-child(6){overflow-wrap:break-word}
+.live-workspace #liveEmployerRows :is(th,td):last-child{width:5rem;text-align:center}
+.live-workspace #liveEmployerRows .live-row-trigger{width:44px;min-height:44px;padding:0;font-size:1.45rem;line-height:1;margin:0}
+.live-workspace .live-row-menu:popover-open{position:fixed;inset:auto;margin:0;display:flex;flex-direction:column;gap:.2rem;padding:.35rem;width:min(14rem,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:white;border:1px solid #b9c9d9;border-radius:.65rem;box-shadow:0 8px 26px #142b4033;text-align:left}
+.live-workspace #liveEmployerRows .live-row-menu button{width:100%;margin:0;border:0;background:white;text-align:left;justify-content:flex-start;padding:.55rem .75rem}
+.live-workspace #liveEmployerRows .live-row-menu button:hover,.live-workspace #liveEmployerRows .live-row-menu button:focus-visible{background:#edf4fa}
+.live-workspace #liveEmployerRows .live-row-menu .live-destructive{border-top:1px solid #dce5ef;border-radius:0;color:#922b2b}
+.live-workspace #liveImportDetails:not([open]){display:none}
+.live-workspace #liveImportDetails summary,.live-workspace .live-compliance-notes summary,.live-workspace .live-danger-section summary{font-weight:650}
+.live-workspace .live-overview-metrics{border-top:1px solid var(--line)}
+.live-workspace .live-overview-metrics .live-needs-action{background:#fff5e2}
+.live-workspace .live-record-metrics #liveOverviewCompleted{color:#27633e}
+.live-workspace :is(#liveOverviewRenewalPast,#liveExternalPast){color:#922b2b}
+.live-workspace :is(#liveOverviewRenewalToday,#liveExternalToday){color:#805000}
+.live-workspace .live-overview-records p,.live-workspace .live-overview-card p,.live-workspace .live-compliance-notes p{font-size:1rem;line-height:1.55;color:#40566c}
+.live-workspace .live-compliance-notes p{margin:.75rem 0}
+.live-workspace #liveRecordsFilters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.live-workspace .live-record-empty{text-align:center;padding:1.75rem .75rem}
+.live-workspace .live-record-empty h3,.live-workspace .live-record-empty p{margin:.45rem 0}
+.live-workspace .live-danger-section{max-width:none;background:#fffafa;border-color:#d5a2a2}
+.live-workspace #liveCompanyPasswordHint{font-weight:400;color:#40566c;line-height:1.4}
+@media(max-width:62rem){.live-workspace #liveRecordsFilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:48rem){.live-workspace #liveEmployerSearch{grid-template-columns:repeat(2,minmax(0,1fr))}.live-workspace .live-selection-actions{width:100%}}
+@media(max-width:30rem){.live-workspace #liveEmployerSearch,.live-workspace #liveRecordsFilters{grid-template-columns:minmax(0,1fr)}.live-workspace .live-selection-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.live-workspace .live-filter-actions button{flex:1}.live-workspace .live-overview-heading .live-head-actions{width:100%;justify-content:flex-start}}
+html[data-contrast] .live-workspace :is(.live-success-toast,.live-needs-action,.live-selection-actions,.live-destructive,.live-secondary){background:white;color:#000;border-color:#000}

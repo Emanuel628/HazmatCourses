@@ -1,10 +1,23 @@
 const liveEmployer=(()=>{
  const get=id=>document.getElementById(id), directory=get('liveEmployerDirectory'), form=get('liveEmployerContact'), search=get('liveEmployerSearch');
  let routeEpoch=0,active=false,poll=null,generation=0,offset=0,editing=null,contactOpener=null,busy=false,selected=new Map(),displayed=[],choicesRequest=null;
- function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerAssignSelected').disabled=!selected.size;get('liveEmployerAssignSelected').hidden=!selected.size;get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerDeleteSelected').hidden=!selected.size;get('liveEmployerClearSelection').hidden=!selected.size;get('liveEmployerSelection').textContent=selected.size?selected.size+' selected':'';}
+ function selection(){const all=get('liveEmployerSelectAll');if(all){all.checked=displayed.length>0&&selected.size===displayed.length;all.indeterminate=selected.size>0&&!all.checked;}get('liveEmployerAssignSelected').disabled=!selected.size;get('liveEmployerDeleteSelected').disabled=!selected.size;get('liveEmployerClearSelection').disabled=!selected.size;get('liveEmployerSelection').textContent=selected.size+' selected';}
  function resetSelection(){selected.clear();for(const check of get('liveEmployerRows').querySelectorAll('tbody input[type=checkbox]'))check.checked=false;selection();}
  get('liveEmployerClearSelection').onclick=()=>{resetSelection();get('liveEmployerSelectAll')?.focus();};
- const status=message=>{if(active)get('liveEmployerStatus').textContent=message;};
+ let statusTimer=null;
+ const status=(message,success=false)=>{clearTimeout(statusTimer);if(!active)return;const node=get('liveEmployerStatus');node.textContent=message;node.classList.toggle('live-success-toast',success&&Boolean(message));if(success&&message)statusTimer=setTimeout(()=>{if(node.textContent===message){node.textContent='';node.classList.remove('live-success-toast');}},5000);};
+ let openRowMenu=null,filterTimer=null,filterPending=false;
+ function closeRowMenu(restore=false){if(!openRowMenu)return;const {menu,trigger}=openRowMenu;openRowMenu=null;if(menu.matches(':popover-open'))menu.hidePopover();trigger.setAttribute('aria-expanded','false');if(restore&&trigger.isConnected)trigger.focus();}
+ function positionRowMenu(menu,trigger){const r=trigger.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;menu.style.left=Math.max(8,Math.min(innerWidth-width-8,r.right-width))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-height-8,r.bottom+height+8<=innerHeight?r.bottom+4:r.top-height-4))+'px';}
+ function repositionOpenRowMenu(){if(!openRowMenu)return;const {menu,trigger}=openRowMenu;if(!trigger.isConnected||!menu.matches(':popover-open'))return;positionRowMenu(menu,trigger);}
+ document.addEventListener('pointerdown',event=>{if(openRowMenu&&!openRowMenu.menu.contains(event.target)&&!openRowMenu.trigger.contains(event.target))closeRowMenu();},true);
+ window.addEventListener('resize',repositionOpenRowMenu);
+ document.addEventListener('scroll',event=>{if(openRowMenu&&!openRowMenu.menu.contains(event.target))repositionOpenRowMenu();},true);
+ function rowMenu(trigger,menu){trigger.type='button';trigger.className='live-row-trigger';trigger.textContent='…';trigger.setAttribute('aria-expanded','false');menu.className='live-row-menu';menu.setAttribute('popover','manual');
+  trigger.onclick=()=>{if(openRowMenu?.menu===menu){closeRowMenu(true);return;}closeRowMenu();openRowMenu={menu,trigger};menu.showPopover();trigger.setAttribute('aria-expanded','true');positionRowMenu(menu,trigger);menu.querySelector('button').focus({preventScroll:true});};
+  menu.addEventListener('toggle',()=>{if(!menu.matches(':popover-open')){trigger.setAttribute('aria-expanded','false');if(openRowMenu?.menu===menu)openRowMenu=null;}});
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeRowMenu(true);}else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement);items[event.key==='Home'?0:event.key==='End'?items.length-1:i<0?(event.key==='ArrowDown'?0:items.length-1):(i+(event.key==='ArrowDown'?1:-1)+items.length)%items.length].focus({preventScroll:true});}});
+ }
  const viewRoutes={overview:'employer-live',people:'employer-live-people',training:'employer-live-training',external:'employer-live-external',notices:'employer-live-notices',certs:'employer-live-certs',assign:'employer-live-assign',settings:'employer-live-settings',purchases:'employer-live-purchases'};
  const recordWorkspace=employerRecordWorkspace({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-certs').hidden,unauthorized:failure});
  const settingsWorkspace=employerAccountSettings({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-settings').hidden,unauthorized:failure,sessionEpoch:()=>routeEpoch,
@@ -17,19 +30,19 @@ const liveEmployer=(()=>{
  const renewalNames={past:'Planning date passed',today:'Planning date today',future:'Future planning date',review:'Employer review needed'};
  const coursePaths={ground:'/courses/ground',air:'/courses/air',sea:'/courses/sea'};
  const accessNames={granted:'Access granted',unissued:'Access not issued',revoked:'Access revoked'};
- function focusView(name){if(name!=='people'){const unresolved=Boolean(importCommit);resetImport();get('liveImportDetails').open=false;if(unresolved)status('Import result was not confirmed before leaving Employees. Check the directory before starting another import.');}if(name==='assign'&&bulkTarget){const targets=bulkTarget;bulkTarget=null;startBulk(targets);}else if(name!=='assign'){resetBulk();resetSelection();clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else{overviewVersion++;resetForklift();}if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='external'){if(externalTarget){externalContact=externalTarget;externalTarget=null;externalApplied=readExternalFilters();externalOffset=0;}loadExternal();}else resetExternal();if(name==='notices')loadNotices();else resetNotices();if(name==='certs')recordWorkspace.load();else recordWorkspace.reset();if(name==='purchases')purchaseWorkspace.load();else purchaseWorkspace.reset();if(name==='settings'){settingsWorkspace.load();loadDepartments();}else{departmentVersion++;settingsWorkspace.reset();}if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
+ function focusView(name){closeRowMenu();clearTimeout(filterTimer);get('liveAccountMenu').open=false;if(get('liveEmployerStatus').classList.contains('live-success-toast'))status('');if(name!=='people'){const unresolved=Boolean(importCommit);resetImport();get('liveImportDetails').open=false;if(unresolved)status('Import result was not confirmed before leaving Employees. Check the directory before starting another import.');}if(name==='assign'&&bulkTarget){const targets=bulkTarget;bulkTarget=null;startBulk(targets);}else if(name!=='assign'){resetBulk();resetSelection();clearSuggestions();if(!pendingEnrollment)invalidateEnrollment();}get('live-heading-'+name).focus();if(name==='overview')loadOverview();else{overviewVersion++;resetForklift();}if(name==='training')loadTraining(true);else{trainingVersion++;clearTrainingResults();get('liveTrainingStatus').textContent='';}if(name==='external'){if(externalTarget){externalContact=externalTarget;externalTarget=null;externalApplied=readExternalFilters();externalOffset=0;}loadExternal();}else resetExternal();if(name==='notices')loadNotices();else resetNotices();if(name==='certs')recordWorkspace.load();else recordWorkspace.reset();if(name==='purchases')purchaseWorkspace.load();else purchaseWorkspace.reset();if(name==='settings'){settingsWorkspace.load();loadDepartments();}else{departmentVersion++;settingsWorkspace.reset();}if(name==='people'&&filterPending)scheduleFilter(0);if(name==='people'&&setupAction){const action=setupAction;setupAction=null;if(action==='add')get('liveAddContact').click();else{get('liveOpenImport').click();}}}
  directory.addEventListener('click',event=>{const action=event.target.closest('[data-live-setup]');if(action){setupAction=action.dataset.liveSetup;location.hash=viewRoutes.people;}});
  function view(name){for(const panel of directory.querySelectorAll('[data-live-panel]'))panel.hidden=panel.dataset.livePanel!==name;for(const link of directory.querySelectorAll('.live-nav a')){if(link.dataset.liveView===name)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
  directory.addEventListener('click',event=>{const button=event.target.closest('[data-live-view]');if(button&&!button.matches('a')){const route=viewRoutes[button.dataset.liveView];if(route)location.hash=route;}});
  get('liveAddContact').onclick=()=>{clear();contactOpener=get('liveAddContact');form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');form.elements.first.focus();};
- get('liveOpenImport').onclick=()=>{get('liveImportDetails').open=true;get('liveOpenImport').setAttribute('aria-expanded','true');get('liveImportForm').elements.file.focus();};
+ get('liveOpenImport').onclick=()=>{const details=get('liveImportDetails');if(details.open){if(importCommit&&!confirm('Close this import review? A submitted import may already be committed. Check the directory before starting another import.'))return;details.open=false;get('liveOpenImport').focus();return;}details.open=true;get('liveOpenImport').setAttribute('aria-expanded','true');get('liveImportForm').elements.file.focus();};
  get('liveImportDetails').addEventListener('toggle',()=>{const open=get('liveImportDetails').open;get('liveOpenImport').setAttribute('aria-expanded',String(open));if(!open){const unresolved=Boolean(importCommit);resetImport();if(unresolved)status('Import review closed. Check the directory before importing again; closing does not cancel a submitted import.');}});
- get('liveImportDetails').querySelector('summary').addEventListener('click',event=>{if(importCommit&&get('liveImportDetails').open&&!confirm('Close this import review? A submitted import may already be committed. Check the directory before starting another import.'))event.preventDefault();});
+ get('liveImportDetails').querySelector('summary').addEventListener('click',event=>{if(importCommit&&get('liveImportDetails').open&&!confirm('Close this import review? A submitted import may already be committed. Check the directory before starting another import.'))event.preventDefault();else if(get('liveImportDetails').open)get('liveOpenImport').focus();});
  function header(signedIn){for(const link of document.querySelectorAll('[data-portal="employer"]')){link.hash=signedIn?'employer-live':employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login';link.textContent=signedIn?'Employer Dashboard':'Employer Sign In';}}
  function clear(){editing=null;contactOpener=null;form.reset();for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Add employee';get('liveContactSave').textContent='Add employee';form.hidden=true;get('liveAddContact').setAttribute('aria-expanded','false');}
  function overview(total){get('liveDirectoryEmpty').hidden=total!==0;search.hidden=total===null||total===0;get('liveDirectoryResults').hidden=total===null||total===0;get('liveOverviewTotal').textContent=total===null?'—':overviewNumber.format(total);get('liveOverviewSetup').hidden=total!==0;get('liveOverviewReady').hidden=total===null||total===0;get('liveOverviewContactHint').hidden=total!==null&&total!==0;}
  function overviewElement(tag,className='',value=''){const node=document.createElement(tag);if(className)node.className=className;node.textContent=value;return node;}
- function clearOverview(message=''){
+ function clearOverview(message=''){get('liveOverviewAttention').classList.remove('live-needs-action');
   for(const id of ['liveOverviewRequests','liveOverviewGranted','liveOverviewUnissued','liveOverviewFollowupUnissued','liveOverviewRevoked','liveOverviewCompleted','liveOverviewStarted','liveOverviewUnknown','liveOverviewRenewalPast','liveOverviewRenewalToday','liveOverviewRenewalFuture','liveOverviewRenewalReview','liveExternalTotal','liveExternalPast','liveExternalToday','liveExternalReview'])get(id).textContent='—';
   get('liveOverviewRenewalAsOf').textContent='';
   for(const id of ['liveOverviewCourses','liveOverviewRecent','liveOverviewRenewalRows'])get(id).replaceChildren(overviewElement('p','live-muted',message||'Enrollment data not loaded.'));
@@ -83,7 +96,7 @@ const liveEmployer=(()=>{
   const external=data.external;
   if(!external||!['total',...states].every(key=>validCount(external[key]))||states.reduce((sum,key)=>sum+external[key],0)!==external.total)throw Error('Invalid external record counts');
   for(const [id,key] of [['liveExternalTotal','total'],['liveExternalPast','past'],['liveExternalToday','today'],['liveExternalReview','review']])get(id).textContent=overviewNumber.format(external[key]);
-  overview(data.contacts);
+  overview(data.contacts);get('liveOverviewAttention').classList.toggle('live-needs-action',data.totals.unissued>0);
   renderRenewals(renewals);
   for(const [id,value] of Object.entries({liveOverviewRequests:data.totals.requests,liveOverviewGranted:data.totals.granted,liveOverviewUnissued:data.totals.unissued,liveOverviewFollowupUnissued:data.totals.unissued,liveOverviewRevoked:data.totals.revoked,liveOverviewCompleted:data.training.completed,liveOverviewStarted:data.training.started,liveOverviewUnknown:data.training.unknown}))get(id).textContent=overviewNumber.format(value);
   const courses=document.createElement('ul');courses.className='live-course-list';
@@ -104,7 +117,7 @@ const liveEmployer=(()=>{
   for(const item of data.recent){
    const row=overviewElement('li','live-recent-row'),learner=overviewElement('div','live-recent-person'),date=document.createElement('time');
    learner.append(overviewElement('strong','',item.employee),overviewElement('span','live-muted',courseNames[item.course]));
-   date.dateTime=item.requestedAt;date.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'}).format(new Date(item.requestedAt));
+   date.dateTime=item.requestedAt;date.textContent=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(item.requestedAt))+' UTC';
    row.append(learner,date,overviewElement('span','live-access-status live-access-'+item.access,accessNames[item.access]));list.append(row);
   }
   get('liveOverviewRecent').replaceChildren(data.recent.length?list:overviewElement('p','live-muted','No enrollment requests yet. Use Assign training to prepare a request.'));
@@ -127,6 +140,7 @@ const liveEmployer=(()=>{
  const trainingForm=get('liveTrainingFilters'),trainingKeys=['search','department','location','course','access','learning','renewal','through'],trainingModes=['ground','air','sea'],trainingLimit=25;
  let trainingVersion=0,trainingOffset=0,trainingTotal=0,trainingChoicesReady=false,trainingApplied=Object.fromEntries(trainingKeys.map(key=>[key,'']));
  const readTrainingFilters=()=>Object.fromEntries(trainingKeys.map(key=>[key,trainingForm.elements[key].value.trim()]));
+ directory.addEventListener('click',event=>{const link=event.target.closest('[data-live-training-filter]');if(!link)return;trainingForm.reset();trainingApplied=readTrainingFilters();trainingApplied.access=link.dataset.liveTrainingFilter==='unissued'?'unissued':'';trainingForm.elements.access.value=trainingApplied.access;trainingOffset=0;});
  get('liveOverviewRenewalLink').addEventListener('click',()=>{
   trainingForm.reset();trainingApplied=readTrainingFilters();trainingApplied.learning='completed';trainingOffset=0;
  });
@@ -611,7 +625,7 @@ const liveEmployer=(()=>{
     if(result.certificationEnabled&&row.workflowAvailable&&row.certificationState)forkliftCertificationControls(item,row);
     get('liveForkliftRows').append(item);
    }
-   get('liveForkliftStatus').textContent=message||(result.records.length?(result.certificationEnabled?'Employer records by equipment and workplace.':'Recorded scopes — authorization not verified.'):'No forklift scopes recorded.');
+   get('liveForkliftStatus').textContent=message||(result.records.length?(result.records.length+' '+(result.records.length===1?'scope':'scopes')+' shown. '+(result.certificationEnabled?'Employer records by equipment and workplace.':'Recorded scopes — authorization not verified.')):'No forklift scopes recorded.');
    get('liveForkliftPager').hidden=false;get('liveForkliftPrevious').disabled=offset===0;get('liveForkliftNext').disabled=!result.hasMore;
   }catch(error){if(version===forkliftVersion){if(error.status===401)failure(error);else get('liveForkliftStatus').textContent='Forklift records unavailable. No authorization status can be determined.';}}
  }
@@ -645,7 +659,7 @@ const liveEmployer=(()=>{
  get('liveForkliftCreate').onclick=()=>forkliftCandidates();
  get('liveForkliftPrevious').onclick=()=>{loadForklift(forkliftOffset-25);get('liveForkliftStatus').focus();};
  get('liveForkliftNext').onclick=()=>{loadForklift(forkliftOffset+25);get('liveForkliftStatus').focus();};
- function hide(){get('liveEmployerPasswordSetup').hidden=true;settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ function hide(){closeRowMenu();clearTimeout(filterTimer);filterPending=false;status('');get('liveAccountMenu').open=false;get('liveEmployerPasswordSetup').hidden=true;settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{signal:AbortSignal.timeout(30000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -682,9 +696,9 @@ const liveEmployer=(()=>{
  }
  async function list(){
   if(!active||directory.hidden)return;
-  displayed=[];resetSelection();get('liveEmployerRows').replaceChildren();get('liveEmployerCount').textContent='';
-  get('liveEmployerPrevious').disabled=get('liveEmployerNext').disabled=get('liveEmployerExport').disabled=true;
-  directoryFeedback('Loading employee contacts…');
+  closeRowMenu();displayed=[];resetSelection();get('liveEmployerRows').replaceChildren();get('liveEmployerCount').textContent='';
+  get('liveEmployerPrevious').disabled=get('liveEmployerNext').disabled=get('liveEmployerExport').disabled=true;get('liveEmployerPagination').hidden=true;
+  directoryFeedback('Loading employees…');
   const current=++generation;
   try{
    const choices=await directoryChoices();
@@ -710,24 +724,24 @@ const liveEmployer=(()=>{
     const row=body.insertRow(),check=document.createElement('input'),name=c.first_name+' '+c.last_name;
     const sameName=result.contacts.filter(other=>other.first_name===c.first_name&&other.last_name===c.last_name),identity=name+(sameName.length>1?' ('+(c.email||'No email')+(c.department?' — '+c.department:'')+(c.location?' — '+c.location:'')+'; contact '+(sameName.indexOf(c)+1)+' of '+sameName.length+')':'');
     check.type='checkbox';check.setAttribute('aria-label','Select '+identity);check.onchange=()=>{if(check.checked)selected.set(c.id,c.version);else selected.delete(c.id);selection();};row.insertCell().append(check);
-    for(const field of ['first_name','last_name','email','department','location'])row.insertCell().textContent=c[field]||'—';
-    const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button');
-    edit.textContent='Edit';remove.textContent='Delete';edit.setAttribute('aria-label','Edit '+identity);remove.setAttribute('aria-label','Delete '+identity);edit.dataset.editContact=c.id;edit.type=remove.type='button';
-    edit.onclick=()=>{contactOpener=edit;form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Edit employee';get('liveContactSave').textContent='Save changes';for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
-    remove.onclick=()=>{if(confirm('Delete this reusable contact? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});const restore=document.activeElement===remove||document.activeElement===document.body;clear();offset=0;await list();status('Contact deleted.');if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();});};
-    const history=overviewElement('button','','External records');history.type='button';history.setAttribute('aria-label','External records for '+identity+(sameName.length===1&&c.email?' ('+c.email+')':''));history.onclick=()=>openExternalHistory(c.id,c.first_name+' '+c.last_name);actions.append(edit,remove,history);
+    for(const field of ['first_name','last_name','email','department','location']){const cell=row.insertCell();cell.textContent=c[field]||'—';if(field==='email'&&c.email)cell.title=c.email;}
+    const actions=row.insertCell(),edit=document.createElement('button'),remove=document.createElement('button'),trigger=document.createElement('button'),menu=document.createElement('div');trigger.setAttribute('aria-label','Actions for '+identity);trigger.dataset.editContact=c.id;rowMenu(trigger,menu);
+    edit.textContent='Edit employee';remove.textContent='Delete employee';remove.className='live-destructive';edit.setAttribute('aria-label','Edit '+identity);remove.setAttribute('aria-label','Delete '+identity);edit.type=remove.type='button';
+    edit.onclick=()=>{closeRowMenu();contactOpener=trigger;form.hidden=false;get('liveAddContact').setAttribute('aria-expanded','true');editing=c;for(const input of form.querySelectorAll('input'))input.setCustomValidity('');get('liveContactHeading').textContent='Edit employee';get('liveContactSave').textContent='Save changes';for(const [key,value] of Object.entries({first:c.first_name,last:c.last_name,email:c.email,department:c.department,location:c.location}))form.elements[key].value=value||'';form.elements.first.focus();};
+    remove.onclick=()=>{closeRowMenu(true);if(confirm('Delete this employee from the directory? Training records remain.'))run(async()=>{await request('contacts/delete',{targets:[{id:c.id,version:c.version}]});const restore=document.activeElement===trigger||document.activeElement===document.body;clear();offset=0;await list();status('Employee deleted.',true);if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();});};
+    const history=overviewElement('button','','External records');history.type='button';history.setAttribute('aria-label','External records for '+identity+(sameName.length===1&&c.email?' ('+c.email+')':''));history.onclick=()=>{closeRowMenu(true);openExternalHistory(c.id,c.first_name+' '+c.last_name);};menu.append(edit,history,remove);actions.append(trigger,menu);
    }
-   const all=document.createElement('input');all.type='checkbox';all.id='liveEmployerSelectAll';all.setAttribute('aria-label','Select all displayed contacts');all.disabled=!displayed.length;
+   const all=document.createElement('input');all.type='checkbox';all.id='liveEmployerSelectAll';all.setAttribute('aria-label','Select all displayed employees');all.disabled=!displayed.length;
    all.onchange=()=>{const checked=all.checked;for(const check of body.querySelectorAll('input[type=checkbox]')){check.checked=checked;check.onchange();}};
    head.cells[0].replaceChildren(all);
-   if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employee contacts found.';}
+   if(!result.contacts.length){const empty=body.insertRow().insertCell();empty.colSpan=7;empty.textContent='No employees match these filters.';}
    get('liveEmployerRows').replaceChildren(table);
-   get('liveEmployerCount').textContent=result.total+' contacts';overview(filtered?summary.total:result.total);
+   get('liveEmployerCount').textContent=result.total+' '+(result.total===1?'employee':'employees');get('liveEmployerPagination').hidden=false;get('liveEmployerPrevious').hidden=get('liveEmployerNext').hidden=result.total<=50;overview(filtered?summary.total:result.total);
    get('liveEmployerPrevious').disabled=offset===0;get('liveEmployerNext').disabled=offset+50>=result.total;get('liveEmployerExport').disabled=!result.contacts.length;
    directoryFeedback('');
   }catch(error){
    if(current!==generation||!active||directory.hidden)return;
-   directoryFeedback('Employee contacts unavailable. Retry to refresh the directory.',true);throw error;
+   directoryFeedback('Employees unavailable. Retry to refresh the directory.',true);throw error;
   }
  }
  const peopleVisible=()=>active&&!directory.hidden&&!get('live-panel-people').hidden;
@@ -751,8 +765,10 @@ const liveEmployer=(()=>{
   }catch(error){if(epoch===routeEpoch)failure(error);}
  }
  form.addEventListener('input',event=>{if(event.target.matches('input'))event.target.setCustomValidity('');});
- form.onsubmit=e=>{e.preventDefault();for(const key of ['first','last']){const input=form.elements[key];input.setCustomValidity(input.value.trim()?'':'Enter a '+(key==='first'?'first':'last')+' name.');}if(!form.reportValidity())return;run(async()=>{const contact=Object.fromEntries(['first','last','email','department','location'].map(k=>[k,form.elements[k].value]));const editedId=editing?.id;await request(editing?'contacts/update':'contacts',editing?{id:editing.id,version:editing.version,contact}:contact);const restore=form.contains(document.activeElement)||document.activeElement===document.body;clear();offset=0;await list();status('Contact saved.');if(restore&&(document.activeElement===document.body||form.contains(document.activeElement)||document.activeElement===get('liveAddContact')))restoreContactFocus(editedId);});};
- for(const input of search.querySelectorAll('input,select'))input.addEventListener('input',resetSelection);
+ form.onsubmit=e=>{e.preventDefault();for(const key of ['first','last']){const input=form.elements[key];input.setCustomValidity(input.value.trim()?'':'Enter a '+(key==='first'?'first':'last')+' name.');}if(!form.reportValidity())return;run(async()=>{const contact=Object.fromEntries(['first','last','email','department','location'].map(k=>[k,form.elements[k].value]));const editedId=editing?.id;await request(editing?'contacts/update':'contacts',editing?{id:editing.id,version:editing.version,contact}:contact);const restore=form.contains(document.activeElement)||document.activeElement===document.body;clear();offset=0;await list();status('Employee saved.',true);if(restore&&(document.activeElement===document.body||form.contains(document.activeElement)||document.activeElement===get('liveAddContact')))restoreContactFocus(editedId);});};
+ function scheduleFilter(delay=250){filterPending=true;clearTimeout(filterTimer);resetSelection();closeRowMenu();generation++;displayed=[];get('liveEmployerRows').replaceChildren();get('liveEmployerExport').disabled=true;get('liveEmployerPagination').hidden=true;directoryFeedback('Updating employees…');const epoch=routeEpoch;const apply=()=>{if(!peopleVisible()||epoch!==routeEpoch)return;if(busy){filterTimer=setTimeout(apply,100);return;}filterPending=false;run(async()=>{offset=0;await list();});};filterTimer=setTimeout(apply,delay);}
+ search.elements.search.addEventListener('input',()=>scheduleFilter());
+ for(const key of ['department','location'])search.elements[key].addEventListener('change',()=>scheduleFilter(0));
  get('liveEmployerAssignSelected').onclick=()=>{
   if(busy||!active||get('live-panel-people').hidden)return;
   if(pendingEnrollment?.submitted){status('Resolve or close the unconfirmed individual enrollment review before preparing a new batch.');location.hash=viewRoutes.assign;return;}
@@ -760,14 +776,14 @@ const liveEmployer=(()=>{
   if(!targets.length||targets.length!==selected.size||targets.length>50)return;
   bulkTarget=targets;resetSelection();location.hash=viewRoutes.assign;
  };
- search.onsubmit=e=>{e.preventDefault();run(async()=>{offset=0;await list();});};
+ search.onsubmit=e=>{e.preventDefault();scheduleFilter(0);};
  get('liveDirectoryRetry').onclick=()=>run(async()=>{get('live-heading-people').focus();await list();status('');});
  get('liveEmployerDeleteSelected').onclick=()=>run(async()=>{
   const targets=[...selected].map(([id,version])=>({id,version}));
-  if(!targets.length||!confirm('Delete '+targets.length+' selected contacts? Training records remain.'))return;
-  await request('contacts/delete',{targets});const restore=document.activeElement===get('liveEmployerDeleteSelected')||document.activeElement===document.body;clear();offset=0;await list();status('Selected contacts deleted.');if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();
+  if(!targets.length||!confirm('Delete '+targets.length+' selected employees from the directory? Training records remain.'))return;
+  await request('contacts/delete',{targets});const restore=document.activeElement===get('liveEmployerDeleteSelected')||document.activeElement===document.body;clear();offset=0;await list();status('Selected employees deleted.',true);if(restore&&peopleVisible()&&document.activeElement===document.body)get('live-heading-people').focus();
  });
- get('liveEmployerClearFilters').onclick=()=>run(async()=>{search.reset();offset=0;await list();});
+ get('liveEmployerClearFilters').onclick=()=>{search.reset();scheduleFilter(0);};
  get('liveEmployerExport').onclick=()=>{
   if(directory.hidden||!displayed.length)return;
   const cell=value=>{let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
@@ -787,7 +803,7 @@ const liveEmployer=(()=>{
  function unlockImportControls(){for(const [control,wasDisabled] of importLocks)control.disabled=wasDisabled;importLocks.clear();}
  function freezeImportControls(){for(const control of get('liveImportDetails').querySelectorAll('input,select,textarea,button'))if(control!==importCommitButton&&control!==importCloseButton){importLocks.set(control,control.disabled);control.disabled=true;}}
  function clearImportCommit(){
-  unlockImportControls();importCommit=null;importCloseButton.hidden=true;importCloseButton.disabled=false;importCommitButton.textContent='Import selected contacts';importReceiptStatus('');
+  unlockImportControls();importCommit=null;importCloseButton.hidden=true;importCloseButton.disabled=false;importCommitButton.textContent='Import selected employees';importReceiptStatus('');
  }
  function invalidateImportReview(){
   clearImportCommit();
@@ -883,7 +899,7 @@ const liveEmployer=(()=>{
    }
    group.append(fields,error,classification);
    const label=document.createElement('label');label.className='live-import-include';label.append(check,reviewName?' Confirm reviewed name and include contact':' Include contact');group.append(label);check.onchange=()=>{invalidateImportReview();importValidationSummary();};updateEligibility();return group;
-  }));confirmForm.hidden=false;importValidationSummary();importStatus('Review and select contacts to check against your directory.');get('liveImportConfirmHeading').focus();
+  }));confirmForm.hidden=false;importValidationSummary();importStatus('Review and select employees to check against your directory.');get('liveImportConfirmHeading').focus();
  };
  const selectedImportRows=()=>[...confirmForm.querySelectorAll('[name=include]:checked:not(:disabled)')].map(c=>({index:Number(c.value),...validateImportContact(previewRows[Number(c.value)])}));
  function updateImportCommit(){
@@ -897,7 +913,7 @@ const liveEmployer=(()=>{
   if(new TextEncoder().encode(JSON.stringify({items,options:{allowSameNames:true,allowNewDepartments:true}})).length>250000){importStatus('Selected contacts exceed the request size. Check a smaller selection.');return;}
   const version=importReviewVersion,epoch=routeEpoch;
   const current=()=>version===importReviewVersion&&epoch===routeEpoch&&active&&!confirmForm.hidden;
-  get('liveImportCheck').disabled=true;importStatus('Checking the selected contacts against your directory…');
+  get('liveImportCheck').disabled=true;importStatus('Checking selected employees against your directory…');
   try{
    const result=await request('contacts/import-preview',{items});
    if(!current())return;
@@ -935,14 +951,14 @@ const liveEmployer=(()=>{
    importCommit={payload,additions,duplicates,saving:false,uncertain:false};freezeImportControls();
   }
   const current=importCommit,epoch=routeEpoch;
-  current.saving=true;importCloseButton.disabled=true;importCommitButton.disabled=true;importReceiptStatus('Saving the reviewed contacts…');
+  current.saving=true;importCloseButton.disabled=true;importCommitButton.disabled=true;importReceiptStatus('Saving the reviewed employees…');
   try{
    const result=await request('contacts/import',current.payload);
    if(!result||result.reviewId!==current.payload.reviewId||result.added!==current.additions||result.duplicates!==current.duplicates)throw Error('Unconfirmed import receipt');
    if(epoch!==routeEpoch||!active)return;
    if(importCommit===current){resetImport();search.reset();offset=0;get('live-heading-people').focus();}
    const message=result.added+' added; '+result.duplicates+' duplicate'+(result.duplicates===1?' or existing contact':'s or existing contacts')+' skipped.';
-   status(message);
+   status(message,true);
    try{await list();}catch(error){if(error.status===401)failure(error);else if(epoch===routeEpoch)status(message+' The directory could not be refreshed. Refresh the employee list.');}
   }catch(error){
    if(epoch!==routeEpoch||!active||importCommit!==current)return;
@@ -959,9 +975,11 @@ const liveEmployer=(()=>{
  async function loadDepartments(){const version=++departmentVersion,epoch=routeEpoch;departmentForm.hidden=true;get('liveDepartmentStatus').textContent='Loading departments…';try{const result=await directoryChoices();if(version!==departmentVersion||epoch!==routeEpoch)return;const select=departmentForm.elements.previous;select.replaceChildren(new Option('Select a department',''),...result.departments.map(name=>new Option(name,name)));departmentForm.hidden=!result.departments.length;get('liveDepartmentStatus').textContent=result.departments.length?'':'No departments yet. Add a department to an employee contact first.';}catch(error){if(version===departmentVersion&&epoch===routeEpoch){get('liveDepartmentStatus').textContent='Unable to load departments. Reopen Settings to retry.';failure(error);}}}
  departmentForm.onsubmit=e=>{e.preventDefault();run(async()=>{
   const previous=departmentForm.elements.previous.value.trim(),next=departmentForm.elements.next.value.trim();
-  if(!confirm('Change department '+previous+' for all matching contacts?'))return;
-  const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();await loadDepartments();status(result.updated+' contacts updated.');
+  if(!previous||!next||previous===next)return;if(!confirm('Rename department '+previous+' for all matching employees?'))return;
+  const result=await request('contacts/department',{previous,next});departmentForm.reset();clear();offset=0;await list();await loadDepartments();status(result.updated+' employees updated.',true);
  });};
+
+ get('liveRemoveDepartment').onclick=()=>run(async()=>{const previous=departmentForm.elements.previous.value.trim();if(!previous||!confirm('Remove department '+previous+' from all matching employees? Employees and training records will remain.'))return;const result=await request('contacts/department',{previous,next:''});departmentForm.reset();clear();offset=0;await list();await loadDepartments();status(result.updated+' employees updated.',true);});
 
  // Bulk assignment is a memory-only snapshot of the exact displayed selection.
  // A lost/uncertain response can be retried with the same immutable request keys.
@@ -978,7 +996,7 @@ const liveEmployer=(()=>{
  }
  function startBulk(targets){
   resetBulk();clearIndividualDraft();get('liveSingleEnrollmentIntro').hidden=true;get('liveEnrollment').hidden=true;
-  get('liveBulkCount').textContent=targets.length+' selected '+(targets.length===1?'employee':'employees')+'. Only these displayed contacts are included.';
+  get('liveBulkCount').textContent=targets.length+' selected '+(targets.length===1?'employee':'employees')+'. Only these displayed employees are included.';
   bulkDraft=targets.map((c,index)=>{
    const item=overviewElement('div','live-bulk-row'),identity=overviewElement('div'),delivery=overviewElement('div'),name=c.first_name+' '+c.last_name;
    identity.append(overviewElement('h4','',name),overviewElement('p','live-muted',[c.department,c.location].filter(Boolean).join(' · ')||'No department or location'));

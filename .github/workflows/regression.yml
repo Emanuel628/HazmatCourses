@@ -33,6 +33,7 @@ jobs:
           python tests/browser.py
           python tests/workspace.py
           python tests/notices.py
+          python tests/employer-refinements-browser.py
           python tests/student-learning-browser.py
           python tests/forklift-practical-browser.py
           python tests/forklift-certification-browser.py
