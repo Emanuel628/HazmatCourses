@@ -13,7 +13,7 @@ export function companyProfileService(scoped){
   return scoped(token,async(c,e,_audit,_recent,actor)=>{
    const result=await c.query(`SELECT e.name AS company,e.profile_version::text AS version,a.email
     FROM employers e JOIN employer_owners o ON o.employer_id=e.id JOIN accounts a ON a.id=o.account_id
-    WHERE e.id=$1 AND a.id=$2 AND a.verified_at IS NOT NULL`,[e,actor]);
+    WHERE e.id=$1 AND a.id=$2 AND (a.verified_at IS NOT NULL OR a.password_login_enabled)`,[e,actor]);
    if(result.rowCount!==1)throw fail('UNAUTHENTICATED');
    return result.rows[0];
   },false);

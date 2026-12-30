@@ -24,7 +24,7 @@ const runtimeFunctions=[
  'issue_account_action(uuid,text,bytea)','redeem_account_action(bytea,text,text)','queue_account_email(uuid,text,bytea,bytea)',
  'lease_account_email()','finish_account_email(uuid,uuid,boolean)','renewal_owner_verified()','update_employer_company_profile(bytea,bigint,text)',
  'verify_employer_email_session(bytea,bytea,uuid,text,bytea)','claim_auth_attempt(text,bytea)','purge_auth_attempt_windows()','redeem_employer_password_reset(bytea,text)','issue_auth_session(uuid,text,bytea)',
- 'register_student(text,text,text,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
+ 'register_student(text,text,text,text)','register_student_open(text,text,text,text)','verify_signed_in_email(bytea,bytea,text)','verify_legacy_student_email_session(bytea,bytea,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
  'revoke_student_session(bytea)','claim_student_entitlement(bytea,bytea)','student_course_access(bytea,boolean)',
  'record_student_lesson(bytea,uuid,text,text,boolean)','student_learning_overview(bytea,text)','student_final_state(bytea,uuid,text)',
  'submit_student_final(bytea,uuid,text,uuid,jsonb)','submit_forklift_assessment(bytea,uuid,uuid,text,jsonb)','forklift_assessment_history(bytea,uuid)','forklift_course_access(bytea,uuid,text)','open_forklift_final(bytea,uuid,text,boolean)','submit_forklift_final(bytea,uuid,text,uuid,jsonb)','purge_expired_operational_data()','forklift_practical_candidates(bytea,text,integer)','forklift_practical_write(bytea,text,uuid,jsonb)','forklift_certification_status(bytea,uuid[])','forklift_certification_write(bytea,text,uuid,jsonb)'

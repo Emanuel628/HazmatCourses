@@ -32,8 +32,9 @@ test('employer registration always leaves verification pending and never sets ve
  const client={async query(sql,params){statements.push(sql);return {rows:[{id:sql.includes('employers')?'company':'account'}]}},release(){}};
  const service=await accountService({connect:async()=>client,query:async()=>({rows:[]})});
  const result=await service.registerEmployer({email:'owner@example.com',company:'Fixture',password:'a long test passphrase'},{requireVerification:false});
- assert.equal(result.verificationRequired,true);
- assert.ok(statements.some(sql=>sql.startsWith('INSERT INTO accounts(email,password_hash)')));
+ assert.equal(result.accountId,'account');
+ assert.equal(await verifyPassword('a long test passphrase',result.credentialHash),true);
+ assert.ok(statements.some(sql=>sql.startsWith('INSERT INTO accounts(email,password_hash,password_login_enabled)')));
  assert.ok(statements.every(sql=>!sql.includes('verified_at')));
 });
 test('employer email activation hashes the replacement password and rejects invalid inputs',async()=>{

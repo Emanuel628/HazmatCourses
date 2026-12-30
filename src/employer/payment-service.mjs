@@ -28,7 +28,7 @@ export function paymentService({pool,stripe,config,origin,revision,forkliftRevis
  async function employer(token,work){
   if(!tokenValid(token))throw fail('UNAUTHENTICATED');
   return transaction(async c=>{
-   const {rows:[auth]}=await c.query("SELECT o.employer_id FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND a.verified_at IS NOT NULL AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes'",[digest(token)]);
+   const {rows:[auth]}=await c.query("SELECT o.employer_id FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id WHERE s.token_hash=$1 AND (a.verified_at IS NOT NULL OR a.password_login_enabled) AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes'",[digest(token)]);
    if(!auth)throw fail('UNAUTHENTICATED');
    await scope(c,auth.employer_id);
    return work(c,auth.employer_id);

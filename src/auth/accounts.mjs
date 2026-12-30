@@ -31,11 +31,11 @@ export async function accountService(pool) {
     let broken = false;
     try {
       await client.query('BEGIN');
-      const account = await client.query('INSERT INTO accounts(email,password_hash) VALUES ($1,$2) RETURNING id',[email,passwordHash]);
+      const account = await client.query('INSERT INTO accounts(email,password_hash,password_login_enabled) VALUES ($1,$2,true) RETURNING id',[email,passwordHash]);
       const employer = await client.query('INSERT INTO employers(name) VALUES ($1) RETURNING id',[company]);
       await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES ($1,$2)',[employer.rows[0].id,account.rows[0].id]);
       await client.query('COMMIT');
-      return {accountId:account.rows[0].id,verificationRequired:true};
+      return {accountId:account.rows[0].id,credentialHash:passwordHash};
     } catch (error) {
       try { await client.query('ROLLBACK'); } catch { broken=true; }
       throw error;
@@ -48,7 +48,8 @@ export async function accountService(pool) {
     const first=name(input.first),last=name(input.last);
     if(!email||!first||!last||!validNewPassword(input.password))throw new TypeError('Invalid registration');
     const passwordHash=await bounded(()=>hashPassword(input.password));
-    await pool.query('SELECT public.register_student($1,$2,$3,$4)',[email,passwordHash,first,last]);
+    const {rows:[result]}=await pool.query('SELECT public.register_student_open($1,$2,$3,$4) AS id',[email,passwordHash,first,last]);
+    return result?.id?{accountId:result.id,credentialHash:passwordHash}:null;
   }
   async function redeemRoleAction(token,password,purpose,role){
     const digest=accountTokenDigest(token);
@@ -63,21 +64,21 @@ export async function accountService(pool) {
     const email = normalizeEmail(emailInput);
     if (!['employer','student'].includes(role)||!email || typeof password !== 'string' || Buffer.byteLength(password,'utf8')>1024) return null;
     return bounded(async()=>{
-      const result = await pool.query('SELECT id,password_hash,verified_at FROM accounts WHERE lower(email)=$1 AND account_role=$2',[email,role]);
+      const result = await pool.query('SELECT id,password_hash,verified_at,password_login_enabled FROM accounts WHERE lower(email)=$1 AND account_role=$2',[email,role]);
       const account = result.rows[0];
       const matches = await verifyPassword(password,account?.password_hash ?? dummy);
-      return matches && account?.verified_at ? {accountId:account.id,credentialHash:account.password_hash} : null;
+      return matches && (account?.verified_at||account?.password_login_enabled===true) ? {accountId:account.id,credentialHash:account.password_hash} : null;
     });
   }
   async function reauthenticate(token,password){
     if(typeof token!=='string'||token.length!==64||!/^[a-f0-9]+$/.test(token)||typeof password!=='string'||Buffer.byteLength(password,'utf8')>1024)return false;
     return bounded(async()=>{
       const digest=createHash('sha256').update(token).digest();
-      const result=await pool.query("SELECT a.id,a.password_hash FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[digest]);
+      const result=await pool.query("SELECT a.id,a.password_hash FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND (a.verified_at IS NOT NULL OR a.password_login_enabled)",[digest]);
       const account=result.rows[0];
       const matches=await verifyPassword(password,account?.password_hash??dummy);
       if(!matches||!account)return false;
-      const updated=await pool.query("UPDATE sessions s SET reauthenticated_at=now(),last_seen_at=now() FROM accounts a WHERE s.token_hash=$1 AND s.account_id=$2 AND a.id=s.account_id AND a.password_hash=$3 AND a.verified_at IS NOT NULL AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes'",[digest,account.id,account.password_hash]);
+      const updated=await pool.query("UPDATE sessions s SET reauthenticated_at=now(),last_seen_at=now() FROM accounts a WHERE s.token_hash=$1 AND s.account_id=$2 AND a.id=s.account_id AND a.password_hash=$3 AND (a.verified_at IS NOT NULL OR a.password_login_enabled) AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes'",[digest,account.id,account.password_hash]);
       return updated.rowCount===1;
     });
   }

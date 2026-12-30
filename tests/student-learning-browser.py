@@ -124,7 +124,8 @@ with sync_playwright() as p:
             route.fulfill(status=200 if signed_in else 401,json={} if signed_in else {"error":"UNAUTHORIZED"})
         elif url.endswith("/register"):
             registrations.append(route.request.post_data_json)
-            route.fulfill(status=202,json={"verificationRequired":True})
+            signed_in=True
+            route.fulfill(status=201,json={"authenticated":True})
         elif url.endswith("/logout"):
             signed_in=False
             route.fulfill(status=200,json={})
@@ -175,11 +176,13 @@ with sync_playwright() as p:
     assert page.locator("[data-password-match]").inner_text()=="Passwords match"
     with page.expect_response(lambda r:r.url.endswith("/register")):
         page.locator("#submit").click()
-    page.get_by_text("If your account needs verification",exact=False).wait_for()
+    page.get_by_role("heading",name="No training assignments yet").wait_for()
+    assert page.url.endswith("/student-account")
     assert registrations==[{"email":"student@example.test","password":"StrongFixture12!","first":"Fixture","last":"Student"}]
     assert page.locator("#password").input_value()==page.locator("#confirmPassword").input_value()==""
     assert page.locator("[data-strength-label]").inner_text()=="Not entered"
-    page.get_by_role("link",name="Sign in").click()
+    page.get_by_role("button",name="Sign out").click()
+    page.get_by_role("heading",name="Student sign in").wait_for()
     assert not page.locator("#confirmPassword").is_visible()
     assert page.locator("#confirmPassword").is_disabled()
     assert not page.locator("#password-hint").is_visible()

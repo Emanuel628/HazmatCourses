@@ -40,6 +40,8 @@ test('student email role is encrypted and only links to student activation',()=>
   assert.equal(link.hash,'#token='+action.token);
  }
  assert.match(studentVerificationPage,/\/api\/student\/verify-email/);
+ assert.doesNotMatch(studentVerificationPage,/type="password"/);
+ assert.match(studentPasswordResetPage,/type="password"/);
  assert.match(studentPasswordResetPage,/\/api\/student\/reset-password/);
  assert.match(studentAccountPage,/history.replaceState/);
 });
@@ -51,14 +53,19 @@ function request(handler,path,input,{method='POST',origin='https://example.com',
   handler(req,res).catch(reject);
  });
 }
-test('student API fails closed without delivery, CSRF, student session or rate budget',async()=>{
+test('student API requires CSRF and rate budget but not mail delivery for registration',async()=>{
  let statements=[],deny=false;
- const pool={async query(sql,args){statements.push([sql,args]);if(sql.includes('claim_auth_attempt'))return {rows:[{retry_after:deny?30:0}]};if(sql.includes('student_course_access'))return {rows:[{authenticated:false,course_key:null}]};return {rows:[]};}};
+ const pool={async query(sql,args){statements.push([sql,args]);if(sql.includes('claim_auth_attempt'))return {rows:[{retry_after:deny?30:0}]};if(sql.includes('register_student_open'))return {rows:[{id:'student-account'}]};if(sql.includes('issue_student_session'))return {rows:[{ok:true}]};if(sql.includes('student_course_access'))return {rows:[{authenticated:false,course_key:null}]};return {rows:[]};}};
  const handler=await studentApi(pool,'https://example.com',{AUTH_RATE_LIMIT_KEY:'a'.repeat(64)});
  assert.equal((await request(handler,'courses',undefined,{method:'GET',cookie:'__Host-hazmat_session='+'a'.repeat(64)})).status,401);
  assert.equal(statements.length,0);
  assert.equal((await request(handler,'register',{email:'student@example.com'},{origin:'https://evil.example'})).status,403);
- assert.equal((await request(handler,'register',{email:'student@example.com'})).status,503);
+ assert.equal((await request(handler,'register',{email:'student@example.com'})).status,400);
+ const registered=await request(handler,'register',{email:'student@example.com',password:'Fixture student password!',first:'Fixture',last:'Student'});
+ assert.equal(registered.status,201);
+ assert.deepEqual(registered.body,{authenticated:true});
+ assert.match(registered.headers['Set-Cookie'],/^__Host-hazmat_student=[a-f0-9]{64};/);
+ assert.ok(statements.some(([sql])=>sql.includes('issue_student_session')));
  assert.equal((await request(handler,'claim',{token:'a'.repeat(64)})).status,401);
  deny=true;
  assert.equal((await request(handler,'login',{email:'student@example.com',password:'fixture'})).status,429);
