@@ -304,8 +304,8 @@ with sync_playwright() as w:
         p.route("**/api/employer/external-records?*",external_response)
         p.route("**/api/employer/external-records",external_save)
         p.route("**/api/employer/external-records/withdraw",external_withdraw)
-        p.get_by_role("button",name="Actions for Alex Sample",exact=True).press("Enter")
-        p.get_by_role("button",name="External records for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
+        # The training matrix has a direct external-records action, unlike the employee directory.
+        p.locator("#liveTrainingRows").get_by_role("button",name="External records for Alex Sample (alex@example.invalid)",exact=True).press("Enter")
         p.wait_for_selector("#live-panel-external:visible")
         p.wait_for_function("document.querySelector('#liveExternalStatus').textContent === '1–1 of 1 records'")
         assert p.locator("#liveExternalEmployeeFilter").inner_text().startswith("Employee history: Alex Sample")
