@@ -213,10 +213,18 @@ def check_employer_landing(p):
         p.add_script_tag(path="node_modules/axe-core/axe.min.js")
         for width in (320,390,768,1280):
             p.set_viewport_size({"width":width,"height":850})
-            if p.locator('#siteMenu').is_visible() and not p.locator('#siteLinks').is_visible():
-                p.locator('#siteMenu').click()
+            menu=p.locator('#siteMenu')
+            links=p.locator('#siteLinks')
+            if width<=992:
+                menu.wait_for(state='visible')
+                links.wait_for(state='hidden')
+                menu.click()
+                links.wait_for(state='visible')
+            else:
+                menu.wait_for(state='hidden')
+                links.wait_for(state='visible')
             student=p.locator('header .student-link')
-            assert student.is_visible()
+            student.wait_for(state='visible')
             assert student.evaluate("el=>getComputedStyle(el).backgroundColor!==getComputedStyle(document.querySelector('#employers .business-cta')).backgroundColor && getComputedStyle(el).color!=='rgb(255, 255, 255)'")
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
             assert landing.locator('.business-cta').evaluate_all("els=>els.every(el=>{let r=el.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1})"),(path,width)
