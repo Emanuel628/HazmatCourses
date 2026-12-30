@@ -10,6 +10,18 @@ assignment="00000000-0000-4000-8000-000000000001"
 forklift_assignment="00000000-0000-4000-8000-000000000002"
 cert={"reference":"fixture-reference","employeeName":"Synthetic Student","title":"Synthetic course","provider":"Synthetic provider","providerAddress":"Fixture address","materials":"Fixture materials","revision":"fixture","assessmentRevision":"fixture","evidence":"fixture","completedAt":"2026-01-01T00:00:00Z","correct":4,"total":5,"issuedAt":"2026-01-01T00:00:00Z","withdrawnAt":None}
 questions=[{"id":i,"prompt":f"Fixture question {i+1}","choices":["A","B"]} for i in range(5)]
+def assert_footer(page):
+    footer=page.locator("footer.site-footer")
+    assert footer.count()==1
+    assert footer.locator("img,svg").count()==0
+    assert footer.locator("a").evaluate_all("links=>links.map(a=>a.getAttribute('href'))")==[
+        "/", "/student-account", "/courses", "/employers", "/contact", "/faq", "/accessibility", "/image-credits"]
+    assert footer.evaluate("""el=>{
+        const r=el.getBoundingClientRect(), main=el.querySelector('.footer-main').getBoundingClientRect();
+        return r.left>=0 && r.right<=innerWidth && Math.abs(main.left-innerWidth*.04)<1 &&
+            [...el.querySelectorAll('a')].every(a=>{const b=a.getBoundingClientRect();return b.width>0&&b.height>=44&&b.left>=r.left&&b.right<=r.right})
+    }""")
+
 with sync_playwright() as p:
     browser=p.chromium.launch()
     for viewport in [{"width":320,"height":700},{"width":390,"height":844},{"width":1440,"height":900}]:
@@ -21,6 +33,9 @@ with sync_playwright() as p:
         fk_questions=[{"id":i,"prompt":f"Forklift fixture question {i+1}","choices":["A","B","C","D"]} for i in range(40)]
         def route_handler(route):
             url=route.request.url
+            if url.endswith("/media/inter.woff2"):
+                route.fulfill(path="media/inter.woff2",content_type="font/woff2")
+                return
             if "/api/student/" not in url:
                 route.fulfill(status=200,content_type="text/html",body=html)
                 return
@@ -69,6 +84,7 @@ with sync_playwright() as p:
         assert page.locator(".course-access[data-active=true]").count()==2
         assert page.locator(".course-actions .action").count()==2
         assert page.locator(".workspace-heading #logout").is_visible()
+        assert_footer(page)
         page.add_script_tag(path="node_modules/axe-core/axe.min.js")
         assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
         assert page.get_by_role("heading",name="DOT 49 CFR Hazmat Ground Shipper Training").is_visible()
@@ -115,6 +131,9 @@ with sync_playwright() as p:
     def account_handler(route):
         global signed_in
         url=route.request.url
+        if url.endswith("/media/inter.woff2"):
+            route.fulfill(path="media/inter.woff2",content_type="font/woff2")
+            return
         if "/api/student/" not in url:
             route.fulfill(status=200,content_type="text/html",body=html)
         elif url.endswith("/learning"):
@@ -136,6 +155,14 @@ with sync_playwright() as p:
         page.goto("https://student.test/student-account")
     assert page.locator("#guest").is_visible()
     assert not page.locator('[data-view=login]').is_visible()
+    assert page.locator('[data-view=register]').is_visible()
+    assert page.locator('[data-view=reset]').is_visible()
+    assert page.locator('[data-view=verify]').count()==0
+    assert page.locator('#headerCourses').is_visible()
+    for width in (320,390,1440):
+        page.set_viewport_size({"width":width,"height":844})
+        assert_footer(page)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert page.locator("#submit").evaluate("el=>el.getBoundingClientRect().height>=48")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.add_script_tag(path="node_modules/axe-core/axe.min.js")
@@ -145,11 +172,15 @@ with sync_playwright() as p:
     page.add_script_tag(path="node_modules/axe-core/axe.min.js")
     assert page.get_by_role("heading",name="Create student account").is_visible()
     assert page.locator("#confirmPassword").is_visible()
+    assert not page.locator("#accountLinks").is_visible()
+    assert page.locator("#accountLinks a:visible").count()==0
+    assert not page.locator("#headerCourses").is_visible()
     assert page.locator("#confirmPassword").evaluate("el=>el.required")
     assert page.locator("[data-strength-label]").inner_text()=="Not entered"
     assert page.locator(".password-rules li").count()==5
     for viewport in [{"width":320,"height":700},{"width":390,"height":844},{"width":1440,"height":900}]:
         page.set_viewport_size(viewport)
+        assert_footer(page)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
     page.locator("#first").fill("Fixture")

@@ -357,7 +357,7 @@ body:has(#student-certificate:not([hidden])) main,#student-certificate:not([hidd
 }
 
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
-body>header .brand,.site-footer .footer-wordmark{font-weight:760;line-height:1.12;letter-spacing:-.035em}
+body>header .brand{font-weight:760;line-height:1.12;letter-spacing:-.035em}
 body>header nav a{display:flex;font-weight:600;line-height:1.3}
 #student-dashboard :is(button,a):has(>svg){display:inline-flex}
 body>header nav a,#student-dashboard :is(button,a):has(>svg){align-items:center;gap:.5rem}

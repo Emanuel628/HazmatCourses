@@ -109,7 +109,6 @@ html[data-contrast] :is(.public-hero,.team-band) img{display:none}
 html[data-contrast] :is(#home .action,#siteLinks a,#siteMenu,.team-band section,.public-hero){color:black!important;background:white!important;border-color:black}
 html[data-contrast] .public-hero h1 span{color:black}
 html[data-contrast] .brand{color:black}
-html[data-contrast] .site-footer a{color:black}
 html[data-contrast] .public-hero{padding-bottom:0}
 @media(forced-colors:active){.hero-photo,.team-band img{display:none}.public-hero{padding-bottom:0}}
 
@@ -117,7 +116,6 @@ html[data-contrast] .public-hero{padding-bottom:0}
 
 .offer:nth-child(3) img{object-position:50% 69%}
 .team-band .action span,.availability span,.catalog-title span{font-family:Arial,sans-serif;font-size:1.3rem;line-height:1}
-@media(max-width:62rem){.site-footer .footer-brand{grid-column:1/-1}.site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:44rem){.benefits{align-items:flex-start}}
 @media(min-width:44.01rem){
  html:is([data-spaced],[data-size]) .public-hero:before{background:#142438dc}
