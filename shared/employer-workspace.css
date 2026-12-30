@@ -388,3 +388,9 @@ body[data-page=workspace]:has(#employer-live:not([hidden]))>header .student-link
 @media(max-width:48rem){.live-workspace #liveEmployerSearch{grid-template-columns:repeat(2,minmax(0,1fr))}.live-workspace .live-selection-actions{width:100%}}
 @media(max-width:30rem){.live-workspace #liveEmployerSearch,.live-workspace #liveRecordsFilters{grid-template-columns:minmax(0,1fr)}.live-workspace .live-selection-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.live-workspace .live-filter-actions button{flex:1}.live-workspace .live-overview-heading .live-head-actions{width:100%;justify-content:flex-start}}
 html[data-contrast] .live-workspace :is(.live-success-toast,.live-needs-action,.live-selection-actions,.live-destructive,.live-secondary){background:white;color:#000;border-color:#000}
+
+/* Employees directory search and compact filter layout. */
+.live-workspace #liveEmployerSearch .live-employee-search{position:relative;display:block;min-width:0}
+.live-workspace #liveEmployerSearch .live-employee-search svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:1.15rem;height:1.15rem;color:#52677c;pointer-events:none}
+.live-workspace #liveEmployerSearch .live-employee-search input{padding-left:2.5rem}
+@media(min-width:60rem){.live-workspace #liveEmployerSearch{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr) auto}}

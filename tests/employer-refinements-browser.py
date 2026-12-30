@@ -45,11 +45,17 @@ def run(browser, width):
     assert page.locator("#liveEmployerPrevious").is_hidden() and page.locator("#liveEmployerNext").is_hidden()
     assert page.locator("#liveImportDetails").is_hidden()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    bulk=page.locator("#liveEmployeeBulkActions")
+    assert bulk.is_hidden()
     top=table.evaluate("el=>el.getBoundingClientRect().top+scrollY")
     table.locator("tbody input").first.check()
-    assert abs(table.evaluate("el=>el.getBoundingClientRect().top+scrollY")-top)<=1, width
+    assert bulk.is_visible()
+    assert table.evaluate("el=>el.getBoundingClientRect().top+scrollY")>=top
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), width
     assert page.locator("#liveEmployerSelection").inner_text()=="1 selected"
     page.locator("#liveEmployerClearSelection").click()
+    assert bulk.is_hidden()
+    assert not table.locator("tbody input").first.is_checked()
     assert abs(table.evaluate("el=>el.getBoundingClientRect().top+scrollY")-top)<=1
     trigger=table.get_by_role("button",name="Actions for Ada Example")
     trigger.click()

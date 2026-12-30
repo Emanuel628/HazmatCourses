@@ -360,7 +360,8 @@ test('employer password reset page is no-store and requires explicit confirmatio
 test('employer dashboard ships shared refinement controls and retains deletion safeguards',async()=>{
  const html=await (await fetch(base+'/app')).text();
  for(const id of ['liveAccountMenu','liveEmployerPagination','liveRemoveDepartment','liveOverviewAttention','liveDeleteConfirm'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.match(html,/Search employees<input name="search"/);
+ assert.match(html,/Search employees<span class="live-employee-search"><svg aria-hidden="true"/);
+ assert.match(html,/<input name="search" type="search" maxlength="160"/);
  assert.match(html,/Methodology &amp; compliance notes/);
  assert.match(html,/Delete all employees<\/summary>/);
  assert.match(html,/Type DELETE to confirm/);
