@@ -34,7 +34,7 @@ export function sessionService(pool){
  }
  async function validate(token,{touch=false}={}){
   if(!valid(token))return null;
-  const predicate="s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL AND a.id=s.account_id AND a.account_role='employer'";
+  const predicate="s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND (a.verified_at IS NOT NULL OR a.password_login_enabled) AND a.id=s.account_id AND a.account_role='employer'";
   const sql=touch?`UPDATE sessions s SET last_seen_at=now() FROM accounts a WHERE ${predicate} RETURNING s.account_id,s.expires_at,s.last_seen_at,s.reauthenticated_at`:`SELECT s.account_id,s.expires_at,s.last_seen_at,s.reauthenticated_at FROM sessions s JOIN accounts a ON a.id=s.account_id WHERE ${predicate}`;
   const result=await pool.query(sql,[digest(token)]);
   return result.rows[0]??null;

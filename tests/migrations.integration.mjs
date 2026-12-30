@@ -70,7 +70,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const legacyStudentSession=randomBytes(32);
   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
   // Account-only deployments may omit the payment role; grants still apply.
-  assert.equal(await migrate(client,undefined,{reconcileGrants:true}),7);
+  assert.equal(await migrate(client,undefined,{reconcileGrants:true}),8);
   assert.equal((await client.query('SELECT password_hash FROM accounts WHERE id=$1',[preserved.id])).rows[0].password_hash,'preserved-hash');
   const {rows:[authGrants]}=await client.query("SELECT has_function_privilege('hazmat_runtime','public.claim_auth_attempt(text,bytea)','EXECUTE') AS auth,has_function_privilege('hazmat_runtime','public.lease_account_email()','EXECUTE') AS email");
   assert.deepEqual(authGrants,{auth:true,email:true});
@@ -126,7 +126,32 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,32);
+  assert.equal(rows.length,33);
+  assert.ok(rows.some(r=>r.name.startsWith('033_password_first_registration')));
+  // New accounts can establish separate sessions before mailbox confirmation.
+  const openService=await accountService({connect:async()=>({query:(...args)=>client.query(...args),release(){}}),query:(...args)=>client.query(...args)});
+  const openEmail='password-first@example.invalid',openPassword='Fixture password-first password!';
+  const openOwner=await openService.registerEmployer({email:openEmail,password:openPassword,company:'Password-first fixture'});
+  const openStudent=await openService.registerStudent({email:openEmail,password:openPassword,first:'First',last:'Student'});
+  assert.notEqual(openOwner.accountId,openStudent.accountId);
+  assert.equal((await openService.authenticate(openEmail,openPassword,'employer')).accountId,openOwner.accountId);
+  assert.equal((await openService.authenticate(openEmail,openPassword,'student')).accountId,openStudent.accountId);
+  assert.equal(await openService.registerStudent({email:openEmail,password:openPassword,first:'Duplicate',last:'Student'}),null);
+  const openOwnerSession=randomBytes(32),openStudentSession=randomBytes(32),openLink=randomBytes(32);
+  await client.query('SET ROLE hazmat_runtime');
+  try{
+   assert.equal((await client.query('SELECT public.issue_auth_session($1,$2,$3) AS ok',[openOwner.accountId,openOwner.credentialHash,openOwnerSession])).rows[0].ok,true);
+   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[openStudent.accountId,openStudent.credentialHash,openStudentSession])).rows[0].ok,true);
+   assert.equal((await client.query('SELECT public.issue_auth_session($1,$2,$3) AS ok',[openStudent.accountId,openStudent.credentialHash,randomBytes(32)])).rows[0].ok,false);
+   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[openStudentSession])).rows,[{authenticated:true,course_key:null}]);
+   assert.equal((await client.query("SELECT public.issue_account_action($1,'verify_email',$2) AS ok",[openStudent.accountId,openLink])).rows[0].ok,true);
+   assert.equal((await client.query("SELECT public.verify_signed_in_email($1,$2,'student') AS ok",[openLink,openOwnerSession])).rows[0].ok,false);
+   assert.equal((await client.query("SELECT public.verify_legacy_student_email_session($1,$2,$3) AS ok",[openLink,randomBytes(32),unusedHash])).rows[0].ok,false);
+   assert.equal((await client.query("SELECT public.verify_signed_in_email($1,$2,'student') AS ok",[openLink,openStudentSession])).rows[0].ok,true);
+   assert.equal((await client.query("SELECT public.verify_signed_in_email($1,$2,'student') AS ok",[openLink,openStudentSession])).rows[0].ok,false);
+  }finally{await client.query('RESET ROLE');}
+  assert.equal((await client.query('SELECT verified_at FROM accounts WHERE id=$1',[openOwner.accountId])).rows[0].verified_at,null);
+  assert.equal((await client.query('SELECT password_hash FROM accounts WHERE id=$1',[openStudent.accountId])).rows[0].password_hash,openStudent.credentialHash);
   assert.ok(rows.some(r=>r.name.startsWith('032_employer_email_signin')));
   assert.ok(rows.some(r=>r.name.startsWith('031_forklift_certification_records')));
   assert.ok(rows.some(r=>r.name.startsWith('030_forklift_practical_workflow')));
@@ -1353,6 +1378,13 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   // Phase 7E: actual restricted PostgreSQL transactions, simulated processor and email only.
   const checkoutTenant=await createBillingTenant('checkout'),checkoutOther=await createBillingTenant('checkout-other');
   const checkoutRequest=await billRequest(checkoutTenant,'Checkout','ground'),checkoutForeign=await billRequest(checkoutOther,'Foreign','ground');
+  // Use the actual password-first owner created above without verifying its email.
+  const {rows:[openCheckoutOwner]}=await client.query('SELECT o.employer_id,a.verified_at,a.password_login_enabled FROM employer_owners o JOIN accounts a ON a.id=o.account_id WHERE a.id=$1',[openOwner.accountId]);
+  assert.equal(openCheckoutOwner.verified_at,null);
+  assert.equal(openCheckoutOwner.password_login_enabled,true);
+  const passwordFirstToken=randomBytes(32).toString('hex');
+  assert.equal((await client.query('SELECT public.issue_auth_session($1,$2,$3) AS ok',[openOwner.accountId,openOwner.credentialHash,createHash('sha256').update(passwordFirstToken).digest()])).rows[0].ok,true);
+  const passwordFirstRequest=await billRequest({id:openCheckoutOwner.employer_id},'PasswordFirst','ground');
   await billRequest(checkoutTenant,'Unreleased','air');
   const processorId=randomUUID().replaceAll('-',''),sessionId='cs_test_'+processorId,intentId='pi_'+processorId,chargeId='ch_'+processorId;
   let simulatedSession,createCount=0,emails=[];
@@ -1371,7 +1403,12 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   try{
    await assert.rejects(client.query('SELECT questions FROM approved_learning_releases'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM platform_training_records'),{code:'42501'});
+   await assert.rejects(client.query('SELECT password_hash FROM accounts'),{code:'42501'});
+   await assert.rejects(client.query('SELECT email FROM accounts'),{code:'42501'});
+   await assert.rejects(client.query('UPDATE accounts SET password_login_enabled=true WHERE false'),{code:'42501'});
    await assert.rejects(processor.list('invalid'),{code:'UNAUTHENTICATED'});
+   assert.deepEqual((await processor.list(passwordFirstToken)).requests.map(r=>r.id),[passwordFirstRequest]);
+   await assert.rejects(processor.start(passwordFirstToken,{requestId:checkoutForeign,expectedAmount:25000}),{code:'CHECKOUT_NOT_FOUND'});
    assert.deepEqual((await processor.list(checkoutTenant.token)).requests.map(r=>r.id),[checkoutRequest]);
    assert.equal((await paymentService({...paymentOptions,revision:wrongRevision}).list(checkoutTenant.token)).available,false);
    await assert.rejects(processor.start(checkoutTenant.token,{requestId:checkoutForeign,expectedAmount:25000}),{code:'CHECKOUT_NOT_FOUND'});
@@ -1577,6 +1614,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     }else{
      await assert.rejects(verifyReleaseDatabase(restrictedPool,role,wrongRevision,{requireTls:false}),/preflight failed/);
      await assert.rejects(restricted.query("SELECT public.purge_expired_operational_data()"),{code:'42501'});
+     await rejectDrift('REVOKE SELECT(password_login_enabled) ON public.accounts FROM hazmat_payments','GRANT SELECT(password_login_enabled) ON public.accounts TO hazmat_payments');
+     await rejectDrift('GRANT SELECT(password_hash) ON public.accounts TO hazmat_payments','REVOKE SELECT(password_hash) ON public.accounts FROM hazmat_payments');
      await rejectDrift('GRANT DELETE ON public.payment_orders TO hazmat_payments','REVOKE DELETE ON public.payment_orders FROM hazmat_payments');
      await rejectDrift('GRANT SELECT ON public.account_email_outbox TO hazmat_payments','REVOKE SELECT ON public.account_email_outbox FROM hazmat_payments');
     }

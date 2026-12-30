@@ -11,29 +11,40 @@ function request(handler,path,input,cookie){
   handler(req,res).catch(reject);
  });
 }
-test('employer verification routes fail closed and registration never signs the user in',async()=>{
+test('employer registration signs in without mail delivery and keeps verification role-specific',async()=>{
  const config={AUTH_RATE_LIMIT_KEY:'b'.repeat(64),EMPLOYER_TRUSTED_PROXY_IPS:'',ACCOUNT_EMAIL_KEY:'a'.repeat(64),RESEND_API_KEY:'fixture',ACCOUNT_EMAIL_FROM:'fixture@example.com',EMPLOYER_EMAIL_VERIFICATION_REQUIRED:'false'};
  const previous=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]]));
- const statements=[];let deny=false,reset=true,outcome=null;const id='11111111-1111-4111-8111-111111111111';
- const client={async query(sql,params){statements.push([sql,params]);return {rows:[{id:sql.includes('employers')?'company':id}],rowCount:1};},release(){}};
- const pool={connect:async()=>client,async query(sql,params){statements.push([sql,params]);if(sql.includes('claim_auth_attempt'))return {rows:[{retry_after:deny?30:0}]};if(sql.includes('verify_employer_email_session'))return {rows:[{outcome}]};if(sql.includes('redeem_employer_password_reset'))return {rows:[{ok:reset}]};if(sql.startsWith('SELECT id,email FROM accounts'))return {rows:params[0]==='owner@example.com'?[{id:'owner',email:params[0]}]:[]};if(sql.includes('queue_account_email'))return {rows:[{ok:true}]};return {rows:[]};}};
+ const statements=[];let deny=false,reset=true,outcome=null,duplicate=false;const id='11111111-1111-4111-8111-111111111111';
+ const client={async query(sql,params){statements.push([sql,params]);if(duplicate&&sql.startsWith('INSERT INTO accounts'))throw Object.assign(Error('duplicate'),{code:'23505'});return {rows:[{id:sql.includes('employers')?'company':id}],rowCount:1};},release(){}};
+ const pool={connect:async()=>client,async query(sql,params){statements.push([sql,params]);if(sql.includes('claim_auth_attempt'))return {rows:[{retry_after:deny?30:0}]};if(sql.includes('issue_auth_session'))return {rows:[{ok:true}]};if(sql.includes('verify_signed_in_email'))return {rows:[{ok:outcome==='signed_in'}]};if(sql.includes('verify_employer_email_session'))return {rows:[{outcome}]};if(sql.includes('redeem_employer_password_reset'))return {rows:[{ok:reset}]};if(sql.startsWith('SELECT id,email FROM accounts'))return {rows:params[0]==='owner@example.com'?[{id:'owner',email:params[0]}]:[]};if(sql.includes('queue_account_email'))return {rows:[{ok:true}]};return {rows:[]};}};
  const registration={email:'owner@example.com',company:'Fixture company',password:'a fixture registration password'};
  try{
   Object.assign(process.env,config);delete process.env.RESEND_API_KEY;
   const unavailable=await employerApi(pool,origin);
-  assert.equal((await request(unavailable,'register',registration)).status,503);
+  const withoutMail=await request(unavailable,'register',registration);
+  assert.equal(withoutMail.status,201);
+  assert.deepEqual(withoutMail.body,{authenticated:true});
+  assert.match(withoutMail.headers['Set-Cookie'],/^__Host-hazmat_session=[a-f0-9]{64}; Path=\/; Secure; HttpOnly; SameSite=Lax/);
   assert.equal((await request(unavailable,'resend-verification',{email:registration.email})).status,503);
-  assert.equal(statements.length,0);
+  assert.equal(statements.some(([sql])=>sql.includes('queue_account_email')),false);
   process.env.RESEND_API_KEY=config.RESEND_API_KEY;
   const handler=await employerApi(pool,origin);
   const created=await request(handler,'register',registration);
-  assert.equal(created.status,202);
-  assert.deepEqual(created.body,{verificationRequired:true});
-  assert.match(created.headers['Set-Cookie'],/^__Host-hazmat_employer_registration=/);
-  assert.doesNotMatch(created.headers['Set-Cookie'],/__Host-hazmat_session=/);
-  const registrationCookie=created.headers['Set-Cookie'].split(';')[0];
-  assert.equal(statements.some(([sql])=>sql.includes('INSERT INTO sessions')),false);
+  assert.equal(created.status,201);
+  assert.deepEqual(created.body,{authenticated:true});
+  assert.match(created.headers['Set-Cookie'],/^__Host-hazmat_session=/);
+  const registrationCookie=registrationProofCookie(id,config.ACCOUNT_EMAIL_KEY).split(';')[0];
+  assert.ok(statements.some(([sql])=>sql.includes('issue_auth_session')));
   assert.equal(statements.some(([sql])=>sql.includes('INSERT INTO accounts')&&sql.includes('verified_at')),false);
+  duplicate=true;
+  const conflict=await request(handler,'register',registration);
+  assert.equal(conflict.status,409);
+  assert.equal(conflict.headers['Set-Cookie'],undefined);
+  duplicate=false;
+  outcome='signed_in';
+  const verifiedExisting=await request(handler,'verify-email',{token:'a'.repeat(64)},created.headers['Set-Cookie'].split(';')[0]);
+  assert.deepEqual(verifiedExisting.body,{verified:true,authenticated:true});
+  outcome=null;
   const known=await request(handler,'resend-verification',{email:registration.email});
   const unknown=await request(handler,'resend-verification',{email:'unknown@example.com'});
   assert.deepEqual(known,unknown);

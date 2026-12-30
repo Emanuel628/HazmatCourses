@@ -24,7 +24,7 @@ const runtimeFunctions=[
  'issue_account_action(uuid,text,bytea)','redeem_account_action(bytea,text,text)','queue_account_email(uuid,text,bytea,bytea)',
  'lease_account_email()','finish_account_email(uuid,uuid,boolean)','renewal_owner_verified()','update_employer_company_profile(bytea,bigint,text)',
  'verify_employer_email_session(bytea,bytea,uuid,text,bytea)','claim_auth_attempt(text,bytea)','purge_auth_attempt_windows()','redeem_employer_password_reset(bytea,text)','issue_auth_session(uuid,text,bytea)',
- 'register_student(text,text,text,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
+ 'register_student(text,text,text,text)','register_student_open(text,text,text,text)','verify_signed_in_email(bytea,bytea,text)','verify_legacy_student_email_session(bytea,bytea,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
  'revoke_student_session(bytea)','claim_student_entitlement(bytea,bytea)','student_course_access(bytea,boolean)',
  'record_student_lesson(bytea,uuid,text,text,boolean)','student_learning_overview(bytea,text)','student_final_state(bytea,uuid,text)',
  'submit_student_final(bytea,uuid,text,uuid,jsonb)','submit_forklift_assessment(bytea,uuid,uuid,text,jsonb)','forklift_assessment_history(bytea,uuid)','forklift_course_access(bytea,uuid,text)','open_forklift_final(bytea,uuid,text,boolean)','submit_forklift_final(bytea,uuid,text,uuid,jsonb)','purge_expired_operational_data()','forklift_practical_candidates(bytea,text,integer)','forklift_practical_write(bytea,text,uuid,jsonb)','forklift_certification_status(bytea,uuid[])','forklift_certification_write(bytea,text,uuid,jsonb)'
@@ -92,6 +92,19 @@ export async function verifyReleaseDatabase(pool,role,revision,{requireTls=true}
    if(p.name==='employer_audit_events'&&(p.can_update!==false||p.can_delete!==false))fail();
    if(['accounts','employers'].includes(p.name)&&(p.can_update!==false||p.can_delete!==false))fail();
    if(p.name==='sessions'&&p.can_insert!==false)fail();
+  }
+  // A valid checkout session may belong to a new, not-yet-email-verified employer.
+  // Check the precise account-column access instead of permitting table-wide SELECT.
+  if(processor){
+   const {rows:[accountGrants]}=await client.query(`SELECT has_column_privilege('public.accounts','id','SELECT') AS id_read,
+    has_column_privilege('public.accounts','verified_at','SELECT') AS verified_read,
+    has_column_privilege('public.accounts','password_login_enabled','SELECT') AS password_login_read,
+    has_any_column_privilege('public.accounts','INSERT') AS account_insert,
+    EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid='public.accounts'::regclass AND a.attnum>0 AND NOT a.attisdropped
+     AND a.attname NOT IN ('id','verified_at','password_login_enabled')
+     AND has_column_privilege('public.accounts',a.attname,'SELECT')) AS extra_account_read`);
+   if(!accountGrants||['id_read','verified_read','password_login_read'].some(k=>accountGrants[k]!==true)||
+    ['account_insert','extra_account_read'].some(k=>accountGrants[k]!==false))fail();
   }
   const {rows:[grants]}=await client.query("SELECT has_any_column_privilege('public.payment_orders','INSERT') AS order_create,has_any_column_privilege('public.payment_orders','UPDATE') AS order_update,has_any_column_privilege('public.payment_events','INSERT') AS event_create,has_any_column_privilege('public.course_entitlements','INSERT') AS grant_create,has_any_column_privilege('public.delivery_outbox','INSERT') AS invite_create,has_column_privilege('public.approved_learning_releases','questions','SELECT') AS answer_keys,has_column_privilege('public.accounts','verified_at','INSERT') AS direct_verify,has_column_privilege('public.sessions','token_hash','UPDATE') AS session_key_update");
   if(!grants||['order_create','order_update','event_create','grant_create','invite_create'].some(k=>grants[k]!==processor)||

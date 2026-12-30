@@ -84,12 +84,16 @@ export async function studentApi(pool,origin,env=process.env,learning=null,{fork
    await claim('network',network);
    const input=await body(req),email=normalizeEmail(input.email);
    if(path==='register'){
-    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     if(!exact(input,['email','password','first','last'])||!email)return send(res,400,{error:'INVALID_REQUEST'});
     await claim('email','student:'+email);
-    await accounts.registerStudent(input);
-    await queue.enqueue(email,'verify_email',{studentOnly:true});
-    return send(res,202,{verificationRequired:true});
+    const registered=await accounts.registerStudent(input);
+    if(!registered)return send(res,409,{error:'CONFLICT'});
+    const next=await access.issue(registered);
+    if(!next)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    await access.revoke(token);
+    res.setHeader('Set-Cookie',studentCookie(next));
+    if(queue)try{await queue.enqueue(email,'verify_email',{studentOnly:true});}catch{console.error('[student-auth] Optional verification email could not be queued');}
+    return send(res,201,{authenticated:true});
    }
    if(path==='resend-verification'||path==='request-password-reset'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
@@ -99,13 +103,26 @@ export async function studentApi(pool,origin,env=process.env,learning=null,{fork
     await queue.enqueue(email,verification?'verify_email':'reset_password',{studentOnly:true});
     return send(res,202,verification?{verificationRequired:true}:{requested:true});
    }
-   if(path==='verify-email'||path==='reset-password'){
+   if(path==='verify-email'){
+    if(!exact(input,['token'])||!accountTokenDigest(input.token))return send(res,400,{error:'INVALID_REQUEST'});
+    await claim('token',input.token);
+    if(token){
+     const {rows:[result]}=await pool.query('SELECT public.verify_signed_in_email($1,$2,$3) AS ok',[accountTokenDigest(input.token),digest(token),'student']);
+     if(result?.ok===true)return send(res,200,{verified:true,authenticated:true});
+    }
+    const next=randomBytes(32).toString('hex'),replacement=['scrypt-v1',randomBytes(16).toString('hex'),randomBytes(32).toString('hex')].join('$');
+    const {rows:[result]}=await pool.query('SELECT public.verify_legacy_student_email_session($1,$2,$3) AS ok',[accountTokenDigest(input.token),digest(next),replacement]);
+    if(result?.ok!==true)return send(res,400,{error:'INVALID_REQUEST'});
+    await access.revoke(token);
+    res.setHeader('Set-Cookie',studentCookie(next));
+    return send(res,200,{verified:true,authenticated:true});
+   }
+   if(path==='reset-password'){
     if(!exact(input,['token','password'])||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
     await claim('token',input.token);
-    const verification=path==='verify-email';
-    if(!await accounts.redeemRoleAction(input.token,input.password,verification?'verify_email':'reset_password','student'))return send(res,400,{error:'INVALID_REQUEST'});
+    if(!await accounts.redeemRoleAction(input.token,input.password,'reset_password','student'))return send(res,400,{error:'INVALID_REQUEST'});
     res.setHeader('Set-Cookie',studentCookie(''));
-    return send(res,200,verification?{verified:true}:{reset:true});
+    return send(res,200,{reset:true});
    }
    if(path==='login'){
     if(!exact(input,['email','password'])||!email)return send(res,401,{error:'INVALID_CREDENTIALS'});

@@ -5,7 +5,7 @@ import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
 import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimiter} from '../auth/shared-attempt-limiter.mjs';
-import {registrationProofCookie,readRegistrationProof,clearRegistrationProofCookie} from '../auth/employer-registration-proof.mjs';
+import {readRegistrationProof,clearRegistrationProofCookie} from '../auth/employer-registration-proof.mjs';
 import {accountTokenDigest} from '../auth/account-tokens.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
@@ -55,7 +55,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    const url=new URL(req.url,origin),path=url.pathname,token=readSessionCookie(req.headers.cookie);
    if(req.method==='POST'&&!trustedMutation(req,origin))return send(res,403,{error:'FORBIDDEN'});
    if(req.method==='POST'&&authPaths.has(path)){
-    if(!queue&&['/api/employer/register','/api/employer/resend-verification','/api/employer/request-password-reset'].includes(path))return send(res,503,{error:'SERVICE_UNAVAILABLE'});
+    if(!queue&&['/api/employer/resend-verification','/api/employer/request-password-reset'].includes(path))return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const network=requestNetwork(req,proxies);
     if(!network){authDiagnostic('Unable to determine request network; check EMPLOYER_TRUSTED_PROXY_IPS configuration');throw protectionError();}
     if(!shared)throw protectionError();
@@ -63,15 +63,16 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     await claim('network',network);
    }
    if(path==='/api/employer/register'&&req.method==='POST'){
-    if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
     const input=await body(req),email=normalizeEmail(input.email);
     if(!email)return send(res,400,{error:'INVALID_REQUEST'});
     await claim('email','employer:'+email);
-    let registered;
-    try{registered=await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
-    await queue.enqueue(email,'verify_email',{employerOnly:true});
-    res.setHeader('Set-Cookie',registrationProofCookie(registered?.accountId,key));
-    return send(res,202,{verificationRequired:true});
+    const registered=await accounts.registerEmployer(input);
+    const next=await sessions.issue(registered.accountId,registered.credentialHash);
+    await sessions.revoke(token);
+    res.setHeader('Set-Cookie',sessionCookie(next));
+    // Optional mailbox confirmation must never prevent account creation.
+    if(queue)try{await queue.enqueue(email,'verify_email',{employerOnly:true});}catch{authDiagnostic('Optional verification email could not be queued');}
+    return send(res,201,{authenticated:true});
    }
    if(path==='/api/employer/resend-verification'&&req.method==='POST'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
@@ -85,6 +86,10 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     const input=await body(req);
     if(Object.keys(input).length!==1||!accountTokenDigest(input.token))return send(res,400,{error:'INVALID_REQUEST'});
     await claim('token',input.token);
+    if(token){
+     const {rows:[result]}=await pool.query('SELECT public.verify_signed_in_email($1,$2,$3) AS ok',[accountTokenDigest(input.token),createHash('sha256').update(token).digest(),'employer']);
+     if(result?.ok===true)return send(res,200,{verified:true,authenticated:true});
+    }
     const verified=await sessions.verifyEmail(input.token,readRegistrationProof(req.headers.cookie,key),token);
     if(!verified)return send(res,400,{error:'INVALID_REQUEST'});
     res.setHeader('Set-Cookie',[sessionCookie(verified.token),clearRegistrationProofCookie()]);
@@ -126,7 +131,7 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    const local=workspace.consume(token);if(!local.allowed)throw rateError(local.retryAfter);
    const session=await sessions.validate(token,{touch:path!=='/api/employer/session'});
    if(!session)return send(res,401,{error:'UNAUTHENTICATED'});
-   const owner=await pool.query("SELECT e.name,a.employer_password_setup_required FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[createHash('sha256').update(token).digest()]);
+   const owner=await pool.query("SELECT e.name,a.employer_password_setup_required FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND (a.verified_at IS NOT NULL OR a.password_login_enabled)",[createHash('sha256').update(token).digest()]);
    if(owner.rowCount!==1)return send(res,401,{error:'UNAUTHENTICATED'});
    // Shared account-keyed mutation budget survives session rotation and multiple replicas.
    if(req.method==='POST')await claim('workspace',String(session.account_id));
