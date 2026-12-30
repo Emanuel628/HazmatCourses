@@ -111,6 +111,7 @@ with sync_playwright() as p:
     # role-specific API requests, error feedback, and narrow-screen reflow.
     page=browser.new_page(viewport={"width":320,"height":700})
     signed_in=False
+    registrations=[]
     def account_handler(route):
         global signed_in
         url=route.request.url
@@ -121,6 +122,9 @@ with sync_playwright() as p:
         elif url.endswith("/login"):
             signed_in=route.request.post_data_json["password"]=="fixture valid password"
             route.fulfill(status=200 if signed_in else 401,json={} if signed_in else {"error":"UNAUTHORIZED"})
+        elif url.endswith("/register"):
+            registrations.append(route.request.post_data_json)
+            route.fulfill(status=202,json={"verificationRequired":True})
         elif url.endswith("/logout"):
             signed_in=False
             route.fulfill(status=200,json={})
@@ -135,6 +139,51 @@ with sync_playwright() as p:
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.add_script_tag(path="node_modules/axe-core/axe.min.js")
     assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    with page.expect_response(lambda r:r.url.endswith("/learning")):
+        page.goto("https://student.test/student-account?view=register")
+    page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+    assert page.get_by_role("heading",name="Create student account").is_visible()
+    assert page.locator("#confirmPassword").is_visible()
+    assert page.locator("#confirmPassword").evaluate("el=>el.required")
+    assert page.locator("[data-strength-label]").inner_text()=="Not entered"
+    assert page.locator(".password-rules li").count()==5
+    for viewport in [{"width":320,"height":700},{"width":390,"height":844},{"width":1440,"height":900}]:
+        page.set_viewport_size(viewport)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not page.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
+    page.locator("#first").fill("Fixture")
+    page.locator("#last").fill("Student")
+    page.locator("#email").fill("student@example.test")
+    page.locator("#password").fill("lowercaseonlypassword")
+    page.locator("#confirmPassword").fill("lowercaseonlypassword")
+    assert page.locator("[data-strength-label]").inner_text()=="Weak"
+    page.locator("#submit").click()
+    assert not page.locator("#password").evaluate("el=>el.validity.valid")
+    assert not registrations
+    page.locator("#password").fill("StrongFixture12!")
+    assert page.locator("[data-strength-label]").inner_text()=="Strong"
+    assert page.locator(".password-rules li[data-met=true]").count()==5
+    assert page.locator("[data-password-match]").inner_text()=="Passwords do not match"
+    page.locator("#submit").click()
+    assert not page.locator("#confirmPassword").evaluate("el=>el.validity.valid")
+    assert not registrations
+    page.get_by_role("button",name="Show confirm password",exact=True).click()
+    assert page.locator("#confirmPassword").get_attribute("type")=="text"
+    assert page.locator("#password").get_attribute("type")=="password"
+    page.get_by_role("button",name="Hide confirm password",exact=True).click()
+    page.locator("#confirmPassword").fill("StrongFixture12!")
+    assert page.locator("[data-password-match]").inner_text()=="Passwords match"
+    with page.expect_response(lambda r:r.url.endswith("/register")):
+        page.locator("#submit").click()
+    page.get_by_text("If your account needs verification",exact=False).wait_for()
+    assert registrations==[{"email":"student@example.test","password":"StrongFixture12!","first":"Fixture","last":"Student"}]
+    assert page.locator("#password").input_value()==page.locator("#confirmPassword").input_value()==""
+    assert page.locator("[data-strength-label]").inner_text()=="Not entered"
+    page.get_by_role("link",name="Sign in").click()
+    assert not page.locator("#confirmPassword").is_visible()
+    assert page.locator("#confirmPassword").is_disabled()
+    assert not page.locator("#password-hint").is_visible()
+    page.set_viewport_size({"width":320,"height":700})
     page.locator("#password").fill("fixture incorrect password")
     page.get_by_role("button",name="Show password").click()
     assert page.locator("#password").get_attribute("type")=="text"
