@@ -147,6 +147,7 @@ const stylesheetParts=[
  `
 `,
  read('shared/workspace-layout.css'),
+ read('shared/password-feedback.css'),
  `@font-face{font-family:Inter;src:url(${asset('inter.woff2','font/woff2')}) format('woff2');font-weight:100 900;font-display:swap}
 `,
  read('shared/public-tail.css'),
@@ -250,6 +251,7 @@ const preparationSources=${JSON.stringify(preparationSources)};
  `
 
 `,
+ read('src/components/password-feedback.js'),
  read('src/components/account-forms.js').replace('/* __ONBOARDING_SCRIPT__ */',()=>read('src/components/onboarding.js'))
 ];
 const shellDocument = `<!doctype html>

@@ -23,7 +23,7 @@ button:disabled{opacity:.65;cursor:not-allowed}
 .skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .skip:focus{position:absolute;top:.5rem;left:.5rem;background:white;padding:.75rem;z-index:1}
 #guest h1{text-align:center;margin-bottom:1.5rem}
-#credentials,#names,#passwords{display:grid;gap:.5rem;min-width:0}
+#credentials,#names,#passwords,#confirmation{display:grid;gap:.5rem;min-width:0}
 #credentials{gap:.75rem}
 #credentials label{font-weight:650}
 #credentials input{width:100%;min-width:0;min-height:48px;font:inherit;padding:.65rem .75rem;border:1px solid #65758b;border-radius:.5rem;color:var(--ink);background:white}
