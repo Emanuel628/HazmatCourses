@@ -394,3 +394,18 @@ html[data-contrast] .live-workspace :is(.live-success-toast,.live-needs-action,.
 .live-workspace #liveEmployerSearch .live-employee-search svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:1.15rem;height:1.15rem;color:#52677c;pointer-events:none}
 .live-workspace #liveEmployerSearch .live-employee-search input{padding-left:2.5rem}
 @media(min-width:60rem){.live-workspace #liveEmployerSearch{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr) auto}}
+
+/* Authenticated employer header and contact form actions. */
+body[data-employer-session]>header :is(#siteLinks,#siteMenu){display:none!important}
+body[data-employer-session]>header .bar{justify-content:space-between}
+body>header #liveAccountMenu{position:relative;margin-left:auto;flex:none;z-index:30}
+body>header #liveAccountMenu summary{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:.5rem;cursor:pointer;list-style:none;color:var(--ink);background:white}
+body>header #liveAccountMenu summary::-webkit-details-marker{display:none}
+body>header #liveAccountMenu .live-menu-panel{position:absolute;right:0;top:calc(100% + .5rem);width:min(17rem,calc(100vw - 2rem));padding:.5rem;background:white;border:1px solid var(--line);border-radius:.65rem;box-shadow:0 8px 24px #142d4320}
+body>header #liveAccountMenu .live-nav{display:flex;flex-direction:column;align-items:stretch;gap:.15rem}
+body>header #liveAccountMenu :is(a,button){display:flex;align-items:center;min-height:44px;padding:.65rem .8rem;text-align:left;border:0;border-radius:.35rem;background:white;color:var(--ink);font:inherit;text-decoration:none;width:100%;box-sizing:border-box;cursor:pointer}
+body>header #liveAccountMenu a[aria-current=page]{background:var(--pale);font-weight:700}
+body>header #liveAccountMenu :is(a,button):hover{background:var(--pale)}
+body>header #liveEmployerLogout{border-top:1px solid var(--line);margin-top:.4rem;color:#a12424}
+.live-workspace .live-contact-actions{grid-column:1/-1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.75rem}
+.live-workspace .live-contact-actions button{flex:0 1 auto;min-width:min(100%,9rem)}
