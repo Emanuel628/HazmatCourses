@@ -22,6 +22,7 @@ def run(browser, width):
             mutations.append((name, route.request.post_data_json))
             if name == "contacts/update": return route.fulfill(json={"updated":1})
             if name == "contacts/department": return route.fulfill(json={"updated":1})
+        if name == "logout": return route.fulfill(json={"ok":True})
         if name == "session": return route.fulfill(json={"authenticated":True,"company":"Example Co"})
         if name == "contacts/departments": return route.fulfill(json={"departments":["Warehouse","Office"],"locations":["East Hanover, NJ","Toronto, CA"]})
         if name == "contacts":
@@ -44,6 +45,17 @@ def run(browser, width):
     assert page.locator("header #liveAccountMenu summary svg rect").count()==9
     assert page.locator("#siteLinks").is_hidden()
     assert page.locator("#liveEmployerLogout").is_hidden()
+    summary=page.locator("#liveAccountMenu summary")
+    summary.press("Enter")
+    assert page.locator("#liveEmployerLogout").is_visible()
+    assert page.locator(".live-nav a[data-live-view=people]").get_attribute("aria-current")=="page"
+    assert page.locator(".live-menu-panel").evaluate("el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}")
+    page.keyboard.press("Escape")
+    assert page.locator("#liveEmployerLogout").is_hidden()
+    assert summary.evaluate("el=>el===document.activeElement")
+    summary.click()
+    page.locator(".live-nav a[data-live-view=people]").press("Enter")
+    assert summary.evaluate("el=>el===document.activeElement")
     assert table.locator("tbody tr").count()==2
     assert page.locator("#liveEmployerPrevious").is_hidden() and page.locator("#liveEmployerNext").is_hidden()
     assert page.locator("#liveImportDetails").is_hidden()
@@ -121,6 +133,12 @@ def run(browser, width):
     assert page.locator("#liveDeleteConfirm").is_enabled()
     assert not any(n=="contacts/delete-all" for n,_ in mutations)
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    summary.click()
+    page.locator("#liveEmployerLogout").click()
+    page.wait_for_function("!document.body.hasAttribute('data-employer-session') && location.hash==='#home'")
+    assert page.locator("header #liveAccountMenu").count()==0
+    if width<=992: page.locator("#siteMenu").click()
+    page.locator("#siteLinks").wait_for(state="visible")
     assert not errors,errors
     page.close()
 
