@@ -790,7 +790,7 @@ const liveEmployer=(()=>{
  const employerMenu=get('liveAccountMenu');
  document.addEventListener('click',event=>{if(employerMenu.open&&!employerMenu.contains(event.target))employerMenu.open=false;});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&employerMenu.open){employerMenu.open=false;employerMenu.querySelector('summary').focus();}});
- employerMenu.addEventListener('click',event=>{if(event.target.closest('a'))employerMenu.open=false;});
+ employerMenu.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;employerMenu.open=false;if(link.hash===location.hash)employerMenu.querySelector('summary').focus();});
  get('liveEmployerLogout').onclick=()=>run(async()=>{try{await request('logout',{});hide();location.hash='home';}catch(error){hide();active=true;status('Local data cleared. Server sign-out could not be confirmed. Close this browser on a shared device.');}});
  const importForm=get('liveImportForm'),mapForm=get('liveImportMap'),confirmForm=get('liveImportConfirm'),departmentForm=get('liveDepartment');
  const keys=['first','last','email','department'];
