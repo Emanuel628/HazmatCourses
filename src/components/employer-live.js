@@ -645,7 +645,7 @@ const liveEmployer=(()=>{
  get('liveForkliftCreate').onclick=()=>forkliftCandidates();
  get('liveForkliftPrevious').onclick=()=>{loadForklift(forkliftOffset-25);get('liveForkliftStatus').focus();};
  get('liveForkliftNext').onclick=()=>{loadForklift(forkliftOffset+25);get('liveForkliftStatus').focus();};
- function hide(){settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
+ function hide(){get('liveEmployerPasswordSetup').hidden=true;settingsWorkspace.reset();purchaseWorkspace.reset();resetForklift();setupAction=null;overviewVersion++;header(false);view('overview');overview(null);clearOverview();resetTraining();externalTarget=null;resetExternal();resetNotices();recordWorkspace.reset();get('liveOverviewStatus').textContent='';get('liveOverviewRefresh').disabled=false;active=false;routeEpoch++;choicesRequest=null;clearInterval(poll);poll=null;resetEnrollment();bulkTarget=null;resetBulk();resetImport();get('liveImportDetails').open=false;departmentForm.reset();departmentForm.hidden=true;departmentForm.elements.previous.replaceChildren();get('liveDepartmentStatus').textContent='';generation++;displayed=[];resetSelection();directory.hidden=true;get('liveEmployerRows').replaceChildren();get('liveEmployerCompany').textContent='Employer Dashboard';get('liveEmployerCount').textContent='';directoryFeedback('');clear();search.reset();for(const [key,label] of [['department','All departments'],['location','All locations']])search.elements[key].replaceChildren(new Option(label,''));offset=0;}
  async function request(path,data){
   const epoch=routeEpoch;if(!active)throw Error('Inactive workspace');
   const response=await fetch('/api/employer/'+path,{credentials:'same-origin',cache:'no-store',...(data===undefined?{signal:AbortSignal.timeout(30000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
@@ -738,7 +738,7 @@ const liveEmployer=(()=>{
   hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;
   try{
    const session=await request('session');if(current!==generation)return;
-   get('liveEmployerCompany').textContent=session.company;header(true);directory.hidden=false;status('');
+   get('liveEmployerCompany').textContent=session.company;get('liveEmployerPasswordSetup').hidden=session.passwordSetupRequired!==true;header(true);directory.hidden=false;status('');
    // Session expiry monitoring is independent of workspace data loading.
    let checking=false;
    poll=setInterval(async()=>{

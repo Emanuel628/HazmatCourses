@@ -24,7 +24,7 @@ document.addEventListener('click',event=>{const toggle=event.target.closest('[da
  const response=await fetch('/api/employer/register',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('employer-email').value,company:document.getElementById('employer-company').value,password:first.value})});
  if(!response.ok)throw Error('Registration unavailable');
  const result=await response.json();if(result.verificationRequired!==true)throw Error('Unconfirmed registration');
- form.reset();notice.textContent='If your account needs verification, check your email for a link to verify ownership and set your sign-in password.';
+ form.reset();notice.textContent='If your account needs verification, check your email for a link to verify your address and open your employer dashboard.';
  }catch{notice.classList.add('form-error');notice.textContent='Account registration is unavailable. Please try again later.';}finally{button.disabled=false;}
  return;
   }

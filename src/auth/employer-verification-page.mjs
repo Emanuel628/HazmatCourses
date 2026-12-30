@@ -31,7 +31,31 @@ function credentialPage(reset,role='employer'){
 </script></body></html>`;
 
 }
-export const employerVerificationPage=credentialPage(false);
+// Explicit confirmation prevents mail scanners from consuming the one-time link.
+export const employerVerificationPage=`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Verify employer email | 9 Diamonds</title><link rel="icon" href="${brandFavicon}">
+<style>body{margin:0;background:#f2f5f9;color:#132d49;font:1rem/1.55 Inter,"Segoe UI",Arial,sans-serif}main{box-sizing:border-box;width:calc(100% - 2rem);max-width:32rem;margin:clamp(1rem,8vh,4rem) auto;padding:clamp(1rem,4vw,2rem);background:white;border:1px solid #ccd9e5;border-radius:10px}h1{font-size:1.65rem;line-height:1.25;text-align:center;margin:0 0 1rem}button{font:inherit;font-weight:650;width:100%;min-height:48px;padding:.8rem;border:1px solid #132d49;background:#ffb334;color:#132d49;border-radius:.5rem;margin-top:1rem;cursor:pointer}button:disabled{opacity:.65;cursor:not-allowed}a{color:#154977;display:inline-flex;align-items:center;min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #16609c;outline-offset:3px}img{display:block;margin:0 auto 1rem}#status{overflow-wrap:anywhere}</style></head>
+<body><main><img src="${compactLogo}" alt="" width="48" height="48"><h1>Verify your email</h1>
+<p>Confirm your email address to open your employer dashboard on this device.</p>
+<button id="verify" type="button">Verify email and continue</button>
+<p id="status" role="status" aria-live="polite"></p><noscript>Enable JavaScript to verify your email, or request a new verification link.</noscript>
+<p><a href="/#employer-login">Employer sign in or request a new verification link</a></p></main>
+<script>
+(()=>{const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);
+ const button=document.getElementById('verify'),status=document.getElementById('status');
+ if(!/^[a-f0-9]{64}$/.test(token||'')){button.disabled=true;status.textContent='This verification link is missing or invalid. Request a new link from employer sign in.';return;}
+ button.addEventListener('click',async()=>{if(button.disabled)return;
+ button.disabled=true;status.textContent='Verifying your email…';
+ try{const response=await fetch('/api/employer/verify-email',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+ if(response.status===400){status.textContent='This link is invalid, expired or already used. Sign in or request a new verification link.';return;}
+ if(response.status===429){status.textContent='Too many attempts. Try again shortly.';button.disabled=false;return;}
+ if(!response.ok)throw Error();
+ const result=await response.json();if(result.verified!==true||result.authenticated!==true)throw Error();
+ location.replace('/#employer-live');
+ }catch{status.textContent='Verification could not be confirmed. Try again or sign in.';button.disabled=false;}
+ });})();
+</script></body></html>`;
 export const employerPasswordResetPage=credentialPage(true);
 
 export const studentVerificationPage=credentialPage(false,'student');

@@ -23,7 +23,7 @@ const processorOnlyReads=['payment_checkout_attempts','course_access_tokens','de
 const runtimeFunctions=[
  'issue_account_action(uuid,text,bytea)','redeem_account_action(bytea,text,text)','queue_account_email(uuid,text,bytea,bytea)',
  'lease_account_email()','finish_account_email(uuid,uuid,boolean)','renewal_owner_verified()','update_employer_company_profile(bytea,bigint,text)',
- 'claim_auth_attempt(text,bytea)','purge_auth_attempt_windows()','redeem_employer_password_reset(bytea,text)','issue_auth_session(uuid,text,bytea)',
+ 'verify_employer_email_session(bytea,bytea,uuid,text,bytea)','claim_auth_attempt(text,bytea)','purge_auth_attempt_windows()','redeem_employer_password_reset(bytea,text)','issue_auth_session(uuid,text,bytea)',
  'register_student(text,text,text,text)','redeem_role_account_action(bytea,text,text,text)','issue_student_session(uuid,text,bytea)',
  'revoke_student_session(bytea)','claim_student_entitlement(bytea,bytea)','student_course_access(bytea,boolean)',
  'record_student_lesson(bytea,uuid,text,text,boolean)','student_learning_overview(bytea,text)','student_final_state(bytea,uuid,text)',
