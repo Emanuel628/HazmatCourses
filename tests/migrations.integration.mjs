@@ -1378,6 +1378,13 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   // Phase 7E: actual restricted PostgreSQL transactions, simulated processor and email only.
   const checkoutTenant=await createBillingTenant('checkout'),checkoutOther=await createBillingTenant('checkout-other');
   const checkoutRequest=await billRequest(checkoutTenant,'Checkout','ground'),checkoutForeign=await billRequest(checkoutOther,'Foreign','ground');
+  // Use the actual password-first owner created above without verifying its email.
+  const {rows:[openCheckoutOwner]}=await client.query('SELECT o.employer_id,a.verified_at,a.password_login_enabled FROM employer_owners o JOIN accounts a ON a.id=o.account_id WHERE a.id=$1',[openOwner.accountId]);
+  assert.equal(openCheckoutOwner.verified_at,null);
+  assert.equal(openCheckoutOwner.password_login_enabled,true);
+  const passwordFirstToken=randomBytes(32).toString('hex');
+  assert.equal((await client.query('SELECT public.issue_auth_session($1,$2,$3) AS ok',[openOwner.accountId,openOwner.credentialHash,createHash('sha256').update(passwordFirstToken).digest()])).rows[0].ok,true);
+  const passwordFirstRequest=await billRequest({id:openCheckoutOwner.employer_id},'PasswordFirst','ground');
   await billRequest(checkoutTenant,'Unreleased','air');
   const processorId=randomUUID().replaceAll('-',''),sessionId='cs_test_'+processorId,intentId='pi_'+processorId,chargeId='ch_'+processorId;
   let simulatedSession,createCount=0,emails=[];
@@ -1396,7 +1403,12 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   try{
    await assert.rejects(client.query('SELECT questions FROM approved_learning_releases'),{code:'42501'});
    await assert.rejects(client.query('SELECT * FROM platform_training_records'),{code:'42501'});
+   await assert.rejects(client.query('SELECT password_hash FROM accounts'),{code:'42501'});
+   await assert.rejects(client.query('SELECT email FROM accounts'),{code:'42501'});
+   await assert.rejects(client.query('UPDATE accounts SET password_login_enabled=true WHERE false'),{code:'42501'});
    await assert.rejects(processor.list('invalid'),{code:'UNAUTHENTICATED'});
+   assert.deepEqual((await processor.list(passwordFirstToken)).requests.map(r=>r.id),[passwordFirstRequest]);
+   await assert.rejects(processor.start(passwordFirstToken,{requestId:checkoutForeign,expectedAmount:25000}),{code:'CHECKOUT_NOT_FOUND'});
    assert.deepEqual((await processor.list(checkoutTenant.token)).requests.map(r=>r.id),[checkoutRequest]);
    assert.equal((await paymentService({...paymentOptions,revision:wrongRevision}).list(checkoutTenant.token)).available,false);
    await assert.rejects(processor.start(checkoutTenant.token,{requestId:checkoutForeign,expectedAmount:25000}),{code:'CHECKOUT_NOT_FOUND'});
@@ -1602,6 +1614,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
     }else{
      await assert.rejects(verifyReleaseDatabase(restrictedPool,role,wrongRevision,{requireTls:false}),/preflight failed/);
      await assert.rejects(restricted.query("SELECT public.purge_expired_operational_data()"),{code:'42501'});
+     await rejectDrift('REVOKE SELECT(password_login_enabled) ON public.accounts FROM hazmat_payments','GRANT SELECT(password_login_enabled) ON public.accounts TO hazmat_payments');
+     await rejectDrift('GRANT SELECT(password_hash) ON public.accounts TO hazmat_payments','REVOKE SELECT(password_hash) ON public.accounts FROM hazmat_payments');
      await rejectDrift('GRANT DELETE ON public.payment_orders TO hazmat_payments','REVOKE DELETE ON public.payment_orders FROM hazmat_payments');
      await rejectDrift('GRANT SELECT ON public.account_email_outbox TO hazmat_payments','REVOKE SELECT ON public.account_email_outbox FROM hazmat_payments');
     }

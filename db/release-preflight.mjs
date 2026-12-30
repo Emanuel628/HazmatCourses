@@ -93,6 +93,19 @@ export async function verifyReleaseDatabase(pool,role,revision,{requireTls=true}
    if(['accounts','employers'].includes(p.name)&&(p.can_update!==false||p.can_delete!==false))fail();
    if(p.name==='sessions'&&p.can_insert!==false)fail();
   }
+  // A valid checkout session may belong to a new, not-yet-email-verified employer.
+  // Check the precise account-column access instead of permitting table-wide SELECT.
+  if(processor){
+   const {rows:[accountGrants]}=await client.query(`SELECT has_column_privilege('public.accounts','id','SELECT') AS id_read,
+    has_column_privilege('public.accounts','verified_at','SELECT') AS verified_read,
+    has_column_privilege('public.accounts','password_login_enabled','SELECT') AS password_login_read,
+    has_any_column_privilege('public.accounts','INSERT') AS account_insert,
+    EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid='public.accounts'::regclass AND a.attnum>0 AND NOT a.attisdropped
+     AND a.attname NOT IN ('id','verified_at','password_login_enabled')
+     AND has_column_privilege('public.accounts',a.attname,'SELECT')) AS extra_account_read`);
+   if(!accountGrants||['id_read','verified_read','password_login_read'].some(k=>accountGrants[k]!==true)||
+    ['account_insert','extra_account_read'].some(k=>accountGrants[k]!==false))fail();
+  }
   const {rows:[grants]}=await client.query("SELECT has_any_column_privilege('public.payment_orders','INSERT') AS order_create,has_any_column_privilege('public.payment_orders','UPDATE') AS order_update,has_any_column_privilege('public.payment_events','INSERT') AS event_create,has_any_column_privilege('public.course_entitlements','INSERT') AS grant_create,has_any_column_privilege('public.delivery_outbox','INSERT') AS invite_create,has_column_privilege('public.approved_learning_releases','questions','SELECT') AS answer_keys,has_column_privilege('public.accounts','verified_at','INSERT') AS direct_verify,has_column_privilege('public.sessions','token_hash','UPDATE') AS session_key_update");
   if(!grants||['order_create','order_update','event_create','grant_create','invite_create'].some(k=>grants[k]!==processor)||
    ['answer_keys','direct_verify','session_key_update'].some(k=>grants[k]!==false))fail();

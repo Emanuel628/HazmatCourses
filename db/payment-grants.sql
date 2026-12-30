@@ -8,7 +8,9 @@ DO $$ BEGIN
 END $$;
 GRANT USAGE ON SCHEMA public TO hazmat_payments;
 GRANT SELECT(account_id,employer_id) ON employer_owners TO hazmat_payments;
-GRANT SELECT(id,verified_at) ON accounts TO hazmat_payments;
+-- Checkout authorization accepts password-first employer sessions from migration 033.
+-- No other account data or account mutation privileges are needed by this role.
+GRANT SELECT(id,verified_at,password_login_enabled) ON accounts TO hazmat_payments;
 GRANT SELECT(token_hash,account_id,expires_at,last_seen_at) ON sessions TO hazmat_payments;
 GRANT SELECT(course_key,curriculum_revision) ON approved_learning_releases TO hazmat_payments;
 GRANT SELECT ON enrollment_requests,payment_orders,payment_events,payment_checkout_attempts,course_entitlements,course_access_tokens,delivery_outbox TO hazmat_payments;
