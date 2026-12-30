@@ -790,12 +790,11 @@ with sync_playwright() as w:
         assert not p.locator("#liveEmployerSelectAll").is_checked()
         assert p.locator("#liveEmployerDeleteSelected").is_disabled()
         expect(p.locator("#liveEmployerDeleteSelected")).to_be_disabled()
-        expect(p.locator("#liveEmployerClearSelection")).to_be_disabled()
+        expect(p.locator("#liveEmployeeBulkActions")).to_be_hidden()
         assert p.locator("#liveEmployerSearch select[name=department] option").all_text_contents() == ["All departments", "Safety", "Warehouse"]
         p.locator("#liveEmployerSearch select[name=department]").select_option("Warehouse")
         p.locator("#liveEmployerSearch select[name=location]").select_option("Training site")
         p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
-        p.locator("#liveEmployerSearch button").first.click()
         p.wait_for_selector("#liveEmployerRows table", state="visible")
         p.locator("#liveEmployerClearFilters").click()
         assert p.locator("#liveEmployerSearch select[name=department]").input_value() == ""
@@ -812,7 +811,6 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*", filtered_contacts)
         p.locator("#liveEmployerSelectAll").check()
         p.locator("#liveEmployerSearch input[name=search]").fill("No matching employee")
-        p.locator("#liveEmployerSearch button").first.click()
         p.get_by_text("No employees match these filters.", exact=True).wait_for(state="visible")
         assert p.locator("#liveEmployerSearch").is_visible()
         assert p.locator("#liveDirectoryResults").is_visible()
@@ -836,7 +834,8 @@ with sync_playwright() as w:
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",a11y_directory)
         p.locator("#liveEmployerClearFilters").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("51 employees")
+        expect(p.locator("#liveEmployerRows tbody tr")).to_have_count(50)
+        expect(p.locator("#liveEmployerNext")).to_be_enabled()
         for mail in ("alex@example.invalid","other-alex@example.invalid"):
             identity=f"Alex Sample ({mail} — Warehouse — Training site; contact "
             expect(p.get_by_role("checkbox",name="Select "+identity)).to_have_count(1)
@@ -857,7 +856,8 @@ with sync_playwright() as w:
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",filtered_contacts)
         p.locator("#liveEmployerClearFilters").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
+        expect(p.get_by_role("button", name="Actions for Alex Sample")).to_be_visible()
+        expect(p.locator("#liveEmployerPagination")).to_be_hidden()
         p.add_script_tag(path="node_modules/axe-core/axe.min.js")
         issues=p.evaluate("async()=> (await axe.run('#live-panel-people')).violations.map(v=>[v.id,v.nodes.map(n=>n.target)])")
         assert not issues,(width,issues)
@@ -871,15 +871,14 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts?*",parallel_directory)
         p.locator("#liveEmployerSelectAll").check()
         p.locator("#liveEmployerSearch input[name=search]").fill("Alex")
-        p.locator("#liveEmployerSearch button").first.click()
         expect(p.locator("#liveDirectoryStatus")).to_have_text("Loading employees…")
         # The first request is deliberately held: sequential reads cannot pass.
         for _ in range(200):
             if set(pending_directory_reads)=={"1","50"}: break
             p.wait_for_timeout(25)
         assert set(pending_directory_reads)=={"1","50"},pending_directory_reads.keys()
-        expect(p.locator("#liveEmployerCount")).to_have_text("")
-        expect(p.locator("#liveEmployerExport")).to_be_disabled()
+        expect(p.locator("#liveEmployerCount")).to_have_count(0)
+        expect(p.locator("#liveEmployerExport")).to_have_count(0)
         expect(p.locator("#liveEmployerPrevious")).to_be_disabled()
         expect(p.locator("#liveEmployerNext")).to_be_disabled()
         expect(p.locator("#liveEmployerRows table")).to_have_count(0)
@@ -888,17 +887,19 @@ with sync_playwright() as w:
         expect(p.locator("#liveDirectoryRetry")).to_be_visible()
         expect(p.locator("#liveDirectoryStatus")).to_have_text("Employees unavailable. Retry to refresh the directory.")
         expect(p.locator("#liveEmployerRows table")).to_have_count(0)
-        expect(p.locator("#liveEmployerExport")).to_be_disabled()
+        expect(p.locator("#liveEmployerExport")).to_have_count(0)
         expect(p.locator("#liveEmployerNext")).to_be_disabled()
         p.unroute("**/api/employer/contacts?*")
         p.route("**/api/employer/contacts?*",filtered_contacts)
         p.locator("#liveDirectoryRetry").press("Enter")
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
-        expect(p.locator("#liveEmployerExport")).to_be_enabled()
+        expect(p.get_by_role("button", name="Actions for Alex Sample")).to_be_visible()
+        expect(p.locator("#liveEmployerPagination")).to_be_hidden()
+        expect(p.locator("#liveEmployerExport")).to_have_count(0)
         expect(p.locator("#liveDirectoryRetry")).to_be_hidden()
         expect(p.locator("#live-heading-people")).to_be_focused()
         p.locator("#liveEmployerClearFilters").click()
-        expect(p.locator("#liveEmployerCount")).to_have_text("1 employee")
+        expect(p.get_by_role("button", name="Actions for Alex Sample")).to_be_visible()
+        expect(p.locator("#liveEmployerPagination")).to_be_hidden()
         # Phase 4A: local parsing, file integrity and draft lifecycle (fictional data only).
         import_posts = []
         def unexpected_import(route):
