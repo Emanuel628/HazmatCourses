@@ -951,11 +951,11 @@ with sync_playwright() as w:
         expect(p.locator("#liveImportMappingHint")).to_contain_text("Multiple possible matches for First name")
         mapping.locator("[name=first]").select_option("1")
         mapping.locator("[name=email]").select_option("1")
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         expect(import_status).to_contain_text("different source column")
         assert not p.locator("#liveImportConfirm").is_visible()
         mapping.locator("[name=email]").select_option("")
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         preview=p.locator("#liveImportPreview")
         assert preview.locator("[data-import-field=first]").input_value() == "Alexander"
         assert preview.locator("[data-import-field=email]").input_value() == ""
@@ -966,7 +966,7 @@ with sync_playwright() as w:
         # Controls in source fields must survive mapping until the employer corrects them.
         paste_input.fill('First name,Last name,Email,Department,Private\n"Anne\nMarie","Sample\tName","anne@example.invalid\t","\tSafety",PRIVATE-FIXTURE')
         read_button.click()
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         control_row=preview.locator("fieldset")
         expect(control_row).to_be_visible()
         expect(p.locator("#liveImportConfirmHeading")).to_be_focused()
@@ -1004,7 +1004,7 @@ with sync_playwright() as w:
         paste_input.fill('Full name,Email\n"Zoë\tGarcía",zoe@example.invalid')
         read_button.click()
         mapping.locator("[name=nameStyle]").select_option("first-last")
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         assert preview.locator("[name=include]").is_disabled()
         assert not preview.locator("[data-import-field=first]").input_value()
         assert not preview.locator("[data-import-field=last]").input_value()
@@ -1016,10 +1016,10 @@ with sync_playwright() as w:
         assert mapping.locator("[name=full]").input_value() == "0"
         assert not mapping.locator("[name=first]").is_visible()
         assert mapping.locator("[name=nameStyle]").input_value() == ""
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         expect(import_status).to_contain_text("Choose the full-name format")
         mapping.locator("[name=nameStyle]").select_option("first-last")
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         expect(preview).to_be_visible()
         groups=preview.locator("fieldset")
         assert groups.count() == 3
@@ -1047,13 +1047,13 @@ with sync_playwright() as w:
         ambiguous.locator("[name=include]").check()
         mapping.locator("[name=nameStyle]").select_option("last-comma-first")
         assert not p.locator("#liveImportConfirm").is_visible()
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         assert comma.locator("[data-import-field=first]").input_value() == "Luis"
         assert comma.locator("[data-import-field=last]").input_value() == "García"
         assert not comma.locator("[name=include]").is_checked()
         assert not import_posts
         mapping.locator("[name=nameStyle]").select_option("manual")
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         assert comma.locator("[name=include]").is_disabled()
         assert not comma.locator("[data-import-field=first]").input_value()
         comma.locator("[data-import-field=first]").fill("Luis")
@@ -1118,7 +1118,7 @@ with sync_playwright() as w:
             else:
                 route.fulfill(json={"reviewId":import_posts[-1]["reviewId"],"added":1,"duplicates":1})
         p.route("**/api/employer/contacts/import",confirmed_import)
-        p.get_by_role("button",name="Import selected contacts").click()
+        p.get_by_role("button",name="Import selected employees").click()
         expect(import_status).to_contain_text("import review expired, changed or was rejected")
         assert not p.locator("#liveImportDirectoryReview").is_visible()
         assert comma.locator("[data-import-field=department]").is_enabled()
@@ -1127,7 +1127,7 @@ with sync_playwright() as w:
         assert p.locator("#liveImportCommit").is_disabled()
         p.locator("#liveImportSameNames input").check()
         p.locator("#liveImportNewDepartments input").check()
-        p.get_by_role("button",name="Import selected contacts").click()
+        p.get_by_role("button",name="Import selected employees").click()
         expect(p.locator("#liveImportCommitStatus")).to_contain_text("Import not confirmed.")
         assert comma.locator("[data-import-field=department]").is_disabled()
         assert mapping.locator("[name=nameStyle]").is_disabled()
@@ -1171,7 +1171,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts/import-preview",lambda route:route.fulfill(json={"rows":[{"kind":"duplicate","newDepartment":False}],"reviewId":None}))
         paste_input.fill("First name,Last name\nAlex,Sample")
         read_button.click()
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         preview.locator("[name=include]").check()
         p.locator("#liveImportCheck").click()
         expect(import_status).to_contain_text("No new contacts to import.")
@@ -1187,7 +1187,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/contacts/import",expired_retry)
         paste_input.fill("First name,Last name\nRetry,Fixture")
         read_button.click()
-        mapping.get_by_role("button",name="Preview mapped contacts").click()
+        mapping.get_by_role("button",name="Preview mapped employees").click()
         preview.locator("[name=include]").check()
         p.locator("#liveImportCheck").click()
         expect(p.locator("#liveImportCommit")).to_be_enabled()
