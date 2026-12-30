@@ -97,7 +97,7 @@ const preparationSources=Object.entries(fragments).filter(([,html])=>html.includ
  if(topics?.length!==key.length)throw Error('Check preparation subjects for '+id)
  return {id,key,topics,route}
 })
-const accountPages=buildAccountPages(icon);
+const accountPages=buildAccountPages();
 const {onboarding,checkout}=buildEnrollmentPages(icon);
 const dashboard=navIcons(read('src/components/dashboard.html').replace('__DASHBOARD_PHOTO__',()=>asset('warehouse.jpg','image/jpeg')));
 const certificate=read('src/templates/certificate.html').replace('__CERTIFICATE_BRAND__',()=>compactLogo).replace('__CERTIFICATE_SEAL_PATH__',()=>Array.from({length:64},(_,i)=>{const a=i*Math.PI/32,r=i%2===0?54:49;return (i===0?'M':'L')+(Math.cos(a)*r)+','+(Math.sin(a)*r)}).join(' ')+'Z');

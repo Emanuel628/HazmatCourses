@@ -366,8 +366,9 @@
     <label>Company name<input name="company" maxlength="120" autocomplete="organization" required></label>
     <div><strong>Sign-in email</strong><p id="liveCompanyEmail" class="live-muted"></p></div>
     <p class="live-muted">Your sign-in email cannot be changed here. Use the existing password recovery flow when needed.</p>
-    <label>Current password<input name="password" type="password" autocomplete="current-password" required aria-describedby="liveCompanyPasswordHint"><small id="liveCompanyPasswordHint">Required to confirm a change to the company name.</small></label>
-    <div class="ed-line"><button id="liveCompanySave" class="live-secondary" type="submit" disabled>Save company profile</button></div>
+    <label>Current password<input name="password" type="password" autocomplete="current-password" required aria-describedby="liveCompanyPasswordHint"></label>
+    <small id="liveCompanyPasswordHint">Required to confirm a change to the company name.</small>
+    <div class="ed-line live-company-actions"><button id="liveCompanySave" class="live-secondary" type="submit" disabled>Save company profile</button></div>
    </form>
   </section><div class="ed-box live-settings-section"><h3>Departments</h3><p>Rename or remove a department from employees. This does not delete employees.</p><p id="liveDepartmentStatus" role="status"></p><form id="liveDepartment" class="ed-fields" hidden><label>Existing department<select name="previous" required></select></label><label>New department name<input name="next" maxlength="80" required></label><div class="live-filter-actions"><button class="live-secondary" type="submit">Rename department</button><button id="liveRemoveDepartment" type="button" class="live-destructive">Remove department</button></div></form></div>
   <section class="ed-box live-settings-section" aria-labelledby="liveDataManagementHeading">
