@@ -70,7 +70,7 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   const legacyStudentSession=randomBytes(32);
   assert.equal((await client.query('SELECT public.issue_student_session($1,$2,$3) AS ok',[legacyStudent.id,legacyStudentHash,legacyStudentSession])).rows[0].ok,true);
   // Account-only deployments may omit the payment role; grants still apply.
-  assert.equal(await migrate(client,undefined,{reconcileGrants:true}),6);
+  assert.equal(await migrate(client,undefined,{reconcileGrants:true}),7);
   assert.equal((await client.query('SELECT password_hash FROM accounts WHERE id=$1',[preserved.id])).rows[0].password_hash,'preserved-hash');
   const {rows:[authGrants]}=await client.query("SELECT has_function_privilege('hazmat_runtime','public.claim_auth_attempt(text,bytea)','EXECUTE') AS auth,has_function_privilege('hazmat_runtime','public.lease_account_email()','EXECUTE') AS email");
   assert.deepEqual(authGrants,{auth:true,email:true});
@@ -80,6 +80,43 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.equal(await migrate(client,undefined,{reconcileGrants:true,requirePaymentRole:true}),0);
   assert.equal((await client.query("SELECT has_function_privilege('hazmat_runtime','public.claim_auth_attempt(text,bytea)','EXECUTE') AS allowed")).rows[0].allowed,true);
   assert.equal((await client.query("SELECT has_function_privilege('hazmat_payments','public.lookup_checkout_attempt(uuid)','EXECUTE') AS allowed")).rows[0].allowed,true);
+  // Same browser retains its verified registration credential; an unrelated
+  // browser authenticates by email but cannot activate an unknown password.
+  const initialHash=await hashPassword('fixture registration password');
+  const unusedHash=await hashPassword('unavailable random fixture password');
+  for(const sameBrowser of [true,false]){
+   const email=(sameBrowser?'same':'cross')+'-browser@example.invalid';
+   const {rows:[account]}=await client.query('INSERT INTO accounts(email,password_hash) VALUES($1,$2) RETURNING id',[email,initialHash]);
+   const {rows:[tenant]}=await client.query("INSERT INTO employers(name) VALUES('Verification fixture') RETURNING id");
+   await client.query('INSERT INTO employer_owners(employer_id,account_id) VALUES($1,$2)',[tenant.id,account.id]);
+   const link=randomBytes(32),session=randomBytes(32);
+   assert.equal((await client.query("SELECT public.issue_account_action($1,'verify_email',$2) AS ok",[account.id,link])).rows[0].ok,true);
+   await client.query('SET ROLE hazmat_runtime');
+   try{
+    const verify=()=>client.query('SELECT public.verify_employer_email_session($1,$2,$3,$4,NULL) AS result',[link,session,sameBrowser?account.id:null,unusedHash]);
+    assert.equal((await verify()).rows[0].result,sameBrowser?'verified':'password_setup_required');
+    assert.equal((await verify()).rows[0].result,null);
+   }finally{await client.query('RESET ROLE');}
+   const {rows:[saved]}=await client.query('SELECT password_hash,verified_at,employer_password_setup_required FROM accounts WHERE id=$1',[account.id]);
+   assert.ok(saved.verified_at);
+   assert.equal(saved.password_hash,sameBrowser?initialHash:unusedHash);
+   assert.equal(saved.employer_password_setup_required,!sameBrowser);
+   assert.equal((await client.query('SELECT account_id FROM sessions WHERE token_hash=$1',[session])).rows[0].account_id,account.id);
+   if(!sameBrowser){
+    const reset=randomBytes(32);
+    assert.equal((await client.query("SELECT public.issue_account_action($1,'reset_password',$2) AS ok",[account.id,reset])).rows[0].ok,true);
+    assert.equal((await client.query('SELECT public.redeem_employer_password_reset($1,$2) AS ok',[reset,initialHash])).rows[0].ok,true);
+    assert.equal((await client.query('SELECT employer_password_setup_required FROM accounts WHERE id=$1',[account.id])).rows[0].employer_password_setup_required,false);
+    assert.equal((await client.query('SELECT * FROM sessions WHERE token_hash=$1',[session])).rowCount,0);
+   }
+  }
+  const studentProofEmail='verification-portal-boundary@example.invalid';
+  await client.query("SELECT public.register_student($1,$2,'Boundary','Fixture')",[studentProofEmail,initialHash]);
+  const {rows:[studentProofAccount]}=await client.query('SELECT id FROM accounts WHERE email=$1',[studentProofEmail]);
+  const studentProof=randomBytes(32);
+  await client.query("SELECT public.issue_account_action($1,'verify_email',$2)",[studentProofAccount.id,studentProof]);
+  assert.equal((await client.query('SELECT public.verify_employer_email_session($1,$2,NULL,$3,NULL) AS result',[studentProof,randomBytes(32),unusedHash])).rows[0].result,null);
+  assert.equal((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[studentProof])).rows[0].consumed_at,null);
   assert.deepEqual((await client.query('SELECT id,account_role,password_hash FROM accounts WHERE id=$1',[legacyStudent.id])).rows[0],{id:legacyStudent.id,account_role:'student',password_hash:legacyStudentHash});
   assert.deepEqual((await client.query('SELECT * FROM public.student_course_access($1,false)',[legacyStudentSession])).rows,[{authenticated:true,course_key:null}]);
   assert.equal(await migrate(client),0);
@@ -89,7 +126,8 @@ test('migration ledger, replay, and checksum drift on disposable PostgreSQL',asy
   assert.ok((await client.query('SELECT consumed_at FROM account_action_tokens WHERE token_hash=$1',[oldReset])).rows[0].consumed_at);
   assert.equal((await client.query('SELECT * FROM employer_owners WHERE account_id=$1',[legacy.id])).rowCount,1);
   const {rows}=await client.query('SELECT name,checksum FROM public.hazmat_schema_migrations ORDER BY name');
-  assert.equal(rows.length,31);
+  assert.equal(rows.length,32);
+  assert.ok(rows.some(r=>r.name.startsWith('032_employer_email_signin')));
   assert.ok(rows.some(r=>r.name.startsWith('031_forklift_certification_records')));
   assert.ok(rows.some(r=>r.name.startsWith('030_forklift_practical_workflow')));
   assert.ok(rows.some(r=>r.name.startsWith('029_forklift_randomized_final')));

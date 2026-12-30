@@ -22,6 +22,16 @@ export function sessionService(pool){
   if(result?.ok!==true)throw Object.assign(Error('Account unavailable'),{code:'INVALID_CREDENTIALS'});
   return token;
  }
+ async function verifyEmail(token,registrationAccount,previousToken){
+  if(!valid(token))return null;
+  const next=randomBytes(32).toString('hex');
+  // A random verifier has no known password; it is replaced through normal
+  // password recovery when the user verifies outside the registration browser.
+  const replacement=['scrypt-v1',randomBytes(16).toString('hex'),randomBytes(32).toString('hex')].join('$');
+  const {rows:[result]}=await pool.query('SELECT public.verify_employer_email_session($1,$2,$3,$4,$5) AS outcome',[digest(token),digest(next),registrationAccount??null,replacement,valid(previousToken)?digest(previousToken):null]);
+  if(!['verified','password_setup_required'].includes(result?.outcome))return null;
+  return {token:next,passwordSetupRequired:result.outcome==='password_setup_required'};
+ }
  async function validate(token,{touch=false}={}){
   if(!valid(token))return null;
   const predicate="s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL AND a.id=s.account_id AND a.account_role='employer'";
@@ -33,5 +43,5 @@ export function sessionService(pool){
   if(valid(token))await pool.query('DELETE FROM sessions WHERE token_hash=$1',[digest(token)]);
  }
  async function revokeAll(accountId){await pool.query('DELETE FROM sessions WHERE account_id=$1',[accountId]);}
- return Object.freeze({issue,validate,revoke,revokeAll});
+ return Object.freeze({issue,verifyEmail,validate,revoke,revokeAll});
 }

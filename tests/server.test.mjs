@@ -307,13 +307,15 @@ test('standalone CSS excludes unrelated component bundles and retains required s
  }
 });
 
-test('employer verification page uses explicit password confirmation and is not cached',async()=>{
+test('employer verification page requires a single explicit confirmation and is not cached',async()=>{
  const response=await fetch(base+'/verify-email');
  assert.equal(response.status,200);
  assert.equal(response.headers.get('cache-control'),'no-store');
  const page=await response.text();
- assert.match(page,/autocomplete="new-password"/);
- assert.match(page,/id="activation-confirm"/);
+ assert.doesNotMatch(page,/type="password"/);
+ assert.doesNotMatch(page,/id="activation-confirm"/);
+ assert.match(page,/Verify email and continue/);
+ assert.match(page,/employer-live/);
  assert.match(page,/history\.replaceState/);
  assert.match(page,/\/api\/employer\/verify-email/);
 });

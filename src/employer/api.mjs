@@ -5,6 +5,7 @@ import {accountEmailDeliveryConfigured} from '../auth/account-email-config.mjs';
 import {sessionService,readSessionCookie,sessionCookie,clearSessionCookie} from '../auth/sessions.mjs';
 import {trustedMutation,attemptLimiter} from '../auth/request-guards.mjs';
 import {requestNetwork,trustedProxyAddresses,rateLimitSecret,sharedAttemptLimiter} from '../auth/shared-attempt-limiter.mjs';
+import {registrationProofCookie,readRegistrationProof,clearRegistrationProofCookie} from '../auth/employer-registration-proof.mjs';
 import {accountTokenDigest} from '../auth/account-tokens.mjs';
 import {accountEmailQueue} from '../auth/account-email-queue.mjs';
 import {contactService} from './contacts.mjs';
@@ -66,8 +67,10 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
     const input=await body(req),email=normalizeEmail(input.email);
     if(!email)return send(res,400,{error:'INVALID_REQUEST'});
     await claim('email','employer:'+email);
-    try{await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
+    let registered;
+    try{registered=await accounts.registerEmployer(input);}catch(error){if(error.code!=='23505')throw error;}
     await queue.enqueue(email,'verify_email',{employerOnly:true});
+    res.setHeader('Set-Cookie',registrationProofCookie(registered?.accountId,key));
     return send(res,202,{verificationRequired:true});
    }
    if(path==='/api/employer/resend-verification'&&req.method==='POST'){
@@ -80,9 +83,12 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    }
    if(path==='/api/employer/verify-email'&&req.method==='POST'){
     const input=await body(req);
-    if(Object.keys(input).length!==2||!accountTokenDigest(input.token)||!validNewPassword(input.password))return send(res,400,{error:'INVALID_REQUEST'});
+    if(Object.keys(input).length!==1||!accountTokenDigest(input.token))return send(res,400,{error:'INVALID_REQUEST'});
     await claim('token',input.token);
-    return await accounts.redeemRoleAction(input.token,input.password,'verify_email','employer')?send(res,200,{verified:true}):send(res,400,{error:'INVALID_REQUEST'});
+    const verified=await sessions.verifyEmail(input.token,readRegistrationProof(req.headers.cookie,key),token);
+    if(!verified)return send(res,400,{error:'INVALID_REQUEST'});
+    res.setHeader('Set-Cookie',[sessionCookie(verified.token),clearRegistrationProofCookie()]);
+    return send(res,200,{verified:true,authenticated:true});
    }
    if(path==='/api/employer/request-password-reset'&&req.method==='POST'){
     if(!queue)return send(res,503,{error:'SERVICE_UNAVAILABLE'});
@@ -120,11 +126,11 @@ export async function employerApi(pool,origin,payments=null,env=process.env){
    const local=workspace.consume(token);if(!local.allowed)throw rateError(local.retryAfter);
    const session=await sessions.validate(token,{touch:path!=='/api/employer/session'});
    if(!session)return send(res,401,{error:'UNAUTHENTICATED'});
-   const owner=await pool.query("SELECT e.name FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[createHash('sha256').update(token).digest()]);
+   const owner=await pool.query("SELECT e.name,a.employer_password_setup_required FROM sessions s JOIN accounts a ON a.id=s.account_id JOIN employer_owners o ON o.account_id=a.id JOIN employers e ON e.id=o.employer_id WHERE s.token_hash=$1 AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes' AND a.verified_at IS NOT NULL",[createHash('sha256').update(token).digest()]);
    if(owner.rowCount!==1)return send(res,401,{error:'UNAUTHENTICATED'});
    // Shared account-keyed mutation budget survives session rotation and multiple replicas.
    if(req.method==='POST')await claim('workspace',String(session.account_id));
-   if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name});
+   if(path==='/api/employer/session'&&req.method==='GET')return send(res,200,{authenticated:true,company:owner.rows[0].name,passwordSetupRequired:owner.rows[0].employer_password_setup_required===true});
    const practicalEnabled=env.FORKLIFT_EMPLOYER_READ_ENABLED==='true'&&env.FORKLIFT_EMPLOYER_PRACTICAL_ENABLED==='true';
    const certificationEnabled=practicalEnabled&&env.FORKLIFT_EMPLOYER_CERTIFICATION_ENABLED==='true';
    if(path.startsWith('/api/employer/forklift-certification/')){

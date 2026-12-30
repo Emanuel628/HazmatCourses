@@ -53,6 +53,7 @@ GRANT EXECUTE ON FUNCTION public.issue_account_action(uuid,text,bytea), public.r
 GRANT EXECUTE ON FUNCTION public.queue_account_email(uuid,text,bytea,bytea) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.lease_account_email(),public.finish_account_email(uuid,uuid,boolean) TO hazmat_runtime;
 REVOKE ALL ON auth_attempt_windows FROM hazmat_runtime;
+GRANT EXECUTE ON FUNCTION public.verify_employer_email_session(bytea,bytea,uuid,text,bytea) TO hazmat_runtime;
 GRANT EXECUTE ON FUNCTION public.claim_auth_attempt(text,bytea),public.purge_auth_attempt_windows(),public.redeem_employer_password_reset(bytea,text),public.issue_auth_session(uuid,text,bytea) TO hazmat_runtime;
 REVOKE ALL ON student_accounts,student_sessions FROM hazmat_runtime;
 GRANT SELECT (account_id) ON student_accounts TO hazmat_runtime;

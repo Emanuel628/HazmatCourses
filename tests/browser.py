@@ -537,7 +537,7 @@ def check_employer_email_activation(p):
     requests=[]
     def respond(route):
         requests.append(route.request.post_data_json)
-        route.fulfill(status=200,content_type='application/json',body='{"verified":true}')
+        route.fulfill(status=200,content_type='application/json',body='{"verified":true,"authenticated":true}')
     p.route('**/api/employer/verify-email',respond)
     p.goto(base+'/verify-email#token='+token)
     p.wait_for_function("location.hash===''")
@@ -547,17 +547,16 @@ def check_employer_email_activation(p):
         p.set_viewport_size({"width":width,"height":844})
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not p.evaluate("async()=> (await axe.run()).violations.map(v=>v.id)")
-    p.fill('#activation-password',password)
-    p.fill('#activation-confirm','a different fixture password')
+    assert p.locator('input[type=password]').count()==0
+    # The real dashboard has separate authenticated browser coverage. Inspect
+    # this redirect without relying on the backend flags of the public test.
+    def dashboard(route):
+        route.fulfill(status=200,content_type='text/html',body='<h1>Employer dashboard</h1>')
+    p.route(base+'/',dashboard)
     p.click('#verify')
-    assert p.locator('#status').inner_text()=='Passwords do not match.'
-    assert not requests
-    p.fill('#activation-confirm',password)
-    p.click('#verify')
-    p.wait_for_function("document.querySelector('#status').textContent.includes('Your email is verified')")
-    assert requests==[{'token':token,'password':password}]
-    assert p.locator('#activation-password').input_value()==''
-    assert not p.locator('#verify').is_enabled()
+    p.wait_for_url('**/#employer-live')
+    assert requests==[{'token':token}]
+    p.unroute(base+'/',dashboard)
     p.goto(base+'/verify-email')
     assert not p.locator('#verify').is_enabled()
     reset_requests=[]
