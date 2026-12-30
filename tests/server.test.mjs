@@ -58,7 +58,7 @@ test('approved brand masters are embedded in all page shells and the favicon',as
  const home=await (await fetch(base)).text();
  assert.ok(home.includes('class="brand-full" src="'+fullLogo+'"'));
  assert.ok(home.includes('class="brand-compact" src="'+compactLogo+'"'));
- assert.ok(home.includes('class="footer-brand-mark" src="'+compactLogo+'"'));
+ assert.doesNotMatch(home.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0],/<img\b/);
  for(const path of ['/','/courses','/app','/verify-email','/reset-password']){
   const response=await fetch(base+path),html=await response.text();
   assert.equal(response.status,200,path);
@@ -70,6 +70,24 @@ test('approved brand masters are embedded in all page shells and the favicon',as
   assert.ok(html.includes('rel="icon" href="'+compactLogo+'"'));
   assert.ok(html.includes('src="'+compactLogo+'"'));
  }
+});
+test('application pages use the same logo-free footer and keep canonical destinations',async()=>{
+ const footer=html=>html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+ const normalize=html=>footer(html)?.replace(/href="(?:\/app)?#student-login"/g,'href="/student-account"')
+  .replace(/href="#([a-z-]+)"/g,(_all,id)=>'href="'+(id==='home'?'/':id==='course-guide'?'/courses':'/'+id)+'"');
+ const home=await (await fetch(base)).text();
+ const expected=normalize(home);
+ assert.ok(expected);
+ assert.doesNotMatch(expected,/<img\b|<svg\b/);
+ for(const href of ['/','/student-account','/courses','/employers','/contact','/faq','/accessibility','/image-credits'])assert.ok(expected.includes('href="'+href+'"'),href);
+ for(const path of ['/courses','/employers','/app','/courses/ground','/courses/forklift','/verify-email','/reset-password','/question-report','/missing-footer-test']){
+  assert.equal(normalize(await (await fetch(base+path,{headers:{Accept:'text/html'}})).text()),expected,path);
+ }
+ const {studentAccountPage}=await import('../src/student/account-page.mjs');
+ const {studentVerificationPage,studentPasswordResetPage}=await import('../src/auth/employer-verification-page.mjs');
+ for(const html of [studentAccountPage,studentVerificationPage,studentPasswordResetPage])assert.equal(normalize(html),expected);
+ assert.doesNotMatch(studentAccountPage,/<a[^>]*data-view="verify"/);
+ assert.match(studentAccountPage,/<a id="headerCourses" href="\/courses">Courses<\/a>/);
 });
 test('hosted shell separates lessons and serves local instructional images',async()=>{
  const html=await (await fetch(base)).text();

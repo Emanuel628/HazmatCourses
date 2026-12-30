@@ -66,7 +66,6 @@ if(!offline){mkdirSync('generated/pages',{recursive:true});for(const route of al
 const email = process.env.CONTACT_EMAIL?.trim();
 if (email && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email)) throw Error('Invalid CONTACT_EMAIL');
 const icon = (path, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
-const mark=`<img class="footer-brand-mark" src="${compactLogo}" width="100" height="100" alt="">`
 const brand = `<a class="brand" href="#home" aria-label="9 Diamonds home"><img class="brand-full" src="${fullLogo}" width="340" height="110" alt=""><img class="brand-compact" src="${compactLogo}" width="100" height="100" alt=""><span class="brand-name">9 Diamonds</span></a>`
 const symbols={
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
@@ -163,7 +162,8 @@ const stylesheetParts=[
  read('shared/header-motion.css'),
  read('shared/employer-layout.css'),
  read('shared/employer-workspace.css'),
- read('shared/cdl-layout.css')
+ read('shared/cdl-layout.css'),
+ read('shared/site-footer.css')
 ];
 const scriptParts=[
  read('src/core/storage.js'),
@@ -280,7 +280,7 @@ ${faq}
 ${pages.map(([id,name,body])=>`<div class="wrap page" id="${id}" hidden>${(accountPages.some(p=>p[0]===id)||['student-dashboard','student-onboarding','student-checkout','employer-live'].includes(id))?'':`<h1>${name}</h1>`}${body}</div>`).join('')}
 <div class="wrap" id="ground" hidden><div class="course-rail"><div class="course-toolbar"><span class="course-rail-title">Course navigation</span><button id="courseMenu" type="button" aria-label="Toggle course navigation" aria-expanded="false" aria-controls="courseSidebar" hidden>☰</button></div><aside id="courseSidebar" aria-label="Course navigation" hidden></aside></div>${offline?allRoutes.map(route=>`<template id="fragment-${route}">${fragments[route]}</template>`).join(''):''}</div>
 </main>
-${read('src/templates/footer.html').replace('__FOOTER_MARK__',()=>mark)}
+${read('src/templates/footer.html')}
 <script>
 ${scriptParts.join('')}
 </script>

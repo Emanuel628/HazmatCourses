@@ -77,6 +77,27 @@ def check_header(p):
     assert p.locator("#ground").evaluate("el=>el.getBoundingClientRect().width>=innerWidth*.9")
     p.goto(base)
 
+def check_shared_footer(p):
+    for width in (320,390,1440):
+        p.set_viewport_size({"width":width,"height":850})
+        reference=None
+        for path in ('/', '/courses', '/employers', '/app#team', '/app#student-dashboard', '/courses/ground', '/courses/forklift'):
+            p.goto(base.rstrip('/')+path)
+            p.wait_for_selector('footer.site-footer')
+            footer=p.locator('footer.site-footer')
+            assert footer.count()==1 and footer.locator('img,svg').count()==0
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
+            signature=footer.evaluate("""el=>({
+                links:[...el.querySelectorAll('a')].map(a=>a.textContent.trim()),
+                background:getComputedStyle(el).backgroundColor,
+                columns:getComputedStyle(el.querySelector('.footer-main')).gridTemplateColumns,
+                left:el.querySelector('.footer-main').getBoundingClientRect().left,
+                allVisible:[...el.querySelectorAll('a')].every(a=>{const r=a.getBoundingClientRect();return r.height>=44&&r.width>0&&r.left>=0&&r.right<=innerWidth})
+            })""")
+            assert signature['allVisible'],(path,width)
+            if reference is None: reference=signature
+            else: assert signature==reference,(path,width,signature,reference)
+
 def check_home_layout(p):
     for path in ('/', '/app#home'):
         p.goto(base.rstrip('/') + path)
@@ -642,7 +663,7 @@ def run():
     failed=[]
     with sync_playwright() as w:
         browser=w.chromium.launch(channel=os.environ.get('PLAYWRIGHT_CHANNEL'))
-        for check in [check_header,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions,check_commercial_help]:
+        for check in [check_header,check_shared_footer,check_home_layout,check_course_routes,check_forklift_layout,check_forklift_assessment_persistence,check_navigation,check_guest_exam,check_accessibility,check_rail,check_assessments,check_resume,check_keyboard,check_first_screen,check_partial_preview,check_icons,check_employer_email_activation,check_polish_regressions,check_commercial_help]:
             p=browser.new_page()
             p.add_init_script('window.__HAZMAT_EMPLOYER_PRACTICE__=true')
             errors=[]

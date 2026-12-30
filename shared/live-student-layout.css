@@ -62,7 +62,5 @@ button:disabled{opacity:.65;cursor:not-allowed}
 .review-item[data-correct="true"]{border-color:#237548}
 .review-item[data-correct="false"]{border-color:#b2382b}
 #printCertificate dd{margin:0 0 1rem}
-.student-footer{margin-top:auto;padding:1rem max(4%,calc((100% - 76rem)/2));background:#142b40;color:white;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
-.student-footer a{color:white;display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:36rem){.course-actions>*{flex:1 1 100%}.workspace-heading{gap:.75rem}#printCertificate button{margin-block:.25rem}}
 @media print{header,footer,.skip,main>*:not(#printCertificate){display:none!important}body{background:white}main{width:100%;max-width:none;margin:0}#printCertificate{max-width:none;margin:0;border:0;padding:0}#printCertificate button{display:none!important}}

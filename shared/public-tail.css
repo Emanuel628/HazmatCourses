@@ -1,9 +1,9 @@
 /* Shared storefront identity */
-body>header,footer.site-footer,#home{font-family:Inter,"Segoe UI",sans-serif;--store-width:var(--frame-max)}
+body>header,#home{font-family:Inter,"Segoe UI",sans-serif;--store-width:var(--frame-max)}
 body>header{background:white;color:var(--ink);border:0;box-shadow:inset 0 -1px var(--line)}
-body>header .shell,.site-footer .shell,#home>.wrap,.public-hero .wrap{max-width:var(--store-width);width:var(--frame-width);margin-inline:auto}
-body>header .wrap,footer.site-footer>.wrap{width:100%}
-@media screen{body[data-page=lesson]>header .shell,body[data-page=lesson] .site-footer .shell{max-width:none}}
+body>header .shell,#home>.wrap,.public-hero .wrap{max-width:var(--store-width);width:var(--frame-width);margin-inline:auto}
+body>header .wrap{width:100%}
+@media screen{body[data-page=lesson]>header .shell{max-width:none}}
 body>header .bar{padding-block:.35rem;min-height:4.5rem}
 body>header .brand{font-size:clamp(1.45rem,2.1vw,2.15rem);gap:.7rem}
 body>header .brand{min-width:0}
@@ -18,8 +18,6 @@ body>header .student-link{background:var(--ink);color:white}
 body>header nav .student-link:is([aria-current],:hover){text-decoration-color:var(--accent)}
 #siteMenu{background:white;color:var(--ink)}
 .public-hero a:focus-visible,.team-band section:first-child a:focus-visible{outline:3px solid white;outline-offset:3px}
-.site-footer .footer-main{gap:2rem 5vw}
-.site-footer .footer-brand-mark{width:3rem;height:auto;flex:none;background:white;border-radius:.25rem;padding:.2rem}
 @media(min-width:62.01rem) and (max-width:80rem){
  body>header nav{gap:.85rem;font-size:.9rem}
  body>header nav a[href="#team"],body>header .student-link{padding:.55rem .6rem}
