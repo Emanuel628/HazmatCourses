@@ -112,9 +112,11 @@ with sync_playwright() as w:
             if delayed_forklift: break
             p.wait_for_timeout(25)
         assert len(delayed_forklift)==1
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         expect(p.locator("#live-panel-people")).to_be_visible()
         delayed_forklift[0].fulfill(json={"records":[forklift_scope],"hasMore":False})
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=overview]").click()
         expect(p.locator("#liveOverviewRequests")).to_have_text("7")
         expect(p.locator("#liveForkliftRows article")).to_have_count(0)
@@ -475,6 +477,7 @@ with sync_playwright() as w:
         p.route("**/api/employer/training-records?*",record_listing)
         p.route("**/api/employer/training-record?*",record_detail)
         p.route("**/api/employer/training-records/export?*",record_export)
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=certs]").press("Enter")
         expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
         assert p.locator(".live-nav [data-live-view=certs]").get_attribute("aria-current")=="page"
@@ -730,6 +733,7 @@ with sync_playwright() as w:
         expect(p.locator("#liveRecordsStatus")).to_have_text("1–2 of 2 records")
         p.locator("#liveRecordsRows button").first.click()
         expect(p.locator("#liveRecordDetailStatus")).to_have_text("Record retrieved.")
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=overview]").press("Enter")
         p.wait_for_selector("#live-panel-overview:visible")
         assert p.locator("#liveRecordDetailFields dd").count()==0
@@ -1259,8 +1263,10 @@ with sync_playwright() as w:
         paste_input.fill("First name,Last name\nA,B")
         read_button.click()
         mapping.wait_for(state="visible")
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=overview]").click()
         p.locator("#live-panel-overview").wait_for(state="visible")
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         p.locator("#live-panel-people").wait_for(state="visible")
         p.locator("#liveOpenImport").click()
@@ -1350,9 +1356,10 @@ with sync_playwright() as w:
         expect(p.locator("#liveEmployerAssignSelected")).to_be_disabled()
         # Cancelling bulk mode must preserve the normal single-assignment
         # department suggestions even without refreshing the directory.
-        p.locator(".live-workspace-head [data-live-view=assign]").click()
+        p.locator("#live-panel-people .live-head-actions [data-live-view=assign]").click()
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollmentDepartments option").all_text_contents()==["Safety","Warehouse"]
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         p.wait_for_selector("#liveEmployerRows table",state="visible")
         p.locator("#liveEmployerSelectAll").check()
@@ -1362,6 +1369,7 @@ with sync_playwright() as w:
         p.wait_for_selector("#liveEnrollment:visible")
         assert not p.locator("#liveBulkEnrollment").is_visible()
         assert p.locator("#liveBulkRows .live-bulk-row").count()==0
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         p.wait_for_selector("#liveEmployerRows table",state="visible")
         p.unroute("**/api/employer/contacts?*")
@@ -1369,7 +1377,7 @@ with sync_playwright() as w:
         p.locator("#liveEmployerClearFilters").click()
         p.wait_for_function("document.querySelectorAll('#liveEmployerRows tbody input[type=checkbox]').length===1")
         # Verify the remaining live views, direct routes and responsive containment.
-        p.click(".live-workspace-head [data-live-view=assign]")
+        p.locator("#live-panel-people .live-head-actions [data-live-view=assign]").click()
         p.wait_for_selector("#liveEnrollment:visible")
         assert p.locator("#liveEnrollment").is_visible()
         # Both prefixes drive an accessible editable combobox, with DOM focus
@@ -1506,6 +1514,7 @@ with sync_playwright() as w:
         assert p.locator("#liveEnrollment button[type=submit]").is_disabled()
         # Returning via Employees/Assign training preserves the same frozen
         # request; bulk assignment may not silently replace an uncertain one.
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         p.wait_for_selector("#liveEmployerRows table",state="visible")
         p.locator("#liveEmployerSelectAll").check()
@@ -1569,6 +1578,7 @@ with sync_playwright() as w:
             route.fulfill(json={"authenticated":settings_auth[-1]})
         p.route("**/api/employer/profile",profile_response)
         p.route("**/api/employer/reauthenticate",settings_reauth)
+        p.locator("#liveAccountMenu summary").click()
         p.click(".live-nav [data-live-view=settings]")
         p.wait_for_selector("#liveDepartment:visible")
         assert p.locator(".live-nav [data-live-view=settings]").get_attribute("aria-current") == "page"
@@ -1873,8 +1883,10 @@ with sync_playwright() as w:
         expect(p.locator("#liveDeleteCount")).to_have_text("")
         profile_name.fill("Unsaved name")
         profile_password.fill("fixture-current-password")
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=people]").click()
         expect(profile_password).to_have_value("")
+        p.locator("#liveAccountMenu summary").click()
         p.locator(".live-nav [data-live-view=settings]").click()
         expect(profile_name).to_have_value("Changed in another session")
         assert p.locator("#liveDataManagement").get_attribute("open") is None
