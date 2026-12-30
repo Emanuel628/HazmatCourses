@@ -23,7 +23,7 @@ def run(browser, width):
             if name == "contacts/update": return route.fulfill(json={"updated":1})
             if name == "contacts/department": return route.fulfill(json={"updated":1})
         if name == "logout": return route.fulfill(json={"ok":True})
-        if name == "session": return route.fulfill(json={"authenticated":True,"company":"Example Co"})
+        if name == "session": return route.fulfill(json={"authenticated":True,"company":"Nine Diamonds Training"})
         if name == "contacts/departments": return route.fulfill(json={"departments":["Warehouse","Office"],"locations":["East Hanover, NJ","Toronto, CA"]})
         if name == "contacts":
             term=query.get("search",[""])[0].lower()
@@ -34,7 +34,7 @@ def run(browser, width):
             one={**zero,"requests":1,"unissued":1}
             return route.fulfill(json={"contacts":2,"totals":one,"courses":[{"course":"ground",**one},{"course":"air",**zero},{"course":"sea",**zero}],"recent":[{"employee":"Ada Example","course":"ground","access":"unissued","requestedAt":"2026-12-30T12:00:00Z"}],"training":{"started":0,"completed":0,"unknown":1},"renewals":{"asOf":"2026-12-30","past":0,"today":0,"future":0,"review":0,"next":[]},"external":{"total":0,"past":0,"today":0,"future":0,"review":0}})
         if name == "training-records": return route.fulfill(json={"total":0,"records":[]})
-        if name == "profile": return route.fulfill(json={"company":"Example Co","email":"admin@example.test","version":"1"})
+        if name == "profile": return route.fulfill(json={"company":"Nine Diamonds Training","email":"admin@example.test","version":"1"})
         if name == "contact-deletion-preview": return route.fulfill(json={"count":2})
         if name == "forklift-scopes": return route.fulfill(json={"records":[],"hasMore":False})
         return route.fulfill(status=503,json={"error":"FIXTURE_NOT_CONFIGURED"})
@@ -118,6 +118,16 @@ def run(browser, width):
     page.locator("#liveAccountMenu summary").click()
     page.locator(".live-nav a[data-live-view=settings]").click()
     page.locator("#liveCompanyProfile").wait_for()
+    heading=page.locator("#liveEmployerCompany")
+    assert heading.inner_text()=="Nine Diamonds Training"
+    assert heading.evaluate("el=>getComputedStyle(el).whiteSpace==='nowrap' && el.scrollWidth<=el.clientWidth+1")
+    password=page.locator("#liveCompanyProfile [name=password]")
+    save=page.locator("#liveCompanySave")
+    if width>576:
+        assert abs(password.bounding_box()["y"]+password.bounding_box()["height"]-save.bounding_box()["y"]-save.bounding_box()["height"])<=1
+    else:
+        assert save.bounding_box()["y"]>=page.locator("#liveCompanyPasswordHint").bounding_box()["y"]+page.locator("#liveCompanyPasswordHint").bounding_box()["height"]
+
     page.locator("#liveDepartment").wait_for()
     page.locator("#liveDepartment select").select_option("Warehouse")
     assert page.locator("#liveDepartment [name=next]").evaluate("el=>el.required")
@@ -139,6 +149,33 @@ def run(browser, width):
     assert page.locator("header #liveAccountMenu").count()==0
     if width<=992: page.locator("#siteMenu").click()
     page.locator("#siteLinks").wait_for(state="visible")
+    # Credential pages: course link stays out of the header, and every toggle
+    # uses the same SVG, supports keyboard activation and re-masks on reset.
+    icons=[]
+    for view,ids in [("employer-login",["employer-login-pw"]),("employer-register",["employer-new-pw","employer-confirm-pw"])]:
+        page.goto(base+"/app#"+view)
+        page.locator("#"+view).wait_for()
+        if width<=992 and not page.locator("#siteLinks").is_visible(): page.locator("#siteMenu").click()
+        assert page.locator("#siteLinks a").filter(has_text="Courses").first.is_hidden()
+        for id in ids:
+            field=page.locator("#"+id)
+            toggle=page.locator('[data-password="'+id+'"]')
+            assert toggle.inner_text()=="" and toggle.locator("svg").count()==1
+            icons.append(toggle.locator("svg").evaluate("el=>el.outerHTML"))
+            field.fill("fixture password")
+            toggle.press("Enter")
+            assert field.get_attribute("type")=="text" and toggle.get_attribute("aria-pressed")=="true"
+            toggle.press("Space")
+            assert field.get_attribute("type")=="password" and toggle.get_attribute("aria-pressed")=="false"
+            toggle.click()
+            field.evaluate("el=>el.form.reset()")
+            assert field.get_attribute("type")=="password"
+            assert toggle.get_attribute("aria-pressed")=="false"
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert len(set(icons))==1
+    page.goto(base+"/app#home")
+    if width<=992 and not page.locator("#siteLinks").is_visible(): page.locator("#siteMenu").click()
+    assert page.locator("#siteLinks a").filter(has_text="Courses").first.is_visible()
     assert not errors,errors
     page.close()
 

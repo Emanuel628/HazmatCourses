@@ -409,3 +409,15 @@ body>header #liveAccountMenu :is(a,button):hover{background:var(--pale)}
 body>header #liveEmployerLogout{border-top:1px solid var(--line);margin-top:.4rem;color:#a12424}
 .live-workspace .live-contact-actions{grid-column:1/-1;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.75rem}
 .live-workspace .live-contact-actions button{flex:0 1 auto;min-width:min(100%,9rem)}
+
+/* Company name uses the available heading width, not the public hero's 17ch limit. */
+.live-workspace .live-workspace-head .ed-intro{width:100%}
+.live-workspace .live-workspace-head #liveEmployerCompany{max-width:100%;font-size:clamp(1.2rem,3vw,2rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-wrap:nowrap}
+.live-workspace #liveCompanyProfile{grid-template-columns:repeat(2,minmax(0,1fr))}
+.live-workspace #liveCompanyProfile #liveCompanyPasswordHint{grid-column:1;grid-row:4;margin-top:-.5rem}
+.live-workspace #liveCompanyProfile .live-company-actions{grid-column:2;grid-row:3;align-self:end;justify-content:flex-start}
+@media(max-width:36rem){
+ .live-workspace #liveCompanyProfile{grid-template-columns:minmax(0,1fr)}
+ .live-workspace #liveCompanyProfile :is(#liveCompanyPasswordHint,.live-company-actions){grid-column:1;grid-row:auto}
+ .live-workspace #liveCompanyProfile .live-company-actions button{width:100%}
+}

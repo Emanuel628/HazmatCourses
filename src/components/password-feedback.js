@@ -13,3 +13,10 @@ function updatePasswordFeedback(form){
   if(input===first)input.setCustomValidity(value&&score<5?'Use a password that meets all the requirements listed below.':'');
  }
 }
+
+// Keep the icon and its accessible state in sync without replacing the SVG.
+function setPasswordVisibility(input,button,visible){
+ input.type=visible?'text':'password';
+ button.setAttribute('aria-pressed',String(visible));
+ button.setAttribute('aria-label',(visible?'Hide ':'Show ')+button.dataset.passwordLabel);
+}

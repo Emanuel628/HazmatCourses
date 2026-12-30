@@ -27,7 +27,8 @@ async function showRoute(event){
  if(studentWorkspace&&!studentPracticePreview){location.replace('#student-login');return;}
  const studentSignedIn=studentPracticePreview&&(demoPortalSessions.has('student')||studentWorkspace);
  document.body.toggleAttribute('data-student-session',studentSignedIn);
- for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn;
+ const credentialView=/^(student|employer)-(login|register|forgot-password|forgot-username)$/.test(hash);
+ for(const link of document.querySelectorAll('#siteLinks a'))link.hidden=link.hasAttribute('data-student-nav')?!studentSignedIn:studentSignedIn||(credentialView&&publicRouteForLink(link)==='course-guide');
  document.querySelector('.learning-sidebar').hidden=studentSignedIn;
  const studentTabs={'student-dashboard':'overview','student-courses':'courses','student-progress':'progress','student-records':'records'};
  for(const link of document.querySelectorAll('[data-portal]')){const role=link.dataset.portal;if(role==='student'&&window.__HAZMAT_STUDENT_LIVE__===true){link.href='/student-account';continue;}link.hash=role==='employer'?(employerPracticePreview&&demoPortalSessions.has('employer')?'team':'employer-login'):demoPortalSessions.has(role)?'student-dashboard':role+'-login'}

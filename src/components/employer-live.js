@@ -21,7 +21,7 @@ const liveEmployer=(()=>{
  const viewRoutes={overview:'employer-live',people:'employer-live-people',training:'employer-live-training',external:'employer-live-external',notices:'employer-live-notices',certs:'employer-live-certs',assign:'employer-live-assign',settings:'employer-live-settings',purchases:'employer-live-purchases'};
  const recordWorkspace=employerRecordWorkspace({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-certs').hidden,unauthorized:failure});
  const settingsWorkspace=employerAccountSettings({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-settings').hidden,unauthorized:failure,sessionEpoch:()=>routeEpoch,
-  onCompany:name=>{if(active&&!directory.hidden)get('liveEmployerCompany').textContent=name;},
+  onCompany:name=>{if(active&&!directory.hidden){const heading=get('liveEmployerCompany');heading.textContent=name;heading.title=name;}},
   onDirectoryChanged:async()=>{if(!active||directory.hidden)return;resetImport();clear();offset=0;await list();if(!get('live-panel-settings').hidden)await loadDepartments();}});
  const purchaseWorkspace=employerPurchaseWorkspace({get,request,visible:()=>active&&!directory.hidden&&!get('live-panel-purchases').hidden,unauthorized:failure});
  let setupAction=null,overviewVersion=0;
@@ -752,7 +752,7 @@ const liveEmployer=(()=>{
   hide();active=true;const epoch=routeEpoch;status('Checking employer session…');const current=generation;
   try{
    const session=await request('session');if(current!==generation)return;
-   get('liveEmployerCompany').textContent=session.company;get('liveEmployerPasswordSetup').hidden=session.passwordSetupRequired!==true;header(true);directory.hidden=false;status('');
+   const heading=get('liveEmployerCompany');heading.textContent=session.company;heading.title=session.company;get('liveEmployerPasswordSetup').hidden=session.passwordSetupRequired!==true;header(true);directory.hidden=false;status('');
    // Session expiry monitoring is independent of workspace data loading.
    let checking=false;
    poll=setInterval(async()=>{

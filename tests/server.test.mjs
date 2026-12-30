@@ -87,7 +87,22 @@ test('application pages use the same logo-free footer and keep canonical destina
  const {studentVerificationPage,studentPasswordResetPage}=await import('../src/auth/employer-verification-page.mjs');
  for(const html of [studentAccountPage,studentVerificationPage,studentPasswordResetPage])assert.equal(normalize(html),expected);
  assert.doesNotMatch(studentAccountPage,/<a[^>]*data-view="verify"/);
- assert.match(studentAccountPage,/<a id="headerCourses" href="\/courses">Courses<\/a>/);
+ assert.match(studentAccountPage,/<a id="headerCourses" href="\/courses" hidden>Courses<\/a>/);
+});
+test('account password visibility controls share one icon and accessible button contract',async()=>{
+ const {buildAccountPages}=await import('../src/pages/account.mjs');
+ const {studentAccountPage}=await import('../src/student/account-page.mjs');
+ const html=buildAccountPages().map(page=>page[2]).join('')+studentAccountPage;
+ const toggles=[...html.matchAll(/<button[^>]*class="password-toggle"[^>]*>(.*?)<\/button>/g)];
+ assert.equal(toggles.length,8);
+ assert.equal(new Set(toggles.map(match=>match[1])).size,1);
+ for(const [button,icon] of toggles){
+  assert.match(button,/type="button"/);
+  assert.match(button,/aria-controls="[^"]+"/);
+  assert.match(button,/aria-label="Show (?:confirm )?password"/);
+  assert.match(button,/aria-pressed="false"/);
+  assert.match(icon,/^<svg aria-hidden="true".*<\/svg>$/);
+ }
 });
 test('hosted shell separates lessons and serves local instructional images',async()=>{
  const html=await (await fetch(base)).text();

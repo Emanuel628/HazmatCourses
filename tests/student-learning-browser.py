@@ -158,7 +158,11 @@ with sync_playwright() as p:
     assert page.locator('[data-view=register]').is_visible()
     assert page.locator('[data-view=reset]').is_visible()
     assert page.locator('[data-view=verify]').count()==0
-    assert page.locator('#headerCourses').is_visible()
+    assert page.locator('#headerCourses').is_hidden()
+    assert page.locator("#togglePassword").inner_text()==""
+    assert page.locator("#togglePassword svg").count()==1
+    assert page.locator("#togglePassword").get_attribute("aria-label")=="Show password"
+
     for width in (320,390,1440):
         page.set_viewport_size({"width":width,"height":844})
         assert_footer(page)
@@ -172,6 +176,8 @@ with sync_playwright() as p:
     page.add_script_tag(path="node_modules/axe-core/axe.min.js")
     assert page.get_by_role("heading",name="Create student account").is_visible()
     assert page.locator("#confirmPassword").is_visible()
+    assert page.locator("#toggleConfirmPassword svg").evaluate("el=>el.outerHTML")==page.locator("#togglePassword svg").evaluate("el=>el.outerHTML")
+
     assert not page.locator("#accountLinks").is_visible()
     assert page.locator("#accountLinks a:visible").count()==0
     assert not page.locator("#headerCourses").is_visible()
@@ -209,6 +215,7 @@ with sync_playwright() as p:
         page.locator("#submit").click()
     page.get_by_role("heading",name="No training assignments yet").wait_for()
     assert page.url.endswith("/student-account")
+    assert page.locator("#headerCourses").is_visible()
     assert registrations==[{"email":"student@example.test","password":"StrongFixture12!","first":"Fixture","last":"Student"}]
     assert page.locator("#password").input_value()==page.locator("#confirmPassword").input_value()==""
     assert page.locator("[data-strength-label]").inner_text()=="Not entered"
@@ -240,6 +247,7 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Sign out").click()
     page.get_by_role("heading",name="Student sign in").wait_for()
     assert page.locator("#guest #status").inner_text()=="Signed out."
+    assert page.locator("#headerCourses").is_hidden()
     page.close()
     browser.close()
 print("Student learning browser smoke passed (mobile and desktop, synthetic API).")
